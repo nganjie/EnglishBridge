@@ -1,0 +1,69 @@
+# Conventions backend (C# / ASP.NET Core)
+
+## Langue
+
+- Code, noms techniques, commentaires : **anglais**.
+- Messages destinés à l'utilisateur : **français**, mais le serveur renvoie de préférence un **code d'erreur stable** et des `details` structurés ; l'interface compose le texte affiché.
+- Documentation (`docs/`) : français.
+
+## Style C#
+
+- `net10.0`, `Nullable` et `ImplicitUsings` activés, avertissements traités comme erreurs dans `Directory.Build.props`.
+- Espaces de noms déclarés au niveau du fichier (`namespace EnglishBridge.Api.Features.Content;`).
+- Un type public par fichier, nom du fichier = nom du type.
+- Méthodes asynchrones suffixées `Async`, `CancellationToken ct` en dernier paramètre, propagé jusqu'à EF Core.
+- `record` pour les DTO et les valeurs immuables ; `class` pour les entités.
+- Injection par constructeur principal (`public sealed class ContentService(AppDbContext db, TimeProvider clock)`).
+- Classes `sealed` par défaut.
+- Heure : toujours `DateTimeOffset` en UTC, obtenu via un `TimeProvider` injecté (jamais `DateTime.Now`), pour pouvoir tester FSRS et les sessions à une date donnée.
+- Commentaires : ils expliquent une contrainte ou un « pourquoi », jamais ce que le code dit déjà.
+
+## API REST
+
+- Préfixe `/api`. Routes en kebab-case, ressources au pluriel : `/api/themes/{id}/items`, `/api/review/due-cards`.
+- Administration sous `/api/admin/...`, protégée par le rôle `Admin`.
+- JSON en **snake_case** (politique globale `JsonNamingPolicy.SnakeCaseLower`) ; énumérations sérialisées en **chaînes** (`JsonStringEnumConverter`). Pas de `[JsonPropertyName]` sauf exception justifiée.
+- Paramètres de requête en snake_case : `[FromQuery(Name = "theme_id")]`.
+- Toutes les réponses utilisent l'enveloppe `ApiResponse` / `ApiResponse<T>` de `Contracts`.
+- Listes paginées par `limit` / `offset`, réponse `PaginatedResponse<T>` avec `meta { offset, limit, total }`. `limit` plafonné côté serveur.
+- Documentation OpenAPI générée et servie en développement.
+
+### Codes HTTP
+
+| Code | Usage |
+| --- | --- |
+| 200 / 201 | Succès (201 avec la ressource créée) |
+| 400 | Requête mal formée (validation de forme) |
+| 401 / 403 | Non authentifié / rôle insuffisant |
+| 404 | Ressource introuvable ou hors du périmètre de l'appelant |
+| 409 | Conflit : **doublon** (l'élément existant est renvoyé dans `data`), modification concurrente |
+| 422 | Règle métier refusée (ex. supprimer un contenu validé depuis le MCP) |
+
+### Erreurs
+
+- Un middleware global transforme toute exception non gérée en `ApiResponse` 500, sans fuite de détail technique hors développement.
+- Les refus métier ne passent pas par des exceptions : le service renvoie un résultat d'échec avec un `error_code` constant (ex. `content.duplicate`, `content.validated_not_deletable`).
+
+## Services
+
+- Un service par fonctionnalité, dans `Features/<Fonctionnalité>/`.
+- Les règles pures (calculs sans base ni horloge) vont dans `Domain` et sont testées sans infrastructure.
+- Toute écriture passe par `SaveChangesAsync` du `DbContext`, où l'intercepteur d'audit enregistre l'acteur (`User` ou `Ai`), l'entité, l'avant et l'après.
+- Une opération qui écrit plusieurs agrégats se fait dans une transaction explicite.
+
+## Configuration et secrets
+
+- Options typées (`IOptions<T>`) liées à une section de `appsettings.json`, validées au démarrage (`ValidateOnStart`).
+- **Aucun secret dans le dépôt**, même en commentaire : chaînes de connexion, clés JWT, clés d'API d'images passent par `dotnet user-secrets` en local et des variables d'environnement en production.
+- `appsettings.Development.json` ne contient que des valeurs sans risque (ports locaux, niveaux de log).
+
+## Journalisation
+
+- `ILogger<T>` avec messages structurés (`logger.LogInformation("Item {ItemId} added to {ThemeId}", ...)`), jamais d'interpolation de chaîne.
+- Ne jamais journaliser un jeton, un mot de passe ou le contenu d'un en-tête d'authentification.
+
+## Serveur MCP
+
+- Chaque outil MCP correspond à un ou plusieurs appels de l'API ; aucune règle métier dans le serveur MCP.
+- Les descriptions d'outils sont écrites pour l'IA : ce que fait l'outil, ses limites, le format attendu, en anglais.
+- Les erreurs de l'API (doublon, refus) sont renvoyées à l'IA telles quelles, avec le code d'erreur, pour qu'elle puisse s'adapter.

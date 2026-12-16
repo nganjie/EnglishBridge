@@ -1,0 +1,125 @@
+# Design — Fondations du projet
+
+Date : 2026-12-16
+Statut : Brouillon (décisions D1, D2 et D7 à valider)
+Branche : `feature/fondations`
+Plan : [`docs/plans/2026-12-16-fondations.md`](../plans/2026-12-16-fondations.md)
+
+## Objectif
+
+Disposer d'un socle propre, qui compile, tourne en local et est vérifié automatiquement, sur lequel chaque fonctionnalité de la version 1 viendra se poser sans retouche de structure. Aucune fonctionnalité métier n'est livrée ici.
+
+## Problème / état actuel
+
+Le commit d'initialisation (`cc85b19`) contient :
+
+- `EnglishBridgeBackend/` : un projet ASP.NET Core (.NET 10) unique.
+  - **Ne compile pas** : `Entities/EnglishBridgeDataContext.cs` n'hérite pas de `DbContext` mais appelle `base(options)` et `Database`.
+  - Contient du code repris d'un autre projet sans rapport : `Classroom*`, `School*`, `RabbitConfiguration`, `SmtpSettings`, `Sentry`, `CredentialEncryptionKey`, `TrackingBaseUrl`, extensions PostgreSQL `pg_trgm` et `unaccent` commentées « Sprint 37 », classes `LookupDto`.
+  - Contient une **chaîne de connexion avec mot de passe en commentaire** (`EnglishBridgeDataContext.cs`), désormais dans l'historique Git.
+  - Exemple `WeatherForecast` du modèle de projet.
+  - Packages `EF InMemory` et `NeinLinq` sans usage justifié.
+- `EnglishBridge.Web/` : une application Angular 22 vide, en `NgModule` (`standalone: false` dans les schematics), sans zone.js, avec Vitest.
+- `.vs/` (fichiers locaux de Visual Studio) versionné.
+- Ni CI, ni environnement de base de données local, ni conventions écrites (désormais dans `docs/`).
+
+## Décisions
+
+| # | Question | Décision | État |
+| --- | --- | --- | --- |
+| D1 | Noms des dossiers racine | `EnglishBridgeBackend/` → `backend/`, `EnglishBridge.Web/` → `frontend/` | **à valider** |
+| D2 | Angular : `NgModule` ou standalone | Standalone + signals + OnPush, en supprimant `AppModule` / `AppRoutingModule` tant qu'il n'y a aucun écran | **à valider** |
+| D3 | Découpage backend | 4 projets : `Domain`, `Contracts`, `Api`, `Mcp` (voir [ARCHITECTURE.md](../ARCHITECTURE.md)) ; `Mcp` est créé vide ici et rempli dans la fonctionnalité `serveur-mcp` | proposée |
+| D4 | Base de tests | Testcontainers PostgreSQL ; suppression d'EF InMemory | proposée |
+| D5 | Packages NuGet | Versions centralisées (`Directory.Packages.props`) ; suppression de `NeinLinq` (réintroduit plus tard seulement si un besoin réel apparaît) ; ajout de `EFCore.NamingConventions` | proposée |
+| D6 | Assertions de test | Shouldly (licence libre ; FluentAssertions est devenu payant en v8) | proposée |
+| D7 | Version de PostgreSQL | PostgreSQL 17 en local et en production | **à valider** |
+
+## Périmètre
+
+### A. Nettoyage
+
+- Retirer `.vs/` du dépôt ; `.gitignore` racine couvrant .NET, Node/Angular, IDE, fichiers d'environnement (`.env`).
+- Supprimer `WeatherForecast*`, le code repris de l'autre projet, la chaîne de connexion commentée.
+- `.editorconfig` racine (C# et TypeScript), reprenant celui d'Angular pour le frontend.
+
+### B. Solution backend
+
+```
+backend/
+├── EnglishBridge.slnx
+├── Directory.Build.props
+├── Directory.Packages.props
+├── src/
+│   ├── EnglishBridge.Domain/        classlib, aucune dépendance
+│   ├── EnglishBridge.Contracts/     classlib : ApiResponse, ApiResponse<T>, PaginatedResponse<T>, PageMeta
+│   ├── EnglishBridge.Api/           web : Program.cs, AppDbContext (vide), santé, OpenAPI, gestion d'erreurs
+│   └── EnglishBridge.Mcp/           console vide (squelette)
+└── tests/
+    ├── EnglishBridge.Domain.Tests/
+    └── EnglishBridge.Api.Tests/     fabrique de tests + conteneur PostgreSQL
+```
+
+Dans `Api` :
+
+- `AppDbContext : DbContext` sans entité métier, configuré par injection (`AddDbContext` + `UseNpgsql` + `UseSnakeCaseNamingConvention`), plus de `ConnectionStringProvider` statique. Une fabrique `IDesignTimeDbContextFactory` pour les commandes `dotnet ef`.
+- Sérialisation JSON snake_case + énumérations en chaînes.
+- Middleware global d'erreurs → `ApiResponse`.
+- `GET /api/health` : 200 avec l'état de la base (`AddHealthChecks().AddDbContextCheck<AppDbContext>()`).
+- OpenAPI en développement.
+- CORS pour `http://localhost:4200` en développement.
+- Options typées validées au démarrage (`ConnectionStrings:Default` obligatoire).
+
+### C. Frontend
+
+- Renommage du dossier (si D1), passage en standalone (si D2) : `app.config.ts`, `app.routes.ts`, `bootstrapApplication`.
+- Arborescence `core/`, `shared/`, `features/`, `admin/` créée (fichiers `.gitkeep`).
+- `styles/_tokens.scss` avec les jetons de [FRONTEND.md](../FRONTEND.md), importé dans `styles.scss`.
+- `environment.ts` avec l'URL de l'API ; proxy de développement `/api` → API locale.
+- Page d'accueil provisoire qui appelle `/api/health` et affiche l'état : preuve que la chaîne complète fonctionne.
+
+### D. Environnement local
+
+- `deploy/docker-compose.dev.yml` : PostgreSQL avec volume nommé et contrôle de santé.
+- `.env.example` documentant les variables ; `.env` ignoré par Git.
+- Connexion locale fournie par `dotnet user-secrets` (jamais dans `appsettings*.json`).
+
+### E. Intégration continue
+
+`.github/workflows/ci.yml`, déclenché sur les pushs et PR vers `develop` et `main` :
+
+- **backend** : `dotnet restore`, `dotnet build` (avertissements = erreurs), `dotnet test` (Docker disponible sur les runners GitHub pour Testcontainers), contrôle `has-pending-model-changes`.
+- **frontend** : `npm ci`, `ng build`, `ng test --watch=false`.
+
+### F. Instructions de travail
+
+- `CLAUDE.md` à la racine : résumé des règles et renvoi vers `docs/`.
+- `README.md` racine : présentation, prérequis, démarrage local en 4 commandes.
+
+## Cas limites et erreurs
+
+| Cas | Comportement |
+| --- | --- |
+| Base injoignable au démarrage | L'API démarre ; `/api/health` renvoie 503 avec l'état « Unhealthy » |
+| Chaîne de connexion absente | Échec immédiat au démarrage avec un message explicite (validation des options) |
+| Docker absent sur le poste | Les tests de domaine passent ; les tests d'intégration échouent avec un message clair |
+
+## Tests attendus
+
+- Domaine : un test témoin, pour valider la chaîne de test.
+- Intégration : `GET /api/health` renvoie 200 contre un PostgreSQL de test ; une exception non gérée produit une `ApiResponse` 500 au format snake_case.
+- Frontend : le test du composant racine est adapté à la nouvelle structure.
+
+## Non-objectifs
+
+- Aucune entité métier ni migration de contenu (fonctionnalité `contenu`).
+- Pas d'authentification (fonctionnalité `mise-en-ligne`, ou plus tôt si besoin).
+- Pas de déploiement, de Nginx ni de configuration de production.
+- Pas de PWA (service worker) : ajoutée avec la consultation hors ligne.
+- Le projet `Mcp` reste un squelette sans outil.
+
+## Risques et limites connues
+
+- La chaîne de connexion commentée reste lisible dans l'historique Git (`cc85b19`). La supprimer du code ne la retire pas de l'historique : **changer ce mot de passe s'il est encore utilisé**. Réécrire l'historique n'est pas prévu.
+- Renommer les dossiers casse les chemins enregistrés par Visual Studio dans `.vs/` : rouvrir la solution depuis `backend/EnglishBridge.slnx`.
+- Testcontainers impose Docker sur le poste de développement.

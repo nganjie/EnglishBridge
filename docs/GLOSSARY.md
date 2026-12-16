@@ -1,0 +1,47 @@
+# Glossaire : vocabulaire métier ↔ code
+
+Le cahier des charges parle français, le code parle anglais. Ce tableau fixe la correspondance pour que chaque notion ait **un seul nom** dans le code, l'API et la base.
+
+## Contenu
+
+| Terme (français) | Code (C# / TS) | Table | Remarques |
+| --- | --- | --- | --- |
+| Domaine | `Domain` | `domains` | Fondamentaux, Vie quotidienne… (à ne pas confondre avec le projet `EnglishBridge.Domain`) |
+| Thème | `Theme` | `themes` | Appartient à un domaine, a un ordre dans le parcours |
+| Niveau CECRL | `CefrLevel` | — | Énumération `A1`, `A2`, `B1`, `B2`, `C1`, `C2` |
+| Élément | `Item` | `items` | Unité apprise ; a un type, un niveau, un thème |
+| Type d'élément | `ItemType` | — | `Word`, `Expression`, `Chunk` (bloc de phrase), `GrammarRule`, `Dialogue` |
+| Exemple | `Example` | `examples` | Phrase d'exemple avec traduction |
+| Média | `Media` | `media` | Image avec source et licence |
+| Mini-cours | `Lesson` | `lessons` | Explication bilingue d'une notion |
+| Exercice | `Exercise` | `exercises` | Question réutilisable dans une session ou un test |
+| Test | `Test` | `tests` | Évaluation ; type `Placement`, `ThemeEnd`, `Level` |
+| Source d'immersion | `ImmersionSource` | `immersion_sources` | Vidéo, podcast, article |
+| Statut de contenu | `ContentStatus` | — | `PendingReview` (« à vérifier »), `Validated`, `Rejected` |
+| Origine du contenu | `ContentSource` | — | `Course`, `Ai`, `Immersion`, `Manual` |
+| Prononciation à vérifier | `PronunciationCheckNeeded` | — | Drapeau sur un élément piégeux (*read*, *live*) |
+
+## Progression
+
+| Terme (français) | Code (C# / TS) | Table | Remarques |
+| --- | --- | --- | --- |
+| Carte de révision | `ReviewCard` | `review_cards` | Une par élément et par compétence |
+| Compétence | `Skill` | — | `Recognize` (reconnaître), `Produce` (produire), `Listen` (écouter), `Speak` (prononcer) |
+| Note de révision | `ReviewRating` | — | `Again` (à revoir), `Hard` (difficile), `Good` (bien), `Easy` (facile) |
+| Réponse en révision | `ReviewLog` | `review_logs` | Date, note, temps de réponse |
+| État d'acquisition | `MasteryState` | — | `New` (nouveau), `Learning` (en apprentissage), `Acquired` (acquis), `Mastered` (maîtrisé) ; déduit de la stabilité FSRS |
+| Session quotidienne | `StudySession` | `sessions` | `Session` est évité en C# (collision de nom) |
+| Résultat de test | `TestResult` | `test_results` | |
+| Erreur relevée | `ErrorLogEntry` | `error_log` | Écrit, oral ou conversation, avec correction |
+| Thème validé | `ThemeValidation` | — | ≥ 80 % d'éléments acquis + test de fin de thème réussi |
+
+## Administration
+
+| Terme (français) | Code (C# / TS) | Table | Remarques |
+| --- | --- | --- | --- |
+| Journal des actions | `AuditLog` | `audit_log` | Qui a écrit quoi, avant / après |
+| Acteur | `ActorType` | — | `User`, `Ai`, `System` |
+| File de validation | `ReviewQueue` | — | Vue sur le contenu `PendingReview` (pas une table) |
+| Jeton d'accès IA | `AiAccessToken` | `ai_access_tokens` | Révocable |
+| Paramètres | `Settings` | `settings` | Durée de session, plafond de révisions, seuils, accent |
+| Apprenant / Administrateur | rôles `Learner` / `Admin` | — | |

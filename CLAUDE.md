@@ -1,0 +1,20 @@
+# EnglishBridge — instructions de travail
+
+Plateforme personnelle d'apprentissage de l'anglais (A1 → C2) : API ASP.NET Core (.NET 10) + PostgreSQL, frontend Angular (PWA), serveur MCP pour l'enrichissement du contenu par l'IA.
+
+## À lire avant de coder
+
+- [`docs/README.md`](docs/README.md) : méthode de travail (spec → plan → branche → PR) et feuille de route.
+- Conventions : [`ARCHITECTURE`](docs/ARCHITECTURE.md), [`BACKEND`](docs/BACKEND.md), [`DATABASE`](docs/DATABASE.md), [`FRONTEND`](docs/FRONTEND.md), [`TESTING`](docs/TESTING.md), [`GIT_WORKFLOW`](docs/GIT_WORKFLOW.md), [`GLOSSARY`](docs/GLOSSARY.md).
+- Besoin produit : [`docs/produit/`](docs/produit/).
+
+## Règles essentielles
+
+- **Pas de code sans spec validée et plan** (`docs/specs/`, `docs/plans/`). Suivre le plan tâche par tâche et cocher les étapes.
+- **Branches** : la base de travail est `develop`. Une branche `feature/<slug>` par fonctionnalité, nommée comme sa spec. Jamais de branche `claude/…`. Jamais de push sur `main`.
+- **Commits** en Conventional Commits, en français : `feat(portée): résumé`.
+- Code et identifiants en anglais ; documentation et interface en français. Utiliser les noms de [`GLOSSARY.md`](docs/GLOSSARY.md).
+- Seule l'API accède à la base ; le serveur MCP passe par l'API.
+- Aucun secret dans le dépôt, même en commentaire.
+- TDD pour les règles du domaine et de l'API ; tests d'intégration sur PostgreSQL réel (Testcontainers), pas EF InMemory.
+- Une convention qui change est mise à jour dans `docs/` dans la même PR.
