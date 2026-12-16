@@ -1,0 +1,6 @@
+@EnglishBridgeBackend_HostAddress = http://localhost:5224
+
+GET {{EnglishBridgeBackend_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
