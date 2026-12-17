@@ -42,25 +42,43 @@ public sealed class EnglishBridgeDataContext(
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
-        PrepareAudit();
-        return base.SaveChanges(acceptAllChangesOnSuccess);
+        var deleted = PrepareAudit();
+        var count = base.SaveChanges(acceptAllChangesOnSuccess);
+        Forget(deleted);
+        return count;
     }
 
-    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
-        PrepareAudit();
-        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        var deleted = PrepareAudit();
+        var count = await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        Forget(deleted);
+        return count;
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
         => modelBuilder.ApplyConfigurationsFromAssembly(typeof(EnglishBridgeDataContext).Assembly);
 
-    private void PrepareAudit()
+    /// <summary>
+    /// Une entité supprimée logiquement n'est plus suivie, comme après une vraie suppression :
+    /// elle ne retient plus son parent (qu'on peut alors supprimer à son tour).
+    /// </summary>
+    private void Forget(List<ContentEntity> deleted)
+    {
+        foreach (var entity in deleted)
+        {
+            Entry(entity).State = EntityState.Detached;
+        }
+    }
+
+    /// <summary>Renvoie les entités de contenu supprimées logiquement par cet enregistrement.</summary>
+    private List<ContentEntity> PrepareAudit()
     {
         var now = clock.GetUtcNow();
         var actorType = actor?.ActorType ?? ActorType.System;
         var actorId = actor?.ActorId;
         var journal = new List<AuditLogEntry>();
+        var softDeleted = new List<ContentEntity>();
 
         foreach (var entry in ChangeTracker.Entries<AuditableEntity>().ToList())
         {
@@ -86,6 +104,7 @@ public sealed class EnglishBridgeDataContext(
                      && entry.Property(nameof(ContentEntity.DeletedAt)).OriginalValue is null)
             {
                 action = AuditAction.Deleted;
+                softDeleted.Add(content);
             }
 
             entry.Entity.UpdatedAt = now;
@@ -108,6 +127,7 @@ public sealed class EnglishBridgeDataContext(
         }
 
         AuditLog.AddRange(journal);
+        return softDeleted;
     }
 
     private static string Snapshot(EntityEntry entry, bool original)

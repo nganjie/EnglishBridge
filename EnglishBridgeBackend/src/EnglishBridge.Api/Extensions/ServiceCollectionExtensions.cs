@@ -42,6 +42,8 @@ public static class ServiceCollectionExtensions
         // Services métier : une ligne par interface.
         services.AddScoped<IHealthService, HealthService>();
         services.AddScoped<IContentSeedService, ContentSeedService>();
+        services.AddScoped<IDomainService, DomainService>();
+        services.AddScoped<IThemeService, ThemeService>();
 
         return services;
     }
