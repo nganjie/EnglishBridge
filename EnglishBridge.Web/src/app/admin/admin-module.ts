@@ -10,11 +10,12 @@ import { AdminLayout } from './layout/admin-layout';
 import { LessonForm } from './lessons/lesson-form';
 import { LessonsPage } from './lessons/lessons-page';
 import { OrganisationPage } from './organisation/organisation-page';
+import { ReviewPage } from './review/review-page';
 import { ThemeSelect } from './services/theme-select';
 
 /** Espace d'administration du contenu, chargé à la demande sur /admin. */
 @NgModule({
-  declarations: [AdminLayout, OrganisationPage, ItemsPage, ItemForm, LessonsPage, LessonForm, ImportPage, AuditLogPage, ThemeSelect],
+  declarations: [AdminLayout, OrganisationPage, ItemsPage, ItemForm, LessonsPage, LessonForm, ImportPage, AuditLogPage, ReviewPage, ThemeSelect],
   imports: [SharedModule, DragDropModule, AdminRoutingModule],
 })
 export class AdminModule {}

@@ -59,4 +59,22 @@ describe('AdminContentService', () => {
     expect(request.request.params.get('dry_run')).toBe('true');
     request.flush({ success: true, error_code: null, error: null, message: null, data: null });
   });
+
+  it('file de validation : filtres, compteur et décisions', async () => {
+    service.listReview({ status: 'rejected', kind: 'lesson', theme_id: null, offset: 0, limit: 50 }).subscribe();
+    const list = http.expectOne((r) => r.url === '/api/admin/review');
+    expect(list.request.params.get('kind')).toBe('lesson');
+    expect(list.request.params.has('theme_id')).toBe(false);
+    list.flush({ success: true, error_code: null, error: null, message: null, data: { meta: { offset: 0, limit: 50, total: 0 }, data: [] } });
+
+    const count = firstValueFrom(service.countReview());
+    http.expectOne('/api/admin/review/count').flush({ success: true, error_code: null, error: null, message: null, data: { items: 2, lessons: 1 } });
+    expect(await count).toEqual({ items: 2, lessons: 1 });
+
+    service.reject({ items: [{ id: 'i1', version: 3 }], lessons: [] }).subscribe();
+    const reject = http.expectOne('/api/admin/review/reject');
+    expect(reject.request.method).toBe('POST');
+    expect(reject.request.body).toEqual({ items: [{ id: 'i1', version: 3 }], lessons: [] });
+    reject.flush({ success: true, error_code: null, error: null, message: null, data: { succeeded: 1, failed: 0, results: [] } });
+  });
 });

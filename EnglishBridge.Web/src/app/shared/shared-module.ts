@@ -5,8 +5,10 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import {
   LucideArrowRightLeft,
+  LucideBan,
   LucideBookOpen,
   LucideCheck,
+  LucideCheckCheck,
   LucideChevronDown,
   LucideChevronLeft,
   LucideChevronRight,
@@ -18,6 +20,7 @@ import {
   LucideFolderTree,
   LucideGripVertical,
   LucideHistory,
+  LucideInbox,
   LucideList,
   LucideLoaderCircle,
   LucidePencil,
@@ -37,8 +40,10 @@ import { StatusBadge } from './ui/status-badge/status-badge';
 // Icônes Lucide utilisées par l'application : chaque nouvelle icône est ajoutée ici.
 const ICONS = [
   LucideArrowRightLeft,
+  LucideBan,
   LucideBookOpen,
   LucideCheck,
+  LucideCheckCheck,
   LucideChevronDown,
   LucideChevronLeft,
   LucideChevronRight,
@@ -50,6 +55,7 @@ const ICONS = [
   LucideFolderTree,
   LucideGripVertical,
   LucideHistory,
+  LucideInbox,
   LucideList,
   LucideLoaderCircle,
   LucidePencil,

@@ -170,3 +170,60 @@ export interface ImportReport {
   skipped: { path: string; code: string; label: string }[];
   errors: { path: string; code: string }[];
 }
+
+export type ReviewKind = 'item' | 'lesson';
+
+/** Ligne de la file de validation : un élément (texte = anglais) ou un mini-cours (texte = titre). */
+export interface ReviewEntryDto {
+  kind: ReviewKind;
+  id: string;
+  theme_id: string;
+  theme_name: string;
+  level: CefrLevel;
+  type: ItemType | null;
+  text: string;
+  translation: string | null;
+  status: ContentStatus;
+  source: ContentSource;
+  version: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ReviewQuery {
+  status?: ContentStatus | null;
+  kind?: ReviewKind | null;
+  theme_id?: string | null;
+  level?: CefrLevel | null;
+  type?: ItemType | null;
+  offset: number;
+  limit: number;
+}
+
+export interface ReviewTarget {
+  id: string;
+  version: number;
+}
+
+export interface ReviewSelection {
+  items: ReviewTarget[];
+  lessons: ReviewTarget[];
+}
+
+export interface ReviewLineResult {
+  kind: ReviewKind;
+  id: string;
+  success: boolean;
+  error_code: string | null;
+}
+
+export interface ReviewReport {
+  succeeded: number;
+  failed: number;
+  results: ReviewLineResult[];
+}
+
+export interface ReviewCountDto {
+  items: number;
+  lessons: number;
+}

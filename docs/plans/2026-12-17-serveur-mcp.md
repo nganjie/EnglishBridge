@@ -102,8 +102,8 @@
 - Modifier : `admin-routing-module.ts`, `admin-module.ts`, `layout/admin-layout.html` (entrée + compteur), `services/admin-content-service.ts`, `core/api/content-models.ts`
 - Créer : `admin/review/review-page.ts|html|scss|spec.ts`
 
-- [ ] **Étape 1 :** service HTTP (liste, compteur, valider, rejeter) avec tests.
-- [ ] **Étape 2 :** écran : filtres, tableau avec sélection, actions par ligne et par lot, aperçu de mini-cours, rapport ; tests (sélection, lot, ligne refusée) ; captures 360 / 1280 px ; commit.
+- [x] **Étape 1 :** service HTTP (liste, compteur, valider, rejeter) avec tests.
+- [x] **Étape 2 :** écran : filtres, tableau avec sélection, actions par ligne et par lot, aperçu de mini-cours, rapport ; tests (sélection, lot, ligne refusée) ; captures 360 / 1280 px ; commit.
 
 ### Tâche 10 : Vérification finale et documentation
 
