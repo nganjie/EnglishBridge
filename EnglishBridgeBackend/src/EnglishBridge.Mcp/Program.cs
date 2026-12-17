@@ -1,9 +1,12 @@
-using Microsoft.Extensions.Hosting;
+namespace EnglishBridge.Mcp;
 
-// Squelette du serveur MCP. Les outils (Tools/) et le client HTTP de l'API (Services/)
-// arrivent avec la fonctionnalité « serveur-mcp » : ce projet ne référence que Models
-// et n'accède jamais à la base de données.
-var builder = Host.CreateApplicationBuilder(args);
-
-using var host = builder.Build();
-await host.RunAsync();
+/// <summary>Point d'entrée du serveur MCP (classe nommée : le projet de tests référence aussi l'API).</summary>
+public static class Program
+{
+    public static async Task Main(string[] args)
+    {
+        var builder = WebApplication.CreateBuilder(args);
+        await using var app = builder.Build();
+        await app.RunAsync();
+    }
+}

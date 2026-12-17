@@ -2,6 +2,7 @@ using EnglishBridge.Api.Services;
 using EnglishBridge.Api.Services.Interfaces;
 using EnglishBridge.Entities;
 using EnglishBridge.Entities.Data;
+using EnglishBridge.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 

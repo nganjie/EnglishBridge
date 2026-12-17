@@ -77,8 +77,8 @@
 - Créer : `Mcp/Services/Interfaces/IEnglishBridgeApiClient.cs`, `Mcp/Services/EnglishBridgeApiClient.cs`, `Mcp/Services/ApiClientOptions.cs`
 - Tests : `EnglishBridge.Tests/Mcp/EnglishBridgeApiClientTests.cs` (le projet de tests référence `Mcp`)
 
-- [ ] **Étape 1 :** tests contre un `HttpMessageHandler` simulé : en-tête `Authorization: Bearer`, URL et corps snake_case, enveloppe d'erreur conservée (code, message, détails), API injoignable → erreur « API indisponible ».
-- [ ] **Étape 2 :** implémenter ; tests verts ; commit.
+- [x] **Étape 1 :** tests contre un `HttpMessageHandler` simulé : en-tête `Authorization: Bearer`, URL et corps snake_case, enveloppe d'erreur conservée (code, message, détails), API injoignable → erreur « API indisponible ».
+- [x] **Étape 2 :** implémenter ; tests verts ; commit.
 
 ### Tâche 7 : Outils MCP
 
@@ -117,3 +117,6 @@
 2. **Jeton présent mais faux → 401 sur toutes les routes**, y compris quand `Ai:Token` n'est pas configuré : sans en-tête, l'appel reste celui du propriétaire (403 sur `/api/ai/*`). Le refus se fait dans `Extensions/AiTokenMiddleware.cs`, avant les contrôleurs, avec `WWW-Authenticate: Bearer`.
 3. **Pas de `IItemService.SearchAsync`** : `ListAsync` cherche déjà le texte (anglais ou français, sans casse) dans tous les thèmes et tous les statuts ; la route `/api/ai/items/search` l'appelle avec une limite de 20.
 4. **File de validation : union par projection anonyme** (`ReviewService.ListAsync`) : EF Core ne traduit pas `Concat` après une projection vers un record ; les lignes sont converties en `ReviewEntryDto` après la pagination. Un filtre de type d'élément exclut les mini-cours.
+5. **`JsonDefaults` déplacé de `Api/Extensions` vers `Models`** : le serveur MCP doit écrire et lire exactement le même JSON que l'API (snake_case, énumérations en texte) ; c'est une partie du contrat partagé.
+6. **Client générique** : `IEnglishBridgeApiClient` expose `Get/Post/Put/DeleteAsync(chemin)` et renvoie `data` ; ce sont les outils qui connaissent les routes. `ApiCallException` dérive de `McpException`, pour que le SDK renvoie son message (enveloppe complète de l'API) à l'IA.
+7. **`Program` du serveur MCP en classe nommée** (`EnglishBridge.Mcp.Program`) : le projet de tests référence l'API et le serveur MCP, dont les `Program` de premier niveau entreraient en conflit.

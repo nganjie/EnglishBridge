@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\EnglishBridge.Api\EnglishBridge.Api.csproj" />
+    <ProjectReference Include="..\..\src\EnglishBridge.Mcp\EnglishBridge.Mcp.csproj" />
   </ItemGroup>
 
 </Project>
