@@ -46,9 +46,9 @@
 - Modifier : `Mcp/Tools/ItemTools.cs`
 - Tests : `Tests/Mcp/McpServerTests.cs`
 
-- [ ] **Étape 1 :** test : `update_item` expose `human_audio_url` et `pronunciation_check_needed` (facultatifs) ; `add_items` avec un lien hors Wikimedia → ligne `invalid`.
-- [ ] **Étape 2 :** paramètres de `update_item` (facultatifs, en fin) ; descriptions : lien direct `upload.wikimedia.org` vérifié seulement, drapeau pour les mots piégeux.
-- [ ] **Étape 3 :** tests verts ; commit `feat(consultation-audio): audio dans les outils MCP`.
+- [x] **Étape 1 :** test : `update_item` expose `human_audio_url` et `pronunciation_check_needed` (facultatifs) ; `add_items` avec un lien hors Wikimedia → ligne `invalid`.
+- [x] **Étape 2 :** paramètres de `update_item` (facultatifs, en fin) ; descriptions : lien direct `upload.wikimedia.org` vérifié seulement, drapeau pour les mots piégeux.
+- [x] **Étape 3 :** tests verts ; commit `feat(consultation-audio): audio dans les outils MCP`.
 
 ### Tâche 3 : services audio du frontend
 
