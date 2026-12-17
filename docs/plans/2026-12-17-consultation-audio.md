@@ -112,6 +112,6 @@
 
 ### Tâche 8 : vérification finale et documentation
 
-- [ ] Suite backend complète ; `ng build` ; tests frontend.
-- [ ] Vérification manuelle dans Chromium : voix disponibles, lecture normale et ralentie, bascule d'accent (au moins le déclenchement de `speechSynthesis.speak` avec la bonne voix et la bonne vitesse).
-- [ ] Docs : `FRONTEND.md` (audio : `SpeechService`, `app-listen-buttons`), `GLOSSARY.md` (accent, enregistrement humain), feuille de route ; spec `Implémentée` ; PR vers `develop`, fusion.
+- [x] Suite backend complète ; `ng build` ; tests frontend.
+- [x] Vérification manuelle dans Chromium (sans tête, donc sans voix réelles : deux voix simulées) : voix choisie selon l'accent, lecture normale et ralentie, bascule d'accent (au moins le déclenchement de `speechSynthesis.speak` avec la bonne voix et la bonne vitesse).
+- [x] Docs : `FRONTEND.md` (audio : `SpeechService`, `app-listen-buttons`), `GLOSSARY.md` (accent, enregistrement humain), feuille de route ; spec `Implémentée` ; PR vers `develop`, fusion.

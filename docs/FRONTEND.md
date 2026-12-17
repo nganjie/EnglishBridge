@@ -17,9 +17,10 @@ EnglishBridge.Web/src/
 │   │   ├── shared-module.ts            déclare et exporte les briques réutilisables
 │   │   └── ui/        briques d'interface (bouton, carte, bouton audio, bascule EN/FR…)
 │   ├── features/      un module de fonctionnalité apprenant par dossier, chargé à la demande
+│   │   ├── catalog/   accueil : domaines et thèmes
+│   │   ├── theme/     contenu d'un thème par niveau
 │   │   ├── session/
 │   │   ├── review/
-│   │   ├── themes/
 │   │   ├── tests/
 │   │   └── dashboard/
 │   └── admin/         AdminModule, route /admin, chargé à la demande, gardé par rôle
@@ -67,8 +68,10 @@ Règles de dépendance : `features/*` et `admin/` peuvent utiliser `core/` et `s
 
 ### Audio
 
-- Un seul service `core/audio` encapsule la Web Speech API et les enregistrements humains : choix de la voix, de l'accent, vitesse normale ou ralentie, file d'attente.
-- Aucun composant n'appelle `speechSynthesis` directement : il passe par ce service, ce qui permettra de remplacer le moteur (Kokoro, Piper) sans toucher aux écrans.
+- `core/audio/speech-service.ts` (`SpeechService`) encapsule la Web Speech API et les enregistrements humains : choix de la voix selon l'accent (la plus naturelle disponible), vitesse normale ou ralentie (`SLOW_RATE` = 0,7), une seule lecture à la fois (`playing` donne la clé en cours ; relancer la même clé arrête). Un enregistrement humain est joué à vitesse normale ; s'il échoue, la synthèse prend le relais sans message.
+- `core/audio/accent-service.ts` (`AccentService`) : accent `en-GB` par défaut ou `en-US`, mémorisé dans `localStorage` (`eb.accent`), réglé par la bascule UK / US de l'en-tête.
+- Aucun composant n'appelle `speechSynthesis` ni `Audio` directement : tout passe par `SpeechService`, qui reçoit le navigateur par le jeton `SPEECH_PLATFORM`. Le moteur (Kokoro, Piper) pourra changer sans toucher aux écrans, et les tests fournissent `FakeSpeechPlatform` (`core/audio/speech-testing.ts`).
+- Pour écouter un texte anglais, utiliser `<app-listen-buttons [text]="…" [humanAudioUrl]="…" />` (`SharedModule`) : boutons « Écouter » et « Écouter lentement », état de lecture visible, désactivés avec infobulle si l'appareil n'a aucune voix anglaise. Jamais de lecture automatique (Safari l'interdit sans action de l'utilisateur).
 
 ## Partie 2 — Style de l'interface
 

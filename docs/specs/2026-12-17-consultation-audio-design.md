@@ -1,7 +1,7 @@
 # Design — Consultation et audio
 
 Date : 2026-12-17
-Statut : Validée
+Statut : Implémentée
 Branche : `feature/consultation-audio`
 Plan : `docs/plans/2026-12-17-consultation-audio.md` (après validation)
 
