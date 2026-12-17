@@ -37,10 +37,10 @@
 **Interfaces :**
 - Produit : `ds.color()`, `ds.space()`, `ds.radius()`, `ds.shadow()`, `ds.z()`, `ds.duration()`, `ds.gradient()`, `ds.tone()`, mixins `ds.text()`, `ds.surface()`, `ds.focus-ring`, `ds.interactive()`, `ds.skeleton`, `ds.reduced-motion`, `ds.up()`, `ds.below()`, contrôles `ds.button()`, `ds.icon-button()`, `ds.field()`, `ds.chip()`, `ds.badge()`, `ds.segmented()`, `ds.progress-bar()`, `ds.table()`, `ds.alert()`, `ds.toast()`.
 
-- [ ] **Étape 1 :** jetons et thèmes en maps ; fonctions avec `@error` sur clé inconnue.
-- [ ] **Étape 2 :** test de compilation (`scripts/check-ds.mjs`, compile un fichier avec `ds.color(nope)` via `sass` et vérifie l'erreur), lancé par `npm run test:styles`.
-- [ ] **Étape 3 :** mixins et contrôles.
-- [ ] **Étape 4 :** vérification ; commit `feat(design-system): bibliothèque SCSS ds`.
+- [x] **Étape 1 :** jetons et thèmes en maps ; fonctions avec `@error` sur clé inconnue.
+- [x] **Étape 2 :** test de compilation (`scripts/check-ds.mjs`, compile un fichier avec `ds.color(nope)` via `sass` et vérifie l'erreur), lancé par `npm run test:styles`.
+- [x] **Étape 3 :** mixins et contrôles.
+- [x] **Étape 4 :** vérification ; commit `feat(design-system): bibliothèque SCSS ds`.
 
 ### Tâche 2 : base globale, polices et thème sombre
 
@@ -49,26 +49,26 @@
 - Modifier : `src/styles.scss`, `package.json` (`@fontsource-variable/plus-jakarta-sans`, `@fontsource-variable/fraunces`)
 - Supprimer : `src/styles/_tokens.scss`, `src/styles/_controls.scss` (en fin de tâche 6, quand plus rien ne s'en sert)
 
-- [ ] **Étape 1 : test qui échoue** — `ThemeService` : préférence `light | dark | system`, `localStorage` `eb.theme`, `data-theme` sur `<html>`, suivi de `matchMedia`.
-- [ ] **Étape 2 : implémenter** ; base globale et polices.
-- [ ] **Étape 3 :** vérification ; commit `feat(design-system): thèmes clair et sombre, polices`.
+- [x] **Étape 1 : test qui échoue** — `ThemeService` : préférence `light | dark | system`, `localStorage` `eb.theme`, `data-theme` sur `<html>`, suivi de `matchMedia`.
+- [x] **Étape 2 : implémenter** ; base globale et polices.
+- [x] **Étape 3 :** vérification ; commit `feat(design-system): thèmes clair et sombre, polices`.
 
 ### Tâche 3 : composants de `shared/ui`
 
 **Fichiers :** `shared/ui/` : `icon-tile`, `progress-ring`, `stat-card`, `state-chip`, `mascot`, `empty-state`, `error-state`, `skeleton`, `page-header`, `avatar` (chacun `.ts`, `.html`, `.scss`, `.spec.ts`) ; `shared-module.ts`.
 
-- [ ] **Étape 1 : tests qui échouent** (rendu, entrées, attributs d'accessibilité).
-- [ ] **Étape 2 : implémenter**, une classe par élément.
-- [ ] **Étape 3 :** restyler `listen-buttons`, `status-badge`, `paginator`, `confirm-dialog`, `lesson-preview` avec `ds`.
-- [ ] **Étape 4 :** vérification ; commit `feat(design-system): composants partagés`.
+- [x] **Étape 1 : tests qui échouent** (rendu, entrées, attributs d'accessibilité).
+- [x] **Étape 2 : implémenter**, une classe par élément.
+- [x] **Étape 3 :** restyler `listen-buttons`, `status-badge`, `paginator`, `confirm-dialog`, `lesson-preview` avec `ds`.
+- [x] **Étape 4 :** vérification ; commit `feat(design-system): composants partagés`.
 
 ### Tâche 4 : structure de l'application
 
 **Fichiers :** `src/app/layout/` (`layout-module.ts`, `shell`, `sidebar`, `topbar`, `tab-bar`) ; `app.html`, `app.scss`, `app-module.ts`.
 
-- [ ] **Étape 1 :** test du shell (liens présents, entrée active, bascule de thème et d'accent).
-- [ ] **Étape 2 : implémenter** : menu latéral (≥ `lg`), barre d'onglets (< `lg`) ; seules les entrées déjà disponibles sont affichées (Parcours, Administration).
-- [ ] **Étape 3 :** vérification ; commit `feat(design-system): structure de l'application`.
+- [x] **Étape 1 :** test du shell (liens présents, entrée active, bascule de thème et d'accent).
+- [x] **Étape 2 : implémenter** : menu latéral (≥ `lg`), barre d'onglets (< `lg`) ; seules les entrées déjà disponibles sont affichées (Parcours, Administration).
+- [x] **Étape 3 :** vérification ; commit `feat(design-system): structure de l'application`.
 
 ### Tâche 5 : écrans apprenant
 
