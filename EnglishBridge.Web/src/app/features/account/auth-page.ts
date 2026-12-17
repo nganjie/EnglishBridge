@@ -4,10 +4,9 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ApiError, errorMessage } from '../../core/api/api-error';
 import { CEFR_LEVEL_LABELS, CEFR_LEVELS, CefrLevel } from '../../core/api/content-models';
 import { AuthService } from '../../core/auth/auth-service';
+import { PASSWORD_MIN_LENGTH } from '../../core/auth/password-rules';
 
 export type AuthMode = 'login' | 'register';
-
-export const PASSWORD_MIN_LENGTH = 8;
 
 
 /** Connexion et inscription (même écran, deux onglets). Après succès : retour à la page demandée. */

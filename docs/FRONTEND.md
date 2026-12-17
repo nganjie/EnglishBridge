@@ -57,6 +57,13 @@ Règles de dépendance : `features/*` et `admin/` peuvent utiliser `core/` et `s
 - Appels HTTP : `HttpClient` dans les services `data-access/` ; conversion en signal avec `toSignal()` ou `httpResource()` dans les composants. Pas d'abonnement manuel sans `takeUntilDestroyed()`.
 - Formulaires : formulaires réactifs typés.
 
+### Session
+
+- `core/auth/AuthService` tient la session : le jeton d'accès reste **en mémoire** (jamais dans `localStorage`) ; le jeton de renouvellement est un cookie `HttpOnly` que le code ne voit pas.
+- Renouvellement automatique : au démarrage (`provideAppInitializer` dans `AppModule`), 5 minutes avant l'expiration, et sur un 401 (`authInterceptor`, qui rejoue la requête). Des requêtes simultanées partagent un seul renouvellement. Session perdue : retour à `/connexion?returnUrl=…`.
+- Gardes : `learnerGuard` (espace apprenant ; un mot de passe temporaire envoie d'abord vers `/nouveau-mot-de-passe`), `adminGuard` (`/admin`), `guestGuard` (connexion, inscription).
+- L'interface n'affiche que ce que le rôle permet (entrée Administration réservée à un admin) ; l'API reste seule juge de l'accès.
+
 ### Nommage
 
 - Fichiers en kebab-case, selon le guide de style Angular actuel (sans suffixe `.component`) : `review-card.ts`, `review-card.html`, `review-card.scss`.

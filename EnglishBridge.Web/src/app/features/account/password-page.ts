@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { AbstractControl, NonNullableFormBuilder, ValidationErrors, Validators } from '@angular/forms';
+import { NonNullableFormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiError, errorMessage } from '../../core/api/api-error';
 import { AuthService } from '../../core/auth/auth-service';
-import { PASSWORD_MIN_LENGTH } from './auth-page';
+import { PASSWORD_MIN_LENGTH, samePasswords } from '../../core/auth/password-rules';
 
 /** Mot de passe temporaire donné par un admin : il doit être remplacé avant d'aller plus loin. */
 @Component({
@@ -54,6 +54,3 @@ export class PasswordPage {
   }
 }
 
-export function samePasswords(group: AbstractControl): ValidationErrors | null {
-  return group.get('next')?.value === group.get('confirm')?.value ? null : { mismatch: true };
-}

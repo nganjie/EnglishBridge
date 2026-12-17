@@ -186,13 +186,19 @@ Un apprenant futur aura sa propre progression sur un contenu partagé : toutes l
 
 ## Rôles
 
-Deux rôles distincts dès la V1, même s'ils sont portés par le même compte : `Learner` et `Admin`. Les endpoints `/api/admin/*` refusent tout autre rôle que `Admin`, y compris le serveur MCP.
+Inscription ouverte (spec `comptes`). Tout compte a le rôle `Learner` ; un administrateur a aussi `Admin`. ASP.NET Core Identity (sans ses cookies) gère comptes, mots de passe et verrouillage.
+
+- **Jeton d'accès** : JWT signé (HMAC-SHA256, clé `Jwt:SigningKey`), valable 2 jours, gardé en mémoire par le frontend et envoyé en `Authorization: Bearer`. Il porte l'identifiant, le nom, les rôles et le **tampon de sécurité** du compte ; l'API vérifie ce tampon à chaque requête (cache d'une minute, vidé à chaque changement) : changer de mot de passe, de rôle ou désactiver un compte invalide aussitôt ses jetons.
+- **Jeton de renouvellement** : aléatoire, stocké haché (`refresh_tokens`), à usage unique et renouvelé à chaque emploi au sein d'une lignée ; un jeton rejoué révoque toute la lignée. Il voyage dans un cookie `HttpOnly`, `Secure`, `SameSite=Strict`, limité à `/api/account` (30 jours avec « Rester connecté », sinon cookie de session). `refresh` et `logout` exigent l'en-tête `X-Requested-With`.
+- **Politiques** : `Learner` (consultation, apprentissage, compte), `Admin` (`/api/admin/*`), `Ai` (`/api/ai/*`), posées par `[Authorize(Policy = AuthPolicies.X)]`. Sans connexion : 401 `auth.unauthenticated` ; mauvais rôle : 403 `auth.forbidden`.
+- **Premier administrateur** : e-mails de `Accounts:AdminEmails` (secrets ou environnement).
+- Connexion et inscription : 10 tentatives par minute et par adresse IP (`Accounts:AuthAttemptsPerMinute`).
 
 **Authentification de l'IA (depuis `serveur-mcp`)** :
 
 - Le client MCP présente un jeton d'accès (`Mcp:AccessToken`) au serveur MCP en HTTP ; sans lui, le serveur refuse de démarrer.
-- Le serveur MCP présente à l'API un jeton IA partagé (`Ai:Token` côté API, `Api:Token` côté MCP). Un appel qui le porte a l'acteur `Ai` ; un jeton faux est refusé (401).
-- L'IA n'utilise que `/api/ai/*` (`[AiOnly]`) ; les routes d'administration sont `[OwnerOnly]` (403 pour l'IA).
+- Le serveur MCP présente à l'API un jeton IA partagé (`Ai:Token` côté API, `Api:Token` côté MCP). Le schéma JWT confie une requête qui porte exactement ce jeton au schéma `Ai` (`AiAuthenticationHandler`) : elle a l'acteur `Ai` et le rôle `Ai`. Un jeton faux est refusé (401).
+- L'IA n'utilise que `/api/ai/*` (politique `Ai`) ; administration, consultation et comptes lui répondent 403.
 - Jetons révocables et OAuth (pour les connecteurs web) viendront avec `mise-en-ligne`.
 
 ## Décisions d'architecture (ADR)
@@ -208,4 +214,5 @@ Une décision structurante (choix d'une bibliothèque, changement de règle de d
 | 2026-12-17 | PostgreSQL 16 partout (local, VPS, CI) | fondations |
 | 2026-12-17 | Serveur MCP avec le SDK officiel C#, HTTP authentifié + stdio ; routes `/api/ai/*` réservées à l'IA | serveur-mcp |
 | 2026-12-17 | Tout ajout ou modification de l'IA passe « à vérifier » ; seul le propriétaire valide ou rejette | serveur-mcp |
+| 2026-12-17 | Comptes : Identity + JWT (2 jours, en mémoire) + jeton de renouvellement en cookie `HttpOnly` à rotation ; politiques Learner / Admin / Ai | comptes |
 | 2026-12-17 | Frontend Angular en `NgModule` (un module par fonctionnalité, chargé à la demande), pas en standalone | fondations |

@@ -3,8 +3,7 @@ import { NonNullableFormBuilder, Validators } from '@angular/forms';
 import { ApiError, errorMessage } from '../../core/api/api-error';
 import { CEFR_LEVEL_LABELS, CEFR_LEVELS, CefrLevel } from '../../core/api/content-models';
 import { AuthService } from '../../core/auth/auth-service';
-import { PASSWORD_MIN_LENGTH } from '../account/auth-page';
-import { samePasswords } from '../account/password-page';
+import { PASSWORD_MIN_LENGTH, samePasswords } from '../../core/auth/password-rules';
 
 type Feedback = { kind: 'success' | 'danger'; message: string } | null;
 

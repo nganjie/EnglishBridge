@@ -28,19 +28,31 @@ dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Database=eng
 dotnet user-secrets set "ConnectionStrings:Tests" "Host=localhost;Database=postgres;Username=englishbridge;Password=<mot-de-passe>" --project EnglishBridgeBackend/tests/EnglishBridge.Tests
 ```
 
-**3. Lancer l'API** (http://localhost:5224).
+**3. Déclarer la clé des jetons et le premier administrateur** (une seule fois). La clé signe les jetons d'accès (32 octets au moins, par exemple `openssl rand -base64 32`) ; le compte dont l'e-mail est déclaré reçoit le rôle Admin à son inscription, ou au démarrage de l'API s'il existe déjà.
+
+```bash
+dotnet user-secrets set "Jwt:SigningKey" "<clé-aléatoire>" --project EnglishBridgeBackend/src/EnglishBridge.Api
+```
+
+```bash
+dotnet user-secrets set "Accounts:AdminEmails:0" "<ton-e-mail>" --project EnglishBridgeBackend/src/EnglishBridge.Api
+```
+
+Sans clé, l'API refuse de démarrer.
+
+**4. Lancer l'API** (http://localhost:5224).
 
 ```bash
 dotnet run --project EnglishBridgeBackend/src/EnglishBridge.Api --launch-profile http
 ```
 
-**4. Lancer l'interface** (http://localhost:4200, les appels `/api` sont relayés vers l'API).
+**5. Lancer l'interface** (http://localhost:4200, les appels `/api` sont relayés vers l'API).
 
 ```bash
 cd EnglishBridge.Web && npm install && npm start
 ```
 
-La page d'accueil affiche « API : disponible » quand l'API et la base répondent.
+L'interface s'ouvre sur la connexion : crée ton compte avec l'e-mail déclaré à l'étape 3 pour avoir l'administration.
 
 ## Serveur MCP (contenu par l'IA)
 
