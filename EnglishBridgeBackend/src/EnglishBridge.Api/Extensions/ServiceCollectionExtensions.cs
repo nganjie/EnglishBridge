@@ -1,6 +1,7 @@
 using EnglishBridge.Api.Services;
 using EnglishBridge.Api.Services.Interfaces;
 using EnglishBridge.Entities;
+using EnglishBridge.Entities.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -16,13 +17,19 @@ public static class ServiceCollectionExtensions
             .Validate(o => !string.IsNullOrWhiteSpace(o.Default), "ConnectionStrings:Default est obligatoire.")
             .ValidateOnStart();
 
+        services.AddHttpContextAccessor();
+        services.AddScoped<ICurrentUserService, CurrentUserService>();
+        services.AddScoped<IAuditActorAccessor>(sp => sp.GetRequiredService<ICurrentUserService>());
+
         services.AddDbContext<EnglishBridgeDataContext>((sp, options) => options
             .UseNpgsql(sp.GetRequiredService<IOptions<DatabaseOptions>>().Value.Default)
             .UseSnakeCaseNamingConvention());
 
         services.AddSingleton(TimeProvider.System);
 
-        services.AddControllers().AddJsonOptions(o => JsonDefaults.Apply(o.JsonSerializerOptions));
+        services.AddControllers()
+            .AddJsonOptions(o => JsonDefaults.Apply(o.JsonSerializerOptions))
+            .ConfigureApiBehaviorOptions(o => o.InvalidModelStateResponseFactory = InvalidRequest.CreateResponse);
         services.ConfigureHttpJsonOptions(o => JsonDefaults.Apply(o.SerializerOptions));
 
         services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -34,6 +41,7 @@ public static class ServiceCollectionExtensions
 
         // Services métier : une ligne par interface.
         services.AddScoped<IHealthService, HealthService>();
+        services.AddScoped<IContentSeedService, ContentSeedService>();
 
         return services;
     }

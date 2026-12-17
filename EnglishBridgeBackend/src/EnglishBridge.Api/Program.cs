@@ -5,4 +5,5 @@ builder.Services.AddEnglishBridge(builder.Configuration);
 
 var app = builder.Build();
 app.UseEnglishBridge();
-app.Run();
+await app.InitializeDatabaseAsync();
+await app.RunAsync();
