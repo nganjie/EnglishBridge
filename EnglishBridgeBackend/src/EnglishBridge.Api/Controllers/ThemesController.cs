@@ -8,9 +8,13 @@ namespace EnglishBridge.Api.Controllers;
 /// <summary>Contenu validé d'un thème, vu par l'apprenant.</summary>
 [ApiController]
 [Route("api/themes")]
-public sealed class ThemesController(IItemService itemService) : ControllerBase
+public sealed class ThemesController(IItemService itemService, ILessonService lessonService) : ControllerBase
 {
     [HttpGet("{id:guid}/items")]
     public async Task<IActionResult> GetItems(Guid id, [FromQuery(Name = "level")] CefrLevel? level, CancellationToken ct)
         => (await itemService.GetValidatedForThemeAsync(id, level, ct)).ToActionResult();
+
+    [HttpGet("{id:guid}/lessons")]
+    public async Task<IActionResult> GetLessons(Guid id, [FromQuery(Name = "level")] CefrLevel? level, CancellationToken ct)
+        => (await lessonService.GetValidatedForThemeAsync(id, level, ct)).ToActionResult();
 }
