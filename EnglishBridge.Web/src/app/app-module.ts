@@ -1,8 +1,10 @@
-import { provideHttpClient, withFetch } from '@angular/common/http';
-import { NgModule, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import { NgModule, inject, provideAppInitializer, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { App } from './app';
 import { AppRoutingModule } from './app-routing-module';
+import { authInterceptor } from './core/auth/auth-interceptor';
+import { AuthService } from './core/auth/auth-service';
 import { LayoutModule } from './layout/layout-module';
 
 @NgModule({
@@ -11,7 +13,9 @@ import { LayoutModule } from './layout/layout-module';
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
-    provideHttpClient(withFetch()),
+    provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
+    // La session est rétablie (cookie de renouvellement) avant la première navigation et ses gardes.
+    provideAppInitializer(() => inject(AuthService).restore()),
   ],
   bootstrap: [App],
 })
