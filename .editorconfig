@@ -27,3 +27,8 @@ indent_size = 2
 [*.md]
 max_line_length = off
 trim_trailing_whitespace = false
+
+# Règles d'analyse désactivées volontairement (avec la raison)
+[*.cs]
+# Fabriques ApiResponse<T>.Ok / Fail : le type générique est toujours explicite à l'appel.
+dotnet_diagnostic.CA1000.severity = none
