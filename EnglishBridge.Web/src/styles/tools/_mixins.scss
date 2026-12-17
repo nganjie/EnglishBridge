@@ -1,0 +1,130 @@
+// Mixins de base : texte, surfaces, focus, états interactifs, chargement, mouvement.
+@use 'sass:map';
+@use 'sass:list';
+@use '../tokens/typography';
+@use 'functions' as f;
+
+// ds.text(title) : taille, graisse, interligne et famille d'un rôle de texte.
+@mixin text($style) {
+  @if not map.has-key(typography.$text-styles, $style) {
+    @error 'Style de texte inconnu : #{$style}. Valeurs possibles : #{map.keys(typography.$text-styles)}';
+  }
+
+  $s: map.get(typography.$text-styles, $style);
+  font-family: map.get(typography.$font-families, map.get($s, family));
+  font-size: map.get($s, font-size);
+  font-weight: map.get($s, font-weight);
+  line-height: map.get($s, line-height);
+  letter-spacing: 0;
+}
+
+@function font($family) {
+  @return map.get(typography.$font-families, $family);
+}
+
+// Surface : flat (bordure seule), raised (carte), floating (menu, toast).
+@mixin surface($elevation: raised, $radius: lg) {
+  background: f.color(surface);
+  border: 1px solid f.color(border);
+  border-radius: f.radius($radius);
+  @if $elevation == raised {
+    box-shadow: f.shadow(md);
+  } @else if $elevation == floating {
+    box-shadow: f.shadow(lg);
+  } @else if $elevation != flat {
+    @error 'Élévation inconnue : #{$elevation} (flat, raised, floating)';
+  }
+}
+
+@mixin focus-ring($offset: 2px) {
+  &:focus-visible {
+    outline: 3px solid f.color(focus);
+    outline-offset: $offset;
+  }
+}
+
+// Transition standard des contrôles.
+@mixin transition($props...) {
+  @if list.length($props) > 0 {
+    transition-property: $props;
+  } @else {
+    transition-property: background-color, border-color, color, box-shadow, transform;
+  }
+  transition-duration: f.duration(fast);
+  transition-timing-function: f.easing(standard);
+}
+
+@mixin touch-target {
+  min-width: f.size(touch);
+  min-height: f.size(touch);
+}
+
+@mixin truncate($lines: 1) {
+  overflow: hidden;
+  @if $lines == 1 {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  } @else {
+    display: -webkit-box;
+    -webkit-line-clamp: $lines;
+    -webkit-box-orient: vertical;
+  }
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+// Bloc de chargement animé.
+@mixin skeleton($radius: sm) {
+  border-radius: f.radius($radius);
+  background: linear-gradient(90deg, f.color(skeleton) 0%, f.color(skeleton-shine) 50%, f.color(skeleton) 100%);
+  background-size: 200% 100%;
+  animation: eb-shimmer 1.4s linear infinite;
+
+  @include reduced-motion {
+    animation: none;
+  }
+}
+
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
+
+// Pastille de couleur selon un ton (fond + texte).
+@mixin tone($tone) {
+  background: f.tone($tone, bg);
+  color: f.tone($tone, fg);
+}
+
+// Variantes [data-tone='…'] générées pour tous les tons.
+@mixin tone-variants {
+  @each $t in f.$tones {
+    &[data-tone='#{$t}'] {
+      @include tone($t);
+    }
+  }
+}
+
+// Bandeau à dégradé (carte « Reprendre », en-tête de thème).
+@mixin hero($radius: xl) {
+  border-radius: f.radius($radius);
+  background: f.gradient(hero);
+}
+
+// Conteneur de page : largeur maximale et marges.
+@mixin page-container {
+  width: 100%;
+  max-width: f.size(content);
+  margin-inline: auto;
+}

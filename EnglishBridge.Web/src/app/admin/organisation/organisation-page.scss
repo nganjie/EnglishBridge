@@ -1,29 +1,22 @@
-@use '../../../styles/breakpoints' as bp;
+@use 'ds';
+@use '../admin-kit' as kit;
 
-.page-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-}
+@include kit.header;
+@include kit.buttons;
+@include kit.alerts;
+@include kit.hint;
 
 .add-form,
 .rename {
   display: flex;
   flex: 1;
   align-items: center;
-  gap: var(--space-2);
+  gap: ds.space(2);
   min-width: 0;
 }
 
 .add-form {
   flex: 0 1 26rem;
-}
-
-.alert {
-  margin-bottom: var(--space-4);
 }
 
 .domains,
@@ -33,54 +26,66 @@
   list-style: none;
 }
 
+.domains {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(3);
+}
+
+// Un domaine = une carte ; ses thèmes sont les lignes de la carte.
 .domain {
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-bg);
+  @include ds.surface(raised, lg);
+  overflow: hidden;
 }
 
 .themes {
-  padding-left: var(--space-4);
+  padding-left: ds.space(4);
 
-  @include bp.up(md) {
-    padding-left: var(--space-8);
+  @include ds.up(md) {
+    padding-left: ds.space(10);
   }
 }
 
 .row {
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
   flex-wrap: wrap;
-  min-height: 3rem;
-  background: var(--color-bg);
+  align-items: center;
+  gap: ds.space(2);
+  min-height: 3.25rem;
+  padding: ds.space(1.5) ds.space(3);
+  background: ds.color(surface);
+
+  &--domain {
+    background: ds.color(surface-muted);
+  }
 
   &--theme {
-    border-top: 1px solid var(--color-border);
+    border-top: 1px solid ds.color(border);
   }
 
   // Base de 10rem : sur mobile, ce sont les actions qui passent à la ligne, pas le nom qui s'écrase.
   &__name {
     flex: 1 1 10rem;
     min-width: 0;
-    font-size: var(--font-size-md);
-    font-weight: 400;
+    @include ds.text(body);
 
     &--inactive {
-      color: var(--color-text-muted);
+      color: ds.color(text-subtle);
       text-decoration: line-through;
     }
   }
 
-  &--domain &__name {
-    font-weight: 600;
+  &--domain h2 {
+    @include ds.text(subheading);
   }
 
   &__counts {
     display: none;
-    font-size: var(--font-size-sm);
+    color: ds.color(text-muted);
+    @include ds.text(caption);
     white-space: nowrap;
 
-    @include bp.up(md) {
+    @include ds.up(md) {
       display: inline;
     }
   }
@@ -94,12 +99,19 @@
   }
 }
 
+.toggle {
+  display: inline-flex;
+}
+
 .handle {
+  @include ds.icon-button(ghost, sm);
+  color: ds.color(text-subtle);
   cursor: grab;
 }
 
 .cdk-drag-preview {
-  box-shadow: var(--shadow-card);
+  border-radius: ds.radius(md);
+  box-shadow: ds.shadow(lg);
 }
 
 .cdk-drag-placeholder {
@@ -108,5 +120,5 @@
 
 .cdk-drag-animating,
 .cdk-drop-list-dragging .cdk-drag {
-  transition: transform 0.2s;
+  @include ds.transition(transform);
 }

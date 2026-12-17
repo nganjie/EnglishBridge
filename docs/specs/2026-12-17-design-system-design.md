@@ -1,7 +1,7 @@
 # Design — Système de design et nouvelle interface
 
 Date : 2026-12-17
-Statut : Validée
+Statut : Implémentée
 Branche : `feature/design-system`
 Plan : `docs/plans/2026-12-17-design-system.md`
 

@@ -1,49 +1,41 @@
-.page-header {
-  margin-bottom: var(--space-4);
-}
+@use 'ds';
+@use '../admin-kit' as kit;
 
-.filters {
-  margin-bottom: var(--space-4);
+@include kit.header;
+@include kit.buttons;
+@include kit.fields;
+@include kit.filters;
+@include kit.alerts;
+@include kit.table(48rem);
+@include kit.hint;
 
-  .field {
-    flex: 0 1 12rem;
-  }
-}
-
-.alert {
-  margin-bottom: var(--space-4);
-}
-
-.nowrap {
+.date {
   white-space: nowrap;
 }
 
-.is-loading {
-  opacity: 0.6;
-}
-
+// Détail d'une action : tableau avant / après dans la ligne dépliée.
 .detail > td {
-  padding: var(--space-2) var(--space-3) var(--space-4);
-  background: var(--color-bg);
+  padding: 0 ds.space(4) ds.space(4);
+  background: ds.color(surface-muted);
 }
 
 .diff {
-  td,
-  th[scope='row'] {
-    white-space: pre-line;
-    overflow-wrap: anywhere;
-  }
+  @include ds.table(0);
+  border-radius: ds.radius(md);
+  background: ds.color(surface);
 
   th[scope='row'] {
-    font-weight: 500;
+    @include ds.text(label);
+    color: ds.color(text);
   }
 
-  &__changed {
-    background: var(--color-warning-bg);
+  &__changed > td {
+    background: ds.color(warning-soft);
+    color: ds.color(on-warning-soft);
   }
 }
 
 app-paginator {
   display: block;
-  margin-top: var(--space-2);
+  margin-top: ds.space(3);
 }

@@ -1,0 +1,87 @@
+// Interrupteur : <input type="checkbox" role="switch"> (style global dans base/_elements.scss).
+@use '../tools/functions' as f;
+@use '../tools/mixins' as m;
+
+@mixin switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 3.25rem;
+  height: 1.875rem;
+  margin: 0;
+  border-radius: f.radius(pill);
+  background: f.color(border-strong);
+  cursor: pointer;
+  @include m.transition(background-color);
+  @include m.focus-ring;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0.1875rem;
+    left: 0.1875rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: f.color(surface);
+    box-shadow: f.shadow(sm);
+    transition: transform f.duration(base) f.easing(emphasized);
+  }
+
+  &:checked {
+    background: f.color(success);
+  }
+
+  &:checked::after {
+    transform: translateX(1.375rem);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// Case à cocher : <input type="checkbox"> (style global).
+@mixin checkbox {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border: 2px solid f.color(border-strong);
+  border-radius: f.radius(xs);
+  background: f.color(surface);
+  cursor: pointer;
+  @include m.transition;
+  @include m.focus-ring;
+
+  &::after {
+    content: '';
+    width: 0.625rem;
+    height: 0.375rem;
+    border-left: 2px solid f.color(on-accent);
+    border-bottom: 2px solid f.color(on-accent);
+    transform: rotate(-45deg) translate(1px, -1px) scale(0);
+    transition: transform f.duration(fast) f.easing(standard);
+  }
+
+  &:checked,
+  &:indeterminate {
+    border-color: f.color(accent);
+    background: f.color(accent);
+  }
+
+  &:checked::after {
+    transform: rotate(-45deg) translate(1px, -1px) scale(1);
+  }
+
+  &:indeterminate::after {
+    width: 0.625rem;
+    height: 0;
+    border-left: 0;
+    transform: none;
+  }
+}

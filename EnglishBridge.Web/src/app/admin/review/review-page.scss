@@ -1,109 +1,62 @@
-@use '../../../styles/breakpoints' as bp;
+@use 'ds';
+@use '../admin-kit' as kit;
 
-.page-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-}
+@include kit.header;
+@include kit.buttons;
+@include kit.fields;
+@include kit.filters;
+@include kit.alerts;
+@include kit.table(56rem);
+@include kit.hint;
+@include kit.entry;
+@include kit.panel;
 
-.filters {
-  margin-bottom: var(--space-4);
-
-  .field {
-    flex: 1 1 8rem;
-  }
-
-  &__theme {
-    flex: 2 1 14rem !important;
-  }
-}
-
-.alert {
-  margin-bottom: var(--space-4);
+.status-filter {
+  @include ds.segmented(sm);
 }
 
 .report {
-  > div {
-    flex: 1;
-    min-width: 0;
-  }
+  flex: 1;
+  min-width: 0;
 
   ul {
-    margin: var(--space-1) 0 0;
-    padding-left: var(--space-4);
+    margin: ds.space(1) 0 0;
+    padding-left: ds.space(4);
+    font-weight: 400;
   }
 }
 
-// Hauteur fixe : apparition du compteur et activation des boutons sans décaler le tableau.
+// Hauteur fixe : le compteur et l'activation des boutons ne décalent pas le tableau.
 .selection-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--space-2);
-  min-height: var(--touch-target);
-  margin-bottom: var(--space-3);
+  gap: ds.space(2);
+  min-height: ds.size(touch);
+  margin-bottom: ds.space(3);
 
   &__count {
     flex: 1 1 auto;
-    color: var(--color-text-muted);
-    font-size: var(--font-size-sm);
+    color: ds.color(text-muted);
+    @include ds.text(label);
   }
-}
-
-.english {
-  font-weight: 600;
 }
 
 .kind {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: ds.space(1.5);
   white-space: nowrap;
 
   svg {
     width: 1rem;
     height: 1rem;
+    color: ds.tone('violet', fg);
   }
-}
-
-.is-loading {
-  opacity: 0.6;
 }
 
 app-paginator {
   display: block;
-  margin-top: var(--space-2);
-}
-
-.panel-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  background: rgb(28 25 23 / 0.3);
-}
-
-.panel {
-  position: fixed;
-  inset: 0;
-  z-index: 11;
-  overflow-y: auto;
-  padding: var(--space-4);
-  background: var(--color-surface);
-
-  @include bp.up(md) {
-    inset: 0 0 0 auto;
-    width: min(34rem, 100vw);
-    padding: var(--space-6);
-    border-left: 1px solid var(--color-border);
-    box-shadow: -4px 0 16px rgb(0 0 0 / 0.08);
-  }
-}
-
-// Sur téléphone, le tableau défile horizontalement plutôt que d'écraser ses colonnes.
-.table {
-  min-width: 52rem;
+  margin-top: ds.space(3);
 }

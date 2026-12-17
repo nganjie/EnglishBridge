@@ -3,87 +3,50 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-import {
-  LucideArrowRightLeft,
-  LucideBan,
-  LucideBookOpen,
-  LucideCheck,
-  LucideCheckCheck,
-  LucideChevronDown,
-  LucideChevronLeft,
-  LucideChevronRight,
-  LucideChevronUp,
-  LucideCircleCheck,
-  LucideCircleX,
-  LucideExternalLink,
-  LucideFileUp,
-  LucideFolderTree,
-  LucideGripVertical,
-  LucideHistory,
-  LucideInbox,
-  LucideList,
-  LucideLoaderCircle,
-  LucidePencil,
-  LucidePlus,
-  LucideRefreshCw,
-  LucideSearch,
-  LucideSnail,
-  LucideSquare,
-  LucideTrash2,
-  LucideTriangleAlert,
-  LucideUpload,
-  LucideVolume2,
-  LucideX,
-} from '@lucide/angular';
+import { LucideDynamicIcon } from '@lucide/angular';
+import { ICONS, provideNamedIcons } from './icons';
+import { Avatar } from './ui/avatar/avatar';
+import { EmptyState } from './ui/empty-state/empty-state';
+import { ErrorState } from './ui/error-state/error-state';
+import { IconTile } from './ui/icon-tile/icon-tile';
+import { MascotModule } from './ui/mascot/mascot-module';
+import { PageHeader } from './ui/page-header/page-header';
+import { ProgressRing } from './ui/progress-ring/progress-ring';
+import { Skeleton } from './ui/skeleton/skeleton';
+import { StatCard } from './ui/stat-card/stat-card';
+import { StateChip } from './ui/state-chip/state-chip';
 import { ConfirmDialog } from './ui/confirm-dialog/confirm-dialog';
 import { LessonPreview } from './ui/lesson-preview/lesson-preview';
 import { ListenButtons } from './ui/listen-buttons/listen-buttons';
 import { Paginator } from './ui/paginator/paginator';
 import { StatusBadge } from './ui/status-badge/status-badge';
 
-// Icônes Lucide utilisées par l'application : chaque nouvelle icône est ajoutée ici.
-const ICONS = [
-  LucideArrowRightLeft,
-  LucideBan,
-  LucideBookOpen,
-  LucideCheck,
-  LucideCheckCheck,
-  LucideChevronDown,
-  LucideChevronLeft,
-  LucideChevronRight,
-  LucideChevronUp,
-  LucideCircleCheck,
-  LucideCircleX,
-  LucideExternalLink,
-  LucideFileUp,
-  LucideFolderTree,
-  LucideGripVertical,
-  LucideHistory,
-  LucideInbox,
-  LucideList,
-  LucideLoaderCircle,
-  LucidePencil,
-  LucidePlus,
-  LucideRefreshCw,
-  LucideSearch,
-  LucideSnail,
-  LucideSquare,
-  LucideTrash2,
-  LucideTriangleAlert,
-  LucideUpload,
-  LucideVolume2,
-  LucideX,
+const UI = [
+  Avatar,
+  ConfirmDialog,
+  EmptyState,
+  ErrorState,
+  IconTile,
+  LessonPreview,
+  ListenButtons,
+  PageHeader,
+  Paginator,
+  ProgressRing,
+  Skeleton,
+  StatCard,
+  StateChip,
+  StatusBadge,
 ];
-
-const UI = [ConfirmDialog, LessonPreview, ListenButtons, Paginator, StatusBadge];
 
 /**
  * Briques réutilisables (shared/ui), modules Angular courants et icônes.
- * Importé par chaque module de fonctionnalité ; ne fournit aucun service.
+ * Importé par chaque module de fonctionnalité ; ne fournit aucun service, seulement le registre
+ * des icônes nommées.
  */
 @NgModule({
   declarations: [...UI],
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, DialogModule, ...ICONS],
-  exports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, ...ICONS, ...UI],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, DialogModule, LucideDynamicIcon, MascotModule, ...ICONS],
+  providers: [provideNamedIcons()],
+  exports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, LucideDynamicIcon, MascotModule, ...ICONS, ...UI],
 })
 export class SharedModule {}

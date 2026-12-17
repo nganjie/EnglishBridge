@@ -1,0 +1,37 @@
+<svg class="mascot" viewBox="0 0 120 120">
+  <ellipse class="mascot__shadow" cx="60" cy="112" rx="34" ry="5" />
+  <path class="mascot__tail" d="M34 84 L28 106 L56 88 Z" />
+  <rect class="mascot__body" x="10" y="12" width="100" height="80" rx="32" />
+  <rect class="mascot__shine" x="18" y="18" width="60" height="18" rx="9" />
+  <circle class="mascot__eye" cx="44" cy="48" r="12" />
+  <circle class="mascot__eye" cx="76" cy="48" r="12" />
+  <circle class="mascot__pupil" [attr.cx]="44 + look().x" [attr.cy]="48 + look().y" r="5.5" />
+  <circle class="mascot__pupil" [attr.cx]="76 + look().x" [attr.cy]="48 + look().y" r="5.5" />
+  <circle class="mascot__glint" [attr.cx]="46 + look().x" [attr.cy]="46 + look().y" r="1.8" />
+  <circle class="mascot__glint" [attr.cx]="78 + look().x" [attr.cy]="46 + look().y" r="1.8" />
+  <circle class="mascot__cheek" cx="30" cy="64" r="6" />
+  <circle class="mascot__cheek" cx="90" cy="64" r="6" />
+  @switch (mood()) {
+    @case ('cheer') {
+      <path class="mascot__smile" d="M48 63 q12 16 24 0 z" />
+      <path class="mascot__star" data-tone="sun" d="M8 20 l3 -8 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 z" />
+      <path class="mascot__star" data-tone="coral" d="M100 92 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 z" />
+      <path class="mascot__star" data-tone="mint" d="M112 40 l2 -5 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 z" />
+    }
+    @case ('think') {
+      <path class="mascot__mouth" d="M52 68 h16" />
+      <circle class="mascot__bubble" cx="104" cy="12" r="11" />
+      <text class="mascot__question" x="104" y="17" text-anchor="middle">?</text>
+    }
+    @case ('sad') {
+      <path class="mascot__mouth" d="M50 70 q10 -8 20 0" />
+      <path class="mascot__tear" d="M33 60 q-4 7 0 10 q4 -3 0 -10 z" />
+    }
+    @default {
+      <path class="mascot__mouth" d="M50 66 q10 10 20 0" />
+    }
+  }
+  @if (mood() !== 'think') {
+    <circle class="mascot__dot" cx="104" cy="14" r="7" />
+  }
+</svg>

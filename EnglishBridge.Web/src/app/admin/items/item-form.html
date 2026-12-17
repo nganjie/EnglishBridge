@@ -2,7 +2,7 @@
   <h2 class="item-form__title">{{ item() ? "Modifier l'élément" : 'Nouvel élément' }}</h2>
 
   @if (error(); as message) {
-    <div class="alert alert--error" role="alert">
+    <div class="alert" data-kind="danger" role="alert">
       <svg lucideTriangleAlert aria-hidden="true"></svg>
       <span>
         {{ message }}
@@ -25,13 +25,13 @@
   <div class="item-form__row">
     <div class="field">
       <label class="field__label" for="item-level">Niveau</label>
-      <select id="item-level" class="input" formControlName="level">
+      <select id="item-level" formControlName="level">
         @for (level of levels; track level) { <option [value]="level">{{ level | uppercase }}</option> }
       </select>
     </div>
     <div class="field">
       <label class="field__label" for="item-type">Type</label>
-      <select id="item-type" class="input" formControlName="type">
+      <select id="item-type" formControlName="type">
         @for (type of types; track type[0]) { <option [value]="type[0]">{{ type[1] }}</option> }
       </select>
     </div>
@@ -39,32 +39,32 @@
 
   <div class="field">
     <label class="field__label" for="item-english">Anglais</label>
-    <input id="item-english" class="input" formControlName="english" lang="en" autocomplete="off" />
+    <input id="item-english" formControlName="english" lang="en" autocomplete="off" />
     @if (fieldError('english', form.controls.english); as e) { <span class="field__error">{{ e }}</span> }
   </div>
 
   <div class="field">
     <label class="field__label" for="item-french">Français</label>
-    <input id="item-french" class="input" formControlName="french" autocomplete="off" />
+    <input id="item-french" formControlName="french" autocomplete="off" />
     @if (fieldError('french', form.controls.french); as e) { <span class="field__error">{{ e }}</span> }
   </div>
 
   <div class="field">
     <label class="field__label" for="item-phonetic">Phonétique</label>
-    <input id="item-phonetic" class="input" formControlName="phonetic" placeholder="/ˈmʌðə/" autocomplete="off" />
+    <input id="item-phonetic" formControlName="phonetic" placeholder="/ˈmʌðə/" autocomplete="off" />
   </div>
 
   <div class="field">
     <label class="field__label" for="item-audio">Enregistrement (Wikimedia)</label>
     <div class="item-form__audio">
-      <input id="item-audio" class="input" type="url" formControlName="human_audio_url" placeholder="https://upload.wikimedia.org/…" autocomplete="off" />
+      <input id="item-audio" type="url" formControlName="human_audio_url" placeholder="https://upload.wikimedia.org/…" autocomplete="off" />
       <app-listen-buttons [text]="form.controls.english.value" [humanAudioUrl]="form.controls.human_audio_url.value || null" />
     </div>
     @if (fieldError('human_audio_url', form.controls.human_audio_url); as e) { <span class="field__error">{{ e }}</span> }
   </div>
 
   <label class="check-label">
-    <input type="checkbox" class="checkbox" formControlName="pronunciation_check_needed" />
+    <input type="checkbox" formControlName="pronunciation_check_needed" />
     Prononciation à vérifier
   </label>
 
@@ -74,15 +74,15 @@
       <div class="example" [formGroup]="group">
         <div class="field">
           <label class="visually-hidden" [for]="'example-en-' + i">Exemple {{ i + 1 }} en anglais</label>
-          <input class="input" [id]="'example-en-' + i" formControlName="english" lang="en" placeholder="Phrase en anglais" />
+          <input [id]="'example-en-' + i" formControlName="english" lang="en" placeholder="Phrase en anglais" />
           @if (fieldError('examples[' + i + '].english', group.controls.english); as e) { <span class="field__error">{{ e }}</span> }
         </div>
         <div class="field">
           <label class="visually-hidden" [for]="'example-fr-' + i">Exemple {{ i + 1 }} en français</label>
-          <input class="input" [id]="'example-fr-' + i" formControlName="french" placeholder="Traduction" />
+          <input [id]="'example-fr-' + i" formControlName="french" placeholder="Traduction" />
           @if (fieldError('examples[' + i + '].french', group.controls.french); as e) { <span class="field__error">{{ e }}</span> }
         </div>
-        <button type="button" class="icon-button icon-button--danger" aria-label="Retirer l'exemple" title="Retirer l'exemple" (click)="removeExample(i)">
+        <button type="button" class="icon-button--danger" aria-label="Retirer l'exemple" title="Retirer l'exemple" (click)="removeExample(i)">
           <svg lucideX aria-hidden="true"></svg>
         </button>
       </div>
@@ -90,19 +90,19 @@
     @if (examples.invalid && examples.touched && !examples.length) {
       <span class="field__error">{{ 'Au moins un exemple' }}</span>
     }
-    <button type="button" class="btn examples__add" (click)="addExample()">
+    <button type="button" class="examples__add" (click)="addExample()">
       <svg lucidePlus aria-hidden="true"></svg>Exemple
     </button>
   </fieldset>
 
   <div class="field">
     <label class="field__label" for="item-notes">Notes</label>
-    <textarea id="item-notes" class="input" formControlName="notes"></textarea>
+    <textarea id="item-notes" formControlName="notes"></textarea>
   </div>
 
   <div class="item-form__actions">
     <button type="button" class="btn" (click)="cancelled.emit()">Annuler</button>
-    <button type="submit" class="btn btn--primary" [disabled]="saving()">
+    <button type="submit" class="btn--primary" [disabled]="saving()">
       <svg lucideCheck aria-hidden="true"></svg>Enregistrer
     </button>
   </div>

@@ -1,42 +1,41 @@
-<header class="page-header">
-  <h1 class="page-title">Organisation</h1>
+<app-page-header heading="Organisation">
   <form class="add-form" (ngSubmit)="addDomain()">
     <label class="visually-hidden" for="new-domain">Nouveau domaine</label>
-    <input id="new-domain" class="input" name="newDomain" placeholder="Nouveau domaine" maxlength="100" [(ngModel)]="newDomainName" />
-    <button type="submit" class="btn btn--primary" [disabled]="!newDomainName.trim()">
+    <input id="new-domain" name="newDomain" placeholder="Nouveau domaine" maxlength="100" [(ngModel)]="newDomainName" />
+    <button type="submit" class="btn--primary" [disabled]="!newDomainName.trim()">
       <svg lucidePlus aria-hidden="true"></svg>Ajouter
     </button>
   </form>
-</header>
+</app-page-header>
 
 @if (error(); as message) {
-  <p class="alert alert--error" role="alert"><svg lucideTriangleAlert aria-hidden="true"></svg>{{ message }}</p>
+  <p class="alert" data-kind="danger" role="alert"><svg lucideTriangleAlert aria-hidden="true"></svg>{{ message }}</p>
 }
 
 @if (loading()) {
-  <p class="muted" role="status">Chargement…</p>
+  <p class="hint" role="status">Chargement…</p>
 } @else if (!tree().length) {
-  <p class="muted">Aucun domaine.</p>
+  <p class="hint">Aucun domaine.</p>
 }
 
 <ol class="domains" cdkDropList (cdkDropListDropped)="dropDomain($event)">
   @for (domain of tree(); track domain.id; let di = $index, dl = $count) {
     <li class="domain" cdkDrag [cdkDragData]="domain">
       <div class="row row--domain">
-        <button type="button" class="icon-button handle" cdkDragHandle aria-label="Glisser pour déplacer" title="Glisser pour déplacer">
+        <button type="button" class="handle" cdkDragHandle aria-label="Glisser pour déplacer" title="Glisser pour déplacer">
           <svg lucideGripVertical aria-hidden="true"></svg>
         </button>
         @if (isEditing('domain', domain.id)) {
           <form class="rename" (ngSubmit)="saveDomain(domain, { name: editName })">
-            <input class="input" name="name" aria-label="Nom du domaine" maxlength="100" [(ngModel)]="editName" (keydown.escape)="cancelEdit()" />
+            <input name="name" aria-label="Nom du domaine" maxlength="100" [(ngModel)]="editName" (keydown.escape)="cancelEdit()" />
             <button type="submit" class="icon-button" aria-label="Enregistrer" title="Enregistrer"><svg lucideCheck aria-hidden="true"></svg></button>
             <button type="button" class="icon-button" aria-label="Annuler" title="Annuler" (click)="cancelEdit()"><svg lucideX aria-hidden="true"></svg></button>
           </form>
         } @else {
           <h2 class="row__name" [class.row__name--inactive]="!domain.is_active">{{ domain.name }}</h2>
         }
-        <label class="switch" [title]="domain.is_active ? 'Actif' : 'Inactif'">
-          <input type="checkbox" [checked]="domain.is_active" (change)="saveDomain(domain, { is_active: !domain.is_active })" />
+        <label class="toggle" [title]="domain.is_active ? 'Actif' : 'Inactif'">
+          <input type="checkbox" role="switch" [checked]="domain.is_active" (change)="saveDomain(domain, { is_active: !domain.is_active })" />
           <span class="visually-hidden">Domaine actif</span>
         </label>
         <span class="row__actions">
@@ -44,25 +43,25 @@
           <button type="button" class="icon-button" aria-label="Descendre" title="Descendre" [disabled]="di === dl - 1" (click)="moveDomain(di, di + 1)"><svg lucideChevronDown aria-hidden="true"></svg></button>
           <button type="button" class="icon-button" aria-label="Renommer" title="Renommer" (click)="startEdit('domain', domain.id, domain.name)"><svg lucidePencil aria-hidden="true"></svg></button>
           <button type="button" class="icon-button" aria-label="Ajouter un thème" title="Ajouter un thème" (click)="startAddTheme(domain.id)"><svg lucidePlus aria-hidden="true"></svg></button>
-          <button type="button" class="icon-button icon-button--danger" aria-label="Supprimer" title="Supprimer" (click)="deleteDomain(domain)"><svg lucideTrash2 aria-hidden="true"></svg></button>
+          <button type="button" class="icon-button--danger" aria-label="Supprimer" title="Supprimer" (click)="deleteDomain(domain)"><svg lucideTrash2 aria-hidden="true"></svg></button>
         </span>
       </div>
 
       <ol class="themes" cdkDropList (cdkDropListDropped)="dropTheme(domain, $event)">
         @for (theme of domain.themes; track theme.id; let ti = $index, tl = $count) {
           <li class="row row--theme" cdkDrag>
-            <button type="button" class="icon-button handle" cdkDragHandle aria-label="Glisser pour déplacer" title="Glisser pour déplacer">
+            <button type="button" class="handle" cdkDragHandle aria-label="Glisser pour déplacer" title="Glisser pour déplacer">
               <svg lucideGripVertical aria-hidden="true"></svg>
             </button>
             @if (isEditing('theme', theme.id)) {
               <form class="rename" (ngSubmit)="saveTheme(theme, { name: editName })">
-                <input class="input" name="name" aria-label="Nom du thème" maxlength="100" [(ngModel)]="editName" (keydown.escape)="cancelEdit()" />
+                <input name="name" aria-label="Nom du thème" maxlength="100" [(ngModel)]="editName" (keydown.escape)="cancelEdit()" />
                 <button type="submit" class="icon-button" aria-label="Enregistrer" title="Enregistrer"><svg lucideCheck aria-hidden="true"></svg></button>
                 <button type="button" class="icon-button" aria-label="Annuler" title="Annuler" (click)="cancelEdit()"><svg lucideX aria-hidden="true"></svg></button>
               </form>
             } @else if (movingTheme() === theme.id) {
               <span class="rename">
-                <select class="input" aria-label="Déplacer vers" #target>
+                <select aria-label="Déplacer vers" #target>
                   @for (other of otherDomains(domain.id); track other.id) {
                     <option [value]="other.id">{{ other.name }}</option>
                   }
@@ -72,10 +71,10 @@
               </span>
             } @else {
               <span class="row__name" [class.row__name--inactive]="!theme.is_active">{{ theme.name }}</span>
-              <span class="row__counts muted">{{ theme.item_count }} él. · {{ theme.lesson_count }} cours</span>
+              <span class="row__counts">{{ theme.item_count }} él. · {{ theme.lesson_count }} cours</span>
             }
-            <label class="switch" [title]="theme.is_active ? 'Actif' : 'Inactif'">
-              <input type="checkbox" [checked]="theme.is_active" (change)="saveTheme(theme, { is_active: !theme.is_active })" />
+            <label class="toggle" [title]="theme.is_active ? 'Actif' : 'Inactif'">
+          <input type="checkbox" role="switch" [checked]="theme.is_active" (change)="saveTheme(theme, { is_active: !theme.is_active })" />
               <span class="visually-hidden">Thème actif</span>
             </label>
             <span class="row__actions">
@@ -83,14 +82,14 @@
               <button type="button" class="icon-button" aria-label="Descendre" title="Descendre" [disabled]="ti === tl - 1" (click)="moveTheme(domain, ti, ti + 1)"><svg lucideChevronDown aria-hidden="true"></svg></button>
               <button type="button" class="icon-button" aria-label="Renommer" title="Renommer" (click)="startEdit('theme', theme.id, theme.name)"><svg lucidePencil aria-hidden="true"></svg></button>
               <button type="button" class="icon-button" aria-label="Déplacer vers un autre domaine" title="Déplacer vers un autre domaine" [disabled]="dl < 2" (click)="movingTheme.set(theme.id)"><svg lucideArrowRightLeft aria-hidden="true"></svg></button>
-              <button type="button" class="icon-button icon-button--danger" aria-label="Supprimer" title="Supprimer" (click)="deleteTheme(theme)"><svg lucideTrash2 aria-hidden="true"></svg></button>
+              <button type="button" class="icon-button--danger" aria-label="Supprimer" title="Supprimer" (click)="deleteTheme(theme)"><svg lucideTrash2 aria-hidden="true"></svg></button>
             </span>
           </li>
         }
         @if (addingThemeTo() === domain.id) {
           <li class="row row--theme">
             <form class="rename" (ngSubmit)="addTheme(domain.id)">
-              <input class="input" name="newTheme" aria-label="Nouveau thème" placeholder="Nouveau thème" maxlength="100" [(ngModel)]="newThemeName" (keydown.escape)="addingThemeTo.set(null)" />
+              <input name="newTheme" aria-label="Nouveau thème" placeholder="Nouveau thème" maxlength="100" [(ngModel)]="newThemeName" (keydown.escape)="addingThemeTo.set(null)" />
               <button type="submit" class="icon-button" aria-label="Ajouter" title="Ajouter" [disabled]="!newThemeName.trim()"><svg lucideCheck aria-hidden="true"></svg></button>
               <button type="button" class="icon-button" aria-label="Annuler" title="Annuler" (click)="addingThemeTo.set(null)"><svg lucideX aria-hidden="true"></svg></button>
             </form>

@@ -1,3 +1,5 @@
+@use 'ds';
+
 :host {
   display: inline-flex;
   flex: none;
@@ -5,10 +7,19 @@
 
 .listen {
   display: inline-flex;
-  gap: var(--space-1);
-}
+  gap: ds.space(1.5);
 
-.is-playing {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
+  &__button {
+    @include ds.icon-button(secondary, sm);
+
+    &:first-child {
+      @include ds.icon-button(cta, sm);
+    }
+
+    &[aria-pressed='true'] {
+      border-color: ds.color(accent);
+      background: ds.color(accent-soft);
+      color: ds.color(on-accent-soft);
+    }
+  }
 }

@@ -1,0 +1,72 @@
+@use 'ds';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(3.5);
+  padding: ds.space(4);
+  border-radius: ds.radius(lg);
+  background: ds.tone('coral', bg);
+
+  &[data-compact] {
+    flex-direction: row;
+    gap: ds.space(2);
+    padding: 0;
+    background: none;
+  }
+}
+
+.prefs {
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: ds.space(2);
+  }
+
+  &__label {
+    @include ds.text(overline);
+    color: ds.tone('coral', fg);
+  }
+
+  &__accent {
+    @include ds.segmented(sm);
+    @include ds.segmented-strong;
+    flex: none;
+
+    > button {
+      min-width: 2.25rem;
+      padding: 0 ds.space(2.5);
+    }
+
+    :host(:not([data-compact])) & {
+      display: flex;
+      background: ds.color(surface);
+
+      > button {
+        flex: 1;
+      }
+    }
+  }
+
+  &__cycle {
+    @include ds.icon-button(secondary, sm);
+  }
+
+  &__theme {
+    @include ds.segmented(sm);
+
+    :host(:not([data-compact])) & {
+      display: flex;
+      background: ds.color(surface);
+
+      > button {
+        flex: 1;
+      }
+    }
+
+    svg {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+}

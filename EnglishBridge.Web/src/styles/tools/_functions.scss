@@ -1,0 +1,81 @@
+// Accès aux jetons. Toute clé inconnue arrête la compilation avec un message explicite.
+@use 'sass:map';
+@use 'sass:list';
+@use 'sass:meta';
+@use '../tokens/scale';
+@use '../themes/light';
+
+$prefix: 'eb';
+
+// Tons disponibles pour les pastilles, puces et badges.
+// Noms entre guillemets : « violet » et « coral » sont aussi des couleurs CSS.
+$tones: 'violet', 'sun', 'coral', 'mint', 'sky', 'neutral';
+
+// Nom de ton en chaîne, qu'il soit écrit tone(coral) ou tone('coral').
+@function tone-name($tone) {
+  @return '' + $tone;
+}
+
+@function -get($map, $key, $kind) {
+  @if not map.has-key($map, $key) {
+    @error 'Jeton #{$kind} inconnu : #{$key}. Valeurs possibles : #{map.keys($map)}';
+  }
+  @return map.get($map, $key);
+}
+
+// ds.color(text) → var(--eb-color-text)
+@function color($role) {
+  @if not map.has-key(light.$colors, $role) {
+    @error 'Jeton de couleur inconnu : #{$role}. Valeurs possibles : #{map.keys(light.$colors)}';
+  }
+  @return var(--#{$prefix}-color-#{$role});
+}
+
+// ds.tone('mint', bg) → var(--eb-color-tone-mint-bg)
+@function tone($tone, $part: fg) {
+  $name: tone-name($tone);
+  @if not list.index($tones, $name) {
+    @error 'Ton inconnu : #{$name}. Valeurs possibles : #{$tones}';
+  }
+  @return color('tone-#{$name}-#{$part}');
+}
+
+@function space($step) {
+  @return -get(scale.$spacing, $step, 'd’espacement');
+}
+
+@function radius($key) {
+  @return -get(scale.$radii, $key, 'd’arrondi');
+}
+
+@function shadow($key) {
+  @return -get(scale.$shadows, $key, 'd’ombre');
+}
+
+@function z($layer) {
+  @return -get(scale.$z-layers, $layer, 'de couche');
+}
+
+@function duration($key) {
+  @return -get(scale.$durations, $key, 'de durée');
+}
+
+@function easing($key) {
+  @return -get(scale.$easings, $key, 'd’accélération');
+}
+
+@function size($key) {
+  @return -get(scale.$sizes, $key, 'de taille');
+}
+
+// ds.gradient(hero) → var(--eb-gradient-hero)
+@function gradient($key) {
+  @if not map.has-key(light.$values, 'gradient-#{$key}') {
+    @error 'Dégradé inconnu : #{$key}';
+  }
+  @return var(--#{$prefix}-gradient-#{$key});
+}
+
+@function backdrop() {
+  @return var(--#{$prefix}-backdrop);
+}

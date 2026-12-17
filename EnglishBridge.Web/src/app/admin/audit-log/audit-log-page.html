@@ -1,18 +1,16 @@
-<header class="page-header">
-  <h1 class="page-title">Journal</h1>
-</header>
+<app-page-header heading="Journal" />
 
-<div class="toolbar filters">
+<div class="filters">
   <div class="field">
     <label class="field__label" for="audit-actor">Auteur</label>
-    <select id="audit-actor" class="input" #actor (change)="setFilter({ actor_type: actorValue(actor.value) })">
+    <select id="audit-actor" #actor (change)="setFilter({ actor_type: actorValue(actor.value) })">
       <option value="">Tous</option>
       @for (a of actors; track a[0]) { <option [value]="a[0]">{{ a[1] }}</option> }
     </select>
   </div>
   <div class="field">
     <label class="field__label" for="audit-entity">Type</label>
-    <select id="audit-entity" class="input" #entity (change)="setFilter({ entity_type: entity.value || null })">
+    <select id="audit-entity" #entity (change)="setFilter({ entity_type: entity.value || null })">
       <option value="">Tous</option>
       @for (e of entities; track e[0]) { <option [value]="e[0]">{{ e[1] }}</option> }
     </select>
@@ -20,11 +18,11 @@
 </div>
 
 @if (error(); as message) {
-  <p class="alert alert--error" role="alert"><svg lucideTriangleAlert aria-hidden="true"></svg>{{ message }}</p>
+  <p class="alert" data-kind="danger" role="alert"><svg lucideTriangleAlert aria-hidden="true"></svg>{{ message }}</p>
 }
 
 @if (page(); as p) {
-  <div class="table-scroll" [class.is-loading]="loading()">
+  <div class="table-scroll" [attr.aria-busy]="loading()">
     <table class="table">
       <thead>
         <tr>
@@ -39,7 +37,7 @@
       <tbody>
         @for (entry of p.data; track entry.id) {
           <tr>
-            <td class="nowrap">{{ formatDate(entry.occurred_at) }}</td>
+            <td class="date">{{ formatDate(entry.occurred_at) }}</td>
             <td>{{ actorLabels[entry.actor_type] }}</td>
             <td>{{ actionLabels[entry.action] }}</td>
             <td>{{ entityLabels[entry.entity_type] ?? entry.entity_type }}</td>
@@ -55,7 +53,7 @@
           @if (expanded() === entry.id) {
             <tr class="detail">
               <td colspan="6">
-                <table class="table diff">
+                <table class="diff">
                   <thead>
                     <tr><th scope="col">Champ</th><th scope="col">Avant</th><th scope="col">Après</th></tr>
                   </thead>
@@ -73,12 +71,12 @@
             </tr>
           }
         } @empty {
-          <tr><td colspan="6" class="muted">Aucune action.</td></tr>
+          <tr><td colspan="6" class="table__muted">Aucune action.</td></tr>
         }
       </tbody>
     </table>
   </div>
   <app-paginator [meta]="p.meta" (offsetChange)="setOffset($event)" />
 } @else if (loading()) {
-  <p class="muted" role="status">Chargement…</p>
+  <p class="hint" role="status">Chargement…</p>
 }

@@ -1,0 +1,50 @@
+// Tableaux denses (administration). Le conteneur défile horizontalement sur mobile.
+@use '../tools/functions' as f;
+@use '../tools/mixins' as m;
+
+// position: relative : les éléments masqués en position absolue (.visually-hidden) restent dans
+// le conteneur au lieu d'élargir la page.
+@mixin table-scroll {
+  position: relative;
+  overflow-x: auto;
+  @include m.surface(raised, lg);
+}
+
+@mixin table($min-width: 44rem) {
+  width: 100%;
+  min-width: $min-width;
+  border-collapse: collapse;
+  @include m.text(body);
+
+  th {
+    padding: f.space(3) f.space(4);
+    border-bottom: 1px solid f.color(border);
+    color: f.color(text-muted);
+    @include m.text(overline);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: f.space(3) f.space(4);
+    border-bottom: 1px solid f.color(border);
+    vertical-align: middle;
+    overflow-wrap: normal;
+  }
+
+  tbody tr {
+    @include m.transition(background-color);
+
+    &:hover {
+      background: f.color(surface-hover);
+    }
+
+    &:last-child td {
+      border-bottom: 0;
+    }
+
+    &[aria-selected='true'] {
+      background: f.color(accent-soft);
+    }
+  }
+}

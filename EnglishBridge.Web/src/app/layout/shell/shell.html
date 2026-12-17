@@ -1,0 +1,24 @@
+<a class="shell__skip" href="#contenu">Aller au contenu</a>
+
+<aside class="shell__sidebar">
+  <a class="shell__brand" routerLink="/" aria-label="EnglishBridge, accueil">
+    <app-mascot [size]="36" />
+    <span class="shell__name">EnglishBridge</span>
+  </a>
+  <app-nav variant="sidebar" />
+  <app-preferences class="shell__prefs" />
+</aside>
+
+<header class="shell__header">
+  <a class="shell__brand" routerLink="/" aria-label="EnglishBridge, accueil">
+    <app-mascot [size]="32" />
+    <span class="shell__name">EnglishBridge</span>
+  </a>
+  <app-preferences [compact]="true" />
+</header>
+
+<main class="shell__main" id="contenu" tabindex="-1">
+  <router-outlet />
+</main>
+
+<app-nav class="shell__tabs" variant="tabs" />

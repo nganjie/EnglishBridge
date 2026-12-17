@@ -1,0 +1,21 @@
+// Barre de progression horizontale (élément role="progressbar" et son remplissage ::after ou enfant).
+@use '../tools/functions' as f;
+
+// <div class="x" role="progressbar" [style.--value]="45"></div>
+@mixin progress-bar($tone: violet, $height: 0.5rem) {
+  position: relative;
+  height: $height;
+  overflow: hidden;
+  border-radius: f.radius(pill);
+  background: f.color(surface-muted);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--value, 0) * 1%);
+    border-radius: inherit;
+    background: f.tone($tone, fg);
+    transition: width f.duration(slow) f.easing(standard);
+  }
+}

@@ -1,0 +1,15 @@
+@use 'ds';
+
+:host {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: ds.radius(pill);
+  background: ds.gradient(avatar);
+  color: ds.color(on-cta);
+  @include ds.text(label);
+  font-size: calc(var(--size) * 0.32);
+}

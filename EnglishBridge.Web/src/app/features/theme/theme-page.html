@@ -1,74 +1,94 @@
-<a class="back" routerLink="/"><svg lucideChevronLeft aria-hidden="true"></svg>Catalogue</a>
-
 @let s = state();
+<nav class="theme__crumbs" aria-label="Fil d’Ariane">
+  <a class="theme__crumb" routerLink="/"><svg lucideChevronLeft aria-hidden="true"></svg>Parcours</a>
+  @if (s.status === 'ready') {
+    <span class="theme__crumb-current" aria-current="page">{{ s.theme.domainName }} · {{ s.theme.name }}</span>
+  }
+</nav>
+
 @switch (s.status) {
   @case ('loading') {
-    <p class="status" role="status"><svg lucideLoaderCircle class="spin" aria-hidden="true"></svg>Chargement…</p>
+    <div class="theme__loading" role="status" aria-label="Chargement du thème">
+      <app-skeleton variant="block" />
+      <app-skeleton [lines]="4" />
+    </div>
   }
   @case ('missing') {
-    <div class="alert alert--warning" role="alert">
-      <svg lucideTriangleAlert aria-hidden="true"></svg>
-      <span>Ce thème n'existe pas ou n'est plus disponible.</span>
+    <div class="theme__missing" role="alert">
+      <app-empty-state heading="Thème introuvable" mood="sad">
+        <p>Ce thème n'existe pas ou n'est plus disponible.</p>
+        <a class="theme__back" routerLink="/">Retour au parcours</a>
+      </app-empty-state>
     </div>
   }
   @case ('error') {
     @if (s.status === 'error') {
-      <div class="status status--error">
-        <div class="alert alert--error" role="alert">
-          <svg lucideTriangleAlert aria-hidden="true"></svg>
-          <span>{{ s.message }}</span>
-        </div>
-        <button type="button" class="btn" (click)="retry()"><svg lucideRefreshCw aria-hidden="true"></svg>Réessayer</button>
-      </div>
+      <app-error-state [message]="s.message" (retry)="retry()" />
     }
   }
   @case ('ready') {
     @if (s.status === 'ready') {
-      <header class="theme-header">
-        <p class="theme-header__domain">{{ s.theme.domainName }}</p>
-        <h1 class="theme-header__title">{{ s.theme.name }}</h1>
-        @if (s.theme.description) {
-          <p class="theme-header__description">{{ s.theme.description }}</p>
-        }
+      <header class="hero">
+        <app-icon-tile [icon]="s.theme.visual.icon" [tone]="s.theme.visual.tone" size="lg" />
+        <div class="hero__text">
+          <p class="hero__domain">{{ s.theme.domainName }}</p>
+          <h1 class="hero__title">{{ s.theme.name }}</h1>
+          @if (s.theme.description) {
+            <p class="hero__description">{{ s.theme.description }}</p>
+          }
+        </div>
       </header>
 
       @if (levels().length === 0) {
-        <p class="status muted">Aucun contenu dans ce thème pour l'instant.</p>
+        <app-empty-state heading="Ce thème est encore vide" mood="think" [compact]="true">
+          <p>Son contenu apparaîtra dès qu’il sera validé.</p>
+        </app-empty-state>
       } @else {
-        <div class="controls">
-          <div class="segmented levels" role="group" aria-label="Niveau">
+        <div class="theme__toolbar">
+          <div class="theme__tabs" role="tablist" aria-label="Contenu du thème">
+            <button type="button" role="tab" id="tab-items" aria-controls="panel" [attr.aria-selected]="tab() === 'items'" (click)="tab.set('items')">
+              Mots <span class="theme__count">{{ items().length }}</span>
+            </button>
+            <button type="button" role="tab" id="tab-lessons" aria-controls="panel" [attr.aria-selected]="tab() === 'lessons'" (click)="tab.set('lessons')">
+              Mini-cours <span class="theme__count">{{ lessons().length }}</span>
+            </button>
+          </div>
+          <div class="theme__levels" role="group" aria-label="Niveau">
             @for (l of levels(); track l) {
               <button type="button" [attr.aria-pressed]="l === level()" (click)="setLevel(l)">{{ l | uppercase }}</button>
             }
           </div>
         </div>
 
-        <div class="tabs" role="tablist" aria-label="Contenu du thème">
-          <button type="button" role="tab" id="tab-items" aria-controls="panel" [attr.aria-selected]="tab() === 'items'" (click)="tab.set('items')">
-            Éléments <span class="tabs__count">{{ items().length }}</span>
-          </button>
-          <button type="button" role="tab" id="tab-lessons" aria-controls="panel" [attr.aria-selected]="tab() === 'lessons'" (click)="tab.set('lessons')">
-            Mini-cours <span class="tabs__count">{{ lessons().length }}</span>
-          </button>
-        </div>
-
-        <div class="panel" id="panel" role="tabpanel" [attr.aria-labelledby]="tab() === 'items' ? 'tab-items' : 'tab-lessons'">
+        <div class="theme__panel" id="panel" role="tabpanel" [attr.aria-labelledby]="tab() === 'items' ? 'tab-items' : 'tab-lessons'">
           @if (tab() === 'items') {
-            <ul class="list">
+            <ul class="theme__items" role="list">
               @for (item of items(); track item.id) {
-                <li><app-item-row [item]="item" /></li>
+                <li class="theme__item"><app-item-row [item]="item" /></li>
               } @empty {
-                <li class="status muted">Aucun élément à ce niveau.</li>
+                <li class="theme__none">Aucun mot à ce niveau.</li>
               }
             </ul>
           } @else {
-            <ul class="list">
-              @for (lesson of lessons(); track lesson.id) {
-                <li class="list__lesson"><app-lesson-preview [lesson]="lesson" /></li>
-              } @empty {
-                <li class="status muted">Aucun mini-cours à ce niveau.</li>
-              }
-            </ul>
+            @if (lesson(); as current) {
+              <div class="lessons">
+                <ol class="lessons__list" role="list" aria-label="Mini-cours du niveau">
+                  @for (l of lessons(); track l.id; let n = $index) {
+                    <li class="lessons__entry">
+                      <button type="button" class="lessons__pick" [attr.aria-current]="l.id === current.id ? 'true' : null" (click)="selectLesson(l.id)">
+                        <span class="lessons__number">{{ n + 1 }}</span>
+                        <span class="lessons__title">{{ l.title }}</span>
+                      </button>
+                    </li>
+                  }
+                </ol>
+                <div class="lessons__reader">
+                  <app-lesson-preview [lesson]="current" />
+                </div>
+              </div>
+            } @else {
+              <p class="theme__none">Aucun mini-cours à ce niveau.</p>
+            }
           }
         </div>
       }

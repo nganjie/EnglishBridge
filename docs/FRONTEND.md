@@ -9,9 +9,10 @@
 ```
 EnglishBridge.Web/src/
 ├── app/
-│   ├── app.ts / app.html / app.scss    composant racine
+│   ├── app.ts / app.html               composant racine (<router-outlet />)
 │   ├── app-module.ts                   AppModule : providers globaux (zoneless, HttpClient, intercepteurs)
 │   ├── app-routing-module.ts           routes racine, chargement à la demande des modules de fonctionnalité
+│   ├── layout/        LayoutModule : structure de l'espace apprenant (Shell, menu, réglages rapides)
 │   ├── core/          services singletons (providedIn: 'root') : intercepteurs HTTP, auth, audio, gestion d'erreurs ; pas de module
 │   ├── shared/
 │   │   ├── shared-module.ts            déclare et exporte les briques réutilisables
@@ -23,8 +24,9 @@ EnglishBridge.Web/src/
 │   │   ├── review/
 │   │   ├── tests/
 │   │   └── dashboard/
-│   └── admin/         AdminModule, route /admin, chargé à la demande, gardé par rôle
-├── styles/            jetons de design et styles globaux (voir partie 2)
+│   ├── admin/         AdminModule, route /admin, chargé à la demande, gardé par rôle ; sa propre structure
+│   └── design/        vitrine /design du système de design (développement seulement)
+├── styles/            système de design SCSS « ds » (voir partie 2)
 └── environments/
 ```
 
@@ -102,33 +104,43 @@ Règles de dépendance : `features/*` et `admin/` peuvent utiliser `core/` et `s
 
 ### Icônes
 
-- Bibliothèque unique : **Lucide**, paquet officiel `@lucide/angular` (l'ancien `lucide-angular` ne supporte pas Angular 22). Une icône s'écrit `<svg lucideCircleCheck aria-hidden="true"></svg>` ; son composant (`LucideCircleCheck`) est déclaré dans la liste `ICONS` de `SharedModule`. Pas de SVG dessiné à la main quand une icône Lucide existe.
+- Bibliothèque unique : **Lucide**, paquet officiel `@lucide/angular` (l'ancien `lucide-angular` ne supporte pas Angular 22). Une icône s'écrit `<svg lucideCircleCheck aria-hidden="true"></svg>` ; son composant (`LucideCircleCheck`) est déclaré dans la liste `ICONS` de `shared/icons.ts`. Une icône choisie par une donnée (domaine, entrée de menu) s'écrit `<svg [lucideIcon]="nom">` : son composant doit figurer dans `NAMED_ICONS`, registre fourni par `SharedModule` et `LayoutModule` (`provideNamedIcons()`). Pas de SVG dessiné à la main quand une icône Lucide existe.
 - **Icône seule** pour les gestes universels : écouter (`volume-2`), ralentir (`snail`), suivant / précédent, fermer, modifier, supprimer, rechercher, filtrer, télécharger, annuler / rétablir. Chaque bouton icône a un `aria-label` explicite et une infobulle au survol sur ordinateur.
 - **Icône + texte** pour les actions qui engagent la progression ou le contenu : « Vérifier », « Je savais », « À revoir », « Valider », « Rejeter ». Sur téléphone il n'y a pas de survol : une mauvaise interprétation fausserait la note de révision ou validerait un contenu par erreur.
 - Pas de rectangle arrondi avec du texte là où un symbole familier suffit.
 
 ### Cartes et mise en page
 
-- Les cartes sont réservées aux **éléments répétés** (une carte de révision, un thème dans une liste, un élément dans la file de validation), aux **modales** et aux **outils réellement encadrés** (la carte de révision en session).
-- **Jamais de carte dans une carte.** Les sections de page ne sont pas des cartes flottantes : ce sont des bandes pleine largeur ou des zones sans cadre, avec un contenu de largeur contrainte.
-- Arrondi des cartes et contrôles : **8 px maximum**.
-- Les éléments de format fixe (carte de révision, grille d'exercice, barre d'outils, boutons icône, compteurs, tuiles) ont des **dimensions stables** (`aspect-ratio`, pistes de grille, `min`/`max`) : révéler une réponse, charger un audio ou afficher un état de chargement ne fait pas bouger la mise en page.
-- Mise en page avec Flexbox et Grid ; points de rupture définis dans `styles/_breakpoints.scss` (`bp.up(md)` au-dessus, `bp.below(lg)` strictement en dessous).
-- Les contrôles de base (`.btn`, `.icon-button`, `.field`, `.input`, `.switch`, `.segmented`, `.checkbox`, `.table`, `.table-scroll`, `.alert`, `.alert--warning`) sont des classes globales de `styles/_controls.scss`, posées sur les éléments HTML natifs. Un composant ne redéfinit pas ces contrôles ; il ne style que sa propre mise en page.
-- Un tableau large est placé dans `.table-scroll` : il défile horizontalement sur mobile au lieu d'élargir la page, et ses cellules ne coupent jamais un mot en deux. Un tableau à nombreuses colonnes fixe un `min-width` pour ne pas écraser ses colonnes sur téléphone.
+- Les cartes sont réservées aux **éléments répétés** (une carte de thème, un mot dans une liste, une ligne de la file de validation), aux **modales** et aux **outils réellement encadrés** (la carte de révision en session).
+- **Jamais de carte dans une carte.** Les sections de page ne sont pas des cartes flottantes : ce sont des zones sans cadre, avec un contenu de largeur contrainte (`ds.page-container`).
+- **Arrondis** par l'échelle `ds.radius()` : `sm` 10 px (petits contrôles), `md` 14 px (champs, alertes), `lg` 20 px (cartes), `xl` 24 px (bandeaux), `pill` (boutons, puces, contrôles segmentés).
+- Les éléments de format fixe (carte de révision, boutons icône, compteurs, tuiles, anneaux) ont des **dimensions stables** (`aspect-ratio`, pistes de grille, `min`/`max`) : révéler une réponse, charger un audio ou afficher un chargement ne fait pas bouger la mise en page.
+- Mise en page avec Flexbox et Grid ; points de rupture `ds.up(md)` (à partir de), `ds.below(lg)` (strictement en dessous), `ds.between()`.
+- **Structure** : l'espace apprenant a un menu latéral à partir de `lg` et, en dessous, un en-tête compact et une barre d'onglets en bas (`LayoutModule`). L'administration a sa propre structure (menu Contenu / Suivi, retour à l'application).
+- Un tableau large est placé dans un conteneur `ds.table-scroll` : il défile horizontalement sur mobile au lieu d'élargir la page. Un tableau à nombreuses colonnes fixe un `min-width` (`ds.table(52rem)`).
 
 ### Typographie
 
-- Pas de taille de police liée à la largeur de l'écran (`vw`) ; tailles fixes par jeton, ajustées aux points de rupture si besoin.
-- Espacement des lettres à **0**, jamais négatif.
-- Taille adaptée au conteneur : la grande taille (`--font-size-xl`) est réservée au mot étudié ; titres plus petits et plus serrés dans les panneaux, listes, barres latérales et tableaux de l'administration.
-- Le texte tient toujours dans son conteneur sur tous les écrans : retour à la ligne si nécessaire, et `overflow-wrap: anywhere` pour qu'un mot long (expression, URL) ne déborde pas. Aucun texte ne recouvre un autre élément.
+- **Plus Jakarta Sans** pour l'interface, **Fraunces** (à empattements) pour le mot anglais étudié (styles `word` et `word-sm`). Polices hébergées avec l'application (`@fontsource-variable`), disponibles hors ligne.
+- Styles nommés seulement, par `@include ds.text(style)` : `display`, `title`, `heading`, `subheading`, `body`, `body-strong`, `label`, `caption`, `overline`, `stat`, `word`, `word-sm`.
+- Pas de taille de police liée à la largeur de l'écran (`vw`). Espacement des lettres à **0**, jamais négatif.
+- Taille adaptée au conteneur : `display` et `word` pour le mot étudié et les vrais titres de page ; titres plus petits dans les panneaux, listes, barres latérales et tableaux.
+- Le texte tient toujours dans son conteneur sur tous les écrans (retour à la ligne, `overflow-wrap: anywhere` pour un mot long). Aucun texte ne recouvre un autre élément.
 
 ### Couleurs
 
-- Palette neutre (fond blanc cassé, texte presque noir) + **une couleur d'accent** (bleu) + couleurs d'état (vert : juste / acquis, orange : à revoir / à vérifier, rouge : erreur).
-- Pas de palette dominée par une seule famille de teintes (violet, bleu nuit, beige, brun), pas de dégradés décoratifs, pas d'orbes ni de taches floues en arrière-plan. Vérifier l'ensemble des couleurs utilisées avant de terminer un écran.
+- Fond gris très clair, cartes blanches, texte encre. **Accent violet** (navigation, sélection, mascotte), **jaune soleil** pour l'action principale (CTA), **corail** pour la série et les erreurs douces, **menthe** pour le juste et l'acquis, **ciel** pour l'information.
+- Les **teintes** (`'violet'`, `'sun'`, `'coral'`, `'mint'`, `'sky'`, `'neutral'`, toujours entre guillemets en SCSS) colorent pastilles, puces et catégories : `ds.tone('mint', bg)`, `@include ds.tone('sky')`, ou `@include ds.tone-variants` pour générer les `[data-tone='…']`.
+- **Deux dégradés nommés seulement** : `hero` (bandeau de thème, carte « Reprendre ») et `avatar`, par `ds.gradient()` / `@include ds.hero`. Pas d'autre dégradé, pas d'orbes ni de taches floues.
 - Un état (juste / faux, validé / à vérifier) n'est jamais porté par la seule couleur : une icône ou un texte l'accompagne.
+
+### Mascotte
+
+Une bulle de dialogue violette (`<app-mascot [mood]="…">`, humeurs `happy`, `cheer`, `think`, `sad`) parle à l'apprenant : accueil, félicitations, états vides et erreurs (`app-empty-state`, `app-error-state`). Elle n'apparaît pas dans l'administration, sauf comme marque.
+
+### Thème sombre
+
+Clair, sombre ou réglage de l'appareil (`ThemeService`, mémorisé dans le navigateur, attribut `data-theme` sur `<html>`). Les deux thèmes définissent les **mêmes rôles** ; un composant n'écrit jamais de règle propre au thème sombre.
 
 ### Textes à l'écran
 
@@ -146,56 +158,47 @@ Règles de dépendance : `features/*` et `admin/` peuvent utiliser `core/` et `s
 
 Chaque composant livré gère tous les états qu'un utilisateur attend : chargement, vide, erreur (avec possibilité de réessayer), désactivé, focus clavier, et pour l'audio : lecture en cours, voix indisponible.
 
-### Jetons de design
+### Système de design SCSS (`ds`)
 
-Toutes les valeurs visuelles passent par des propriétés CSS déclarées dans `styles/_tokens.scss`. Aucune couleur, taille de police ou espacement en dur dans un composant.
+Chaque fichier SCSS de composant commence par `@use 'ds';` (chemin résolu par `stylePreprocessorOptions.includePaths`). Organisation de `src/styles/` :
+
+| Dossier | Rôle |
+| --- | --- |
+| `tokens/` | Valeurs brutes en maps SCSS : palette, espacements, arrondis, ombres, couches, durées, tailles, polices et styles de texte. |
+| `themes/` | `_light.scss`, `_dark.scss` : chaque **rôle** (`surface`, `text-muted`, `accent`, `cta`, `danger-soft`, `tone-mint-bg`…) pointe vers une couleur de la palette. Mêmes clés obligatoires dans les deux thèmes (vérifié à la compilation). |
+| `tools/` | Fonctions d'accès (`ds.color(role)`, `ds.tone(t, part)`, `ds.space(n)`, `ds.radius()`, `ds.shadow()`, `ds.z()`, `ds.duration()`, `ds.size()`, `ds.gradient()`, `ds.font()`), mixins généraux (`text`, `surface`, `focus-ring`, `transition`, `truncate`, `visually-hidden`, `skeleton`, `hero`, `page-container`) et points de rupture. |
+| `controls/` | Une partielle par contrôle, en mixins : `button($variant, $size)`, `button-variant`, `icon-button`, `field`, `field-label`, `field-error`, `chip`, `filter-chip`, `badge`, `segmented`, `segmented-strong`, `progress-bar`, `switch`, `checkbox`, `table`, `table-scroll`, `alert`, `alert-variants`, `toast`. |
+| `base/` | Seul CSS global : variables des thèmes (`--eb-color-<rôle>`, générées par boucle), remise à zéro, polices, et style des éléments natifs `input`, `select`, `textarea`, case à cocher, `input[role=switch]`. |
+
+- **Clé inconnue = erreur de compilation** : `ds.color(textmuted)` ou `ds.space(9)` arrêtent le build avec la liste des valeurs possibles (`npm run test:styles` le vérifie).
+- **Aucune valeur visuelle en dur** dans un composant : ni couleur (hexadécimale, `rgb()`, nommée), ni police. Stylelint le refuse hors de `tokens/` et `themes/`.
+- **Changer l'apparence** = changer un jeton ou un rôle de thème ; **ajouter une teinte** = une ligne dans la palette et une dans chaque thème : puces, pastilles et variantes suivent par boucle.
+
+### Une classe par élément
+
+Pas de classes utilitaires : on ne recrée pas Tailwind. Un élément porte **une classe** à son nom (BEM : `.theme-card`, `.theme-card__title`) **et au plus un modificateur** (`.row--domain`). Son apparence vient des mixins inclus dans le SCSS du composant :
+
+```html
+<a class="theme-card" [routerLink]="…">…</a>
+```
 
 ```scss
-:root {
-  /* Couleurs */
-  --color-bg: #fafaf9;
-  --color-surface: #ffffff;
-  --color-text: #1c1917;
-  --color-text-muted: #57534e;
-  --color-primary: #1d4ed8;
-  --color-success: #15803d;   /* bonne réponse, acquis */
-  --color-warning: #b45309;   /* à revoir, à vérifier */
-  --color-danger: #b91c1c;    /* erreur */
-  --color-border: #e7e5e4;
-
-  /* Typographie */
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-size-sm: 0.875rem;
-  --font-size-md: 1rem;
-  --font-size-lg: 1.25rem;
-  --font-size-xl: 1.75rem;    /* mot étudié uniquement */
-  --letter-spacing: 0;
-
-  /* Espacements (échelle de 4 px) */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-
-  /* Formes */
-  --radius-sm: 0.25rem;       /* 4 px : champs, petits boutons */
-  --radius-md: 0.5rem;        /* 8 px : cartes, modales — maximum */
-  --shadow-card: 0 1px 3px rgb(0 0 0 / 0.08);
-
-  /* Tailles fixes */
-  --touch-target: 2.75rem;    /* 44 px */
+.theme-card {
+  @include ds.surface(raised, lg);
+  @include ds.focus-ring;
 }
 ```
 
-Un thème sombre redéfinit ces mêmes variables sous `[data-theme="dark"]` ; les composants n'ont rien à changer.
+- Les états passent par les attributs ARIA ou `data-*`, pas par des classes : `[aria-pressed='true']`, `[aria-current='page']`, `[aria-busy='true']`, `[data-kind='danger']`, `[data-tone='mint']`.
+- Les champs natifs (`input`, `select`, `textarea`, cases, interrupteurs) sont stylés globalement : **aucune classe** sur eux.
+- Un ensemble de pièces répétées dans une zone (l'administration) se partage par un **kit de mixins** qui écrit les règles des classes locales (`admin/_admin-kit.scss` : `kit.buttons`, `kit.table`, `kit.filters`…) ; chaque composant n'inclut que ce qu'il utilise.
+- Une variante qui ne change que la couleur inclut seulement les couleurs (`ds.button-variant`, `ds.alert-colors`) pour ne pas recopier le style de base.
+- `npm run lint:templates` refuse tout élément de plus de deux classes. Seule classe globale : `.visually-hidden`.
+- Pas de `::ng-deep`, pas de `!important`. Budget par composant : 10 kB (avertissement), 16 kB (erreur) ; au-delà, découper le composant.
 
-### SCSS
+### Composants partagés
 
-- Styles propres au composant dans son `.scss` (encapsulation par défaut). Budget : 4 kB par composant (avertissement), 8 kB (erreur).
-- Classes en kebab-case, avec un nommage de type BEM léger : `.review-card`, `.review-card__answer`, `.review-card--flipped`.
-- Pas de `::ng-deep`, pas de `!important`.
+Les blocs composés sont des composants de `shared/ui` : `app-page-header`, `app-icon-tile`, `app-progress-ring`, `app-stat-card`, `app-state-chip`, `app-status-badge`, `app-avatar`, `app-mascot`, `app-empty-state`, `app-error-state`, `app-skeleton`, `app-listen-buttons`, `app-paginator`. La **vitrine `/design`** (servie seulement en développement, `npm start`) les montre avec les contrôles dans tous leurs états, en clair et en sombre : tout nouveau composant partagé y est ajouté.
 
 ### Bibliothèque de composants
 
@@ -212,5 +215,6 @@ Un thème sombre redéfinit ces mêmes variables sous `[data-theme="dark"]` ; le
 - [ ] Captures sur mobile (360 px) et ordinateur (1280 px et plus) : aucun débordement, aucun chevauchement, rien de coupé.
 - [ ] Tous les états du composant affichés au moins une fois (chargement, vide, erreur).
 - [ ] Navigation au clavier et focus visibles.
-- [ ] Aucune valeur visuelle en dur hors des jetons.
+- [ ] Clair **et** sombre vérifiés.
+- [ ] `npm run lint:styles`, `npm run lint:templates` et `npm run test:styles` passent.
 - [ ] Serveur de développement lancé et URL communiquée pour essai.

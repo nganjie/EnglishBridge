@@ -1,0 +1,132 @@
+@use 'ds';
+
+// Rôles de texte affichés par la vitrine (doivent exister dans $text-styles).
+$-text-styles: display, title, heading, subheading, body, body-strong, label, caption, overline;
+
+:host {
+  display: block;
+  @include ds.page-container;
+  padding: ds.space(6) ds.space(4) ds.space(12);
+
+  @include ds.up(md) {
+    padding: ds.space(8) ds.space(8) ds.space(16);
+  }
+}
+
+.design {
+  &__bar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: ds.space(4);
+    margin-bottom: ds.space(8);
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: ds.space(4);
+    padding: ds.space(6) 0;
+    border-top: 1px solid ds.color(border);
+  }
+
+  &__title {
+    @include ds.text(title);
+  }
+
+  &__subtitle {
+    @include ds.text(overline);
+    color: ds.color(text-muted);
+    text-transform: uppercase;
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: ds.space(3);
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: ds.space(4);
+  }
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: ds.space(3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.swatch {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(1.5);
+
+  &__chip {
+    height: 3.5rem;
+    border: 1px solid ds.color(border);
+    border-radius: ds.radius(md);
+  }
+
+  &__name {
+    @include ds.text(caption);
+    color: ds.color(text-muted);
+  }
+}
+
+.type {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: ds.space(3) ds.space(4);
+  margin: 0;
+
+  &__name {
+    @include ds.text(caption);
+    color: ds.color(text-muted);
+  }
+
+  &__sample {
+    margin: 0;
+
+    @each $style in $-text-styles {
+      &[data-style='#{$style}'] {
+        @include ds.text($style);
+      }
+    }
+  }
+
+  &__word {
+    margin: 0;
+    @include ds.text(word);
+  }
+}
+
+// Variantes de bouton par data-variant (secondaire par défaut).
+$-variants: cta, primary, ghost, danger;
+
+.button {
+  @include ds.button(secondary);
+
+  @each $v in $-variants {
+    &[data-variant='#{$v}'] {
+      @include ds.button-variant($v);
+    }
+  }
+}
+
+.icon {
+  @include ds.icon-button(secondary);
+
+  @each $v in ghost, danger {
+    &[data-variant='#{$v}'] {
+      @include ds.button-variant($v);
+    }
+  }
+}

@@ -1,72 +1,75 @@
+@use 'ds';
+
 .lesson {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  max-width: 38rem;
+  gap: ds.space(5);
+  max-width: ds.size(reading);
 
   &__title {
-    font-size: var(--font-size-lg);
-    font-weight: 600;
+    @include ds.text(heading);
+    font-size: 1.25rem;
   }
 
-  &__block {
+  &__block,
+  &__pitfalls {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
+    gap: ds.space(1.5);
+  }
 
-    &--pitfalls {
-      padding-left: var(--space-3);
-      border-left: 3px solid var(--color-warning);
-    }
+  &__pitfalls {
+    padding: ds.space(4);
+    border: 1px solid ds.color(warning-border);
+    border-radius: ds.radius(lg);
+    background: ds.color(warning-soft);
   }
 
   &__heading {
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    color: var(--color-text-muted);
+    @include ds.text(overline);
+    color: ds.color(text-muted);
   }
 
   &__en {
-    color: var(--color-text);
+    color: ds.color(text);
     white-space: pre-line;
   }
 
   &__fr {
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
+    @include ds.text(caption);
+    color: ds.color(text-muted);
     white-space: pre-line;
   }
 
   &__pairs {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    gap: ds.space(3);
+  }
 
-    li {
-      display: flex;
-      align-items: flex-start;
-      gap: var(--space-2);
-    }
+  &__item,
+  &__line {
+    display: flex;
+    align-items: flex-start;
+    gap: ds.space(3);
+  }
+
+  &__line > p {
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   &__pair {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
+    gap: ds.space(0.5);
     min-width: 0;
-  }
 
-  &__line {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-2);
-
-    > p {
-      flex: 1 1 auto;
-      min-width: 0;
+    .lesson__en {
+      font-family: ds.font(word);
+      font-size: 1.0625rem;
+      font-weight: 600;
     }
   }
 }

@@ -47,5 +47,8 @@ jobs:
           cache: npm
           cache-dependency-path: EnglishBridge.Web/package-lock.json
       - run: npm ci
+      - run: npm run lint:styles
+      - run: npm run lint:templates
+      - run: npm run test:styles
       - run: npx ng build
       - run: npx ng test --watch=false

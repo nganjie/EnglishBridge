@@ -1,0 +1,29 @@
+@use 'sass:map';
+@use 'ds';
+
+$sizes: (
+  'sm': (box: 2.25rem, icon: 1.0625rem, radius: md),
+  'md': (box: 2.75rem, icon: 1.25rem, radius: md),
+  'lg': (box: 3.5rem, icon: 1.625rem, radius: lg),
+);
+
+:host {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  @include ds.tone-variants;
+
+  @each $name, $s in $sizes {
+    &[data-size='#{$name}'] {
+      width: map.get($s, box);
+      height: map.get($s, box);
+      border-radius: ds.radius(map.get($s, radius));
+
+      svg {
+        width: map.get($s, icon);
+        height: map.get($s, icon);
+      }
+    }
+  }
+}

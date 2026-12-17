@@ -1,0 +1,89 @@
+<header class="design__bar">
+  <app-page-header heading="Système de design" subtitle="Jetons, contrôles et composants partagés" />
+  <app-preferences [compact]="true" />
+</header>
+
+<section class="design__section" aria-labelledby="ds-colors">
+  <h2 class="design__title" id="ds-colors">Couleurs</h2>
+  @for (group of colorGroups; track group.label) {
+    <h3 class="design__subtitle">{{ group.label }}</h3>
+    <ul class="swatches">
+      @for (role of group.roles; track role) {
+        <li class="swatch">
+          <span class="swatch__chip" [style.background]="'var(--eb-color-' + role + ')'"></span>
+          <code class="swatch__name">{{ role }}</code>
+        </li>
+      }
+    </ul>
+  }
+  <h3 class="design__subtitle">Teintes</h3>
+  <div class="design__row">
+    @for (tone of tones; track tone) {
+      <app-icon-tile icon="sparkles" [tone]="tone" />
+    }
+  </div>
+</section>
+
+<section class="design__section" aria-labelledby="ds-type">
+  <h2 class="design__title" id="ds-type">Typographie</h2>
+  <dl class="type">
+    @for (style of textStyles; track style) {
+      <dt class="type__name">{{ style }}</dt>
+      <dd class="type__sample" [attr.data-style]="style">Learn English every day</dd>
+    }
+    <dt class="type__name">word</dt>
+    <dd class="type__word" lang="en">breakthrough</dd>
+  </dl>
+</section>
+
+<section class="design__section" aria-labelledby="ds-buttons">
+  <h2 class="design__title" id="ds-buttons">Boutons</h2>
+  <div class="design__row">
+    <button type="button" class="button" data-variant="cta"><svg lucideSparkles aria-hidden="true"></svg>Commencer</button>
+    <button type="button" class="button" data-variant="primary">Principal</button>
+    <button type="button" class="button">Secondaire</button>
+    <button type="button" class="button" data-variant="ghost">Discret</button>
+    <button type="button" class="button" data-variant="danger">Supprimer</button>
+    <button type="button" class="button" data-variant="cta" disabled>Désactivé</button>
+  </div>
+  <div class="design__row">
+    <button type="button" class="icon" aria-label="Écouter" title="Écouter"><svg lucideVolume2 aria-hidden="true"></svg></button>
+    <button type="button" class="icon" data-variant="ghost" aria-label="Modifier" title="Modifier"><svg lucidePencil aria-hidden="true"></svg></button>
+    <button type="button" class="icon" data-variant="danger" aria-label="Supprimer" title="Supprimer"><svg lucideTrash2 aria-hidden="true"></svg></button>
+  </div>
+</section>
+
+<app-design-controls />
+
+<section class="design__section" aria-labelledby="ds-components">
+  <h2 class="design__title" id="ds-components">Composants</h2>
+  <div class="design__row">
+    @for (state of states; track state) {
+      <app-state-chip [state]="state" />
+    }
+    <app-status-badge status="pending_review" />
+    <app-status-badge status="validated" />
+    <app-status-badge status="rejected" />
+  </div>
+  <div class="design__row">
+    <app-progress-ring [value]="72" label="Thème terminé à 72 %" />
+    <app-progress-ring [value]="30" label="Objectif" tone="coral" [size]="56" />
+    <app-avatar name="Alex Martin" />
+    <app-listen-buttons text="Good morning" />
+  </div>
+  <div class="design__grid">
+    <app-stat-card [value]="128" label="Mots acquis" icon="layers" delta="+12" />
+    <app-stat-card [value]="7" label="Jours de série" icon="flame" tone="coral" />
+    <app-stat-card value="85 %" label="Réussite" icon="check" tone="mint" />
+  </div>
+  <div class="design__row">
+    @for (mood of moods; track mood) {
+      <app-mascot [mood]="mood" [size]="88" />
+    }
+  </div>
+  <div class="design__grid">
+    <app-empty-state heading="Rien à réviser" mood="cheer" [compact]="true">Reviens demain.</app-empty-state>
+    <app-error-state />
+  </div>
+  <app-skeleton [lines]="3" />
+</section>

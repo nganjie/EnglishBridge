@@ -1,23 +1,35 @@
-<div class="admin">
+<a class="admin__skip" href="#admin-contenu">Aller au contenu</a>
+
+<aside class="admin__sidebar">
+  <a class="admin__brand" routerLink="/admin" aria-label="Administration EnglishBridge">
+    <app-mascot [size]="34" />
+    <span class="admin__name">EnglishBridge</span>
+    <span class="admin__tag">Admin</span>
+  </a>
+
   <nav class="admin__nav" aria-label="Administration">
-    @for (link of links; track link.path) {
-      <a class="admin__link" [routerLink]="link.path" routerLinkActive="admin__link--active" ariaCurrentWhenActive="page">
-        @switch (link.icon) {
-          @case ('inbox') { <svg lucideInbox aria-hidden="true"></svg> }
-          @case ('tree') { <svg lucideFolderTree aria-hidden="true"></svg> }
-          @case ('list') { <svg lucideList aria-hidden="true"></svg> }
-          @case ('book') { <svg lucideBookOpen aria-hidden="true"></svg> }
-          @case ('upload') { <svg lucideUpload aria-hidden="true"></svg> }
-          @case ('history') { <svg lucideHistory aria-hidden="true"></svg> }
-        }
-        <span>{{ link.label }}</span>
-        @if (link.path === 'review' && pending()) {
-          <span class="admin__badge" [attr.aria-label]="pending() + ' à valider'">{{ pending() }}</span>
-        }
-      </a>
+    @for (section of sections; track section.label) {
+      <span class="admin__section">{{ section.label }}</span>
+      @for (link of section.links; track link.path) {
+        <a class="admin__link" [routerLink]="link.path" routerLinkActive ariaCurrentWhenActive="page">
+          <svg [lucideIcon]="link.icon" aria-hidden="true"></svg>
+          <span class="admin__label">{{ link.label }}</span>
+          @if (link.path === 'review' && pending()) {
+            <span class="admin__badge" [attr.aria-label]="pending() + ' à valider'">{{ pending() }}</span>
+          }
+        </a>
+      }
     }
   </nav>
-  <section class="admin__content">
-    <router-outlet />
-  </section>
-</div>
+
+  <div class="admin__footer">
+    <app-preferences [compact]="true" />
+    <a class="admin__back" routerLink="/" title="Retour à l'application">
+      <svg lucideArrowLeft aria-hidden="true"></svg><span class="admin__back-label">Retour à l'application</span>
+    </a>
+  </div>
+</aside>
+
+<main class="admin__main" id="admin-contenu" tabindex="-1">
+  <router-outlet />
+</main>

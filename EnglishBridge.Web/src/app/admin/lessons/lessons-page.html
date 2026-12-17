@@ -1,18 +1,17 @@
-<header class="page-header">
-  <h1 class="page-title">Mini-cours</h1>
-  <button type="button" class="btn btn--primary" [disabled]="!themeId()" (click)="editing.set('new')">
+<app-page-header heading="Mini-cours">
+  <button type="button" class="btn--primary" [disabled]="!themeId()" (click)="editing.set('new')">
     <svg lucidePlus aria-hidden="true"></svg>Nouveau mini-cours
   </button>
-</header>
+</app-page-header>
 
-<div class="toolbar filters">
-  <div class="field filters__theme">
+<div class="filters">
+  <div class="field--wide">
     <label class="field__label" for="lessons-theme">Thème</label>
     <app-theme-select selectId="lessons-theme" [tree]="tree()" [allowEmpty]="false" [value]="themeId()" (valueChange)="selectTheme($event)" />
   </div>
   <div class="field">
     <label class="field__label" for="lessons-level">Niveau</label>
-    <select id="lessons-level" class="input" #levelSelect (change)="selectLevel(levelSelect.value)">
+    <select id="lessons-level" #levelSelect (change)="selectLevel(levelSelect.value)">
       <option value="">Tous</option>
       @for (l of levels; track l) { <option [value]="l">{{ l | uppercase }}</option> }
     </select>
@@ -20,7 +19,7 @@
 </div>
 
 @if (error(); as message) {
-  <p class="alert alert--error" role="alert"><svg lucideTriangleAlert aria-hidden="true"></svg>{{ message }}</p>
+  <p class="alert" data-kind="danger" role="alert"><svg lucideTriangleAlert aria-hidden="true"></svg>{{ message }}</p>
 }
 
 @if (editing(); as current) {
@@ -33,6 +32,7 @@
     (cancelled)="editing.set(null)"
   />
 } @else {
+  <div class="table-scroll">
   <table class="table">
     <thead>
       <tr>
@@ -50,12 +50,13 @@
           <td><app-status-badge [status]="lesson.status" /></td>
           <td class="table__actions">
             <button type="button" class="icon-button" aria-label="Modifier" title="Modifier" (click)="editing.set(lesson)"><svg lucidePencil aria-hidden="true"></svg></button>
-            <button type="button" class="icon-button icon-button--danger" aria-label="Supprimer" title="Supprimer" (click)="delete(lesson)"><svg lucideTrash2 aria-hidden="true"></svg></button>
+            <button type="button" class="icon-button--danger" aria-label="Supprimer" title="Supprimer" (click)="delete(lesson)"><svg lucideTrash2 aria-hidden="true"></svg></button>
           </td>
         </tr>
       } @empty {
-        <tr><td colspan="4" class="muted">Aucun mini-cours pour ce thème.</td></tr>
+        <tr><td colspan="4" class="table__muted">Aucun mini-cours pour ce thème.</td></tr>
       }
     </tbody>
   </table>
+  </div>
 }

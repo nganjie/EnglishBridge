@@ -1,24 +1,8 @@
-.page-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-}
+@use '../admin-kit' as kit;
 
-.filters {
-  margin-bottom: var(--space-4);
-
-  .field {
-    flex: 1 1 8rem;
-  }
-
-  &__theme {
-    flex: 3 1 16rem !important;
-  }
-}
-
-.alert {
-  margin-bottom: var(--space-4);
-}
+@include kit.header;
+@include kit.buttons;
+@include kit.fields;
+@include kit.filters;
+@include kit.alerts;
+@include kit.table(32rem);

@@ -5,6 +5,7 @@ import { catchError, combineLatest, forkJoin, map, of, startWith, switchMap } fr
 import { ApiError, errorMessage } from '../../core/api/api-error';
 import { CEFR_LEVELS, CatalogDomainDto, CefrLevel, ItemDto, LessonDto } from '../../core/api/content-models';
 import { LearnerApi } from '../../core/api/learner-api';
+import { DomainVisual, domainVisual } from '../../shared/domain-visual';
 
 type Tab = 'items' | 'lessons';
 
@@ -12,6 +13,7 @@ interface ThemeContent {
   name: string;
   domainName: string;
   description: string | null;
+  visual: DomainVisual;
   items: ItemDto[];
   lessons: LessonDto[];
 }
@@ -37,6 +39,8 @@ export class ThemePage {
   private readonly attempt = signal(0);
 
   protected readonly tab = signal<Tab>('items');
+  /** Mini-cours affiché dans l'onglet Mini-cours (par défaut, le premier du niveau). */
+  private readonly lessonId = signal<string | null>(null);
 
   protected readonly state = toSignal(
     combineLatest([this.route.paramMap.pipe(map((params) => params.get('id') ?? '')), toObservable(this.attempt)]).pipe(
@@ -80,6 +84,14 @@ export class ThemePage {
 
   protected readonly items = computed(() => (this.theme()?.items ?? []).filter((i) => i.level === this.level()));
   protected readonly lessons = computed(() => (this.theme()?.lessons ?? []).filter((l) => l.level === this.level()));
+  protected readonly lesson = computed(() => {
+    const lessons = this.lessons();
+    return lessons.find((l) => l.id === this.lessonId()) ?? lessons[0] ?? null;
+  });
+
+  protected selectLesson(id: string): void {
+    this.lessonId.set(id);
+  }
 
   protected setLevel(level: CefrLevel): void {
     void this.router.navigate([], { relativeTo: this.route, queryParams: { level }, replaceUrl: true });
@@ -91,10 +103,20 @@ export class ThemePage {
 }
 
 function toState(id: string, catalog: CatalogDomainDto[], items: ItemDto[], lessons: LessonDto[]): ThemeState {
-  for (const domain of catalog) {
+  for (const [index, domain] of catalog.entries()) {
     const theme = domain.themes.find((t) => t.id === id);
     if (theme) {
-      return { status: 'ready', theme: { name: theme.name, domainName: domain.name, description: theme.description, items, lessons } };
+      return {
+        status: 'ready',
+        theme: {
+          name: theme.name,
+          domainName: domain.name,
+          description: theme.description,
+          visual: domainVisual(domain.name, index),
+          items,
+          lessons,
+        },
+      };
     }
   }
 

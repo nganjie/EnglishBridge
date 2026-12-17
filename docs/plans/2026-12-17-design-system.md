@@ -14,7 +14,9 @@
 
 ## Écarts par rapport à la spec (décidés à la planification)
 
-1. *Aucun.*
+1. **Budget du bundle initial relevé à 600 kB (avertissement).** `@lucide/angular` est publié en un seul fichier : toutes les icônes utilisées, même par les modules chargés à la demande, atterrissent dans le bundle principal dès que la structure de l'application en utilise une. Environ 90 kB bruts de plus, mais 3 kB seulement une fois compressés (92 kB transférés au total).
+2. **Budget de style par composant relevé à 10 kB (avertissement) / 16 kB (erreur).** Les contrôles sont des mixins inclus dans le SCSS de chaque composant (DS4, DS13) : leur CSS est recopié dans chaque composant qui les utilise au lieu d'être partagé par des classes globales. C'est le prix de « une classe par élément » ; la page thème, la plus chargée, pèse 8 kB bruts. Pour le limiter, les variantes ne recopient que leurs couleurs (`ds.button-variant`, `ds.alert-colors`).
+3. **Vitrine exclue du build de production par remplacement de fichier**, pas par `environment` : `design/design-routes.ts` (liste vide) est remplacé en développement par `design-routes.development.ts`. Une condition sur `environment` laissait le module de la vitrine dans le build de production.
 
 ## Contraintes globales
 
@@ -35,10 +37,10 @@
 **Interfaces :**
 - Produit : `ds.color()`, `ds.space()`, `ds.radius()`, `ds.shadow()`, `ds.z()`, `ds.duration()`, `ds.gradient()`, `ds.tone()`, mixins `ds.text()`, `ds.surface()`, `ds.focus-ring`, `ds.interactive()`, `ds.skeleton`, `ds.reduced-motion`, `ds.up()`, `ds.below()`, contrôles `ds.button()`, `ds.icon-button()`, `ds.field()`, `ds.chip()`, `ds.badge()`, `ds.segmented()`, `ds.progress-bar()`, `ds.table()`, `ds.alert()`, `ds.toast()`.
 
-- [ ] **Étape 1 :** jetons et thèmes en maps ; fonctions avec `@error` sur clé inconnue.
-- [ ] **Étape 2 :** test de compilation (`scripts/check-ds.mjs`, compile un fichier avec `ds.color(nope)` via `sass` et vérifie l'erreur), lancé par `npm run test:styles`.
-- [ ] **Étape 3 :** mixins et contrôles.
-- [ ] **Étape 4 :** vérification ; commit `feat(design-system): bibliothèque SCSS ds`.
+- [x] **Étape 1 :** jetons et thèmes en maps ; fonctions avec `@error` sur clé inconnue.
+- [x] **Étape 2 :** test de compilation (`scripts/check-ds.mjs`, compile un fichier avec `ds.color(nope)` via `sass` et vérifie l'erreur), lancé par `npm run test:styles`.
+- [x] **Étape 3 :** mixins et contrôles.
+- [x] **Étape 4 :** vérification ; commit `feat(design-system): bibliothèque SCSS ds`.
 
 ### Tâche 2 : base globale, polices et thème sombre
 
@@ -47,54 +49,54 @@
 - Modifier : `src/styles.scss`, `package.json` (`@fontsource-variable/plus-jakarta-sans`, `@fontsource-variable/fraunces`)
 - Supprimer : `src/styles/_tokens.scss`, `src/styles/_controls.scss` (en fin de tâche 6, quand plus rien ne s'en sert)
 
-- [ ] **Étape 1 : test qui échoue** — `ThemeService` : préférence `light | dark | system`, `localStorage` `eb.theme`, `data-theme` sur `<html>`, suivi de `matchMedia`.
-- [ ] **Étape 2 : implémenter** ; base globale et polices.
-- [ ] **Étape 3 :** vérification ; commit `feat(design-system): thèmes clair et sombre, polices`.
+- [x] **Étape 1 : test qui échoue** — `ThemeService` : préférence `light | dark | system`, `localStorage` `eb.theme`, `data-theme` sur `<html>`, suivi de `matchMedia`.
+- [x] **Étape 2 : implémenter** ; base globale et polices.
+- [x] **Étape 3 :** vérification ; commit `feat(design-system): thèmes clair et sombre, polices`.
 
 ### Tâche 3 : composants de `shared/ui`
 
 **Fichiers :** `shared/ui/` : `icon-tile`, `progress-ring`, `stat-card`, `state-chip`, `mascot`, `empty-state`, `error-state`, `skeleton`, `page-header`, `avatar` (chacun `.ts`, `.html`, `.scss`, `.spec.ts`) ; `shared-module.ts`.
 
-- [ ] **Étape 1 : tests qui échouent** (rendu, entrées, attributs d'accessibilité).
-- [ ] **Étape 2 : implémenter**, une classe par élément.
-- [ ] **Étape 3 :** restyler `listen-buttons`, `status-badge`, `paginator`, `confirm-dialog`, `lesson-preview` avec `ds`.
-- [ ] **Étape 4 :** vérification ; commit `feat(design-system): composants partagés`.
+- [x] **Étape 1 : tests qui échouent** (rendu, entrées, attributs d'accessibilité).
+- [x] **Étape 2 : implémenter**, une classe par élément.
+- [x] **Étape 3 :** restyler `listen-buttons`, `status-badge`, `paginator`, `confirm-dialog`, `lesson-preview` avec `ds`.
+- [x] **Étape 4 :** vérification ; commit `feat(design-system): composants partagés`.
 
 ### Tâche 4 : structure de l'application
 
 **Fichiers :** `src/app/layout/` (`layout-module.ts`, `shell`, `sidebar`, `topbar`, `tab-bar`) ; `app.html`, `app.scss`, `app-module.ts`.
 
-- [ ] **Étape 1 :** test du shell (liens présents, entrée active, bascule de thème et d'accent).
-- [ ] **Étape 2 : implémenter** : menu latéral (≥ `lg`), barre d'onglets (< `lg`) ; seules les entrées déjà disponibles sont affichées (Parcours, Administration).
-- [ ] **Étape 3 :** vérification ; commit `feat(design-system): structure de l'application`.
+- [x] **Étape 1 :** test du shell (liens présents, entrée active, bascule de thème et d'accent).
+- [x] **Étape 2 : implémenter** : menu latéral (≥ `lg`), barre d'onglets (< `lg`) ; seules les entrées déjà disponibles sont affichées (Parcours, Administration).
+- [x] **Étape 3 :** vérification ; commit `feat(design-system): structure de l'application`.
 
 ### Tâche 5 : écrans apprenant
 
 **Fichiers :** `features/catalog/*`, `features/theme/*`.
 
-- [ ] **Étape 1 :** Parcours selon la maquette (filtres de niveau, cartes de domaine illustrées, squelette, erreur, vide).
-- [ ] **Étape 2 :** Thème selon la maquette (bandeau, onglets Mots / Mini-cours, niveau, liste des mots, mini-cours).
-- [ ] **Étape 3 :** tests existants adaptés et verts ; commit `feat(design-system): écrans parcours et thème`.
+- [x] **Étape 1 :** Parcours selon la maquette (filtres de niveau, cartes de domaine illustrées, squelette, erreur, vide).
+- [x] **Étape 2 :** Thème selon la maquette (bandeau, onglets Mots / Mini-cours, niveau, liste des mots, mini-cours).
+- [x] **Étape 3 :** tests existants adaptés et verts ; commit `feat(design-system): écrans parcours et thème`.
 
 ### Tâche 6 : administration
 
 **Fichiers :** `admin/layout/*` et les pages de `admin/`.
 
-- [ ] **Étape 1 :** structure d'administration selon la maquette (menu Contenu / Suivi).
-- [ ] **Étape 2 :** pages restylées avec les mixins (`ds.table`, `ds.button`…), densité d'outil conservée.
-- [ ] **Étape 3 :** suppression de `_tokens.scss` et `_controls.scss` ; tests verts ; commit `feat(design-system): administration`.
+- [x] **Étape 1 :** structure d'administration selon la maquette (menu Contenu / Suivi).
+- [x] **Étape 2 :** pages restylées avec les mixins (`ds.table`, `ds.button`…), densité d'outil conservée.
+- [x] **Étape 3 :** suppression de `_tokens.scss` et `_controls.scss` ; tests verts ; commit `feat(design-system): administration`.
 
 ### Tâche 7 : vitrine `/design` et garde-fous
 
 **Fichiers :** `src/app/design/` (module chargé seulement en développement via `environment`), `.stylelintrc.json`, `scripts/check-template-classes.mjs`, `package.json` (`lint:styles`, `lint:templates`, `test:styles`), `.github/workflows/ci.yml`.
 
-- [ ] **Étape 1 :** vitrine : chaque composant et contrôle dans ses états, bascule clair / sombre.
-- [ ] **Étape 2 :** Stylelint (couleurs en dur interdites hors jetons, `@use` avec espace de noms, pas de `!important`) et script des classes de gabarit (> 2 classes = échec).
-- [ ] **Étape 3 :** scripts ajoutés à la CI ; commit `chore(design-system): vitrine et garde-fous`.
+- [x] **Étape 1 :** vitrine : chaque composant et contrôle dans ses états, bascule clair / sombre.
+- [x] **Étape 2 :** Stylelint (couleurs en dur interdites hors jetons, `@use` avec espace de noms, pas de `!important`) et script des classes de gabarit (> 2 classes = échec).
+- [x] **Étape 3 :** scripts ajoutés à la CI ; commit `chore(design-system): vitrine et garde-fous`.
 
 ### Tâche 8 : vérification finale et documentation
 
-- [ ] `ng build` : 0 erreur, 0 avertissement de budget ; `ng test` vert ; `lint:styles`, `lint:templates`, `test:styles` verts.
-- [ ] Captures 360 px et 1280 px, clair et sombre : parcours, thème, administration, `/design`.
-- [ ] `docs/FRONTEND.md` partie 2 réécrite : architecture SCSS, règle d'une classe par élément, nouvelle palette, arrondis, dégradés nommés, mascotte, thème sombre.
-- [ ] Spec passée en « Implémentée » ; feuille de route à jour ; PR vers `develop`.
+- [x] `ng build` : 0 erreur, 0 avertissement de budget ; `ng test` vert ; `lint:styles`, `lint:templates`, `test:styles` verts.
+- [x] Captures 360 px et 1280 px, clair et sombre : parcours, thème, administration, `/design`.
+- [x] `docs/FRONTEND.md` partie 2 réécrite : architecture SCSS, règle d'une classe par élément, nouvelle palette, arrondis, dégradés nommés, mascotte, thème sombre.
+- [x] Spec passée en « Implémentée » ; feuille de route à jour ; PR vers `develop`.

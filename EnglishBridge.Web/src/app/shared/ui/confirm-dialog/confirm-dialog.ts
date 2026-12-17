@@ -13,29 +13,16 @@ export interface ConfirmDialogData {
   template: `
     <div class="dialog" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
       <h2 id="confirm-title" class="dialog__title">{{ data.title }}</h2>
-      <p id="confirm-message">{{ data.message }}</p>
+      <p id="confirm-message" class="dialog__message">{{ data.message }}</p>
       <div class="dialog__actions">
-        <button type="button" class="btn" (click)="close(false)">Annuler</button>
-        <button type="button" class="btn btn--danger" cdkFocusInitial (click)="close(true)">
+        <button type="button" class="dialog__cancel" (click)="close(false)">Annuler</button>
+        <button type="button" class="dialog__confirm" cdkFocusInitial (click)="close(true)">
           <svg lucideTrash2 aria-hidden="true"></svg>{{ data.confirmLabel }}
         </button>
       </div>
     </div>
   `,
-  styles: `
-    .dialog {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-4);
-      width: min(26rem, calc(100vw - 2rem));
-      padding: var(--space-6);
-      border-radius: var(--radius-md);
-      background: var(--color-surface);
-      box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
-    }
-    .dialog__title { font-size: var(--font-size-lg); font-weight: 600; }
-    .dialog__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
-  `,
+  styleUrl: './confirm-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConfirmDialog {
