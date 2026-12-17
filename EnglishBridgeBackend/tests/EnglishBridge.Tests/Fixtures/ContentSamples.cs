@@ -14,7 +14,7 @@ public static class ContentSamples
 
     public static async Task<Theme> CreateThemeAsync(TestDatabaseFixture database, CancellationToken ct, bool active = true)
     {
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
         var domain = new Domain { Name = UniqueName("Domaine"), Position = 1000 };
         var theme = new Theme { Domain = domain, Name = UniqueName("Thème"), Position = 0, IsActive = active };
         context.Themes.Add(theme);
@@ -42,7 +42,7 @@ public static class ContentSamples
         CancellationToken ct,
         ContentStatus status = ContentStatus.Validated)
     {
-        await using EnglishBridgeDataContext context = database.CreateContext(TestActor.Owner);
+        await using EnglishBridgeDataContext context = database.CreateContext(TestActor.Admin);
         var item = NewItem(themeId, english, status: status);
         context.Items.Add(item);
         await context.SaveChangesAsync(ct);
@@ -56,7 +56,7 @@ public static class ContentSamples
         CancellationToken ct,
         ContentStatus status = ContentStatus.Validated)
     {
-        await using EnglishBridgeDataContext context = database.CreateContext(TestActor.Owner);
+        await using EnglishBridgeDataContext context = database.CreateContext(TestActor.Admin);
         var lesson = new Lesson
         {
             ThemeId = themeId,

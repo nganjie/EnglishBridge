@@ -1,6 +1,7 @@
 using System.Text.Json;
 using EnglishBridge.Entities.Data;
 using EnglishBridge.Models.Content;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 
@@ -14,7 +15,7 @@ namespace EnglishBridge.Entities;
 public sealed class EnglishBridgeDataContext(
     DbContextOptions<EnglishBridgeDataContext> options,
     IAuditActorAccessor? actor = null,
-    TimeProvider? clock = null) : DbContext(options)
+    TimeProvider? clock = null) : IdentityDbContext<User, Role, Guid>(options)
 {
     private static readonly JsonSerializerOptions AuditJsonOptions = CreateAuditJsonOptions();
 
@@ -40,6 +41,8 @@ public sealed class EnglishBridgeDataContext(
 
     public DbSet<AuditLogEntry> AuditLog => Set<AuditLogEntry>();
 
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         var deleted = PrepareAudit();
@@ -56,8 +59,12 @@ public sealed class EnglishBridgeDataContext(
         return count;
     }
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-        => modelBuilder.ApplyConfigurationsFromAssembly(typeof(EnglishBridgeDataContext).Assembly);
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        // Identity d'abord : ses tables sont ensuite renommées par les configurations du projet.
+        base.OnModelCreating(builder);
+        builder.ApplyConfigurationsFromAssembly(typeof(EnglishBridgeDataContext).Assembly);
+    }
 
     /// <summary>
     /// Une entité supprimée logiquement n'est plus suivie, comme après une vraie suppression :

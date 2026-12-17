@@ -26,9 +26,9 @@ public sealed class LessonServiceTests(TestDatabaseFixture database)
     public async Task Create_ByOwnerThenByAi_SetsStatusFromActor()
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
 
-        var mine = await new LessonService(context, TestActor.Owner).CreateAsync(Request(theme.Id, "Possessive adjectives"), ct);
+        var mine = await new LessonService(context, TestActor.Admin).CreateAsync(Request(theme.Id, "Possessive adjectives"), ct);
         var ai = await new LessonService(context, TestActor.Ai).CreateAsync(Request(theme.Id, "Object pronouns"), ct);
 
         mine.Data!.Status.ShouldBe(ContentStatus.Validated);
@@ -41,8 +41,8 @@ public sealed class LessonServiceTests(TestDatabaseFixture database)
     public async Task Create_TitleTakenAtSameLevelOnly()
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
-        await using var context = database.CreateContext(TestActor.Owner);
-        var service = new LessonService(context, TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
+        var service = new LessonService(context, TestActor.Admin);
         await service.CreateAsync(Request(theme.Id, "Present simple"), ct);
 
         (await service.CreateAsync(Request(theme.Id, "present SIMPLE"), ct)).ErrorCode.ShouldBe(ContentErrorCodes.NameTaken);
@@ -53,9 +53,9 @@ public sealed class LessonServiceTests(TestDatabaseFixture database)
     public async Task Create_WithoutExample_IsInvalid()
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
 
-        var result = await new LessonService(context, TestActor.Owner).CreateAsync(Request(theme.Id, "Articles") with { Examples = [] }, ct);
+        var result = await new LessonService(context, TestActor.Admin).CreateAsync(Request(theme.Id, "Articles") with { Examples = [] }, ct);
 
         result.ErrorCode.ShouldBe(ContentErrorCodes.ValidationInvalid);
         result.Details.ShouldBeAssignableTo<IReadOnlyDictionary<string, string>>()!.Keys.ShouldBe(["examples"]);
@@ -65,8 +65,8 @@ public sealed class LessonServiceTests(TestDatabaseFixture database)
     public async Task UpdateAndDelete()
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
-        await using var context = database.CreateContext(TestActor.Owner);
-        var service = new LessonService(context, TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
+        var service = new LessonService(context, TestActor.Admin);
         var lesson = (await service.CreateAsync(Request(theme.Id, "Past simple"), ct)).Data!;
 
         var updated = await service.UpdateAsync(lesson.Id, Request(theme.Id, "Past simple: regular verbs", version: lesson.Version), ct);
@@ -80,12 +80,12 @@ public sealed class LessonServiceTests(TestDatabaseFixture database)
     public async Task ValidatedForTheme_HidesPending()
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
-        await using var context = database.CreateContext(TestActor.Owner);
-        await new LessonService(context, TestActor.Owner).CreateAsync(Request(theme.Id, "Mine"), ct);
+        await using var context = database.CreateContext(TestActor.Admin);
+        await new LessonService(context, TestActor.Admin).CreateAsync(Request(theme.Id, "Mine"), ct);
         await new LessonService(context, TestActor.Ai).CreateAsync(Request(theme.Id, "From AI"), ct);
 
-        var visible = (await new LessonService(context, TestActor.Owner).GetValidatedForThemeAsync(theme.Id, null, ct)).Data!;
-        var all = (await new LessonService(context, TestActor.Owner).ListAsync(theme.Id, CefrLevel.A1, ct)).Data!;
+        var visible = (await new LessonService(context, TestActor.Admin).GetValidatedForThemeAsync(theme.Id, null, ct)).Data!;
+        var all = (await new LessonService(context, TestActor.Admin).ListAsync(theme.Id, CefrLevel.A1, ct)).Data!;
 
         visible.Select(l => l.Title).ShouldBe(["Mine"]);
         all.Count.ShouldBe(2);

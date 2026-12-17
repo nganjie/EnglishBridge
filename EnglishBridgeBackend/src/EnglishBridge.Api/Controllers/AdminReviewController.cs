@@ -1,13 +1,14 @@
 using EnglishBridge.Api.Extensions;
 using EnglishBridge.Api.Services.Interfaces;
 using EnglishBridge.Models.Content;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EnglishBridge.Api.Controllers;
 
-/// <summary>File de validation du contenu de l'IA : réservée au propriétaire (spec serveur-mcp, M10).</summary>
+/// <summary>File de validation du contenu de l'IA : réservée aux administrateurs (spec serveur-mcp, M10).</summary>
 [ApiController]
-[OwnerOnly]
+[Authorize(Policy = AuthPolicies.Admin)]
 [Route("api/admin/review")]
 public sealed class AdminReviewController(IReviewService reviewService) : ControllerBase
 {

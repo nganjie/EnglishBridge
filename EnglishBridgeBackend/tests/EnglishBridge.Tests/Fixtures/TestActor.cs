@@ -3,18 +3,18 @@ using EnglishBridge.Models.Content;
 
 namespace EnglishBridge.Tests.Fixtures;
 
-/// <summary>Acteur fixe pour les tests de services : le propriétaire, l'IA ou la plateforme.</summary>
-public sealed class TestActor(ActorType actorType, Guid? actorId) : ICurrentUserService
+/// <summary>Acteur fixe pour les tests de services : un administrateur, l'IA ou la plateforme.</summary>
+public sealed class TestActor(ActorType actorType, Guid? actorId, bool isAdmin = false) : ICurrentUserService
 {
-    public static readonly Guid OwnerId = Guid.Parse("00000000-0000-7000-8000-000000000001");
+    public static readonly Guid AdminId = Guid.Parse("0193f1a0-0000-7000-8000-0000000000ad");
 
-    public static TestActor Owner { get; } = new(ActorType.User, OwnerId);
+    public static TestActor Admin { get; } = new(ActorType.User, AdminId, isAdmin: true);
 
-    public static TestActor Ai { get; } = new(ActorType.Ai, Guid.Parse("00000000-0000-7000-8000-0000000000a1"));
+    public static TestActor Ai { get; } = new(ActorType.Ai, null);
 
     public ActorType ActorType { get; } = actorType;
 
     public Guid? ActorId { get; } = actorId;
 
-    public bool HasInvalidToken => false;
+    public bool IsAdmin { get; } = isAdmin;
 }

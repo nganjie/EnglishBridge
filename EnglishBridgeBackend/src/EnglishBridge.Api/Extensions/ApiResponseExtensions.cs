@@ -1,4 +1,5 @@
 using EnglishBridge.Models;
+using EnglishBridge.Models.Accounts;
 using EnglishBridge.Models.Content;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,7 +9,7 @@ public static class ApiResponseExtensions
 {
     /// <summary>
     /// Traduit le résultat d'un service en réponse HTTP. Seul endroit où un code d'erreur
-    /// devient un statut : 404 introuvable, 409 conflit, 400 validation, 422 règle métier.
+    /// devient un statut : 401 non identifié, 403 refusé, 404 introuvable, 409 conflit, 423 verrouillé, 400 validation, 422 règle métier.
     /// </summary>
     public static ObjectResult ToActionResult(this ApiResponse response, int successStatus = StatusCodes.Status200OK)
     {
@@ -17,7 +18,14 @@ public static class ApiResponseExtensions
         var status = response.Success ? successStatus : response.ErrorCode switch
         {
             ContentErrorCodes.NotFound => StatusCodes.Status404NotFound,
-            AuthErrorCodes.InvalidToken => StatusCodes.Status401Unauthorized,
+            AuthErrorCodes.InvalidToken or AuthErrorCodes.Unauthenticated
+                or AccountErrorCodes.InvalidCredentials or AccountErrorCodes.InvalidRefreshToken => StatusCodes.Status401Unauthorized,
+            AccountErrorCodes.NotFound => StatusCodes.Status404NotFound,
+            AccountErrorCodes.Locked => StatusCodes.Status423Locked,
+            AccountErrorCodes.Disabled => StatusCodes.Status403Forbidden,
+            AccountErrorCodes.EmailTaken or AccountErrorCodes.LastAdmin or AccountErrorCodes.NotYourself => StatusCodes.Status409Conflict,
+            AccountErrorCodes.WeakPassword or AccountErrorCodes.InvalidEmail or AccountErrorCodes.InvalidDisplayName
+                or AuthErrorCodes.MissingRequestedWith => StatusCodes.Status400BadRequest,
             AuthErrorCodes.Forbidden => StatusCodes.Status403Forbidden,
             ContentErrorCodes.Duplicate or ContentErrorCodes.NameTaken or ContentErrorCodes.ConcurrentUpdate => StatusCodes.Status409Conflict,
             ContentErrorCodes.ValidationInvalid or ContentErrorCodes.ImportInvalid => StatusCodes.Status400BadRequest,

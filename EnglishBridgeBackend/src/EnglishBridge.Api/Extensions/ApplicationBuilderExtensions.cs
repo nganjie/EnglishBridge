@@ -2,14 +2,16 @@ namespace EnglishBridge.Api.Extensions;
 
 public static class ApplicationBuilderExtensions
 {
-    /// <summary>Pipeline HTTP : erreurs, CORS, OpenAPI (en développement) et contrôleurs.</summary>
+    /// <summary>Pipeline HTTP : erreurs, CORS, authentification, limitation de débit, OpenAPI (en développement) et contrôleurs.</summary>
     public static WebApplication UseEnglishBridge(this WebApplication app)
     {
         ArgumentNullException.ThrowIfNull(app);
 
         app.UseExceptionHandler();
         app.UseCors();
-        app.UseMiddleware<AiTokenMiddleware>();
+        app.UseAuthentication();
+        app.UseAuthorization();
+        app.UseRateLimiter();
 
         if (app.Environment.IsDevelopment())
         {

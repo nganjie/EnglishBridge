@@ -31,7 +31,7 @@ public sealed class AiControllerTests(TestDatabaseFixture database) : IDisposabl
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
         using var ai = factory.CreateAiClient();
-        using var owner = factory.CreateClient();
+        using var owner = await factory.CreateAdminClientAsync();
 
         using var added = await ai.PostAsJsonAsync($"/api/ai/themes/{theme.Id}/items", new { level = "a1", items = new[] { Item("lion"), Item("Lion") } }, ct);
 
@@ -50,7 +50,7 @@ public sealed class AiControllerTests(TestDatabaseFixture database) : IDisposabl
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
         using var ai = factory.CreateAiClient();
-        using var owner = factory.CreateClient();
+        using var owner = await factory.CreateAdminClientAsync();
         using var added = await ai.PostAsJsonAsync($"/api/ai/themes/{theme.Id}/items", new { level = "a1", items = new[] { Item("tiger") } }, ct);
         var item = (await RootAsync(added, ct)).GetProperty("data").GetProperty("results")[0].GetProperty("item");
 
@@ -130,7 +130,7 @@ public sealed class AiControllerTests(TestDatabaseFixture database) : IDisposabl
         using var response = await ai.DeleteAsync($"/api/ai/items/{item.Id}", ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
         context.AuditLog.Where(e => e.EntityId == item.Id).OrderByDescending(e => e.OccurredAt).First()
             .ActorType.ShouldBe(EnglishBridge.Models.Content.ActorType.Ai);
     }

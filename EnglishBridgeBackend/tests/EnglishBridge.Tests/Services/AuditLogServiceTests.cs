@@ -13,8 +13,8 @@ public sealed class AuditLogServiceTests(TestDatabaseFixture database)
     public async Task List_ForEntity_NewestFirstWithSnapshots()
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
-        await using var context = database.CreateContext(TestActor.Owner);
-        var items = new ItemService(context, TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
+        var items = new ItemService(context, TestActor.Admin);
         var item = (await items.CreateAsync(
             new SaveItemRequest(theme.Id, CefrLevel.A1, ItemType.Word, "dog", "chien", null, null, [new BilingualText("A dog.", "Un chien.")]),
             ct)).Data!;

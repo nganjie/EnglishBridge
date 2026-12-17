@@ -9,6 +9,16 @@ export type AuditAction = 'created' | 'updated' | 'deleted';
 
 export const CEFR_LEVELS: readonly CefrLevel[] = ['a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
 
+/** Nom courant de chaque niveau, pour l'apprenant. */
+export const CEFR_LEVEL_LABELS: Readonly<Record<CefrLevel, string>> = {
+  a1: 'Débutant',
+  a2: 'Élémentaire',
+  b1: 'Intermédiaire',
+  b2: 'Avancé',
+  c1: 'Autonome',
+  c2: 'Maîtrise',
+};
+
 export const ITEM_TYPE_LABELS: Readonly<Record<ItemType, string>> = {
   word: 'Mot',
   expression: 'Expression',

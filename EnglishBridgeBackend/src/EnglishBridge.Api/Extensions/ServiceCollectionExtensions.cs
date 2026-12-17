@@ -4,6 +4,11 @@ using EnglishBridge.Entities;
 using EnglishBridge.Entities.Data;
 using EnglishBridge.Models;
 using Microsoft.EntityFrameworkCore;
+using System.Text;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.Extensions.Options;
 
 namespace EnglishBridge.Api.Extensions;
@@ -53,6 +58,116 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAiContentService, AiContentService>();
         services.AddScoped<IReviewService, ReviewService>();
 
+        services.AddEnglishBridgeAccounts(configuration);
+        services.AddEnglishBridgeAuthentication(configuration);
+        return services;
+    }
+
+    /// <summary>
+    /// Authentification : jeton d'accès JWT (signature, durée, tampon de sécurité du compte) et jeton de l'IA ;
+    /// politiques Learner, Admin et Ai ; limitation des tentatives de connexion et d'inscription.
+    /// </summary>
+    private static IServiceCollection AddEnglishBridgeAuthentication(this IServiceCollection services, IConfiguration configuration)
+    {
+        var jwt = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
+        var aiToken = configuration.GetSection(AiOptions.SectionName).Get<AiOptions>()?.Token;
+
+        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer(o =>
+            {
+                o.MapInboundClaims = false;
+                o.ForwardDefaultSelector = context => AiAuthenticationHandler.IsAiRequest(context, aiToken) ? AiAuthenticationHandler.SchemeName : null;
+                o.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidIssuer = jwt.Issuer,
+                    ValidAudience = jwt.Audience,
+                    IssuerSigningKey = Encoding.UTF8.GetByteCount(jwt.SigningKey) >= 32 ? TokenService.SigningKey(jwt) : null,
+                    ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+                    NameClaimType = AuthClaims.Name,
+                    RoleClaimType = AuthClaims.Role,
+                    ClockSkew = TimeSpan.FromSeconds(30),
+                };
+                o.Events = new JwtBearerEvents
+                {
+                    OnTokenValidated = async context =>
+                    {
+                        var principal = context.Principal!;
+                        var sessions = context.HttpContext.RequestServices.GetRequiredService<ISessionValidationService>();
+                        if (!Guid.TryParse(principal.FindFirst(AuthClaims.Subject)?.Value, out var userId)
+                            || !await sessions.IsCurrentAsync(userId, principal.FindFirst(AuthClaims.Stamp)?.Value, context.HttpContext.RequestAborted))
+                        {
+                            context.Fail("Session révoquée.");
+                        }
+                    },
+                    OnChallenge = context =>
+                    {
+                        context.HandleResponse();
+                        var code = context.AuthenticateFailure is null ? AuthErrorCodes.Unauthenticated : AuthErrorCodes.InvalidToken;
+                        return AuthResponses.WriteAsync(context.Response, StatusCodes.Status401Unauthorized, code);
+                    },
+                    OnForbidden = context => AuthResponses.WriteAsync(context.Response, StatusCodes.Status403Forbidden, AuthErrorCodes.Forbidden),
+                };
+            })
+            .AddScheme<AuthenticationSchemeOptions, AiAuthenticationHandler>(AiAuthenticationHandler.SchemeName, null);
+
+        services.AddAuthorizationBuilder()
+            .AddPolicy(AuthPolicies.Learner, p => p.RequireRole(Role.Learner))
+            .AddPolicy(AuthPolicies.Admin, p => p.RequireRole(Role.Admin))
+            .AddPolicy(AuthPolicies.Ai, p => p.RequireRole(AuthPolicies.Ai));
+
+        var attemptsPerMinute = configuration.GetSection(AccountOptions.SectionName).Get<AccountOptions>()?.AuthAttemptsPerMinute ?? 10;
+        services.AddRateLimiter(o =>
+        {
+            o.AddPolicy(RateLimitPolicies.Authentication, context => RateLimitPartition.GetFixedWindowLimiter(
+                context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = attemptsPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+            o.OnRejected = (context, ct) =>
+            {
+                context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+                return new ValueTask(context.HttpContext.Response.WriteAsJsonAsync(ApiResponse.Fail(AuthErrorCodes.TooManyRequests), ct));
+            };
+        });
+
+        return services;
+    }
+
+    /// <summary>
+    /// Comptes : Identity (sans ses cookies), règles de mot de passe et de verrouillage, jetons et services de comptes.
+    /// Séparé pour être réutilisé tel quel par les tests de services.
+    /// </summary>
+    public static IServiceCollection AddEnglishBridgeAccounts(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<JwtOptions>()
+            .Bind(configuration.GetSection(JwtOptions.SectionName))
+            .Validate(o => Encoding.UTF8.GetByteCount(o.SigningKey) >= 32, "Jwt:SigningKey est obligatoire (32 octets au moins).")
+            .ValidateOnStart();
+        services.AddOptions<AccountOptions>().Bind(configuration.GetSection(AccountOptions.SectionName));
+
+        services.AddIdentityCore<User>(o =>
+            {
+                // Spec comptes, C6 : 8 caractères, sans règle de composition ; verrouillage de 15 minutes après 5 échecs.
+                o.Password.RequiredLength = 8;
+                o.Password.RequireDigit = false;
+                o.Password.RequireLowercase = false;
+                o.Password.RequireUppercase = false;
+                o.Password.RequireNonAlphanumeric = false;
+                o.Password.RequiredUniqueChars = 1;
+                o.Lockout.MaxFailedAccessAttempts = 5;
+                o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+                o.Lockout.AllowedForNewUsers = true;
+                o.User.RequireUniqueEmail = true;
+                o.User.AllowedUserNameCharacters = string.Empty; // le nom d'utilisateur est l'e-mail
+            })
+            .AddRoles<Role>()
+            .AddEntityFrameworkStores<EnglishBridgeDataContext>()
+            .AddPasswordValidator<CommonPasswordValidator>();
+
+        services.AddScoped<ITokenService, TokenService>();
+        services.AddScoped<IAdminBootstrapService, AdminBootstrapService>();
+        services.AddMemoryCache();
+        services.AddScoped<ISessionValidationService, SessionValidationService>();
+        services.AddScoped<IAccountService, AccountService>();
+        services.AddScoped<IUserAdminService, UserAdminService>();
         return services;
     }
 }

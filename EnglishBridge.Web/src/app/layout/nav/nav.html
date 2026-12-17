@@ -14,11 +14,19 @@
       <span class="nav__label">{{ item.label }}</span>
     </a>
   }
-  @if (variant() === 'sidebar') {
-    <span class="nav__section">Gestion</span>
+  @if (variant() === 'tabs') {
+    <a class="nav__link" [routerLink]="profile.link" routerLinkActive ariaCurrentWhenActive="page">
+      <svg [lucideIcon]="profile.icon" aria-hidden="true"></svg>
+      <span class="nav__label">{{ profile.label }}</span>
+    </a>
   }
-  <a class="nav__link" [routerLink]="admin.link" routerLinkActive ariaCurrentWhenActive="page">
-    <svg [lucideIcon]="admin.icon" aria-hidden="true"></svg>
-    <span class="nav__label">{{ admin.label }}</span>
-  </a>
+  @if (isAdmin()) {
+    @if (variant() === 'sidebar') {
+      <span class="nav__section">Gestion</span>
+    }
+    <a class="nav__link" [routerLink]="admin.link" routerLinkActive ariaCurrentWhenActive="page">
+      <svg [lucideIcon]="admin.icon" aria-hidden="true"></svg>
+      <span class="nav__label">{{ admin.label }}</span>
+    </a>
+  }
 </nav>

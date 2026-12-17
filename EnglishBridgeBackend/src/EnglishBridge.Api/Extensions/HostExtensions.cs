@@ -8,7 +8,7 @@ public static class HostExtensions
 {
     /// <summary>
     /// Au démarrage : applique les migrations si « Database:MigrateOnStartup » est vrai (développement),
-    /// puis crée les données initiales. Rien n'est fait dans l'environnement « Testing », où chaque
+    /// puis crée les données initiales et donne le rôle Admin aux comptes de « Accounts:AdminEmails ». Rien n'est fait dans l'environnement « Testing », où chaque
     /// test prépare ses propres données.
     /// </summary>
     public static async Task InitializeDatabaseAsync(this WebApplication app)
@@ -26,5 +26,6 @@ public static class HostExtensions
         }
 
         await scope.ServiceProvider.GetRequiredService<IContentSeedService>().SeedAsync(CancellationToken.None);
+        await scope.ServiceProvider.GetRequiredService<IAdminBootstrapService>().ApplyConfiguredAdminsAsync(CancellationToken.None);
     }
 }

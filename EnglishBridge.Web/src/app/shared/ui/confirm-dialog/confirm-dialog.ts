@@ -5,6 +5,8 @@ export interface ConfirmDialogData {
   title: string;
   message: string;
   confirmLabel: string;
+  /** Icône du bouton de confirmation (nom Lucide enregistré) ; une corbeille par défaut. */
+  icon?: string;
 }
 
 @Component({
@@ -17,7 +19,7 @@ export interface ConfirmDialogData {
       <div class="dialog__actions">
         <button type="button" class="dialog__cancel" (click)="close(false)">Annuler</button>
         <button type="button" class="dialog__confirm" cdkFocusInitial (click)="close(true)">
-          <svg lucideTrash2 aria-hidden="true"></svg>{{ data.confirmLabel }}
+          <svg [lucideIcon]="data.icon ?? 'trash-2'" aria-hidden="true"></svg>{{ data.confirmLabel }}
         </button>
       </div>
     </div>

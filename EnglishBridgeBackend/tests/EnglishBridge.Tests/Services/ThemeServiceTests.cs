@@ -13,7 +13,7 @@ public sealed class ThemeServiceTests(TestDatabaseFixture database)
     [Fact]
     public async Task Create_InUnknownDomain_IsParentNotFound()
     {
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
 
         var result = await new ThemeService(context).CreateAsync(new CreateThemeRequest(Guid.NewGuid(), "Maison", null), ct);
 
@@ -25,7 +25,7 @@ public sealed class ThemeServiceTests(TestDatabaseFixture database)
     {
         var existing = await ContentSamples.CreateThemeAsync(database, ct);
         var otherDomain = await ContentSamples.CreateThemeAsync(database, ct);
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
         var service = new ThemeService(context);
 
         (await service.CreateAsync(new CreateThemeRequest(existing.DomainId, existing.Name.ToLowerInvariant(), null), ct))
@@ -42,7 +42,7 @@ public sealed class ThemeServiceTests(TestDatabaseFixture database)
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
         var target = await ContentSamples.CreateThemeAsync(database, ct);
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
 
         var result = await new ThemeService(context).UpdateAsync(
             theme.Id,
@@ -60,7 +60,7 @@ public sealed class ThemeServiceTests(TestDatabaseFixture database)
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
         await ContentSamples.AddItemAsync(database, theme.Id, "kitchen", ct);
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
 
         (await new ThemeService(context).DeleteAsync(theme.Id, ct)).ErrorCode.ShouldBe(ContentErrorCodes.NotEmpty);
     }
@@ -69,7 +69,7 @@ public sealed class ThemeServiceTests(TestDatabaseFixture database)
     public async Task Reorder_ThemesOfDomain()
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
         var service = new ThemeService(context);
         var second = (await service.CreateAsync(new CreateThemeRequest(theme.DomainId, "Second", null), ct)).Data!;
 

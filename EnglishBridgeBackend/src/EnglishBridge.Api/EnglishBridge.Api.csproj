@@ -5,7 +5,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <!-- Épingle la version corrigée d'une dépendance transitive de JwtBearer (Directory.Packages.props). -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -15,6 +18,11 @@
   <ItemGroup>
     <ProjectReference Include="..\EnglishBridge.Models\EnglishBridge.Models.csproj" />
     <ProjectReference Include="..\EnglishBridge.Entities\EnglishBridge.Entities.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 1 000 mots de passe les plus courants (SecLists, xato-net) : refusés à l'inscription. -->
+    <EmbeddedResource Include="Resources/common-passwords.txt" LogicalName="common-passwords.txt" />
   </ItemGroup>
 
 </Project>

@@ -23,7 +23,13 @@ export class AdminLayout implements OnInit {
         { path: 'import', label: 'Import', icon: 'upload' },
       ],
     },
-    { label: 'Suivi', links: [{ path: 'audit-log', label: 'Journal', icon: 'history' }] },
+    {
+      label: 'Suivi',
+      links: [
+        { path: 'audit-log', label: 'Journal', icon: 'history' },
+        { path: 'users', label: 'Comptes', icon: 'users' },
+      ],
+    },
   ] as const;
 
   ngOnInit(): void {

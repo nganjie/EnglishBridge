@@ -1,0 +1,81 @@
+<app-page-header heading="Comptes" />
+
+<div class="filters">
+  <div class="field">
+    <label class="field__label" for="users-search">Recherche</label>
+    <input id="users-search" type="search" placeholder="Nom ou e-mail" [value]="search()" (input)="search.set($any($event.target).value)" />
+  </div>
+</div>
+
+@if (error(); as message) {
+  <p class="alert" data-kind="danger" role="alert"><svg lucideTriangleAlert aria-hidden="true"></svg>{{ message }}</p>
+}
+
+@if (temporary(); as t) {
+  <div class="alert" data-kind="success" role="status">
+    <svg lucideKeyRound aria-hidden="true"></svg>
+    <p>Mot de passe temporaire de {{ t.name }}, affiché une seule fois : <strong class="secret">{{ t.password }}</strong></p>
+    <button type="button" class="icon-button" aria-label="Fermer" title="Fermer" (click)="temporary.set(null)"><svg lucideX aria-hidden="true"></svg></button>
+  </div>
+}
+
+@if (page(); as p) {
+  <div class="table-scroll" [attr.aria-busy]="loading()">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Compte</th>
+          <th scope="col">Inscription</th>
+          <th scope="col">Dernière connexion</th>
+          <th scope="col">Admin</th>
+          <th scope="col">Actif</th>
+          <th scope="col" class="table__actions"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of p.data; track user.id) {
+          <tr [attr.data-inactive]="user.is_disabled || null">
+            <td>
+              <span class="account">
+                <app-avatar [name]="user.display_name" [size]="32" />
+                <span class="account__text">
+                  <strong>{{ user.display_name }}@if (user.id === myId) { <span class="account__me">(moi)</span> }</strong>
+                  <span>{{ user.email }}</span>
+                </span>
+              </span>
+            </td>
+            <td class="date">{{ formatDate(user.created_at) }}</td>
+            <td class="date">{{ formatDate(user.last_login_at) }}</td>
+            <td>
+              <label class="toggle">
+                <input #adminToggle type="checkbox" role="switch" [attr.data-user-id]="user.id" [checked]="user.is_admin"
+                  [disabled]="user.id === myId || busyId() === user.id" (change)="setAdmin(user, adminToggle)" />
+                <span class="visually-hidden">Admin : {{ user.display_name }}</span>
+              </label>
+            </td>
+            <td>
+              <label class="toggle">
+                <input #activeToggle type="checkbox" role="switch" [attr.data-user-id]="user.id" [checked]="!user.is_disabled"
+                  [disabled]="user.id === myId || busyId() === user.id" (change)="setActive(user, activeToggle)" />
+                <span class="visually-hidden">Compte actif : {{ user.display_name }}</span>
+              </label>
+            </td>
+            <td class="table__actions">
+              @if (user.id !== myId) {
+                <button type="button" class="icon-button" [disabled]="busyId() === user.id"
+                  [attr.aria-label]="'Réinitialiser le mot de passe de ' + user.display_name" title="Réinitialiser le mot de passe" (click)="resetPassword(user)">
+                  <svg lucideKeyRound aria-hidden="true"></svg>
+                </button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="table__muted">Aucun compte.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-paginator [meta]="p.meta" (offsetChange)="setOffset($event)" />
+} @else if (loading()) {
+  <p class="hint" role="status">Chargement…</p>
+}

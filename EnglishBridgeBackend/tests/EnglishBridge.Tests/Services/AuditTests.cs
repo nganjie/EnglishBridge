@@ -17,7 +17,7 @@ public sealed class AuditTests(TestDatabaseFixture database)
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
         var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 17, 10, 0, 0, TimeSpan.Zero));
 
-        await using (var context = database.CreateContext(TestActor.Owner, clock))
+        await using (var context = database.CreateContext(TestActor.Admin, clock))
         {
             context.Items.Add(ContentSamples.NewItem(theme.Id, "mother"));
             await context.SaveChangesAsync(ct);
@@ -27,13 +27,13 @@ public sealed class AuditTests(TestDatabaseFixture database)
         var item = await check.Items.SingleAsync(i => i.ThemeId == theme.Id, ct);
         item.CreatedAt.ShouldBe(clock.GetUtcNow());
         item.UpdatedAt.ShouldBe(clock.GetUtcNow());
-        item.CreatedBy.ShouldBe(TestActor.OwnerId);
+        item.CreatedBy.ShouldBe(TestActor.AdminId);
         item.Version.ShouldNotBe(0u);
 
         var entry = await check.AuditLog.SingleAsync(e => e.EntityId == item.Id, ct);
         entry.Action.ShouldBe(AuditAction.Created);
         entry.ActorType.ShouldBe(ActorType.User);
-        entry.ActorId.ShouldBe(TestActor.OwnerId);
+        entry.ActorId.ShouldBe(TestActor.AdminId);
         entry.EntityType.ShouldBe("Item");
         entry.Before.ShouldBeNull();
         using var after = JsonDocument.Parse(entry.After!);
@@ -73,7 +73,7 @@ public sealed class AuditTests(TestDatabaseFixture database)
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
         var item = await ContentSamples.AddItemAsync(database, theme.Id, "sister", ct);
 
-        await using (var context = database.CreateContext(TestActor.Owner))
+        await using (var context = database.CreateContext(TestActor.Admin))
         {
             context.Items.Remove(await context.Items.SingleAsync(i => i.Id == item.Id, ct));
             await context.SaveChangesAsync(ct);
@@ -109,8 +109,8 @@ public sealed class AuditTests(TestDatabaseFixture database)
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
         var item = await ContentSamples.AddItemAsync(database, theme.Id, "uncle", ct);
 
-        await using var first = database.CreateContext(TestActor.Owner);
-        await using var second = database.CreateContext(TestActor.Owner);
+        await using var first = database.CreateContext(TestActor.Admin);
+        await using var second = database.CreateContext(TestActor.Admin);
         var a = await first.Items.SingleAsync(i => i.Id == item.Id, ct);
         var b = await second.Items.SingleAsync(i => i.Id == item.Id, ct);
         a.French = "oncle";

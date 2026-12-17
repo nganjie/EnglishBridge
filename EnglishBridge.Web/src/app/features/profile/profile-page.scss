@@ -1,0 +1,146 @@
+@use 'ds';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(6);
+  @include ds.page-container;
+}
+
+.profile {
+  display: grid;
+  gap: ds.space(5);
+  align-items: start;
+
+  @include ds.up(lg) {
+    grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+  }
+
+  &__identity {
+    display: flex;
+    flex-direction: column;
+    gap: ds.space(2);
+    align-items: center;
+    padding: ds.space(8) ds.space(5);
+    text-align: center;
+    @include ds.hero;
+  }
+
+  &__name {
+    margin-top: ds.space(2);
+    @include ds.text(title);
+    overflow-wrap: anywhere;
+  }
+
+  &__email {
+    color: ds.color(text-muted);
+    @include ds.text(body);
+    overflow-wrap: anywhere;
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: ds.space(2);
+    justify-content: center;
+  }
+
+  &__chip {
+    @include ds.chip;
+    @include ds.tone-variants;
+  }
+
+  &__panels {
+    display: flex;
+    flex-direction: column;
+    gap: ds.space(5);
+    min-width: 0;
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(4);
+  padding: ds.space(5);
+  @include ds.surface(raised, lg);
+
+  &__title {
+    @include ds.text(heading);
+  }
+
+  &__field {
+    @include ds.field;
+
+    > label {
+      @include ds.field-label;
+    }
+  }
+
+  &__error {
+    @include ds.field-error;
+  }
+
+  &__submit {
+    align-self: flex-start;
+    @include ds.button(primary);
+  }
+
+  &__confirm {
+    display: flex;
+    flex-direction: column;
+    gap: ds.space(3);
+    padding: ds.space(4);
+    border-radius: ds.radius(md);
+    background: ds.color(danger-soft);
+  }
+
+  &__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: ds.space(2);
+    justify-content: flex-end;
+  }
+
+  &__cancel {
+    @include ds.button(ghost);
+  }
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: ds.space(3);
+  align-items: center;
+  padding-top: ds.space(4);
+  border-top: 1px solid ds.color(border);
+
+  &__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: ds.space(0.5);
+    min-width: 12rem;
+
+    > strong {
+      @include ds.text(body-strong);
+    }
+
+    > span {
+      color: ds.color(text-muted);
+      @include ds.text(caption);
+    }
+  }
+
+  &__action {
+    @include ds.button(secondary);
+  }
+
+  &__danger {
+    @include ds.button(danger);
+  }
+}
+
+.alert {
+  @include ds.alert-variants;
+}

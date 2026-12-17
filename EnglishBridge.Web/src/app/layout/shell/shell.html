@@ -6,6 +6,12 @@
     <span class="shell__name">EnglishBridge</span>
   </a>
   <app-nav variant="sidebar" />
+  @if (profile(); as me) {
+    <a class="shell__me" routerLink="/profil" routerLinkActive ariaCurrentWhenActive="page">
+      <app-avatar [name]="me.display_name" [size]="36" />
+      <span class="shell__me-name">{{ me.display_name }}</span>
+    </a>
+  }
   <app-preferences class="shell__prefs" />
 </aside>
 

@@ -9,6 +9,10 @@ Le cahier des charges parle français, le code parle anglais. Ce tableau fixe la
 | Domaine | `Domain` | `domains` | Fondamentaux, Vie quotidienne… |
 | Thème | `Theme` | `themes` | Appartient à un domaine, a un ordre dans le parcours |
 | Niveau CECRL | `CefrLevel` | — | Énumération `A1`, `A2`, `B1`, `B2`, `C1`, `C2` |
+| Compte | `User` | `users` | Apprenant inscrit ; e-mail unique, prénom, niveau de départ |
+| Rôle | `Role` | `roles` | `Learner` pour tout compte, `Admin` en plus pour l'administration |
+| Jeton d'accès | `AccessToken` | — | JWT de 2 jours, en mémoire côté frontend |
+| Jeton de renouvellement | `RefreshToken` | `refresh_tokens` | Cookie `HttpOnly`, haché en base, à usage unique ; une lignée par connexion |
 | Élément | `Item` | `items` | Unité apprise ; a un type, un niveau, un thème |
 | Type d'élément | `ItemType` | — | `Word`, `Expression`, `Chunk` (bloc de phrase), `GrammarRule`, `Dialogue` |
 | Exemple | `Example` | `examples` | Phrase d'exemple avec traduction |

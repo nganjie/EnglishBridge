@@ -1,20 +1,29 @@
 import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import { RouterModule, Routes, UrlSegment } from '@angular/router';
+import { adminGuard, learnerGuard } from './core/auth/auth-guards';
 import { DESIGN_ROUTES } from './design/design-routes';
 import { Shell } from './layout/shell/shell';
 
 // Un module par fonctionnalité, chargé à la demande.
-// L'espace apprenant est affiché dans la structure commune (Shell) ; l'administration a la sienne.
+// L'espace apprenant (compte connecté) est affiché dans la structure commune (Shell) ;
+// l'administration (rôle Admin) a la sienne.
+// Connexion, inscription et mot de passe temporaire : hors de la structure, gardés dans AccountModule.
+const ACCOUNT_PATHS = new Set(['connexion', 'inscription', 'nouveau-mot-de-passe']);
+const accountMatcher = (segments: UrlSegment[]) => (ACCOUNT_PATHS.has(segments[0]?.path ?? '') ? { consumed: [] } : null);
+
 const routes: Routes = [
+  { matcher: accountMatcher, loadChildren: () => import('./features/account/account-module').then((m) => m.AccountModule) },
   {
     path: '',
     component: Shell,
+    canActivate: [learnerGuard],
     children: [
       { path: '', loadChildren: () => import('./features/catalog/catalog-module').then((m) => m.CatalogModule) },
       { path: 'themes/:id', loadChildren: () => import('./features/theme/theme-module').then((m) => m.ThemeModule) },
+      { path: 'profil', loadChildren: () => import('./features/profile/profile-module').then((m) => m.ProfileModule) },
     ],
   },
-  { path: 'admin', loadChildren: () => import('./admin/admin-module').then((m) => m.AdminModule) },
+  { path: 'admin', canActivate: [adminGuard], loadChildren: () => import('./admin/admin-module').then((m) => m.AdminModule) },
   // Vitrine du système de design : développement seulement.
   ...DESIGN_ROUTES,
   { path: '**', redirectTo: '' },

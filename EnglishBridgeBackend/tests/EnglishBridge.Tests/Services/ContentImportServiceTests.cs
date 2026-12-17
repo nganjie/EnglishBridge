@@ -23,9 +23,9 @@ public sealed class ContentImportServiceTests(TestDatabaseFixture database)
     public async Task Import_CreatesDomainThemeItemsAndLessons_WithJournal()
     {
         var domainName = ContentSamples.UniqueName("Import");
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
 
-        var result = await new ContentImportService(context, TestActor.Owner)
+        var result = await new ContentImportService(context, TestActor.Admin)
             .ImportAsync(Document(domainName, "Famille", Word("mother"), Word("father")), dryRun: false, ct);
 
         result.Success.ShouldBeTrue();
@@ -41,9 +41,9 @@ public sealed class ContentImportServiceTests(TestDatabaseFixture database)
     public async Task Import_DryRun_ReportsWithoutWriting()
     {
         var domainName = ContentSamples.UniqueName("DryRun");
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
 
-        var result = await new ContentImportService(context, TestActor.Owner)
+        var result = await new ContentImportService(context, TestActor.Admin)
             .ImportAsync(Document(domainName, "Maison", Word("roof")), dryRun: true, ct);
 
         result.Data!.DryRun.ShouldBeTrue();
@@ -56,13 +56,13 @@ public sealed class ContentImportServiceTests(TestDatabaseFixture database)
     public async Task Import_Replayed_SkipsEverything_IntoExistingDomainAndTheme()
     {
         var document = Document(ContentSamples.UniqueName("Replay"), "Corps", Word("arm"), Word("leg"));
-        await using (var context = database.CreateContext(TestActor.Owner))
+        await using (var context = database.CreateContext(TestActor.Admin))
         {
-            await new ContentImportService(context, TestActor.Owner).ImportAsync(document, dryRun: false, ct);
+            await new ContentImportService(context, TestActor.Admin).ImportAsync(document, dryRun: false, ct);
         }
 
-        await using var again = database.CreateContext(TestActor.Owner);
-        var result = await new ContentImportService(again, TestActor.Owner).ImportAsync(document, dryRun: false, ct);
+        await using var again = database.CreateContext(TestActor.Admin);
+        var result = await new ContentImportService(again, TestActor.Admin).ImportAsync(document, dryRun: false, ct);
 
         result.Data!.Created.ShouldBe(new ImportCounts(0, 0, 0, 0));
         result.Data.Skipped.Select(s => s.Path).ShouldBe(
@@ -72,9 +72,9 @@ public sealed class ContentImportServiceTests(TestDatabaseFixture database)
     [Fact]
     public async Task Import_DuplicateInsideDocument_IsSkipped()
     {
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
 
-        var result = await new ContentImportService(context, TestActor.Owner).ImportAsync(
+        var result = await new ContentImportService(context, TestActor.Admin).ImportAsync(
             Document(ContentSamples.UniqueName("Inner"), "Couleurs", Word("red"), Word("Red!"), Word("red", ItemType.Expression)),
             dryRun: false,
             ct);
@@ -107,9 +107,9 @@ public sealed class ContentImportServiceTests(TestDatabaseFixture database)
                 new ImportTheme(" ", null, null, null),
             ]),
         ]);
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
 
-        var result = await new ContentImportService(context, TestActor.Owner).ImportAsync(document, dryRun: false, ct);
+        var result = await new ContentImportService(context, TestActor.Admin).ImportAsync(document, dryRun: false, ct);
 
         result.ErrorCode.ShouldBe(ContentErrorCodes.ImportInvalid);
         result.Data!.Errors.Select(e => $"{e.Path}:{e.Code}").ShouldBe(
@@ -126,9 +126,9 @@ public sealed class ContentImportServiceTests(TestDatabaseFixture database)
     [Fact]
     public async Task Import_EmptyDocument_IsInvalid()
     {
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
 
-        var result = await new ContentImportService(context, TestActor.Owner).ImportAsync(new ImportDocument(null), dryRun: false, ct);
+        var result = await new ContentImportService(context, TestActor.Admin).ImportAsync(new ImportDocument(null), dryRun: false, ct);
 
         result.Data!.Errors.Single().Path.ShouldBe("domains");
     }
@@ -142,9 +142,9 @@ public sealed class ContentImportServiceTests(TestDatabaseFixture database)
             HumanAudioUrl = "https://upload.wikimedia.org/wikipedia/commons/2/2b/En-uk-lead.oga",
             PronunciationCheckNeeded = true,
         };
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
 
-        (await new ContentImportService(context, TestActor.Owner).ImportAsync(Document(domainName, "Métaux", word), dryRun: false, ct))
+        (await new ContentImportService(context, TestActor.Admin).ImportAsync(Document(domainName, "Métaux", word), dryRun: false, ct))
             .Success.ShouldBeTrue();
 
         await using var check = database.CreateContext();
@@ -157,9 +157,9 @@ public sealed class ContentImportServiceTests(TestDatabaseFixture database)
     public async Task Import_InvalidAudio_IsReportedWithItsPath()
     {
         var word = Word("lead") with { HumanAudioUrl = "https://example.com/lead.ogg" };
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
 
-        var result = await new ContentImportService(context, TestActor.Owner)
+        var result = await new ContentImportService(context, TestActor.Admin)
             .ImportAsync(Document(ContentSamples.UniqueName("BadAudio"), "Métaux", word), dryRun: true, ct);
 
         result.ErrorCode.ShouldBe(ContentErrorCodes.ImportInvalid);

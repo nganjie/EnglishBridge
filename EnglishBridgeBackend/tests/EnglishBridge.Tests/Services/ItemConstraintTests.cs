@@ -16,7 +16,7 @@ public sealed class ItemConstraintTests(TestDatabaseFixture database)
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
         await ContentSamples.AddItemAsync(database, theme.Id, "I’m fine", ct);
 
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
         context.Items.Add(ContentSamples.NewItem(theme.Id, "i'm  FINE"));
 
         await Should.ThrowAsync<DbUpdateException>(() => context.SaveChangesAsync(ct));
@@ -29,7 +29,7 @@ public sealed class ItemConstraintTests(TestDatabaseFixture database)
         var other = await ContentSamples.CreateThemeAsync(database, ct);
         await ContentSamples.AddItemAsync(database, theme.Id, "bank", ct);
 
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
         context.Items.Add(ContentSamples.NewItem(other.Id, "bank"));
         context.Items.Add(ContentSamples.NewItem(theme.Id, "bank", ItemType.Expression));
 
@@ -42,7 +42,7 @@ public sealed class ItemConstraintTests(TestDatabaseFixture database)
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
         var item = await ContentSamples.AddItemAsync(database, theme.Id, "aunt", ct);
 
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
         context.Items.Remove(await context.Items.SingleAsync(i => i.Id == item.Id, ct));
         await context.SaveChangesAsync(ct);
         context.Items.Add(ContentSamples.NewItem(theme.Id, "aunt"));
