@@ -2,10 +2,13 @@
 
 ## Ce qu'on teste, et où
 
-| Niveau | Projet | Outils | Ce qui y va |
+Un seul projet de tests, `backend/tests/EnglishBridge.Tests`, dont les dossiers reprennent ceux de l'API : `Services/`, `Controllers/`, et `Fixtures/` pour la fabrique d'application et le conteneur PostgreSQL partagés.
+
+| Niveau | Dossier | Outils | Ce qui y va |
 | --- | --- | --- | --- |
-| Domaine | `backend/tests/EnglishBridge.Domain.Tests` | xUnit, Shouldly | Règles pures : FSRS, normalisation anti-doublon, états d'acquisition, ordre du parcours, notation des exercices. Rapides, sans base ni horloge réelle. |
-| Intégration API | `backend/tests/EnglishBridge.Api.Tests` | xUnit, Shouldly, `WebApplicationFactory`, Testcontainers (PostgreSQL) | Endpoints de bout en bout sur une vraie base : doublon refusé en 409, contenu IA en « à vérifier », rôles, journal des actions, migrations appliquées. |
+| Unitaire | `EnglishBridge.Tests/Services/` | xUnit, Shouldly | Services de calcul pur : FSRS, notation des exercices, états d'acquisition, ordre du parcours ; extensions pures (normalisation anti-doublon). Rapides, sans base ni horloge réelle. |
+| Service + base | `EnglishBridge.Tests/Services/` | xUnit, Shouldly, Testcontainers (PostgreSQL) | Services qui écrivent : doublon refusé, contenu IA en « à vérifier », journal des actions. Le service est appelé directement, sur une vraie base. |
+| Intégration HTTP | `EnglishBridge.Tests/Controllers/` | xUnit, Shouldly, `WebApplicationFactory`, Testcontainers | Endpoints de bout en bout : codes HTTP, format JSON, rôles. |
 | Frontend | `frontend` | Vitest (déjà configuré par Angular) | Services `data-access`, logique des composants non triviale (correction d'une réponse, enchaînement de la session). |
 
 **Pas d'EF InMemory** : il ignore les contraintes d'unicité, les transactions et les types PostgreSQL, alors que plusieurs règles métier en dépendent. Les tests d'intégration démarrent un conteneur PostgreSQL (Docker requis en local et en CI).

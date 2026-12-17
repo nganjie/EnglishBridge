@@ -26,7 +26,7 @@ Les tables de progression (`review_logs`, `test_results`…) ne sont jamais supp
 
 ## Règles métier portées par la base
 
-- **Anti-doublon** : index unique sur (`normalized_text`, `type`) des éléments non supprimés. `normalized_text` est calculé par une fonction pure de `Domain` (minuscules, sans ponctuation, espaces réduits) et stocké en colonne.
+- **Anti-doublon** : index unique sur (`normalized_text`, `type`) des éléments non supprimés. `normalized_text` est calculé par une extension pure de `Entities/Extensions/` (minuscules, sans ponctuation, espaces réduits) et stocké en colonne.
 - Contraintes `CHECK` pour les invariants simples (note de révision dans l'intervalle attendu, niveau CECRL valide).
 
 ## Migrations
@@ -40,15 +40,15 @@ Les tables de progression (`review_logs`, `test_results`…) ne sont jamais supp
 ## Commandes
 
 ```bash
-dotnet ef migrations add <Nom> --project backend/src/EnglishBridge.Api
+dotnet ef migrations add <Nom> --project backend/src/EnglishBridge.Entities --startup-project backend/src/EnglishBridge.Api
 ```
 
 ```bash
-dotnet ef database update --project backend/src/EnglishBridge.Api
+dotnet ef database update --project backend/src/EnglishBridge.Entities --startup-project backend/src/EnglishBridge.Api
 ```
 
 ```bash
-dotnet ef migrations has-pending-model-changes --project backend/src/EnglishBridge.Api
+dotnet ef migrations has-pending-model-changes --project backend/src/EnglishBridge.Entities --startup-project backend/src/EnglishBridge.Api
 ```
 
 ## Sauvegardes

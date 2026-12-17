@@ -38,16 +38,15 @@ L'audio n'a pas de composant serveur : il est produit dans le navigateur (Web Sp
 EnglishBridge/
 ├── backend/
 │   ├── EnglishBridge.slnx
-│   ├── Directory.Build.props        réglages communs (net10.0, nullable, warnings)
+│   ├── Directory.Build.props        réglages communs (net10.0, nullable, avertissements = erreurs)
 │   ├── Directory.Packages.props     versions NuGet centralisées
 │   ├── src/
-│   │   ├── EnglishBridge.Domain/
-│   │   ├── EnglishBridge.Contracts/
+│   │   ├── EnglishBridge.Models/
+│   │   ├── EnglishBridge.Entities/
 │   │   ├── EnglishBridge.Api/
 │   │   └── EnglishBridge.Mcp/
 │   └── tests/
-│       ├── EnglishBridge.Domain.Tests/
-│       └── EnglishBridge.Api.Tests/
+│       └── EnglishBridge.Tests/
 ├── frontend/                        application Angular (voir FRONTEND.md)
 ├── content/                         contenu du cours en JSON, versionné, prêt à importer
 ├── deploy/                          docker-compose (dev, prod), Nginx
@@ -56,43 +55,108 @@ EnglishBridge/
 └── CLAUDE.md                        résumé des règles pour les sessions de travail avec Claude
 ```
 
-## Projets backend et dépendances
+## Projets backend
 
-| Projet | Contient | Peut dépendre de |
+```
+EnglishBridge.Models  ◄──────  EnglishBridge.Entities  ◄──────  EnglishBridge.Api
+        ▲
+        └────────────────────  EnglishBridge.Mcp
+```
+
+| Projet | Rôle | Dépend de |
 | --- | --- | --- |
-| `EnglishBridge.Domain` | Entités, énumérations, règles pures : FSRS, normalisation anti-doublon, calcul des états d'acquisition, ordre du parcours | rien (aucun package d'infrastructure) |
-| `EnglishBridge.Contracts` | DTO de requête et de réponse, enveloppe `ApiResponse`, pagination | rien |
-| `EnglishBridge.Api` | Contrôleurs, services par fonctionnalité, `DbContext`, migrations, authentification, journal des actions | `Domain`, `Contracts` |
-| `EnglishBridge.Mcp` | Outils MCP, client HTTP typé de l'API | `Contracts` uniquement |
+| `EnglishBridge.Models` | Ce qui circule sur le réseau : DTO de requête et de réponse, enveloppe `ApiResponse`, pagination, énumérations exposées par l'API | rien |
+| `EnglishBridge.Entities` | Ce qui est stocké : entités, `EnglishBridgeDataContext`, configuration EF, migrations, données initiales, conversion entité → DTO | `Models` |
+| `EnglishBridge.Api` | Ce qui est exposé et décidé : contrôleurs et services (toute la logique métier) | `Models`, `Entities` |
+| `EnglishBridge.Mcp` | Le serveur MCP : outils exposés à l'IA, qui appellent l'API par HTTP | `Models` uniquement |
 
 Interdits :
 
-- `Domain` ne référence ni EF Core, ni ASP.NET Core, ni `Contracts`. Les annotations de mapping se font en configuration EF dans `Api` (`IEntityTypeConfiguration<T>`), pas par attributs sur les entités.
-- `Mcp` ne référence ni `Api`, ni `Domain`, ni EF Core. S'il a besoin d'une donnée, il appelle un endpoint.
-- Aucune logique métier dans les contrôleurs : ils valident la forme, appellent un service, renvoient le résultat.
+- `Models` ne référence aucun autre projet ni EF Core : c'est le contrat partagé avec le serveur MCP et le reflet des interfaces TypeScript du frontend.
+- `Entities` ne contient **aucune logique métier** : des données, leur configuration et leur conversion en DTO.
+- `Mcp` ne référence ni `Entities` ni `Api`. S'il a besoin d'une donnée, il appelle un endpoint.
 
-Pourquoi `Contracts` est séparé : l'API et le serveur MCP échangent les mêmes DTO. Un changement de forme casse la compilation des deux côtés au lieu de casser l'IA en production.
+### `EnglishBridge.Models`
 
-## Organisation interne de l'API : par fonctionnalité
+```
+EnglishBridge.Models/
+├── ApiResponse.cs           ApiResponse, ApiResponse<T>
+├── Pagination.cs            PageMeta, PaginatedResponse<T>
+├── Enums/                   CefrLevel, ItemType, Skill, ContentStatus… (une énumération par fichier)
+└── <Domaine>Models.cs       DTO regroupés par domaine fonctionnel : ContentModels.cs, ReviewModels.cs…
+```
+
+Suffixes : `…Dto` pour une réponse, `…Request` pour un corps de requête, `…Filter` pour des critères de recherche.
+
+### `EnglishBridge.Entities`
+
+```
+EnglishBridge.Entities/
+├── EnglishBridgeDataContext.cs   DbContext ; renseigne les colonnes d'audit et écrit audit_log dans SaveChangesAsync
+├── Data/                         entités : Theme.cs, Item.cs, ReviewCard.cs… (+ EntityBase.cs)
+├── Configurations/               une classe IEntityTypeConfiguration<T> par entité
+├── Extensions/                   conversion entité → DTO (ToDto), requêtes réutilisables, normalisation du texte
+├── Seeding/                      données initiales idempotentes (domaines, thèmes, paramètres)
+└── Migrations/                   générées par dotnet ef, jamais modifiées à la main
+```
+
+### `EnglishBridge.Api`
 
 ```
 EnglishBridge.Api/
 ├── Program.cs
-├── Infrastructure/
-│   ├── Persistence/        AppDbContext, configurations EF, intercepteur d'audit
-│   ├── Migrations/
-│   ├── Auth/
-│   └── Errors/             gestion globale des exceptions → ApiResponse
-└── Features/
-    ├── Content/            ContentController, ContentService, …
-    ├── Review/
-    ├── Sessions/
-    ├── Tests/
-    ├── Progress/
-    └── Admin/
+├── appsettings.json
+├── Controllers/
+│   ├── ThemesController.cs
+│   ├── ItemsController.cs
+│   ├── ReviewController.cs
+│   ├── AuthController.cs
+│   ├── AdminContentController.cs      route /api/admin/content
+│   └── …
+├── Services/
+│   ├── Interfaces/
+│   │   ├── IContentService.cs
+│   │   ├── IReviewService.cs
+│   │   ├── IReviewSchedulerService.cs
+│   │   ├── IAuthService.cs
+│   │   ├── ICurrentUserService.cs
+│   │   └── …
+│   ├── ContentService.cs
+│   ├── ReviewService.cs
+│   ├── ReviewSchedulerService.cs      FSRS : calcul pur, sans base de données
+│   ├── AuthService.cs                 connexion, émission des jetons JWT
+│   ├── CurrentUserService.cs          utilisateur et acteur (User / Ai) de la requête en cours
+│   └── …
+└── Extensions/
+    ├── ServiceCollectionExtensions.cs    enregistrement de tous les services, DbContext, JSON, authentification
+    ├── ApplicationBuilderExtensions.cs   pipeline HTTP (erreurs, CORS, authentification, routes)
+    └── GlobalExceptionHandler.cs         exception non gérée → ApiResponse 500
 ```
 
-Un dossier par fonctionnalité regroupe contrôleur, service et code propre à cette fonctionnalité. On ajoute une interface (`IContentService`) seulement quand il existe une raison concrète (substitution en test, plusieurs implémentations), pas par réflexe.
+Il n'y a **que deux dossiers de code métier** : `Controllers` et `Services`. Pas de dossier par thème technique (`Auth`, `Infrastructure`, `Persistence`…) : l'authentification, par exemple, se compose d'un `AuthController` et d'un `AuthService`, comme toute autre fonctionnalité. Le seul autre dossier, `Extensions`, contient le câblage de démarrage pour que `Program.cs` reste court ; il n'y a jamais de logique métier.
+
+Les contrôleurs d'administration restent dans `Controllers`, préfixés `Admin` et routés sous `/api/admin/…`.
+
+### `EnglishBridge.Mcp`
+
+```
+EnglishBridge.Mcp/
+├── Program.cs
+├── Tools/            outils MCP regroupés par domaine : ContentTools.cs, ProgressTools.cs…
+└── Services/
+    ├── Interfaces/   IEnglishBridgeApiClient.cs
+    └── EnglishBridgeApiClient.cs   client HTTP typé de l'API
+```
+
+## Règles des services
+
+- **Tout le métier est dans un service.** Un contrôleur valide la forme de la requête, appelle un service, renvoie son résultat : jamais d'accès au `DbContext` ni de règle dans un contrôleur.
+- **Chaque service a son interface** dans `Services/Interfaces/` (`IContentService` → `ContentService`). Contrôleurs et services ne dépendent que des interfaces. Tous les services sont enregistrés dans `ServiceCollectionExtensions` (durée de vie `Scoped`, sauf service sans état ni dépendance `Scoped`).
+- **Un service par domaine fonctionnel**, nommé `<Domaine>Service` d'après le [glossaire](GLOSSARY.md). Un service qui dépasse quelques centaines de lignes est découpé par sous-domaine (`ContentService`, `LessonService`, `ContentValidationService`).
+- Un service peut en appeler un autre, toujours par son interface. Pas de dépendance circulaire.
+- Les calculs purs (FSRS, notation d'un exercice, état d'acquisition) sont des services **sans accès à la base** : ils reçoivent leurs données en paramètre et l'heure par `TimeProvider`. Ils sont testés unitairement, sans conteneur.
+- **Pas de couche « repository »** : le `DbContext` d'EF Core joue déjà ce rôle. Les requêtes réutilisées à plusieurs endroits deviennent des méthodes d'extension dans `Entities/Extensions/`.
+- Les méthodes de service renvoient `ApiResponse<T>` (succès ou refus métier avec un code d'erreur stable) ; le contrôleur traduit en code HTTP.
 
 ## Séparation contenu / progression
 
@@ -114,5 +178,6 @@ Une décision structurante (choix d'une bibliothèque, changement de règle de d
 
 | Date | Décision | Spec |
 | --- | --- | --- |
-| 2026-12-16 | Solution en 4 projets (Domain, Contracts, Api, Mcp) ; le MCP passe par l'API | fondations |
+| 2026-12-16 | Solution en 4 projets (Models, Entities, Api, Mcp) ; le MCP passe par l'API | fondations |
+| 2026-12-16 | Dans l'API, uniquement `Controllers` et `Services` ; une interface par service ; pas de repository | fondations |
 | 2026-12-16 | Tests d'intégration sur un vrai PostgreSQL (Testcontainers), pas EF InMemory | fondations |

@@ -4,7 +4,7 @@
 
 **Objectif :** un socle qui compile, tourne en local (API + PostgreSQL + Angular) et est vérifié par la CI, structuré selon `docs/ARCHITECTURE.md`, sans aucune fonctionnalité métier.
 
-**Architecture :** solution `backend/EnglishBridge.slnx` en 4 projets (`Domain`, `Contracts`, `Api`, `Mcp`) + 2 projets de tests ; frontend Angular standalone dans `frontend/` ; PostgreSQL local par Docker Compose ; CI GitHub Actions.
+**Architecture :** solution `backend/EnglishBridge.slnx` en 4 projets (`Models`, `Entities`, `Api`, `Mcp`) + 1 projet de tests ; dans l'API, uniquement `Controllers/`, `Services/` (+ `Interfaces/`) et `Extensions/` ; frontend Angular standalone dans `frontend/` ; PostgreSQL local par Docker Compose ; CI GitHub Actions.
 
 **Spec :** [`docs/specs/2026-12-16-fondations-design.md`](../specs/2026-12-16-fondations-design.md)
 
@@ -68,8 +68,9 @@ dist/
 **Fichiers :**
 - Renommer : `EnglishBridgeBackend/` → `backend/`, `EnglishBridgeBackend.slnx` → `EnglishBridge.slnx`, projet → `src/EnglishBridge.Api/EnglishBridge.Api.csproj`
 - Créer : `backend/Directory.Build.props`, `backend/Directory.Packages.props`
-- Créer : `src/EnglishBridge.Domain`, `src/EnglishBridge.Contracts`, `src/EnglishBridge.Mcp`, `tests/EnglishBridge.Domain.Tests`, `tests/EnglishBridge.Api.Tests`
-- Supprimer : `backend/.gitignore` (couvert par la racine), `WeatherForecast.cs`, `Controllers/WeatherForecastController.cs`, `EnglishBridgeBackend.http`, `Entities/AppConfiguration.cs`, `Entities/ConnectionStringProvider.cs`
+- Créer : `src/EnglishBridge.Models`, `src/EnglishBridge.Entities`, `src/EnglishBridge.Mcp`, `tests/EnglishBridge.Tests`
+- Créer : dans `EnglishBridge.Api`, les dossiers `Controllers/`, `Services/Interfaces/`, `Extensions/`
+- Supprimer : `backend/.gitignore` (couvert par la racine), `WeatherForecast.cs`, `Controllers/WeatherForecastController.cs`, `EnglishBridgeBackend.http`, tout le dossier `Entities/` de l'ancien projet API (son contenu utile est repris dans les projets `Models` et `Entities` aux tâches 3 et 4)
 
 **Interfaces :**
 - Produit : la solution complète, utilisée par toutes les tâches suivantes.
@@ -90,28 +91,27 @@ dist/
 </Project>
 ```
 
-- [ ] **Étape 3 :** `Directory.Packages.props` avec `<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>` et les packages : `Microsoft.AspNetCore.OpenApi`, `Microsoft.EntityFrameworkCore`, `Microsoft.EntityFrameworkCore.Design`, `Npgsql.EntityFrameworkCore.PostgreSQL`, `EFCore.NamingConventions`, `Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore`, `Microsoft.AspNetCore.Mvc.Testing`, `Microsoft.Extensions.TimeProvider.Testing`, `Microsoft.NET.Test.Sdk`, `xunit.v3`, `xunit.runner.visualstudio`, `Shouldly`, `Testcontainers.PostgreSql`. Retirer `Microsoft.EntityFrameworkCore.InMemory`, `NeinLinq`, `NeinLinq.EntityFrameworkCore` et `Microsoft.EntityFrameworkCore.Tools`.
-- [ ] **Étape 4 :** créer les projets (`dotnet new classlib`, `console`, `xunit3`), retirer les `<TargetFramework>` et `Version` redondants, les ajouter à `EnglishBridge.slnx`, poser les références :
-  - `Api` → `Domain`, `Contracts`
-  - `Mcp` → `Contracts`
-  - `Domain.Tests` → `Domain`
-  - `Api.Tests` → `Api`
-- [ ] **Étape 5 :** `Mcp/Program.cs` minimal (`Console.WriteLine` remplacé par un hôte générique vide) avec un commentaire indiquant que les outils arrivent avec la fonctionnalité `serveur-mcp`.
-- [ ] **Étape 6 :** vérification — `dotnet build backend/EnglishBridge.slnx` : 0 erreur, 0 avertissement. Commit `refactor(api): découpe la solution en projets Domain, Contracts, Api et Mcp`.
+- [ ] **Étape 3 :** `Directory.Packages.props` avec `<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>` et les packages : `Microsoft.AspNetCore.OpenApi`, `Microsoft.EntityFrameworkCore`, `Microsoft.EntityFrameworkCore.Design`, `Npgsql.EntityFrameworkCore.PostgreSQL`, `EFCore.NamingConventions`, `Microsoft.AspNetCore.Mvc.Testing`, `Microsoft.Extensions.TimeProvider.Testing`, `Microsoft.NET.Test.Sdk`, `xunit.v3`, `xunit.runner.visualstudio`, `Shouldly`, `Testcontainers.PostgreSql`. Retirer `Microsoft.EntityFrameworkCore.InMemory`, `NeinLinq`, `NeinLinq.EntityFrameworkCore` et `Microsoft.EntityFrameworkCore.Tools`.
+- [ ] **Étape 4 :** créer les projets (`dotnet new classlib` pour `Models` et `Entities`, `console` pour `Mcp`, `xunit3` pour `Tests`), retirer les `<TargetFramework>` et `Version` redondants, les ajouter à `EnglishBridge.slnx`, poser les références :
+  - `Entities` → `Models`
+  - `Api` → `Models`, `Entities`
+  - `Mcp` → `Models`
+  - `Tests` → `Api` (et donc `Entities`, `Models`)
+- [ ] **Étape 5 :** `Mcp/Program.cs` : hôte générique vide, avec un commentaire indiquant que les outils (`Tools/`) et le client de l'API (`Services/`) arrivent avec la fonctionnalité `serveur-mcp`.
+- [ ] **Étape 6 :** vérification — `dotnet build backend/EnglishBridge.slnx` : 0 erreur, 0 avertissement. Commit `refactor(api): découpe la solution en projets Models, Entities, Api et Mcp`.
 
 ---
 
-### Tâche 3 : `Contracts` — enveloppe de réponse
+### Tâche 3 : `Models` — enveloppe de réponse
 
 **Fichiers :**
-- Créer : `src/EnglishBridge.Contracts/ApiResponse.cs`, `src/EnglishBridge.Contracts/Pagination.cs`
-- Supprimer : `src/EnglishBridge.Api/Entities/ApiResponse.cs`
+- Créer : `src/EnglishBridge.Models/ApiResponse.cs`, `src/EnglishBridge.Models/Pagination.cs`, `src/EnglishBridge.Models/HealthModels.cs`
 
 **Interfaces :**
 - Produit :
 
 ```csharp
-namespace EnglishBridge.Contracts;
+namespace EnglishBridge.Models;
 
 public class ApiResponse
 {
@@ -135,106 +135,152 @@ public sealed class ApiResponse<T> : ApiResponse
 
 public sealed record PageMeta(int Offset, int Limit, int Total);
 public sealed record PaginatedResponse<T>(PageMeta Meta, IReadOnlyList<T> Data);
+
+public sealed record HealthDto(string Status, bool Database);
 ```
 
 - [ ] **Étape 1 :** écrire ces types (sans `[JsonPropertyName]` : la politique snake_case globale s'en charge). `ErrorCode` devient une **chaîne** stable plutôt qu'un entier, conformément à BACKEND.md. `Fail` sur `ApiResponse<T>` accepte `data` pour renvoyer l'élément existant en cas de doublon.
-- [ ] **Étape 2 :** supprimer `LookupDto`, `ClassroomLookupWithClasseDto`, `UserLookupDto`, `EntityAuditDto` (repris d'un autre projet).
-- [ ] **Étape 3 :** vérification — build vert. Commit `feat(api): enveloppe de réponse commune dans Contracts`.
+- [ ] **Étape 2 :** ne pas reprendre `LookupDto`, `ClassroomLookupWithClasseDto`, `UserLookupDto`, `EntityAuditDto` (issus d'un autre projet).
+- [ ] **Étape 3 :** vérification — build vert. Commit `feat(api): enveloppe de réponse commune dans Models`.
 
 ---
 
-### Tâche 4 : `Api` — démarrage, base de données, santé, erreurs (TDD)
+### Tâche 4 : `Entities` — DbContext et entité de base (TDD)
 
 **Fichiers :**
-- Créer : `src/EnglishBridge.Api/Infrastructure/Persistence/AppDbContext.cs`, `.../DesignTimeDbContextFactory.cs`, `.../Errors/GlobalExceptionHandler.cs`, `.../DatabaseOptions.cs`
-- Modifier : `src/EnglishBridge.Api/Program.cs`, `appsettings.json`, `appsettings.Development.json`
-- Supprimer : `Entities/EnglishBridgeDataContext.cs`
-- Créer : `tests/EnglishBridge.Api.Tests/ApiFactory.cs`, `tests/EnglishBridge.Api.Tests/HealthTests.cs`, `tests/EnglishBridge.Api.Tests/ErrorHandlingTests.cs`
+- Créer : `src/EnglishBridge.Entities/EnglishBridgeDataContext.cs`, `src/EnglishBridge.Entities/DesignTimeDbContextFactory.cs`, `src/EnglishBridge.Entities/Data/EntityBase.cs`
+- Créer : dossiers `Configurations/`, `Extensions/`, `Seeding/` (`.gitkeep`) ; `Migrations/` sera créé par la première migration (fonctionnalité `contenu`)
+- Créer : `tests/EnglishBridge.Tests/Services/EntityBaseTests.cs`
 
 **Interfaces :**
-- Produit : `AppDbContext`, `ApiFactory` (fabrique de tests avec PostgreSQL Testcontainers), `GET /api/health`.
-
-- [ ] **Étape 1 : tests qui échouent.** `ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime` démarre un `PostgreSqlContainer` (image `postgres:17`) et remplace `ConnectionStrings:Default`. Tests :
-  - `Health_WithDatabase_Returns200` : `GET /api/health` → 200.
-  - `UnhandledException_ReturnsApiResponse500InSnakeCase` : un endpoint de test, ajouté uniquement dans la fabrique, lève une exception ; la réponse est 500, `success` vaut `false`, `error_code` vaut `"server.unexpected"`.
-- [ ] **Étape 2 : lancer — ÉCHEC attendu.**
-- [ ] **Étape 3 : implémenter.**
+- Produit : `EnglishBridgeDataContext`, `EntityBase`, utilisés par la tâche 5 et toutes les fonctionnalités.
 
 ```csharp
-// AppDbContext.cs
-public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
-{
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-        => modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
-}
-```
+namespace EnglishBridge.Entities.Data;
 
-```csharp
-// Program.cs (extrait)
-builder.Services.AddOptions<DatabaseOptions>()
-    .Bind(builder.Configuration.GetSection("ConnectionStrings"))
-    .Validate(o => !string.IsNullOrWhiteSpace(o.Default), "ConnectionStrings:Default est obligatoire.")
-    .ValidateOnStart();
-
-builder.Services.AddDbContext<AppDbContext>((sp, o) => o
-    .UseNpgsql(sp.GetRequiredService<IOptions<DatabaseOptions>>().Value.Default)
-    .UseSnakeCaseNamingConvention());
-
-builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddControllers().AddJsonOptions(o =>
-{
-    o.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower;
-    o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
-});
-builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-builder.Services.AddProblemDetails();
-builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>();
-builder.Services.AddOpenApi();
-builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
-    .WithOrigins(builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [])
-    .AllowAnyHeader().AllowAnyMethod()));
-
-// ...
-app.UseExceptionHandler();
-app.UseCors();
-app.MapHealthChecks("/api/health");
-app.MapControllers();
-if (app.Environment.IsDevelopment()) app.MapOpenApi();
-
-public partial class Program;   // pour WebApplicationFactory
-```
-
-  `GlobalExceptionHandler : IExceptionHandler` journalise l'exception et écrit `ApiResponse.Fail("server.unexpected")` en 500, avec le message de l'exception dans `error` **uniquement** en développement.
-  `DesignTimeDbContextFactory` lit la variable d'environnement `ConnectionStrings__Default` pour `dotnet ef`.
-  `appsettings.Development.json` : `Cors:Origins = ["http://localhost:4200"]`, niveaux de log ; **pas** de chaîne de connexion.
-- [ ] **Étape 4 : lancer — SUCCÈS** (`dotnet test backend/EnglishBridge.slnx`).
-- [ ] **Étape 5 : vérification.** Commit `feat(api): démarrage avec PostgreSQL, santé et gestion globale des erreurs`.
-
----
-
-### Tâche 5 : `Domain` et test témoin
-
-**Fichiers :**
-- Créer : `src/EnglishBridge.Domain/Common/Entity.cs`, `tests/EnglishBridge.Domain.Tests/EntityTests.cs`
-
-**Interfaces :**
-- Produit : classe de base des entités, utilisée dès la fonctionnalité `contenu`.
-
-```csharp
-namespace EnglishBridge.Domain.Common;
-
-public abstract class Entity
+public abstract class EntityBase
 {
     public Guid Id { get; protected init; } = Guid.CreateVersion7();
 }
 ```
 
-- [ ] **Étape 1 : test qui échoue** — `NewEntity_HasNonEmptyTimeOrderedId` (deux entités créées l'une après l'autre ont des identifiants non vides et croissants).
-- [ ] **Étape 2 : lancer — ÉCHEC.**
-- [ ] **Étape 3 : implémenter.**
-- [ ] **Étape 4 : lancer — SUCCÈS.** Commit `feat(domain): classe de base des entités`.
+```csharp
+namespace EnglishBridge.Entities;
 
-Les colonnes d'audit (`created_at`, `created_by`…) et la suppression logique arrivent avec l'intercepteur d'audit de la fonctionnalité `contenu`, là où elles servent.
+public sealed class EnglishBridgeDataContext(DbContextOptions<EnglishBridgeDataContext> options) : DbContext(options)
+{
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+        => modelBuilder.ApplyConfigurationsFromAssembly(typeof(EnglishBridgeDataContext).Assembly);
+}
+```
+
+- [ ] **Étape 1 : test qui échoue** — `NewEntity_HasNonEmptyTimeOrderedId` (deux entités de test créées l'une après l'autre ont des identifiants non vides et croissants).
+- [ ] **Étape 2 : lancer — ÉCHEC.**
+- [ ] **Étape 3 : implémenter** `EntityBase`, `EnglishBridgeDataContext`, et `DesignTimeDbContextFactory` (lit la variable d'environnement `ConnectionStrings__Default`, applique `UseNpgsql` + `UseSnakeCaseNamingConvention`).
+- [ ] **Étape 4 : lancer — SUCCÈS.** Commit `feat(db): contexte de données et entité de base`.
+
+Les colonnes d'audit (`created_at`, `created_by`…), la suppression logique et l'écriture de `audit_log` dans `SaveChangesAsync` arrivent avec la fonctionnalité `contenu`, là où elles servent.
+
+---
+
+### Tâche 5 : `Api` — démarrage, santé, erreurs (TDD)
+
+**Fichiers :**
+- Créer : `src/EnglishBridge.Api/Controllers/HealthController.cs`
+- Créer : `src/EnglishBridge.Api/Services/Interfaces/IHealthService.cs`, `src/EnglishBridge.Api/Services/HealthService.cs`
+- Créer : `src/EnglishBridge.Api/Extensions/ServiceCollectionExtensions.cs`, `.../Extensions/ApplicationBuilderExtensions.cs`, `.../Extensions/GlobalExceptionHandler.cs`, `.../Extensions/DatabaseOptions.cs`
+- Modifier : `src/EnglishBridge.Api/Program.cs`, `appsettings.json`, `appsettings.Development.json`
+- Créer : `tests/EnglishBridge.Tests/Fixtures/PostgreSqlFixture.cs`, `tests/EnglishBridge.Tests/Fixtures/ApiFactory.cs`, `tests/EnglishBridge.Tests/Services/HealthServiceTests.cs`, `tests/EnglishBridge.Tests/Controllers/HealthControllerTests.cs`, `tests/EnglishBridge.Tests/Controllers/ErrorHandlingTests.cs`
+
+**Interfaces :**
+- Produit : `IHealthService.CheckAsync(CancellationToken) : Task<ApiResponse<HealthDto>>`, `GET /api/health`, `ApiFactory` et `PostgreSqlFixture` réutilisés par toutes les fonctionnalités.
+
+- [ ] **Étape 1 : tests qui échouent.**
+  - `PostgreSqlFixture` démarre un `PostgreSqlContainer` (image `postgres:17`) partagé par la collection de tests ; `ApiFactory : WebApplicationFactory<Program>` remplace `ConnectionStrings:Default` par celle du conteneur.
+  - `HealthServiceTests.Check_WithReachableDatabase_ReturnsHealthy` : le service, construit sur un `EnglishBridgeDataContext` pointant vers le conteneur, renvoie `success = true` et `database = true`.
+  - `HealthControllerTests.Get_WithDatabase_Returns200` : `GET /api/health` → 200, `data.status = "healthy"`.
+  - `ErrorHandlingTests.UnhandledException_ReturnsApiResponse500InSnakeCase` : un endpoint de test, ajouté uniquement dans la fabrique, lève une exception ; la réponse est 500, `success = false`, `error_code = "server.unexpected"`.
+- [ ] **Étape 2 : lancer — ÉCHEC attendu.**
+- [ ] **Étape 3 : implémenter.**
+
+```csharp
+// Services/HealthService.cs
+public sealed class HealthService(EnglishBridgeDataContext db) : IHealthService
+{
+    public async Task<ApiResponse<HealthDto>> CheckAsync(CancellationToken ct)
+    {
+        var database = await db.Database.CanConnectAsync(ct);
+        return database
+            ? ApiResponse<HealthDto>.Ok(new HealthDto("healthy", true))
+            : ApiResponse<HealthDto>.Fail("health.database_unreachable", data: new HealthDto("unhealthy", false));
+    }
+}
+```
+
+```csharp
+// Controllers/HealthController.cs
+[ApiController]
+[Route("api/health")]
+public sealed class HealthController(IHealthService healthService) : ControllerBase
+{
+    [HttpGet]
+    public async Task<ActionResult<ApiResponse<HealthDto>>> Get(CancellationToken ct)
+    {
+        var result = await healthService.CheckAsync(ct);
+        return result.Success ? Ok(result) : StatusCode(StatusCodes.Status503ServiceUnavailable, result);
+    }
+}
+```
+
+```csharp
+// Extensions/ServiceCollectionExtensions.cs (extrait)
+public static IServiceCollection AddEnglishBridge(this IServiceCollection services, IConfiguration configuration)
+{
+    services.AddOptions<DatabaseOptions>()
+        .Bind(configuration.GetSection("ConnectionStrings"))
+        .Validate(o => !string.IsNullOrWhiteSpace(o.Default), "ConnectionStrings:Default est obligatoire.")
+        .ValidateOnStart();
+
+    services.AddDbContext<EnglishBridgeDataContext>((sp, o) => o
+        .UseNpgsql(sp.GetRequiredService<IOptions<DatabaseOptions>>().Value.Default)
+        .UseSnakeCaseNamingConvention());
+
+    services.AddSingleton(TimeProvider.System);
+    services.AddControllers().AddJsonOptions(o =>
+    {
+        o.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower;
+        o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
+    services.AddExceptionHandler<GlobalExceptionHandler>();
+    services.AddProblemDetails();
+    services.AddOpenApi();
+    services.AddCors(o => o.AddDefaultPolicy(p => p
+        .WithOrigins(configuration.GetSection("Cors:Origins").Get<string[]>() ?? [])
+        .AllowAnyHeader().AllowAnyMethod()));
+
+    // Services métier : une ligne par interface
+    services.AddScoped<IHealthService, HealthService>();
+
+    return services;
+}
+```
+
+```csharp
+// Program.cs
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddEnglishBridge(builder.Configuration);
+
+var app = builder.Build();
+app.UseEnglishBridge();     // ApplicationBuilderExtensions : erreurs, CORS, OpenAPI en dev, MapControllers
+app.Run();
+
+public partial class Program;   // pour WebApplicationFactory
+```
+
+  `GlobalExceptionHandler : IExceptionHandler` journalise l'exception et écrit `ApiResponse.Fail("server.unexpected")` en 500, avec le message de l'exception dans `error` **uniquement** en développement.
+  `appsettings.Development.json` : `Cors:Origins = ["http://localhost:4200"]`, niveaux de log ; **pas** de chaîne de connexion.
+- [ ] **Étape 4 : lancer — SUCCÈS** (`dotnet test backend/EnglishBridge.slnx`).
+- [ ] **Étape 5 : vérification.** Commit `feat(api): démarrage, santé et gestion globale des erreurs`.
 
 ---
 

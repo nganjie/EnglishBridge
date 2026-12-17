@@ -29,7 +29,7 @@ Le commit d'initialisation (`cc85b19`) contient :
 | --- | --- | --- | --- |
 | D1 | Noms des dossiers racine | `EnglishBridgeBackend/` → `backend/`, `EnglishBridge.Web/` → `frontend/` | **à valider** |
 | D2 | Angular : `NgModule` ou standalone | Standalone + signals + OnPush, en supprimant `AppModule` / `AppRoutingModule` tant qu'il n'y a aucun écran | **à valider** |
-| D3 | Découpage backend | 4 projets : `Domain`, `Contracts`, `Api`, `Mcp` (voir [ARCHITECTURE.md](../ARCHITECTURE.md)) ; `Mcp` est créé vide ici et rempli dans la fonctionnalité `serveur-mcp` | proposée |
+| D3 | Découpage backend | 4 projets : `Models`, `Entities`, `Api`, `Mcp` ; dans l'API, uniquement `Controllers/` et `Services/` (interfaces dans `Services/Interfaces/`), plus `Extensions/` pour le câblage de démarrage (voir [ARCHITECTURE.md](../ARCHITECTURE.md)) ; `Mcp` est créé vide ici et rempli dans la fonctionnalité `serveur-mcp` | validée (structure demandée par le propriétaire) |
 | D4 | Base de tests | Testcontainers PostgreSQL ; suppression d'EF InMemory | proposée |
 | D5 | Packages NuGet | Versions centralisées (`Directory.Packages.props`) ; suppression de `NeinLinq` (réintroduit plus tard seulement si un besoin réel apparaît) ; ajout de `EFCore.NamingConventions` | proposée |
 | D6 | Assertions de test | Shouldly (licence libre ; FluentAssertions est devenu payant en v8) | proposée |
@@ -51,23 +51,26 @@ backend/
 ├── Directory.Build.props
 ├── Directory.Packages.props
 ├── src/
-│   ├── EnglishBridge.Domain/        classlib, aucune dépendance
-│   ├── EnglishBridge.Contracts/     classlib : ApiResponse, ApiResponse<T>, PaginatedResponse<T>, PageMeta
-│   ├── EnglishBridge.Api/           web : Program.cs, AppDbContext (vide), santé, OpenAPI, gestion d'erreurs
-│   └── EnglishBridge.Mcp/           console vide (squelette)
+│   ├── EnglishBridge.Models/        ApiResponse, ApiResponse<T>, PageMeta, PaginatedResponse<T>, HealthDto
+│   ├── EnglishBridge.Entities/      EnglishBridgeDataContext (sans entité métier), Data/EntityBase.cs, fabrique pour dotnet ef
+│   ├── EnglishBridge.Api/
+│   │   ├── Controllers/             HealthController
+│   │   ├── Services/
+│   │   │   ├── Interfaces/          IHealthService
+│   │   │   └── HealthService.cs
+│   │   ├── Extensions/              ServiceCollectionExtensions, ApplicationBuilderExtensions, GlobalExceptionHandler
+│   │   └── Program.cs
+│   └── EnglishBridge.Mcp/           squelette : Program.cs
 └── tests/
-    ├── EnglishBridge.Domain.Tests/
-    └── EnglishBridge.Api.Tests/     fabrique de tests + conteneur PostgreSQL
+    └── EnglishBridge.Tests/         Fixtures/ (fabrique + conteneur PostgreSQL), Services/, Controllers/
 ```
 
-Dans `Api` :
-
-- `AppDbContext : DbContext` sans entité métier, configuré par injection (`AddDbContext` + `UseNpgsql` + `UseSnakeCaseNamingConvention`), plus de `ConnectionStringProvider` statique. Une fabrique `IDesignTimeDbContextFactory` pour les commandes `dotnet ef`.
+- `EnglishBridgeDataContext : DbContext` (le nom existant est conservé, l'héritage manquant est corrigé), configuré par injection (`AddDbContext` + `UseNpgsql` + `UseSnakeCaseNamingConvention`), plus de `ConnectionStringProvider` statique. Une fabrique `IDesignTimeDbContextFactory` dans `Entities` pour `dotnet ef`. Les migrations seront générées dans `Entities/Migrations/`.
+- `EntityBase` : `Id` (`Guid.CreateVersion7()`), base de toutes les entités à venir.
 - Sérialisation JSON snake_case + énumérations en chaînes.
-- Middleware global d'erreurs → `ApiResponse`.
-- `GET /api/health` : 200 avec l'état de la base (`AddHealthChecks().AddDbContextCheck<AppDbContext>()`).
-- OpenAPI en développement.
-- CORS pour `http://localhost:4200` en développement.
+- `GlobalExceptionHandler` : toute exception non gérée → `ApiResponse` 500.
+- `GET /api/health` : `HealthController` → `IHealthService`, qui vérifie la connexion à la base et renvoie `ApiResponse<HealthDto>` (200, ou 503 si la base est injoignable). Premier exemple complet du chemin contrôleur → interface → service → DbContext.
+- OpenAPI en développement ; CORS pour `http://localhost:4200` en développement.
 - Options typées validées au démarrage (`ConnectionStrings:Default` obligatoire).
 
 ### C. Frontend
@@ -106,8 +109,8 @@ Dans `Api` :
 
 ## Tests attendus
 
-- Domaine : un test témoin, pour valider la chaîne de test.
-- Intégration : `GET /api/health` renvoie 200 contre un PostgreSQL de test ; une exception non gérée produit une `ApiResponse` 500 au format snake_case.
+- Services : `EntityBase` génère des identifiants non vides et ordonnés ; `HealthService` signale une base disponible sur le conteneur de test.
+- Contrôleurs : `GET /api/health` renvoie 200 contre un PostgreSQL de test ; une exception non gérée produit une `ApiResponse` 500 au format snake_case.
 - Frontend : le test du composant racine est adapté à la nouvelle structure.
 
 ## Non-objectifs

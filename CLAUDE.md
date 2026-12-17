@@ -14,6 +14,7 @@ Plateforme personnelle d'apprentissage de l'anglais (A1 → C2) : API ASP.NET Co
 - **Branches** : la base de travail est `develop`. Une branche `feature/<slug>` par fonctionnalité, nommée comme sa spec. Jamais de branche `claude/…`. Jamais de push sur `main`.
 - **Commits** en Conventional Commits, en français : `feat(portée): résumé`.
 - Code et identifiants en anglais ; documentation et interface en français. Utiliser les noms de [`GLOSSARY.md`](docs/GLOSSARY.md).
+- Backend : projets `Models`, `Entities`, `Api`, `Mcp`. Dans l'API, **uniquement** `Controllers/` et `Services/` (interfaces dans `Services/Interfaces/`), plus `Extensions/` pour le câblage : pas de dossier `Auth`, `Infrastructure`, etc. Tout le métier est dans un service, chaque service a son interface.
 - Seule l'API accède à la base ; le serveur MCP passe par l'API.
 - Aucun secret dans le dépôt, même en commentaire.
 - TDD pour les règles du domaine et de l'API ; tests d'intégration sur PostgreSQL réel (Testcontainers), pas EF InMemory.

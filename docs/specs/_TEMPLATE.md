@@ -23,9 +23,9 @@ Ce qui existe aujourd'hui dans le code (avec chemins de fichiers), ce qui manque
 
 ### A. Données (entités, migration)
 
-### B. Domaine (règles pures)
+### B. Services (règles métier, calculs purs)
 
-### C. API (services, endpoints, permissions)
+### C. Contrôleurs (endpoints, rôles)
 
 | Méthode | Route | Rôle | Corps / réponse |
 | --- | --- | --- | --- |
@@ -41,7 +41,7 @@ Ce qui existe aujourd'hui dans le code (avec chemins de fichiers), ce qui manque
 
 ## Tests attendus
 
-- Domaine :
+- Services (unitaires) :
 - API / intégration :
 - Frontend :
 

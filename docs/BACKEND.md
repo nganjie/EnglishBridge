@@ -9,11 +9,11 @@
 ## Style C#
 
 - `net10.0`, `Nullable` et `ImplicitUsings` activés, avertissements traités comme erreurs dans `Directory.Build.props`.
-- Espaces de noms déclarés au niveau du fichier (`namespace EnglishBridge.Api.Features.Content;`).
+- Espaces de noms déclarés au niveau du fichier (`namespace EnglishBridge.Api.Services;`) ; l'espace de noms suit le dossier.
 - Un type public par fichier, nom du fichier = nom du type.
 - Méthodes asynchrones suffixées `Async`, `CancellationToken ct` en dernier paramètre, propagé jusqu'à EF Core.
 - `record` pour les DTO et les valeurs immuables ; `class` pour les entités.
-- Injection par constructeur principal (`public sealed class ContentService(AppDbContext db, TimeProvider clock)`).
+- Injection par constructeur principal (`public sealed class ContentService(EnglishBridgeDataContext db, ICurrentUserService currentUser, TimeProvider clock) : IContentService`).
 - Classes `sealed` par défaut.
 - Heure : toujours `DateTimeOffset` en UTC, obtenu via un `TimeProvider` injecté (jamais `DateTime.Now`), pour pouvoir tester FSRS et les sessions à une date donnée.
 - Commentaires : ils expliquent une contrainte ou un « pourquoi », jamais ce que le code dit déjà.
@@ -24,7 +24,7 @@
 - Administration sous `/api/admin/...`, protégée par le rôle `Admin`.
 - JSON en **snake_case** (politique globale `JsonNamingPolicy.SnakeCaseLower`) ; énumérations sérialisées en **chaînes** (`JsonStringEnumConverter`). Pas de `[JsonPropertyName]` sauf exception justifiée.
 - Paramètres de requête en snake_case : `[FromQuery(Name = "theme_id")]`.
-- Toutes les réponses utilisent l'enveloppe `ApiResponse` / `ApiResponse<T>` de `Contracts`.
+- Toutes les réponses utilisent l'enveloppe `ApiResponse` / `ApiResponse<T>` du projet `Models`.
 - Listes paginées par `limit` / `offset`, réponse `PaginatedResponse<T>` avec `meta { offset, limit, total }`. `limit` plafonné côté serveur.
 - Documentation OpenAPI générée et servie en développement.
 
@@ -46,8 +46,13 @@
 
 ## Services
 
-- Un service par fonctionnalité, dans `Features/<Fonctionnalité>/`.
-- Les règles pures (calculs sans base ni horloge) vont dans `Domain` et sont testées sans infrastructure.
+Les règles complètes sont dans [ARCHITECTURE.md](ARCHITECTURE.md#règles-des-services). En résumé :
+
+- Contrôleurs dans `Controllers/`, services dans `Services/`, interfaces dans `Services/Interfaces/`. Aucun autre dossier de code métier.
+- Chaque service a son interface ; contrôleurs et services ne dépendent que des interfaces.
+- Un contrôleur ne contient aucune règle et n'accède jamais au `DbContext`.
+- Calculs purs (FSRS, notation, états) dans des services sans accès à la base, testés unitairement.
+- Pas de repository : les services utilisent `EnglishBridgeDataContext` ; les requêtes partagées sont des extensions dans `Entities/Extensions/`.
 - Toute écriture passe par `SaveChangesAsync` du `DbContext`, où l'intercepteur d'audit enregistre l'acteur (`User` ou `Ai`), l'entité, l'avant et l'après.
 - Une opération qui écrit plusieurs agrégats se fait dans une transaction explicite.
 

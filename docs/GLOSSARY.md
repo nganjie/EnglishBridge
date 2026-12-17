@@ -6,7 +6,7 @@ Le cahier des charges parle français, le code parle anglais. Ce tableau fixe la
 
 | Terme (français) | Code (C# / TS) | Table | Remarques |
 | --- | --- | --- | --- |
-| Domaine | `Domain` | `domains` | Fondamentaux, Vie quotidienne… (à ne pas confondre avec le projet `EnglishBridge.Domain`) |
+| Domaine | `Domain` | `domains` | Fondamentaux, Vie quotidienne… |
 | Thème | `Theme` | `themes` | Appartient à un domaine, a un ordre dans le parcours |
 | Niveau CECRL | `CefrLevel` | — | Énumération `A1`, `A2`, `B1`, `B2`, `C1`, `C2` |
 | Élément | `Item` | `items` | Unité apprise ; a un type, un niveau, un thème |
