@@ -40,8 +40,8 @@
 
 **Fichiers :** `Api/Services/ItemService.cs`, `LessonService.cs`, `ContentAuthorship.cs`, `Interfaces/IItemService.cs` ; tests dans `ItemServiceTests`, `LessonServiceTests`.
 
-- [ ] **Étape 1 :** tests : `UpdateAsync` par l'IA → `PendingReview` ; par le propriétaire → statut inchangé (fait en tâche 1, tests HTTP dans `AiAuthorizationTests`) ; `SearchAsync("Mother")` trouve par anglais normalisé et par français, tous thèmes, 20 au plus, tous statuts.
-- [ ] **Étape 2 :** implémenter ; tests verts ; commit.
+- [x] **Étape 1 :** tests : `UpdateAsync` par l'IA → `PendingReview` ; par le propriétaire → statut inchangé (fait en tâche 1, tests HTTP dans `AiAuthorizationTests`) ; `SearchAsync("Mother")` trouve par anglais normalisé et par français, tous thèmes, 20 au plus, tous statuts.
+- [x] **Étape 2 :** implémenter ; tests verts ; commit.
 
 ### Tâche 3 : `IAiContentService` (catalogue, contenu de thème, ajout par lot)
 
@@ -49,8 +49,8 @@
 - Créer : `Models/Ai/AiModels.cs` (`AiCatalogDomainDto`, `AiCatalogThemeDto`, `StatusCountDto`, `AiThemeContentDto`, `AddItemsRequest`, `AddItemsReport`, `AddItemResult`), `Api/Services/AiContentService.cs`, `Interfaces/IAiContentService.cs`
 - Tests : `Services/AiContentServiceTests.cs`
 
-- [ ] **Étape 1 :** tests : catalogue avec thèmes inactifs et compteurs par niveau et statut ; contenu d'un thème tous statuts sauf supprimés ; lot créé + doublon (existant + statut) + invalide ; doublon interne au lot ; lot > 50 refusé ; thème inexistant → `content.not_found`.
-- [ ] **Étape 2 :** implémenter ; tests verts ; commit.
+- [x] **Étape 1 :** tests : catalogue avec thèmes inactifs et compteurs par niveau et statut ; contenu d'un thème tous statuts sauf supprimés ; lot créé + doublon (existant + statut) + invalide ; doublon interne au lot ; lot > 50 refusé ; thème inexistant → `content.not_found`.
+- [x] **Étape 2 :** implémenter ; tests verts ; commit.
 
 ### Tâche 4 : `AiController`
 
@@ -115,3 +115,4 @@
 
 1. **`AiController` créé dès la tâche 1**, avec les routes qui ne demandent aucun nouveau service (modifier et supprimer un élément, mini-cours) : il fallait une route `/api/ai/*` pour tester les filtres d'acteur. La règle « modifié par l'IA → à vérifier » (`ContentAuthorship.AfterUpdate`) est faite dans la même tâche.
 2. **Jeton présent mais faux → 401 sur toutes les routes**, y compris quand `Ai:Token` n'est pas configuré : sans en-tête, l'appel reste celui du propriétaire (403 sur `/api/ai/*`). Le refus se fait dans `Extensions/AiTokenMiddleware.cs`, avant les contrôleurs, avec `WWW-Authenticate: Bearer`.
+3. **Pas de `IItemService.SearchAsync`** : `ListAsync` cherche déjà le texte (anglais ou français, sans casse) dans tous les thèmes et tous les statuts ; la route `/api/ai/items/search` l'appelle avec une limite de 20.

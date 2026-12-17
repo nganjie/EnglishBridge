@@ -49,6 +49,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ILessonService, LessonService>();
         services.AddScoped<IContentImportService, ContentImportService>();
         services.AddScoped<IAuditLogService, AuditLogService>();
+        services.AddScoped<IAiContentService, AiContentService>();
 
         return services;
     }
