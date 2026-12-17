@@ -73,17 +73,17 @@
 
 **Fichiers :** `features/catalog/*`, `features/theme/*`.
 
-- [ ] **Étape 1 :** Parcours selon la maquette (filtres de niveau, cartes de domaine illustrées, squelette, erreur, vide).
-- [ ] **Étape 2 :** Thème selon la maquette (bandeau, onglets Mots / Mini-cours, niveau, liste des mots, mini-cours).
-- [ ] **Étape 3 :** tests existants adaptés et verts ; commit `feat(design-system): écrans parcours et thème`.
+- [x] **Étape 1 :** Parcours selon la maquette (filtres de niveau, cartes de domaine illustrées, squelette, erreur, vide).
+- [x] **Étape 2 :** Thème selon la maquette (bandeau, onglets Mots / Mini-cours, niveau, liste des mots, mini-cours).
+- [x] **Étape 3 :** tests existants adaptés et verts ; commit `feat(design-system): écrans parcours et thème`.
 
 ### Tâche 6 : administration
 
 **Fichiers :** `admin/layout/*` et les pages de `admin/`.
 
-- [ ] **Étape 1 :** structure d'administration selon la maquette (menu Contenu / Suivi).
-- [ ] **Étape 2 :** pages restylées avec les mixins (`ds.table`, `ds.button`…), densité d'outil conservée.
-- [ ] **Étape 3 :** suppression de `_tokens.scss` et `_controls.scss` ; tests verts ; commit `feat(design-system): administration`.
+- [x] **Étape 1 :** structure d'administration selon la maquette (menu Contenu / Suivi).
+- [x] **Étape 2 :** pages restylées avec les mixins (`ds.table`, `ds.button`…), densité d'outil conservée.
+- [x] **Étape 3 :** suppression de `_tokens.scss` et `_controls.scss` ; tests verts ; commit `feat(design-system): administration`.
 
 ### Tâche 7 : vitrine `/design` et garde-fous
 

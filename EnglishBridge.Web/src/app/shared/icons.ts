@@ -149,6 +149,11 @@ export const NAMED_ICONS = [
   LucideUsers,
   LucideUtensils,
   LucideWifiOff,
+  LucideInbox,
+  LucideFolderTree,
+  LucideList,
+  LucideUpload,
+  LucideHistory,
 ];
 
 /** Registre des icônes affichées par nom (pas un service : une table de correspondance). */

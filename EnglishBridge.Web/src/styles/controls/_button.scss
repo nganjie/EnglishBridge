@@ -19,7 +19,8 @@ $-sizes: (
   'lg': (height: control-lg, pad: 6, text: subheading),
 );
 
-@mixin -variant($variant) {
+// Couleurs seules d'une variante (pour un modificateur qui ne change que la variante).
+@mixin button-variant($variant) {
   @if not map.has-key($-variants, $variant) {
     @error 'Variante de bouton inconnue : #{$variant}. Valeurs possibles : #{map.keys($-variants)}';
   }
@@ -78,7 +79,7 @@ $-sizes: (
   }
   $s: map.get($-sizes, $size);
   @include -base;
-  @include -variant($variant);
+  @include button-variant($variant);
   @include m.text(map.get($s, text));
   min-height: f.size(map.get($s, height));
   padding: 0 f.space(map.get($s, pad));
@@ -94,7 +95,7 @@ $-sizes: (
   }
   $s: map.get($-sizes, $size);
   @include -base;
-  @include -variant($variant);
+  @include button-variant($variant);
   width: f.size(map.get($s, height));
   height: f.size(map.get($s, height));
   padding: 0;

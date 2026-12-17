@@ -1,34 +1,33 @@
-<header class="page-header">
-  <h1 class="page-title">À valider</h1>
-  <div class="segmented" role="group" aria-label="Statut">
+<app-page-header heading="À valider">
+  <div class="status-filter" role="group" aria-label="Statut">
     <button type="button" [attr.aria-pressed]="!showingRejected()" (click)="setFilter({ status: 'pending_review' })">À vérifier</button>
     <button type="button" [attr.aria-pressed]="showingRejected()" (click)="setFilter({ status: 'rejected' })">Rejetés</button>
   </div>
-</header>
+</app-page-header>
 
-<div class="toolbar filters">
+<div class="filters">
   <div class="field">
     <label class="field__label" for="review-kind">Contenu</label>
-    <select id="review-kind" class="input" #kindSelect (change)="setFilter({ kind: kindValue(kindSelect.value) })">
+    <select id="review-kind" #kindSelect (change)="setFilter({ kind: kindValue(kindSelect.value) })">
       <option value="">Tout</option>
       <option value="item">Éléments</option>
       <option value="lesson">Mini-cours</option>
     </select>
   </div>
-  <div class="field filters__theme">
+  <div class="field--wide">
     <label class="field__label" for="review-theme">Thème</label>
     <app-theme-select selectId="review-theme" [tree]="tree()" [value]="query().theme_id ?? null" (valueChange)="setFilter({ theme_id: $event })" />
   </div>
   <div class="field">
     <label class="field__label" for="review-level">Niveau</label>
-    <select id="review-level" class="input" #levelSelect (change)="setFilter({ level: levelValue(levelSelect.value) })">
+    <select id="review-level" #levelSelect (change)="setFilter({ level: levelValue(levelSelect.value) })">
       <option value="">Tous</option>
       @for (l of levels; track l) { <option [value]="l">{{ l | uppercase }}</option> }
     </select>
   </div>
   <div class="field">
     <label class="field__label" for="review-type">Type</label>
-    <select id="review-type" class="input" #typeSelect (change)="setFilter({ type: typeValue(typeSelect.value) })">
+    <select id="review-type" #typeSelect (change)="setFilter({ type: typeValue(typeSelect.value) })">
       <option value="">Tous</option>
       @for (t of types; track t[0]) { <option [value]="t[0]">{{ t[1] }}</option> }
     </select>
@@ -36,13 +35,13 @@
 </div>
 
 @if (error(); as message) {
-  <p class="alert alert--error" role="alert"><svg lucideTriangleAlert aria-hidden="true"></svg>{{ message }}</p>
+  <p class="alert" data-kind="danger" role="alert"><svg lucideTriangleAlert aria-hidden="true"></svg>{{ message }}</p>
 }
 
 @if (report(); as r) {
-  <div class="alert alert--warning report" role="status">
+  <div class="alert" data-kind="warning" role="status">
     <svg lucideTriangleAlert aria-hidden="true"></svg>
-    <div>
+    <div class="report">
       <p>{{ r.succeeded }} traité{{ r.succeeded > 1 ? 's' : '' }}, {{ r.failed }} refusé{{ r.failed > 1 ? 's' : '' }} :</p>
       <ul>
         @for (line of r.results; track line.id) {
@@ -68,7 +67,7 @@
     <span class="selection-bar__count" aria-live="polite">
       @if (selectionCount() > 0) { {{ selectionCount() }} sélectionné{{ selectionCount() > 1 ? 's' : '' }} }
     </span>
-    <button type="button" class="btn btn--primary" [disabled]="selectionCount() === 0 || busy()" (click)="decideSelection('validate')">
+    <button type="button" class="btn--primary" [disabled]="selectionCount() === 0 || busy()" (click)="decideSelection('validate')">
       <svg lucideCheckCheck aria-hidden="true"></svg>Valider la sélection
     </button>
     @if (!showingRejected()) {
@@ -79,12 +78,12 @@
   </div>
 
   @if (page(); as p) {
-    <div class="table-scroll" [class.is-loading]="loading() || busy()">
+    <div class="table-scroll" [attr.aria-busy]="loading() || busy()">
       <table class="table">
         <thead>
           <tr>
             <th scope="col" class="table__check">
-              <input type="checkbox" class="checkbox" aria-label="Tout sélectionner" [checked]="allSelected()" [disabled]="p.data.length === 0" (change)="toggleAll()" />
+              <input type="checkbox" aria-label="Tout sélectionner" [checked]="allSelected()" [disabled]="p.data.length === 0" (change)="toggleAll()" />
             </th>
             <th scope="col">Anglais</th>
             <th scope="col">Français</th>
@@ -97,15 +96,15 @@
         </thead>
         <tbody>
           @for (entry of p.data; track entry.kind + entry.id) {
-            <tr [class.is-selected]="isSelected(entry)">
+            <tr [attr.aria-selected]="isSelected(entry)">
               <td class="table__check">
-                <input type="checkbox" class="checkbox" [attr.aria-label]="'Sélectionner ' + entry.text" [checked]="isSelected(entry)" (change)="toggle(entry)" />
+                <input type="checkbox" [attr.aria-label]="'Sélectionner ' + entry.text" [checked]="isSelected(entry)" (change)="toggle(entry)" />
               </td>
               <td lang="en">
-                <span class="audio-cell">
-                  <span class="english">{{ entry.text }}</span>
+                <span class="entry">
+                  <span class="entry__text">{{ entry.text }}</span>
                   @if (entry.pronunciation_check_needed) {
-                    <span class="pronunciation-flag" role="img" aria-label="Prononciation à vérifier" title="Prononciation à vérifier"><svg lucideTriangleAlert aria-hidden="true"></svg></span>
+                    <span class="entry__flag" role="img" aria-label="Prononciation à vérifier" title="Prononciation à vérifier"><svg lucideTriangleAlert aria-hidden="true"></svg></span>
                   }
                   @if (entry.kind === 'item') {
                     <app-listen-buttons [text]="entry.text" [humanAudioUrl]="entry.human_audio_url" />
@@ -121,25 +120,25 @@
                 }
               </td>
               <td>{{ entry.level | uppercase }}</td>
-              <td class="muted">{{ entry.theme_name }}</td>
-              <td class="muted">{{ entry.created_at | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td class="table__muted">{{ entry.theme_name }}</td>
+              <td class="table__muted">{{ entry.created_at | date: 'dd/MM/yyyy HH:mm' }}</td>
               <td class="table__actions">
                 <button type="button" class="icon-button" aria-label="Valider" title="Valider" [disabled]="busy()" (click)="decideOne(entry, 'validate')"><svg lucideCheck aria-hidden="true"></svg></button>
                 <button type="button" class="icon-button" aria-label="Modifier" title="Modifier" (click)="edit(entry)"><svg lucidePencil aria-hidden="true"></svg></button>
                 @if (!showingRejected()) {
-                  <button type="button" class="icon-button icon-button--danger" aria-label="Rejeter" title="Rejeter" [disabled]="busy()" (click)="decideOne(entry, 'reject')"><svg lucideBan aria-hidden="true"></svg></button>
+                  <button type="button" class="icon-button--danger" aria-label="Rejeter" title="Rejeter" [disabled]="busy()" (click)="decideOne(entry, 'reject')"><svg lucideBan aria-hidden="true"></svg></button>
                 }
               </td>
             </tr>
           } @empty {
-            <tr><td colspan="8" class="muted">{{ showingRejected() ? 'Aucun contenu rejeté.' : 'Rien à valider.' }}</td></tr>
+            <tr><td colspan="8" class="table__muted">{{ showingRejected() ? 'Aucun contenu rejeté.' : 'Rien à valider.' }}</td></tr>
           }
         </tbody>
       </table>
     </div>
     <app-paginator [meta]="p.meta" (offsetChange)="setOffset($event)" />
   } @else if (loading()) {
-    <p class="muted" role="status">Chargement…</p>
+    <p class="hint" role="status">Chargement…</p>
   }
 }
 

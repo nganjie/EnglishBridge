@@ -1,85 +1,198 @@
 @use 'ds';
 
-.admin {
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
+// Grand écran : menu latéral + contenu. Mobile : le menu devient un bandeau défilant en haut.
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
 
-  @include ds.up(md) {
-    flex-direction: row;
+  @include ds.up(lg) {
+    grid-template-columns: ds.size(sidebar) minmax(0, 1fr);
+    grid-template-rows: 1fr;
+  }
+}
+
+.admin {
+  &__skip {
+    @include ds.visually-hidden;
+
+    &:focus {
+      position: fixed;
+      top: ds.space(2);
+      left: ds.space(2);
+      z-index: ds.z(toast);
+      width: auto;
+      height: auto;
+      margin: 0;
+      clip: auto;
+      @include ds.button(inverse, sm);
+    }
   }
 
-  &__nav {
+  &__sidebar {
+    position: sticky;
+    top: 0;
+    z-index: ds.z(sticky);
     display: flex;
-    gap: var(--space-1);
-    padding: var(--space-2);
-    overflow-x: auto;
-    border-bottom: 1px solid var(--color-border);
-    background: var(--color-surface);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: ds.space(2) ds.space(3);
+    padding: ds.space(3) ds.space(4);
+    border-bottom: 1px solid ds.color(border);
+    background: ds.color(surface);
 
-    @include ds.up(md) {
-      flex: none;
+    @include ds.up(lg) {
       flex-direction: column;
-      width: 13rem;
-      padding: var(--space-3);
-      border-right: 1px solid var(--color-border);
+      flex-wrap: nowrap;
+      align-items: stretch;
+      height: 100dvh;
+      padding: ds.space(5) ds.space(3.5);
+      overflow-y: auto;
+      border-right: 1px solid ds.color(border);
       border-bottom: 0;
     }
   }
 
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: ds.space(2.5);
+    border-radius: ds.radius(md);
+    @include ds.focus-ring;
+
+    @include ds.up(lg) {
+      gap: ds.space(2);
+      padding: 0 ds.space(1) ds.space(3);
+    }
+  }
+
+  &__name {
+    @include ds.text(heading);
+    font-size: 1.1875rem;
+    white-space: nowrap;
+
+    @include ds.below(sm) {
+      display: none;
+    }
+  }
+
+  &__tag {
+    @include ds.chip('violet');
+  }
+
+  // Mobile : bandeau horizontal défilant sous la marque.
+  &__nav {
+    display: flex;
+    order: 3;
+    flex: 1 0 100%;
+    gap: ds.space(1);
+    margin: 0 calc(#{ds.space(4)} * -1);
+    padding: 0 ds.space(4);
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    @include ds.up(lg) {
+      flex-direction: column;
+      order: 0;
+      flex: none;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+    }
+  }
+
+  &__section {
+    display: none;
+
+    @include ds.up(lg) {
+      display: block;
+      margin-top: ds.space(3);
+      padding: 0 ds.space(3.5) ds.space(1);
+      @include ds.text(overline);
+      color: ds.color(text-subtle);
+      text-transform: uppercase;
+    }
+  }
+
   &__link {
-    display: inline-flex;
+    display: flex;
     flex: none;
     align-items: center;
-    gap: var(--space-2);
-    min-height: var(--touch-target);
-    padding: 0 var(--space-3);
-    border-radius: var(--radius-sm);
-    color: var(--color-text-muted);
-    text-decoration: none;
+    gap: ds.space(3);
+    min-height: ds.size(touch);
+    padding: 0 ds.space(3.5);
+    border-radius: ds.radius(md);
+    color: ds.color(text-muted);
+    @include ds.text(label);
+    font-weight: 600;
     white-space: nowrap;
+    @include ds.transition;
+    @include ds.focus-ring(0);
 
     svg {
       flex: none;
-      width: 1.125rem;
-      height: 1.125rem;
+      width: 1.25rem;
+      height: 1.25rem;
     }
 
     &:hover {
-      background: var(--color-hover);
+      background: ds.color(surface-hover);
+      color: ds.color(text);
     }
 
-    &:focus-visible {
-      outline: 2px solid var(--color-primary);
-      outline-offset: 2px;
-    }
-
-    &--active {
-      background: var(--color-selected);
-      color: var(--color-text);
-      font-weight: 600;
+    &[aria-current='page'] {
+      background: ds.color(accent-soft);
+      color: ds.color(on-accent-soft);
+      font-weight: 700;
     }
   }
 
-  // Pastille du nombre de contenus en attente, largeur minimale stable.
-  &__badge {
-    min-width: 1.5rem;
-    padding: 0 var(--space-1);
-    border-radius: var(--radius-sm);
-    background: var(--color-warning-bg);
-    color: var(--color-warning);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    text-align: center;
-  }
-
-  &__content {
+  &__label {
     flex: 1;
+  }
+
+  // Nombre de contenus en attente : largeur minimale stable.
+  &__badge {
+    @include ds.badge('coral');
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    gap: ds.space(2);
+    margin-left: auto;
+
+    @include ds.up(lg) {
+      flex-direction: column;
+      align-items: stretch;
+      gap: ds.space(3);
+      margin: auto 0 0;
+    }
+  }
+
+  &__back {
+    @include ds.button(ghost, sm);
+
+    @include ds.below(md) {
+      @include ds.icon-button(ghost, sm);
+    }
+  }
+
+  // Sur mobile, seule la flèche reste visible ; le libellé reste lu par les lecteurs d'écran.
+  &__back-label {
+    @include ds.below(md) {
+      @include ds.visually-hidden;
+    }
+  }
+
+  &__main {
     min-width: 0;
-    padding: var(--space-4);
+    padding: ds.space(5) ds.space(4) ds.space(8);
+    outline: none;
 
     @include ds.up(md) {
-      padding: var(--space-6);
+      padding: ds.space(7) ds.space(8) ds.space(10);
     }
   }
 }

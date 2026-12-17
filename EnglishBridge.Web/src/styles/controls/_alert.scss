@@ -11,20 +11,14 @@ $-kinds: (
 );
 
 @mixin alert($kind: info) {
-  @if not map.has-key($-kinds, $kind) {
-    @error 'Type d’alerte inconnu : #{$kind}. Valeurs possibles : #{map.keys($-kinds)}';
-  }
-  $k: map.get($-kinds, $kind);
   display: flex;
   align-items: flex-start;
   gap: f.space(3);
   padding: f.space(3.5) f.space(4);
-  border: 1px solid f.color(map.get($k, border));
   border-radius: f.radius(md);
-  background: f.color(map.get($k, bg));
-  color: f.color(map.get($k, fg));
   @include m.text(body);
   font-weight: 600;
+  @include alert-colors($kind);
 
   svg {
     flex: none;
@@ -33,11 +27,26 @@ $-kinds: (
   }
 }
 
-// Variantes [data-kind='…'] générées pour tous les types.
+// Couleurs seules d'un type d'alerte.
+@mixin alert-colors($kind) {
+  @if not map.has-key($-kinds, $kind) {
+    @error 'Type d’alerte inconnu : #{$kind}. Valeurs possibles : #{map.keys($-kinds)}';
+  }
+  $k: map.get($-kinds, $kind);
+  border: 1px solid f.color(map.get($k, border));
+  background: f.color(map.get($k, bg));
+  color: f.color(map.get($k, fg));
+}
+
+// Alerte « info » par défaut, et [data-kind='…'] pour les autres types (couleurs seules).
 @mixin alert-variants {
+  @include alert(info);
+
   @each $kind, $_ in $-kinds {
-    &[data-kind='#{$kind}'] {
-      @include alert($kind);
+    @if $kind != 'info' {
+      &[data-kind='#{$kind}'] {
+        @include alert-colors($kind);
+      }
     }
   }
 }

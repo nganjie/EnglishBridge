@@ -1,0 +1,226 @@
+// Pièces communes des écrans d'administration (outil dense).
+// Chaque mixin écrit les règles des classes locales qu'un composant utilise dans son gabarit :
+// un composant n'inclut que ce dont il a besoin, et chaque élément ne porte qu'une classe (+ un modificateur).
+@use 'ds';
+
+// .btn, .btn--primary ; .icon-button, .icon-button--danger ; .link-button.
+@mixin buttons {
+  .btn,
+  .btn--primary {
+    @include ds.button(secondary, sm);
+  }
+
+  .btn--primary {
+    @include ds.button-variant(primary);
+  }
+
+  .icon-button,
+  .icon-button--danger {
+    @include ds.icon-button(ghost, sm);
+  }
+
+  .icon-button--danger {
+    color: ds.color(danger);
+  }
+
+  .link-button {
+    display: inline-flex;
+    align-items: center;
+    gap: ds.space(1);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+    @include ds.focus-ring;
+
+    svg {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+}
+
+// .field (libellé + champ + erreur), .field--wide pour un champ large dans une barre de filtres.
+@mixin fields {
+  .field {
+    @include ds.field;
+
+    &--wide {
+      @include ds.field;
+    }
+
+    &__label {
+      @include ds.field-label;
+    }
+
+    &__error {
+      @include ds.field-error;
+    }
+  }
+
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+}
+
+// En-tête de page : espace avant les filtres ou le contenu.
+@mixin header {
+  app-page-header {
+    margin-bottom: ds.space(6);
+  }
+}
+
+// .filters : barre de filtres au-dessus d'un tableau.
+@mixin filters {
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: ds.space(3);
+    margin-bottom: ds.space(5);
+
+    > .field {
+      flex: 1 1 8rem;
+    }
+
+    > .field--wide {
+      flex: 2 1 14rem;
+    }
+  }
+}
+
+// .alert avec data-kind (danger, warning, success, info).
+@mixin alerts {
+  .alert {
+    @include ds.alert-variants;
+    margin-bottom: ds.space(4);
+  }
+}
+
+// .table-scroll > .table ; colonnes .table__check, .table__actions ; texte secondaire .table__muted.
+@mixin table($min-width: 44rem) {
+  .table-scroll {
+    @include ds.table-scroll;
+    @include ds.transition(opacity);
+
+    &[aria-busy='true'] {
+      opacity: 0.6;
+    }
+  }
+
+  .table {
+    @include ds.table($min-width);
+
+    &__check {
+      width: 3rem;
+    }
+
+    &__actions {
+      width: 1%;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    &__muted {
+      color: ds.color(text-muted);
+    }
+  }
+}
+
+// .hint : message d'état court (chargement, liste vide).
+@mixin hint {
+  .hint {
+    color: ds.color(text-muted);
+    @include ds.text(body);
+  }
+}
+
+// Cellule « anglais » : texte, drapeau de prononciation et boutons d'écoute.
+@mixin entry {
+  .entry {
+    display: flex;
+    align-items: center;
+    gap: ds.space(2);
+
+    &__text {
+      flex: 1 1 auto;
+      min-width: 0;
+      @include ds.text(body-strong);
+    }
+
+    &__phonetic {
+      color: ds.color(text-muted);
+      font-weight: 400;
+    }
+
+    &__flag {
+      display: inline-flex;
+      flex: none;
+      color: ds.color(warning);
+
+      svg {
+        width: 1rem;
+        height: 1rem;
+      }
+    }
+  }
+}
+
+// Panneau latéral d'édition (.panel) et son fond (.panel-backdrop).
+@mixin panel {
+  .panel-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: ds.z(overlay);
+    background: ds.backdrop();
+  }
+
+  .panel {
+    position: fixed;
+    inset: 0;
+    z-index: ds.z(overlay); // après le fond dans le DOM : passe devant
+    overflow-y: auto;
+    padding: ds.space(5) ds.space(4);
+    background: ds.color(surface);
+
+    @include ds.up(md) {
+      inset: 0 0 0 auto;
+      width: min(36rem, 100vw);
+      padding: ds.space(7);
+      border-left: 1px solid ds.color(border);
+      box-shadow: ds.shadow(lg);
+    }
+  }
+}
+
+// Formulaire d'édition : titre, lignes à deux champs, paires, actions.
+@mixin form($block) {
+  .#{$block} {
+    display: flex;
+    flex-direction: column;
+    gap: ds.space(4);
+
+    &__title {
+      @include ds.text(heading);
+    }
+
+    &__row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+      gap: ds.space(3);
+    }
+
+    &__actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: ds.space(2);
+      padding-top: ds.space(2);
+    }
+  }
+}

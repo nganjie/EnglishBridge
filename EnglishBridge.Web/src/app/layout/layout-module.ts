@@ -15,6 +15,6 @@ import { Shell } from './shell/shell';
   declarations: [Shell, Nav, Preferences],
   imports: [RouterModule, MascotModule, LucideDynamicIcon, LucideSun, LucideMoon, LucideMonitor],
   providers: [provideNamedIcons()],
-  exports: [Shell],
+  exports: [Shell, Preferences],
 })
 export class LayoutModule {}

@@ -2,7 +2,10 @@
 @use '../tools/functions' as f;
 @use '../tools/mixins' as m;
 
+// position: relative : les éléments masqués en position absolue (.visually-hidden) restent dans
+// le conteneur au lieu d'élargir la page.
 @mixin table-scroll {
+  position: relative;
   overflow-x: auto;
   @include m.surface(raised, lg);
 }

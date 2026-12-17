@@ -6,7 +6,7 @@ import { DomainTreeDto } from '../../core/api/content-models';
   selector: 'app-theme-select',
   standalone: false,
   template: `
-    <select class="input" [id]="selectId()" [ngModel]="value()" (ngModelChange)="value.set($event || null)" [attr.aria-invalid]="invalid() || null">
+    <select [id]="selectId()" [ngModel]="value()" (ngModelChange)="value.set($event || null)" [attr.aria-invalid]="invalid() || null">
       @if (allowEmpty()) {
         <option [ngValue]="null">{{ emptyLabel() }}</option>
       }

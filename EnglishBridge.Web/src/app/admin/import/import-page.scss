@@ -1,46 +1,55 @@
-.page-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
+@use 'ds';
+@use '../admin-kit' as kit;
+
+@include kit.header;
+@include kit.buttons;
+@include kit.fields;
+@include kit.alerts;
+@include kit.table(0);
+
+$-mono: ui-monospace, sfmono-regular, menlo, consolas, monospace;
+
+// Bouton « Choisir un fichier » : le champ fichier est masqué dans le libellé.
+.file {
+  @include ds.button(secondary, sm);
 }
 
-.import__text {
-  min-height: 16rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: var(--font-size-sm);
-}
+.import {
+  &__text {
+    min-height: 16rem;
+    font-family: $-mono;
+    font-size: 0.875rem;
+  }
 
-.import__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--space-2);
-  margin: var(--space-3) 0 var(--space-4);
-}
-
-.alert {
-  margin-bottom: var(--space-4);
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: ds.space(2);
+    margin: ds.space(3) 0 ds.space(5);
+  }
 }
 
 .report {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: ds.space(3);
 
   &__counts {
-    max-width: 20rem;
+    @include ds.table(0);
+    max-width: 22rem;
+    @include ds.surface(raised, lg);
   }
 
   &__title {
-    font-size: var(--font-size-md);
-    font-weight: 600;
+    @include ds.text(subheading);
+    margin-top: ds.space(2);
   }
 
   &__path {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: $-mono;
+    font-size: 0.8125rem;
+    color: ds.color(text-muted);
     overflow-wrap: anywhere;
   }
 }

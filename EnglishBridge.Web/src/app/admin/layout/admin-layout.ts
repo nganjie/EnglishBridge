@@ -12,13 +12,18 @@ export class AdminLayout implements OnInit {
   protected readonly pending = inject(ReviewCounter).pending;
   private readonly counter = inject(ReviewCounter);
 
-  protected readonly links = [
-    { path: 'review', label: 'À valider', icon: 'inbox' },
-    { path: 'organisation', label: 'Organisation', icon: 'tree' },
-    { path: 'items', label: 'Éléments', icon: 'list' },
-    { path: 'lessons', label: 'Mini-cours', icon: 'book' },
-    { path: 'import', label: 'Import', icon: 'upload' },
-    { path: 'audit-log', label: 'Journal', icon: 'history' },
+  protected readonly sections = [
+    {
+      label: 'Contenu',
+      links: [
+        { path: 'review', label: 'À valider', icon: 'inbox' },
+        { path: 'organisation', label: 'Organisation', icon: 'folder-tree' },
+        { path: 'items', label: 'Éléments', icon: 'list' },
+        { path: 'lessons', label: 'Mini-cours', icon: 'book-open' },
+        { path: 'import', label: 'Import', icon: 'upload' },
+      ],
+    },
+    { label: 'Suivi', links: [{ path: 'audit-log', label: 'Journal', icon: 'history' }] },
   ] as const;
 
   ngOnInit(): void {

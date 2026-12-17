@@ -1,18 +1,18 @@
 <div class="lesson-editor">
   <div class="lesson-editor__header">
     <h2 class="lesson-editor__title">{{ lesson() ? 'Modifier le mini-cours' : 'Nouveau mini-cours' }}</h2>
-    <div class="segmented lesson-editor__switch" role="group" aria-label="Affichage">
+    <div class="lesson-editor__switch" role="group" aria-label="Affichage">
       <button type="button" [attr.aria-pressed]="view() === 'form'" (click)="view.set('form')">Formulaire</button>
       <button type="button" [attr.aria-pressed]="view() === 'preview'" (click)="view.set('preview')">Aperçu</button>
     </div>
   </div>
 
   @if (error(); as message) {
-    <p class="alert alert--error" role="alert"><svg lucideTriangleAlert aria-hidden="true"></svg>{{ message }}</p>
+    <p class="alert" data-kind="danger" role="alert"><svg lucideTriangleAlert aria-hidden="true"></svg>{{ message }}</p>
   }
 
   <div class="lesson-editor__body">
-    <form class="lesson-form" [class.is-hidden]="view() !== 'form'" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <form class="lesson-form" [attr.data-inactive]="view() !== 'form' || null" [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <div class="lesson-form__row">
         <div class="field">
           <label class="field__label" for="lesson-theme">Thème</label>
@@ -20,7 +20,7 @@
         </div>
         <div class="field">
           <label class="field__label" for="lesson-level">Niveau</label>
-          <select id="lesson-level" class="input" formControlName="level">
+          <select id="lesson-level" formControlName="level">
             @for (l of levels; track l) { <option [value]="l">{{ l | uppercase }}</option> }
           </select>
         </div>
@@ -28,14 +28,14 @@
 
       <div class="field">
         <label class="field__label" for="lesson-title">Titre</label>
-        <input id="lesson-title" class="input" formControlName="title" lang="en" />
+        <input id="lesson-title" formControlName="title" lang="en" />
         @if (fieldError('title', form.controls.title.invalid && form.controls.title.touched); as e) { <span class="field__error">{{ e }}</span> }
       </div>
 
       @for (field of [['summary_en', 'Résumé (anglais)', 'en'], ['summary_fr', 'Résumé (français)', 'fr'], ['explanation_en', 'Explication (anglais)', 'en'], ['explanation_fr', 'Explication (français)', 'fr']]; track field[0]) {
         <div class="field">
           <label class="field__label" [for]="'lesson-' + field[0]">{{ field[1] }}</label>
-          <textarea class="input" [id]="'lesson-' + field[0]" [formControlName]="field[0]" [lang]="field[2]"></textarea>
+          <textarea [id]="'lesson-' + field[0]" [formControlName]="field[0]" [lang]="field[2]"></textarea>
           @if (fieldError(field[0], form.get(field[0])!.invalid && form.get(field[0])!.touched); as e) { <span class="field__error">{{ e }}</span> }
         </div>
       }
@@ -45,13 +45,13 @@
           <legend class="field__label">{{ kind === 'examples' ? 'Exemples' : 'Pièges' }}</legend>
           @for (group of pairs($any(kind)).controls; track group; let i = $index) {
             <div class="pair" [formGroup]="group">
-              <input class="input" formControlName="english" lang="en" placeholder="Anglais" [attr.aria-label]="(kind === 'examples' ? 'Exemple ' : 'Piège ') + (i + 1) + ' en anglais'" />
-              <input class="input" formControlName="french" placeholder="Français" [attr.aria-label]="(kind === 'examples' ? 'Exemple ' : 'Piège ') + (i + 1) + ' en français'" />
-              <button type="button" class="icon-button icon-button--danger" aria-label="Retirer" title="Retirer" (click)="removePair($any(kind), i)"><svg lucideX aria-hidden="true"></svg></button>
+              <input formControlName="english" lang="en" placeholder="Anglais" [attr.aria-label]="(kind === 'examples' ? 'Exemple ' : 'Piège ') + (i + 1) + ' en anglais'" />
+              <input formControlName="french" placeholder="Français" [attr.aria-label]="(kind === 'examples' ? 'Exemple ' : 'Piège ') + (i + 1) + ' en français'" />
+              <button type="button" class="icon-button--danger" aria-label="Retirer" title="Retirer" (click)="removePair($any(kind), i)"><svg lucideX aria-hidden="true"></svg></button>
             </div>
           }
           @if (fieldError(kind, false); as e) { <span class="field__error">{{ e }}</span> }
-          <button type="button" class="btn pairs__add" (click)="addPair($any(kind))">
+          <button type="button" class="pairs__add" (click)="addPair($any(kind))">
             <svg lucidePlus aria-hidden="true"></svg>{{ kind === 'examples' ? 'Exemple' : 'Piège' }}
           </button>
         </fieldset>
@@ -59,11 +59,11 @@
 
       <div class="lesson-form__actions">
         <button type="button" class="btn" (click)="cancelled.emit()">Annuler</button>
-        <button type="submit" class="btn btn--primary" [disabled]="saving()"><svg lucideCheck aria-hidden="true"></svg>Enregistrer</button>
+        <button type="submit" class="btn--primary" [disabled]="saving()"><svg lucideCheck aria-hidden="true"></svg>Enregistrer</button>
       </div>
     </form>
 
-    <div class="lesson-editor__preview" [class.is-hidden]="view() !== 'preview'" aria-label="Aperçu">
+    <div class="lesson-editor__preview" [attr.data-inactive]="view() !== 'preview' || null" aria-label="Aperçu">
       <app-lesson-preview [lesson]="preview()" />
     </div>
   </div>

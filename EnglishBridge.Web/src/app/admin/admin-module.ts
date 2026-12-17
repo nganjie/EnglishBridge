@@ -1,5 +1,6 @@
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { NgModule } from '@angular/core';
+import { LayoutModule } from '../layout/layout-module';
 import { SharedModule } from '../shared/shared-module';
 import { AdminRoutingModule } from './admin-routing-module';
 import { AuditLogPage } from './audit-log/audit-log-page';
@@ -16,6 +17,6 @@ import { ThemeSelect } from './services/theme-select';
 /** Espace d'administration du contenu, chargé à la demande sur /admin. */
 @NgModule({
   declarations: [AdminLayout, OrganisationPage, ItemsPage, ItemForm, LessonsPage, LessonForm, ImportPage, AuditLogPage, ReviewPage, ThemeSelect],
-  imports: [SharedModule, DragDropModule, AdminRoutingModule],
+  imports: [SharedModule, LayoutModule, DragDropModule, AdminRoutingModule],
 })
 export class AdminModule {}

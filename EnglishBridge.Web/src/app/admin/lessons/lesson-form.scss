@@ -1,25 +1,32 @@
 @use 'ds';
+@use '../admin-kit' as kit;
+
+@include kit.buttons;
+@include kit.fields;
+@include kit.alerts;
+@include kit.form(lesson-form);
 
 .lesson-editor {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: ds.space(4);
 
   &__header {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-3);
+    gap: ds.space(3);
   }
 
   &__title {
-    font-size: var(--font-size-lg);
-    font-weight: 600;
+    @include ds.text(title);
   }
 
   // Sur grand écran, formulaire et aperçu côte à côte : le sélecteur ne sert plus.
   &__switch {
+    @include ds.segmented(sm);
+
     @include ds.up(lg) {
       display: none;
     }
@@ -27,63 +34,39 @@
 
   &__body {
     display: grid;
-    gap: var(--space-6);
+    gap: ds.space(6);
 
     @include ds.up(lg) {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
+
+    // Sous lg, une seule vue à la fois (formulaire ou aperçu).
+    > [data-inactive] {
+      @include ds.below(lg) {
+        display: none;
+      }
+    }
   }
 
   &__preview {
-    padding: var(--space-4);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-bg);
+    padding: ds.space(5);
+    @include ds.surface(raised, lg);
 
     @include ds.up(lg) {
       position: sticky;
-      top: var(--space-4);
+      top: ds.space(4);
       align-self: start;
     }
-  }
-}
-
-// Sous lg, une seule vue à la fois (formulaire ou aperçu). Le sélecteur parent
-// donne la priorité sur « display » de .lesson-form et de l'aperçu.
-.lesson-editor__body > .is-hidden {
-  @include ds.below(lg) {
-    display: none;
-  }
-}
-
-.lesson-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-
-  &__row {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    gap: var(--space-3);
-  }
-
-  &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--space-2);
   }
 }
 
 .pairs {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  border: 0;
+  gap: ds.space(2);
 
   &__add {
+    @include ds.button(ghost, sm);
     align-self: flex-start;
   }
 }
@@ -91,5 +74,5 @@
 .pair {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-  gap: var(--space-2);
+  gap: ds.space(2);
 }
