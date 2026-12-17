@@ -1,3 +1,15 @@
 <Solution>
-  <Project Path="EnglishBridgeBackend/EnglishBridgeBackend.csproj" />
+  <Folder Name="/src/">
+    <Project Path="src/EnglishBridge.Models/EnglishBridge.Models.csproj" />
+    <Project Path="src/EnglishBridge.Entities/EnglishBridge.Entities.csproj" />
+    <Project Path="src/EnglishBridge.Api/EnglishBridge.Api.csproj" />
+    <Project Path="src/EnglishBridge.Mcp/EnglishBridge.Mcp.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EnglishBridge.Tests/EnglishBridge.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+  </Folder>
 </Solution>

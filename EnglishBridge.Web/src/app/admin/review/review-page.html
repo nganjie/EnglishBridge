@@ -1,0 +1,151 @@
+<header class="page-header">
+  <h1 class="page-title">À valider</h1>
+  <div class="segmented" role="group" aria-label="Statut">
+    <button type="button" [attr.aria-pressed]="!showingRejected()" (click)="setFilter({ status: 'pending_review' })">À vérifier</button>
+    <button type="button" [attr.aria-pressed]="showingRejected()" (click)="setFilter({ status: 'rejected' })">Rejetés</button>
+  </div>
+</header>
+
+<div class="toolbar filters">
+  <div class="field">
+    <label class="field__label" for="review-kind">Contenu</label>
+    <select id="review-kind" class="input" #kindSelect (change)="setFilter({ kind: kindValue(kindSelect.value) })">
+      <option value="">Tout</option>
+      <option value="item">Éléments</option>
+      <option value="lesson">Mini-cours</option>
+    </select>
+  </div>
+  <div class="field filters__theme">
+    <label class="field__label" for="review-theme">Thème</label>
+    <app-theme-select selectId="review-theme" [tree]="tree()" [value]="query().theme_id ?? null" (valueChange)="setFilter({ theme_id: $event })" />
+  </div>
+  <div class="field">
+    <label class="field__label" for="review-level">Niveau</label>
+    <select id="review-level" class="input" #levelSelect (change)="setFilter({ level: levelValue(levelSelect.value) })">
+      <option value="">Tous</option>
+      @for (l of levels; track l) { <option [value]="l">{{ l | uppercase }}</option> }
+    </select>
+  </div>
+  <div class="field">
+    <label class="field__label" for="review-type">Type</label>
+    <select id="review-type" class="input" #typeSelect (change)="setFilter({ type: typeValue(typeSelect.value) })">
+      <option value="">Tous</option>
+      @for (t of types; track t[0]) { <option [value]="t[0]">{{ t[1] }}</option> }
+    </select>
+  </div>
+</div>
+
+@if (error(); as message) {
+  <p class="alert alert--error" role="alert"><svg lucideTriangleAlert aria-hidden="true"></svg>{{ message }}</p>
+}
+
+@if (report(); as r) {
+  <div class="alert alert--warning report" role="status">
+    <svg lucideTriangleAlert aria-hidden="true"></svg>
+    <div>
+      <p>{{ r.succeeded }} traité{{ r.succeeded > 1 ? 's' : '' }}, {{ r.failed }} refusé{{ r.failed > 1 ? 's' : '' }} :</p>
+      <ul>
+        @for (line of r.results; track line.id) {
+          @if (!line.success) { <li><span lang="en">{{ entryText(line.id) }}</span> — {{ failureMessage(line.error_code) }}</li> }
+        }
+      </ul>
+    </div>
+    <button type="button" class="icon-button" aria-label="Fermer" title="Fermer" (click)="report.set(null)"><svg lucideX aria-hidden="true"></svg></button>
+  </div>
+}
+
+@if (editingLesson(); as lesson) {
+  <app-lesson-form
+    [lesson]="lesson"
+    [tree]="tree()"
+    [themeId]="lesson.theme_id"
+    [level]="lesson.level"
+    (saved)="closeEditor(true)"
+    (cancelled)="closeEditor(false)"
+  />
+} @else {
+  <div class="selection-bar" [class.selection-bar--active]="selectionCount() > 0">
+    <span class="selection-bar__count" aria-live="polite">
+      @if (selectionCount() > 0) { {{ selectionCount() }} sélectionné{{ selectionCount() > 1 ? 's' : '' }} }
+    </span>
+    <button type="button" class="btn btn--primary" [disabled]="selectionCount() === 0 || busy()" (click)="decideSelection('validate')">
+      <svg lucideCheckCheck aria-hidden="true"></svg>Valider la sélection
+    </button>
+    @if (!showingRejected()) {
+      <button type="button" class="btn" [disabled]="selectionCount() === 0 || busy()" (click)="decideSelection('reject')">
+        <svg lucideBan aria-hidden="true"></svg>Rejeter la sélection
+      </button>
+    }
+  </div>
+
+  @if (page(); as p) {
+    <div class="table-scroll" [class.is-loading]="loading() || busy()">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col" class="table__check">
+              <input type="checkbox" class="checkbox" aria-label="Tout sélectionner" [checked]="allSelected()" [disabled]="p.data.length === 0" (change)="toggleAll()" />
+            </th>
+            <th scope="col">Anglais</th>
+            <th scope="col">Français</th>
+            <th scope="col">Type</th>
+            <th scope="col">Niveau</th>
+            <th scope="col">Thème</th>
+            <th scope="col">Ajouté le</th>
+            <th scope="col" class="table__actions"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (entry of p.data; track entry.kind + entry.id) {
+            <tr [class.is-selected]="isSelected(entry)">
+              <td class="table__check">
+                <input type="checkbox" class="checkbox" [attr.aria-label]="'Sélectionner ' + entry.text" [checked]="isSelected(entry)" (change)="toggle(entry)" />
+              </td>
+              <td lang="en">
+                <span class="audio-cell">
+                  <span class="english">{{ entry.text }}</span>
+                  @if (entry.pronunciation_check_needed) {
+                    <span class="pronunciation-flag" role="img" aria-label="Prononciation à vérifier" title="Prononciation à vérifier"><svg lucideTriangleAlert aria-hidden="true"></svg></span>
+                  }
+                  @if (entry.kind === 'item') {
+                    <app-listen-buttons [text]="entry.text" [humanAudioUrl]="entry.human_audio_url" />
+                  }
+                </span>
+              </td>
+              <td>{{ entry.translation }}</td>
+              <td>
+                @if (entry.kind === 'lesson') {
+                  <span class="kind"><svg lucideBookOpen aria-hidden="true"></svg>Mini-cours</span>
+                } @else {
+                  {{ typeLabels[entry.type!] }}
+                }
+              </td>
+              <td>{{ entry.level | uppercase }}</td>
+              <td class="muted">{{ entry.theme_name }}</td>
+              <td class="muted">{{ entry.created_at | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td class="table__actions">
+                <button type="button" class="icon-button" aria-label="Valider" title="Valider" [disabled]="busy()" (click)="decideOne(entry, 'validate')"><svg lucideCheck aria-hidden="true"></svg></button>
+                <button type="button" class="icon-button" aria-label="Modifier" title="Modifier" (click)="edit(entry)"><svg lucidePencil aria-hidden="true"></svg></button>
+                @if (!showingRejected()) {
+                  <button type="button" class="icon-button icon-button--danger" aria-label="Rejeter" title="Rejeter" [disabled]="busy()" (click)="decideOne(entry, 'reject')"><svg lucideBan aria-hidden="true"></svg></button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="8" class="muted">{{ showingRejected() ? 'Aucun contenu rejeté.' : 'Rien à valider.' }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-paginator [meta]="p.meta" (offsetChange)="setOffset($event)" />
+  } @else if (loading()) {
+    <p class="muted" role="status">Chargement…</p>
+  }
+}
+
+@if (editingItem(); as item) {
+  <div class="panel-backdrop" (click)="closeEditor(false)" aria-hidden="true"></div>
+  <aside class="panel" aria-label="Édition de l'élément">
+    <app-item-form [item]="item" [tree]="tree()" (saved)="closeEditor(true)" (cancelled)="closeEditor(false)" />
+  </aside>
+}

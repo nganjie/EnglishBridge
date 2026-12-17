@@ -1,0 +1,112 @@
+@use '../../../styles/breakpoints' as bp;
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.add-form,
+.rename {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.add-form {
+  flex: 0 1 26rem;
+}
+
+.alert {
+  margin-bottom: var(--space-4);
+}
+
+.domains,
+.themes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.domain {
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.themes {
+  padding-left: var(--space-4);
+
+  @include bp.up(md) {
+    padding-left: var(--space-8);
+  }
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  min-height: 3rem;
+  background: var(--color-bg);
+
+  &--theme {
+    border-top: 1px solid var(--color-border);
+  }
+
+  // Base de 10rem : sur mobile, ce sont les actions qui passent à la ligne, pas le nom qui s'écrase.
+  &__name {
+    flex: 1 1 10rem;
+    min-width: 0;
+    font-size: var(--font-size-md);
+    font-weight: 400;
+
+    &--inactive {
+      color: var(--color-text-muted);
+      text-decoration: line-through;
+    }
+  }
+
+  &--domain &__name {
+    font-weight: 600;
+  }
+
+  &__counts {
+    display: none;
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+
+    @include bp.up(md) {
+      display: inline;
+    }
+  }
+
+  // Sur mobile, les actions passent sous le nom plutôt que d'être masquées.
+  &__actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-left: auto;
+  }
+}
+
+.handle {
+  cursor: grab;
+}
+
+.cdk-drag-preview {
+  box-shadow: var(--shadow-card);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.3;
+}
+
+.cdk-drag-animating,
+.cdk-drop-list-dragging .cdk-drag {
+  transition: transform 0.2s;
+}

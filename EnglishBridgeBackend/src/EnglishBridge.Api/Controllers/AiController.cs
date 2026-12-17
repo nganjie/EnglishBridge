@@ -1,0 +1,110 @@
+using EnglishBridge.Api.Extensions;
+using EnglishBridge.Api.Services.Interfaces;
+using EnglishBridge.Models.Ai;
+using EnglishBridge.Models.Content;
+using Microsoft.AspNetCore.Mvc;
+
+namespace EnglishBridge.Api.Controllers;
+
+/// <summary>
+/// Routes du serveur MCP : l'IA gère tout le contenu (spec serveur-mcp, M8). Les règles (statut « à vérifier »,
+/// doublons, journal) sont celles des services, les mêmes que pour l'administration ; seule la validation
+/// lui est fermée (M10).
+/// </summary>
+[ApiController]
+[AiOnly]
+[Route("api/ai")]
+public sealed class AiController(
+    IAiContentService aiContentService,
+    IDomainService domainService,
+    IThemeService themeService,
+    IItemService itemService,
+    ILessonService lessonService,
+    IContentImportService importService) : ControllerBase
+{
+    public const int SearchLimit = 20;
+
+    // Lecture
+
+    [HttpGet("catalog")]
+    public async Task<IActionResult> GetCatalog(CancellationToken ct)
+        => (await aiContentService.GetCatalogAsync(ct)).ToActionResult();
+
+    [HttpGet("themes/{id:guid}/content")]
+    public async Task<IActionResult> GetThemeContent(Guid id, [FromQuery(Name = "level")] CefrLevel? level, CancellationToken ct)
+        => (await aiContentService.GetThemeContentAsync(id, level, ct)).ToActionResult();
+
+    [HttpGet("items/search")]
+    public async Task<IActionResult> SearchItems([FromQuery(Name = "q")] string? q, [FromQuery(Name = "theme_id")] Guid? themeId, CancellationToken ct)
+        => (await itemService.ListAsync(new ItemQuery(ThemeId: themeId, Q: q, Limit: SearchLimit), ct)).ToActionResult();
+
+    // Domaines
+
+    [HttpPost("domains")]
+    public async Task<IActionResult> CreateDomain(CreateDomainRequest request, CancellationToken ct)
+        => (await domainService.CreateAsync(request, ct)).ToActionResult(StatusCodes.Status201Created);
+
+    [HttpPut("domains/{id:guid}")]
+    public async Task<IActionResult> UpdateDomain(Guid id, UpdateDomainRequest request, CancellationToken ct)
+        => (await domainService.UpdateAsync(id, request, ct)).ToActionResult();
+
+    [HttpDelete("domains/{id:guid}")]
+    public async Task<IActionResult> DeleteDomain(Guid id, CancellationToken ct)
+        => (await domainService.DeleteAsync(id, ct)).ToActionResult();
+
+    [HttpPut("domains/order")]
+    public async Task<IActionResult> ReorderDomains(ReorderRequest request, CancellationToken ct)
+        => (await domainService.ReorderAsync(request, ct)).ToActionResult();
+
+    // Thèmes
+
+    [HttpPost("themes")]
+    public async Task<IActionResult> CreateTheme(CreateThemeRequest request, CancellationToken ct)
+        => (await themeService.CreateAsync(request, ct)).ToActionResult(StatusCodes.Status201Created);
+
+    [HttpPut("themes/{id:guid}")]
+    public async Task<IActionResult> UpdateTheme(Guid id, UpdateThemeRequest request, CancellationToken ct)
+        => (await themeService.UpdateAsync(id, request, ct)).ToActionResult();
+
+    [HttpDelete("themes/{id:guid}")]
+    public async Task<IActionResult> DeleteTheme(Guid id, CancellationToken ct)
+        => (await themeService.DeleteAsync(id, ct)).ToActionResult();
+
+    [HttpPut("domains/{id:guid}/themes/order")]
+    public async Task<IActionResult> ReorderThemes(Guid id, ReorderRequest request, CancellationToken ct)
+        => (await themeService.ReorderAsync(id, request, ct)).ToActionResult();
+
+    // Éléments
+
+    [HttpPost("themes/{id:guid}/items")]
+    public async Task<IActionResult> AddItems(Guid id, AddItemsRequest request, CancellationToken ct)
+        => (await aiContentService.AddItemsAsync(id, request, ct)).ToActionResult();
+
+    [HttpPut("items/{id:guid}")]
+    public async Task<IActionResult> UpdateItem(Guid id, SaveItemRequest request, CancellationToken ct)
+        => (await itemService.UpdateAsync(id, request, ct)).ToActionResult();
+
+    [HttpDelete("items/{id:guid}")]
+    public async Task<IActionResult> DeleteItem(Guid id, CancellationToken ct)
+        => (await itemService.DeleteAsync(id, ct)).ToActionResult();
+
+    // Mini-cours
+
+    [HttpPost("lessons")]
+    public async Task<IActionResult> CreateLesson(SaveLessonRequest request, CancellationToken ct)
+        => (await lessonService.CreateAsync(request, ct)).ToActionResult(StatusCodes.Status201Created);
+
+    [HttpPut("lessons/{id:guid}")]
+    public async Task<IActionResult> UpdateLesson(Guid id, SaveLessonRequest request, CancellationToken ct)
+        => (await lessonService.UpdateAsync(id, request, ct)).ToActionResult();
+
+    [HttpDelete("lessons/{id:guid}")]
+    public async Task<IActionResult> DeleteLesson(Guid id, CancellationToken ct)
+        => (await lessonService.DeleteAsync(id, ct)).ToActionResult();
+
+    // Import
+
+    [HttpPost("import")]
+    public async Task<IActionResult> Import(ImportDocument document, [FromQuery(Name = "dry_run")] bool dryRun, CancellationToken ct)
+        => (await importService.ImportAsync(document, dryRun, ct)).ToActionResult();
+}

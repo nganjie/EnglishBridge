@@ -1,0 +1,32 @@
+<span class="listen" [attr.title]="unavailable() ? 'Aucune voix anglaise sur cet appareil' : null">
+  <button
+    type="button"
+    class="icon-button"
+    [class.is-playing]="playingNormal()"
+    [disabled]="!canPlayNormal()"
+    [attr.aria-label]="(playingNormal() ? 'Arrêter : ' : 'Écouter : ') + text()"
+    [attr.title]="unavailable() && !humanAudioUrl() ? null : playingNormal() ? 'Arrêter' : 'Écouter'"
+    (click)="play(false)"
+  >
+    @if (playingNormal()) {
+      <svg lucideSquare aria-hidden="true"></svg>
+    } @else {
+      <svg lucideVolume2 aria-hidden="true"></svg>
+    }
+  </button>
+  <button
+    type="button"
+    class="icon-button"
+    [class.is-playing]="playingSlow()"
+    [disabled]="!canPlaySlow()"
+    [attr.aria-label]="(playingSlow() ? 'Arrêter : ' : 'Écouter lentement : ') + text()"
+    [attr.title]="unavailable() ? null : playingSlow() ? 'Arrêter' : 'Écouter lentement'"
+    (click)="play(true)"
+  >
+    @if (playingSlow()) {
+      <svg lucideSquare aria-hidden="true"></svg>
+    } @else {
+      <svg lucideSnail aria-hidden="true"></svg>
+    }
+  </button>
+</span>

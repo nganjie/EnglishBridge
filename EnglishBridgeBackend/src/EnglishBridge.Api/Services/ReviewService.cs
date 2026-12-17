@@ -1,0 +1,145 @@
+using EnglishBridge.Api.Services.Interfaces;
+using EnglishBridge.Entities;
+using EnglishBridge.Entities.Data;
+using EnglishBridge.Models;
+using EnglishBridge.Models.Content;
+using Microsoft.EntityFrameworkCore;
+
+namespace EnglishBridge.Api.Services;
+
+public sealed class ReviewService(EnglishBridgeDataContext db) : IReviewService
+{
+    public const int MaxPageSize = 100;
+
+    public async Task<ApiResponse<PaginatedResponse<ReviewEntryDto>>> ListAsync(ReviewQuery query, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        var status = query.Status ?? ContentStatus.PendingReview;
+
+        var items = db.Items.AsNoTracking().Where(i => i.Status == status);
+        var lessons = db.Lessons.AsNoTracking().Where(l => l.Status == status);
+        if (query.ThemeId is { } themeId)
+        {
+            items = items.Where(i => i.ThemeId == themeId);
+            lessons = lessons.Where(l => l.ThemeId == themeId);
+        }
+
+        if (query.Level is { } level)
+        {
+            items = items.Where(i => i.Level == level);
+            lessons = lessons.Where(l => l.Level == level);
+        }
+
+        if (query.Type is { } type)
+        {
+            items = items.Where(i => i.Type == type);
+        }
+
+        // Projection anonyme de même forme des deux côtés : EF Core ne traduit l'union qu'ainsi.
+        var itemEntries = items.Select(i => new
+        {
+            Kind = ReviewKind.Item, i.Id, i.ThemeId, ThemeName = i.Theme!.Name, i.Level, Type = (ItemType?)i.Type,
+            Text = i.English, Translation = (string?)i.French, i.Status, i.Source, i.Version, i.CreatedAt, i.UpdatedAt,
+            i.HumanAudioUrl, i.PronunciationCheckNeeded,
+        });
+        var lessonEntries = lessons.Select(l => new
+        {
+            Kind = ReviewKind.Lesson, l.Id, l.ThemeId, ThemeName = l.Theme!.Name, l.Level, Type = (ItemType?)null,
+            Text = l.Title, Translation = (string?)null, l.Status, l.Source, l.Version, l.CreatedAt, l.UpdatedAt,
+            HumanAudioUrl = (string?)null, PronunciationCheckNeeded = false,
+        });
+
+        // Un filtre de type d'élément exclut les mini-cours, qui n'en ont pas.
+        var entries = query.Kind switch
+        {
+            ReviewKind.Item => itemEntries,
+            ReviewKind.Lesson when query.Type is null => lessonEntries,
+            ReviewKind.Lesson => lessonEntries.Where(_ => false),
+            _ when query.Type is not null => itemEntries,
+            _ => itemEntries.Concat(lessonEntries),
+        };
+
+        var offset = Math.Max(0, query.Offset);
+        var limit = Math.Clamp(query.Limit, 1, MaxPageSize);
+        var total = await entries.CountAsync(ct);
+        var rows = await entries
+            .OrderByDescending(e => e.CreatedAt)
+            .ThenBy(e => e.Id)
+            .Skip(offset)
+            .Take(limit)
+            .ToListAsync(ct);
+        var page = rows
+            .Select(e => new ReviewEntryDto(
+                e.Kind, e.Id, e.ThemeId, e.ThemeName, e.Level, e.Type, e.Text, e.Translation,
+                e.Status, e.Source, e.Version, e.CreatedAt, e.UpdatedAt, e.HumanAudioUrl, e.PronunciationCheckNeeded))
+            .ToList();
+
+        return ApiResponse<PaginatedResponse<ReviewEntryDto>>.Ok(new PaginatedResponse<ReviewEntryDto>(new PageMeta(offset, limit, total), page));
+    }
+
+    public async Task<ApiResponse<ReviewCountDto>> CountAsync(CancellationToken ct)
+        => ApiResponse<ReviewCountDto>.Ok(new ReviewCountDto(
+            await db.Items.CountAsync(i => i.Status == ContentStatus.PendingReview, ct),
+            await db.Lessons.CountAsync(l => l.Status == ContentStatus.PendingReview, ct)));
+
+    public Task<ApiResponse<ReviewReport>> ValidateAsync(ReviewSelection selection, CancellationToken ct)
+        => ApplyAsync(selection, ContentStatus.Validated, ct);
+
+    public Task<ApiResponse<ReviewReport>> RejectAsync(ReviewSelection selection, CancellationToken ct)
+        => ApplyAsync(selection, ContentStatus.Rejected, ct);
+
+    private async Task<ApiResponse<ReviewReport>> ApplyAsync(ReviewSelection selection, ContentStatus target, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(selection);
+        var items = selection.Items ?? [];
+        var lessons = selection.Lessons ?? [];
+        if (items.Count + lessons.Count == 0)
+        {
+            return new RequestValidation().Add("items", FieldErrorCodes.Required).ToFailure<ReviewReport>();
+        }
+
+        var results = new List<ReviewLineResult>(items.Count + lessons.Count);
+        foreach (var line in items)
+        {
+            var item = await db.Items.FirstOrDefaultAsync(i => i.Id == line.Id, ct);
+            results.Add(await ChangeStatusAsync(ReviewKind.Item, line, item, item is null ? null : () => item.Status, s => item!.Status = s, target, ct));
+        }
+
+        foreach (var line in lessons)
+        {
+            var lesson = await db.Lessons.FirstOrDefaultAsync(l => l.Id == line.Id, ct);
+            results.Add(await ChangeStatusAsync(ReviewKind.Lesson, line, lesson, lesson is null ? null : () => lesson.Status, s => lesson!.Status = s, target, ct));
+        }
+
+        var succeeded = results.Count(r => r.Success);
+        return ApiResponse<ReviewReport>.Ok(new ReviewReport(succeeded, results.Count - succeeded, results));
+    }
+
+    /// <summary>Chaque ligne est enregistrée seule : un conflit de version ne touche que la sienne.</summary>
+    private async Task<ReviewLineResult> ChangeStatusAsync(
+        ReviewKind kind,
+        ReviewTarget line,
+        ContentEntity? entity,
+        Func<ContentStatus>? current,
+        Action<ContentStatus> set,
+        ContentStatus target,
+        CancellationToken ct)
+    {
+        if (entity is null || current is null)
+        {
+            return new ReviewLineResult(kind, line.Id, false, ContentErrorCodes.NotFound);
+        }
+
+        if (current() == target)
+        {
+            db.Entry(entity).State = EntityState.Detached;
+            return new ReviewLineResult(kind, line.Id, false, ContentErrorCodes.InvalidStatus);
+        }
+
+        db.ExpectVersion(entity, line.Version);
+        set(target);
+        return await db.TrySaveAsync(ct) == ContentWrites.Outcome.Saved
+            ? new ReviewLineResult(kind, line.Id, true, null)
+            : new ReviewLineResult(kind, line.Id, false, ContentErrorCodes.ConcurrentUpdate);
+    }
+}

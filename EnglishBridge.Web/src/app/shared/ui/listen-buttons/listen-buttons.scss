@@ -1,0 +1,14 @@
+:host {
+  display: inline-flex;
+  flex: none;
+}
+
+.listen {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.is-playing {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}

@@ -1,0 +1,77 @@
+<a class="back" routerLink="/"><svg lucideChevronLeft aria-hidden="true"></svg>Catalogue</a>
+
+@let s = state();
+@switch (s.status) {
+  @case ('loading') {
+    <p class="status" role="status"><svg lucideLoaderCircle class="spin" aria-hidden="true"></svg>Chargement…</p>
+  }
+  @case ('missing') {
+    <div class="alert alert--warning" role="alert">
+      <svg lucideTriangleAlert aria-hidden="true"></svg>
+      <span>Ce thème n'existe pas ou n'est plus disponible.</span>
+    </div>
+  }
+  @case ('error') {
+    @if (s.status === 'error') {
+      <div class="status status--error">
+        <div class="alert alert--error" role="alert">
+          <svg lucideTriangleAlert aria-hidden="true"></svg>
+          <span>{{ s.message }}</span>
+        </div>
+        <button type="button" class="btn" (click)="retry()"><svg lucideRefreshCw aria-hidden="true"></svg>Réessayer</button>
+      </div>
+    }
+  }
+  @case ('ready') {
+    @if (s.status === 'ready') {
+      <header class="theme-header">
+        <p class="theme-header__domain">{{ s.theme.domainName }}</p>
+        <h1 class="theme-header__title">{{ s.theme.name }}</h1>
+        @if (s.theme.description) {
+          <p class="theme-header__description">{{ s.theme.description }}</p>
+        }
+      </header>
+
+      @if (levels().length === 0) {
+        <p class="status muted">Aucun contenu dans ce thème pour l'instant.</p>
+      } @else {
+        <div class="controls">
+          <div class="segmented levels" role="group" aria-label="Niveau">
+            @for (l of levels(); track l) {
+              <button type="button" [attr.aria-pressed]="l === level()" (click)="setLevel(l)">{{ l | uppercase }}</button>
+            }
+          </div>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Contenu du thème">
+          <button type="button" role="tab" id="tab-items" aria-controls="panel" [attr.aria-selected]="tab() === 'items'" (click)="tab.set('items')">
+            Éléments <span class="tabs__count">{{ items().length }}</span>
+          </button>
+          <button type="button" role="tab" id="tab-lessons" aria-controls="panel" [attr.aria-selected]="tab() === 'lessons'" (click)="tab.set('lessons')">
+            Mini-cours <span class="tabs__count">{{ lessons().length }}</span>
+          </button>
+        </div>
+
+        <div class="panel" id="panel" role="tabpanel" [attr.aria-labelledby]="tab() === 'items' ? 'tab-items' : 'tab-lessons'">
+          @if (tab() === 'items') {
+            <ul class="list">
+              @for (item of items(); track item.id) {
+                <li><app-item-row [item]="item" /></li>
+              } @empty {
+                <li class="status muted">Aucun élément à ce niveau.</li>
+              }
+            </ul>
+          } @else {
+            <ul class="list">
+              @for (lesson of lessons(); track lesson.id) {
+                <li class="list__lesson"><app-lesson-preview [lesson]="lesson" /></li>
+              } @empty {
+                <li class="status muted">Aucun mini-cours à ce niveau.</li>
+              }
+            </ul>
+          }
+        </div>
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+@let i = item();
+<div class="item">
+  <div class="item__head">
+    <div class="item__text">
+      <span class="item__english" lang="en">{{ i.english }}</span>
+      @if (i.phonetic) {
+        <span class="item__phonetic">{{ i.phonetic }}</span>
+      }
+      <span class="item__french">{{ i.french }}</span>
+    </div>
+    <app-listen-buttons [text]="i.english" [humanAudioUrl]="i.human_audio_url" />
+  </div>
+
+  @if (i.notes) {
+    <p class="item__notes">{{ i.notes }}</p>
+  }
+
+  @if (i.examples.length) {
+    <button
+      type="button"
+      class="item__toggle"
+      [attr.aria-expanded]="open()"
+      [attr.aria-controls]="'examples-' + i.id"
+      (click)="toggle()"
+    >
+      @if (open()) {
+        <svg lucideChevronUp aria-hidden="true"></svg>
+      } @else {
+        <svg lucideChevronDown aria-hidden="true"></svg>
+      }
+      {{ i.examples.length > 1 ? i.examples.length + ' exemples' : '1 exemple' }}
+    </button>
+    @if (open()) {
+      <ul class="item__examples" [id]="'examples-' + i.id">
+        @for (example of i.examples; track $index) {
+          <li>
+            <span class="item__example">
+              <span lang="en">{{ example.english }}</span>
+              <span class="item__french">{{ example.french }}</span>
+            </span>
+            <app-listen-buttons [text]="example.english" />
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>

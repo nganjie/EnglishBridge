@@ -1,0 +1,4 @@
+# Migrations générées par « dotnet ef » : jamais retouchées à la main (docs/DATABASE.md),
+# donc exclues de l'analyse de code.
+[*.cs]
+generated_code = true

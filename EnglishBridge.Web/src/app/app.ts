@@ -1,11 +1,19 @@
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Accent, AccentService } from './core/audio/accent-service';
 
 @Component({
   selector: 'app-root',
   standalone: false,
-  styleUrl: './app.scss',
   templateUrl: './app.html',
+  styleUrl: './app.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
-  protected readonly title = signal('EnglishBridge.Web');
+  private readonly accents = inject(AccentService);
+
+  protected readonly accent = this.accents.accent;
+
+  protected setAccent(accent: Accent): void {
+    this.accents.set(accent);
+  }
 }

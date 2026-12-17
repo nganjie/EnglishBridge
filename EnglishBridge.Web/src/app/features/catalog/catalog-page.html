@@ -1,0 +1,75 @@
+@switch (state().status) {
+  @case ('loading') {
+    <p class="catalog__status" role="status">
+      <svg lucideLoaderCircle class="spin" aria-hidden="true"></svg>Chargement…
+    </p>
+  }
+  @case ('error') {
+    @if (state(); as s) {
+      @if (s.status === 'error') {
+        <div class="catalog__status">
+          <div class="alert alert--error" role="alert">
+            <svg lucideTriangleAlert aria-hidden="true"></svg>
+            <span>{{ s.message }}</span>
+          </div>
+          <button type="button" class="btn" (click)="retry()"><svg lucideRefreshCw aria-hidden="true"></svg>Réessayer</button>
+        </div>
+      }
+    }
+  }
+  @case ('ready') {
+    @if (state(); as s) {
+      @if (s.status === 'ready') {
+        @for (domain of s.domains; track domain.id) {
+          <section class="domain" [attr.aria-labelledby]="'domain-' + domain.id">
+            <h2 class="domain__title" [id]="'domain-' + domain.id">{{ domain.name }}</h2>
+            <ul class="themes">
+              @for (theme of domain.themes; track theme.id) {
+                <li>
+                  @if (hasContent(theme)) {
+                    <a class="theme" [routerLink]="['/themes', theme.id]">
+                      <ng-container *ngTemplateOutlet="themeBody; context: { $implicit: theme }" />
+                      <svg lucideChevronRight class="theme__chevron" aria-hidden="true"></svg>
+                    </a>
+                  } @else {
+                    <div class="theme theme--empty" aria-disabled="true">
+                      <ng-container *ngTemplateOutlet="themeBody; context: { $implicit: theme }" />
+                    </div>
+                  }
+                </li>
+              } @empty {
+                <li class="muted">Aucun thème</li>
+              }
+            </ul>
+          </section>
+        } @empty {
+          <p class="catalog__status muted">Aucun contenu pour l'instant.</p>
+        }
+      }
+    }
+  }
+}
+
+<ng-template #themeBody let-theme>
+  <span class="theme__main">
+    <span class="theme__name">{{ theme.name }}</span>
+    @if (theme.description) {
+      <span class="theme__description">{{ theme.description }}</span>
+    }
+  </span>
+  <span class="theme__meta">
+    @if (hasContent(theme)) {
+      <span class="theme__levels">
+        @for (level of levels(theme); track level) {
+          <span class="level">{{ level | uppercase }}</span>
+        }
+      </span>
+      <span class="theme__counts">
+        <span class="nowrap">{{ itemCount(theme) }} {{ itemCount(theme) > 1 ? 'éléments' : 'élément' }}</span>
+        @if (lessonCount(theme)) {
+          <span class="nowrap">· {{ lessonCount(theme) }} mini-cours</span>
+        }
+      </span>
+    }
+  </span>
+</ng-template>

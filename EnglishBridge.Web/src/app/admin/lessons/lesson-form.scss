@@ -1,0 +1,95 @@
+@use '../../../styles/breakpoints' as bp;
+
+.lesson-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  &__title {
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+  }
+
+  // Sur grand écran, formulaire et aperçu côte à côte : le sélecteur ne sert plus.
+  &__switch {
+    @include bp.up(lg) {
+      display: none;
+    }
+  }
+
+  &__body {
+    display: grid;
+    gap: var(--space-6);
+
+    @include bp.up(lg) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  &__preview {
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+
+    @include bp.up(lg) {
+      position: sticky;
+      top: var(--space-4);
+      align-self: start;
+    }
+  }
+}
+
+// Sous lg, une seule vue à la fois (formulaire ou aperçu). Le sélecteur parent
+// donne la priorité sur « display » de .lesson-form et de l'aperçu.
+.lesson-editor__body > .is-hidden {
+  @include bp.below(lg) {
+    display: none;
+  }
+}
+
+.lesson-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  &__row {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+}
+
+.pairs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  &__add {
+    align-self: flex-start;
+  }
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: var(--space-2);
+}

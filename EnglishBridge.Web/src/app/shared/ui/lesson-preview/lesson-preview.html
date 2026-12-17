@@ -1,0 +1,51 @@
+@let l = lesson();
+<article class="lesson" lang="en">
+  <h3 class="lesson__title">{{ l.title || '—' }}</h3>
+
+  <section class="lesson__block">
+    <div class="lesson__line">
+      <p class="lesson__en">{{ l.summary_en }}</p>
+      <app-listen-buttons [text]="l.summary_en" />
+    </div>
+    <p class="lesson__fr" lang="fr">{{ l.summary_fr }}</p>
+  </section>
+
+  <section class="lesson__block">
+    <p class="lesson__en">{{ l.explanation_en }}</p>
+    <p class="lesson__fr" lang="fr">{{ l.explanation_fr }}</p>
+  </section>
+
+  @if (l.examples.length) {
+    <section class="lesson__block">
+      <h4 class="lesson__heading" lang="fr">Exemples</h4>
+      <ul class="lesson__pairs">
+        @for (pair of l.examples; track $index) {
+          <li>
+            <span class="lesson__pair">
+              <span class="lesson__en">{{ pair.english }}</span>
+              <span class="lesson__fr" lang="fr">{{ pair.french }}</span>
+            </span>
+            <app-listen-buttons [text]="pair.english" />
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (l.pitfalls.length) {
+    <section class="lesson__block lesson__block--pitfalls">
+      <h4 class="lesson__heading" lang="fr">Pièges</h4>
+      <ul class="lesson__pairs">
+        @for (pair of l.pitfalls; track $index) {
+          <li>
+            <span class="lesson__pair">
+              <span class="lesson__en">{{ pair.english }}</span>
+              <span class="lesson__fr" lang="fr">{{ pair.french }}</span>
+            </span>
+            <app-listen-buttons [text]="pair.english" />
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</article>

@@ -1,0 +1,49 @@
+.page-header {
+  margin-bottom: var(--space-4);
+}
+
+.filters {
+  margin-bottom: var(--space-4);
+
+  .field {
+    flex: 0 1 12rem;
+  }
+}
+
+.alert {
+  margin-bottom: var(--space-4);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.is-loading {
+  opacity: 0.6;
+}
+
+.detail > td {
+  padding: var(--space-2) var(--space-3) var(--space-4);
+  background: var(--color-bg);
+}
+
+.diff {
+  td,
+  th[scope='row'] {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  th[scope='row'] {
+    font-weight: 500;
+  }
+
+  &__changed {
+    background: var(--color-warning-bg);
+  }
+}
+
+app-paginator {
+  display: block;
+  margin-top: var(--space-2);
+}
