@@ -5,21 +5,9 @@ import { ContentStatus, STATUS_LABELS } from '../../../core/api/content-models';
 @Component({
   selector: 'app-status-badge',
   standalone: false,
-  template: `<span class="badge" [class]="'badge badge--' + status()">{{ label() }}</span>`,
-  styles: `
-    .badge {
-      display: inline-block;
-      padding: 0 var(--space-2);
-      border: 1px solid currentColor;
-      border-radius: var(--radius-sm);
-      font-size: var(--font-size-sm);
-      line-height: 1.5rem;
-      white-space: nowrap;
-    }
-    .badge--validated { color: var(--color-success); }
-    .badge--pending_review { color: var(--color-warning); }
-    .badge--rejected { color: var(--color-danger); }
-  `,
+  template: `{{ label() }}`,
+  host: { '[attr.data-status]': 'status()' },
+  styleUrl: './status-badge.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatusBadge {

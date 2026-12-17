@@ -1,0 +1,33 @@
+@use 'ds';
+
+:host {
+  display: flex;
+  align-items: center;
+  gap: ds.space(3.5);
+  min-width: 0;
+  padding: ds.space(4);
+  @include ds.surface(raised, lg);
+}
+
+.stat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: ds.space(0.5);
+  min-width: 0;
+
+  &__value {
+    @include ds.text(stat);
+    color: ds.color(text);
+  }
+
+  &__label {
+    @include ds.text(caption);
+    color: ds.color(text-muted);
+  }
+
+  &__delta {
+    align-self: flex-start;
+    @include ds.chip(mint);
+  }
+}

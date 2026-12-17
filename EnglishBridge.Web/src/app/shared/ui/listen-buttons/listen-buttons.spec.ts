@@ -42,9 +42,9 @@ describe('ListenButtons', () => {
     await fixture.whenStable();
 
     expect(platform.spoken[1].rate).toBe(SLOW_RATE);
-    expect(buttons()[1].classList).toContain('is-playing');
+    expect(buttons()[1].getAttribute('aria-pressed')).toBe('true');
     expect(buttons()[1].getAttribute('aria-label')).toBe('Arrêter : mother');
-    expect(buttons()[0].classList).not.toContain('is-playing');
+    expect(buttons()[0].getAttribute('aria-pressed')).toBe('false');
   });
 
   it("s'arrête quand on reclique sur le bouton en lecture", async () => {
@@ -55,7 +55,7 @@ describe('ListenButtons', () => {
     buttons()[0].click();
     await fixture.whenStable();
 
-    expect(buttons()[0].classList).not.toContain('is-playing');
+    expect(buttons()[0].getAttribute('aria-pressed')).toBe('false');
     expect(platform.spoken.length).toBe(1);
   });
 

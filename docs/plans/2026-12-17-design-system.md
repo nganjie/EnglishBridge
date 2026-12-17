@@ -14,7 +14,7 @@
 
 ## Écarts par rapport à la spec (décidés à la planification)
 
-1. *Aucun.*
+1. **Budget du bundle initial relevé à 600 kB (avertissement).** `@lucide/angular` est publié en un seul fichier : toutes les icônes utilisées, même par les modules chargés à la demande, atterrissent dans le bundle principal dès que la structure de l'application en utilise une. Environ 90 kB bruts de plus, mais 3 kB seulement une fois compressés (92 kB transférés au total).
 
 ## Contraintes globales
 

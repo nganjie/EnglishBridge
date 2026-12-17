@@ -1,0 +1,42 @@
+@use 'ds';
+
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: ds.space(4);
+}
+
+.header {
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: ds.space(1);
+    min-width: 0;
+  }
+
+  &__title {
+    @include ds.text(title);
+    font-size: 1.5rem;
+
+    @include ds.up(md) {
+      font-size: 1.75rem;
+    }
+  }
+
+  &__subtitle {
+    color: ds.color(text-muted);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: ds.space(2.5);
+
+    &:empty {
+      display: none;
+    }
+  }
+}

@@ -1,0 +1,32 @@
+@use 'ds';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(2);
+  width: 100%;
+
+  &[data-variant='circle'] {
+    width: auto;
+  }
+}
+
+.skeleton__item {
+  display: block;
+  height: 0.75rem;
+  @include ds.skeleton(pill);
+
+  &:last-child:not(:first-child) {
+    width: 60%;
+  }
+
+  :host([data-variant='circle']) & {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  :host([data-variant='block']) & {
+    height: 6rem;
+    border-radius: ds.radius(lg);
+  }
+}

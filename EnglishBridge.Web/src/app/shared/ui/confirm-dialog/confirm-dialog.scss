@@ -1,0 +1,34 @@
+@use 'ds';
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(4);
+  width: min(26rem, calc(100vw - 2rem));
+  padding: ds.space(6);
+  @include ds.surface(floating, xl);
+
+  &__title {
+    @include ds.text(heading);
+    font-size: 1.25rem;
+  }
+
+  &__message {
+    color: ds.color(text-muted);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: ds.space(2);
+  }
+
+  &__cancel {
+    @include ds.button(secondary);
+  }
+
+  &__confirm {
+    @include ds.button(danger);
+  }
+}

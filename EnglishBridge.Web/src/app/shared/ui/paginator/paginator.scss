@@ -1,0 +1,18 @@
+@use 'ds';
+
+.paginator {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: ds.space(1.5);
+
+  &__range {
+    margin-right: ds.space(2);
+    @include ds.text(caption);
+    color: ds.color(text-muted);
+  }
+
+  &__button {
+    @include ds.icon-button(secondary, sm);
+  }
+}

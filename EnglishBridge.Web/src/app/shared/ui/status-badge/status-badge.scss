@@ -1,0 +1,17 @@
+@use 'ds';
+
+:host {
+  @include ds.chip(neutral);
+
+  &[data-status='validated'] {
+    @include ds.tone(mint);
+  }
+
+  &[data-status='pending_review'] {
+    @include ds.tone(sun);
+  }
+
+  &[data-status='rejected'] {
+    @include ds.tone(coral);
+  }
+}

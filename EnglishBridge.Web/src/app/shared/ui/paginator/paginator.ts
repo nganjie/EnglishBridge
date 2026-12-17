@@ -6,27 +6,18 @@ import { PageMeta } from '../../../core/api/content-models';
   standalone: false,
   template: `
     <nav class="paginator" aria-label="Pagination">
-      <span class="muted">{{ range() }}</span>
-      <button type="button" class="icon-button" aria-label="Page précédente" title="Page précédente"
+      <span class="paginator__range">{{ range() }}</span>
+      <button type="button" class="paginator__button" aria-label="Page précédente" title="Page précédente"
         [disabled]="meta().offset === 0" (click)="go(meta().offset - meta().limit)">
         <svg lucideChevronLeft aria-hidden="true"></svg>
       </button>
-      <button type="button" class="icon-button" aria-label="Page suivante" title="Page suivante"
+      <button type="button" class="paginator__button" aria-label="Page suivante" title="Page suivante"
         [disabled]="meta().offset + meta().limit >= meta().total" (click)="go(meta().offset + meta().limit)">
         <svg lucideChevronRight aria-hidden="true"></svg>
       </button>
     </nav>
   `,
-  styles: `
-    .paginator {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: var(--space-1);
-      font-size: var(--font-size-sm);
-    }
-    .muted { margin-right: var(--space-2); }
-  `,
+  styleUrl: './paginator.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Paginator {
