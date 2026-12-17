@@ -1,7 +1,7 @@
 # Design — Fondations du projet
 
 Date : 2026-12-16
-Statut : Brouillon (décision D3, dossier `Extensions/`, à valider)
+Statut : Implémentée (à la fusion de `feature/fondations` dans `develop`)
 Branche : `feature/fondations`
 Plan : [`docs/plans/2026-12-16-fondations.md`](../plans/2026-12-16-fondations.md)
 
@@ -29,7 +29,7 @@ Le commit d'initialisation (`cc85b19`) contient :
 | --- | --- | --- | --- |
 | D1 | Noms des dossiers racine | **Inchangés** : `EnglishBridgeBackend/` (solution `EnglishBridgeBackend.slnx`) et `EnglishBridge.Web/` (projet Angular `EnglishBridge.Web`) | validée (choix du propriétaire) |
 | D2 | Angular : `NgModule` ou standalone | **`NgModule`** : `AppModule` et `AppRoutingModule` conservés, `SharedModule`, un module par fonctionnalité chargé à la demande ; signals + OnPush dans les composants | validée (choix du propriétaire) |
-| D3 | Découpage backend | 4 projets : `Models`, `Entities`, `Api`, `Mcp` ; dans l'API, uniquement `Controllers/` et `Services/` (interfaces dans `Services/Interfaces/`), plus `Extensions/` pour le câblage de démarrage (voir [ARCHITECTURE.md](../ARCHITECTURE.md)) ; `Mcp` est créé vide ici et rempli dans la fonctionnalité `serveur-mcp` | validée (structure demandée par le propriétaire) |
+| D3 | Découpage backend | 4 projets : `Models`, `Entities`, `Api`, `Mcp` ; dans l'API, uniquement `Controllers/` et `Services/` (interfaces dans `Services/Interfaces/`), plus `Extensions/` pour le câblage de démarrage (voir [ARCHITECTURE.md](../ARCHITECTURE.md)) ; `Mcp` est créé vide ici et rempli dans la fonctionnalité `serveur-mcp` | validée (structure demandée par le propriétaire, dossier `Extensions/` validé) |
 | D4 | Base de tests | PostgreSQL réel : base temporaire créée sur l'instance existante (`ConnectionStrings__Tests`) puis supprimée ; service PostgreSQL du runner en CI ; suppression d'EF InMemory | proposée |
 | D5 | Packages NuGet | Versions centralisées (`Directory.Packages.props`) ; suppression de `NeinLinq` (réintroduit plus tard seulement si un besoin réel apparaît) ; ajout de `EFCore.NamingConventions` | proposée |
 | D6 | Assertions de test | Shouldly (licence libre ; FluentAssertions est devenu payant en v8) | proposée |

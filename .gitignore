@@ -1,0 +1,27 @@
+# IDE
+.vs/
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.user
+*.suo
+*.rsuser
+
+# .NET
+bin/
+obj/
+TestResults/
+*.binlog
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Environnement et secrets locaux
+.env
+*.local.json
+
+# Système
+.DS_Store
+Thumbs.db

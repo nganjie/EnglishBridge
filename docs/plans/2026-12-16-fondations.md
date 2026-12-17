@@ -1,6 +1,6 @@
 # Fondations du projet — Plan d'implémentation
 
-> Exécuter ce plan tâche par tâche, dans l'ordre. Les étapes utilisent des cases (`- [ ]`) à cocher au fur et à mesure.
+> Exécuter ce plan tâche par tâche, dans l'ordre. Les étapes utilisent des cases (`- [x]`) à cocher au fur et à mesure.
 
 **Objectif :** un socle qui compile, tourne en local (API + PostgreSQL + Angular) et est vérifié par la CI, structuré selon `docs/ARCHITECTURE.md`, sans aucune fonctionnalité métier.
 
@@ -12,9 +12,14 @@
 
 **Stack concernée :** .NET 10 / EF Core 10 (Npgsql) / xUnit + Shouldly / Angular 22 (zoneless, Vitest) / PostgreSQL 16.
 
-## Écarts par rapport à la spec
+## Écarts par rapport à la spec et au plan (constatés à l'implémentation)
 
-1. *Aucun.*
+1. **Tests .NET sur Microsoft.Testing.Platform** : xUnit v3 (4.x) n'est plus lancé par VSTest sur le SDK .NET 10. `global.json` à la racine active la nouvelle plateforme ; `Microsoft.NET.Test.Sdk` et `xunit.runner.visualstudio` sont retirés ; la commande devient `dotnet test --solution …`. `global.json` est à la racine du dépôt pour que les commandes fonctionnent depuis n'importe quel dossier.
+2. **Icônes : `@lucide/angular`** au lieu de `lucide-angular`, qui ne supporte pas Angular 22. Les icônes sont des composants (`LucideCircleCheck`) listés dans `ICONS` de `SharedModule`.
+3. **Règles d'analyse désactivées** : CA1000 (fabriques `ApiResponse<T>.Ok/Fail`, dans `.editorconfig`) et CA1707 dans `tests/` (noms `Méthode_Situation_Résultat`).
+4. **`Extensions/JsonDefaults.cs`** : un seul réglage JSON appliqué aux contrôleurs et au gestionnaire d'erreurs.
+5. **Tests ajoutés** : base injoignable → `health.database_unreachable` ; message d'exception masqué hors développement ; état « vérification » et bouton « Réessayer » côté frontend.
+6. **Divers** : collection xUnit nommée `DatabaseTestGroup` (règle CA1711) ; `index.html` en `lang="fr"` ; `Microsoft.Extensions.Hosting` ajouté au projet `Mcp` pour son hôte.
 
 ## Contraintes globales
 
@@ -33,8 +38,8 @@
 - Supprimer du suivi : `.vs/`
 - Créer : `.gitignore`, `.editorconfig` (racine)
 
-- [ ] **Étape 1 :** `git rm -r --cached .vs`
-- [ ] **Étape 2 :** créer `.gitignore` racine :
+- [x] **Étape 1 :** `git rm -r --cached .vs`
+- [x] **Étape 2 :** créer `.gitignore` racine :
 
 ```gitignore
 # IDE
@@ -59,8 +64,8 @@ dist/
 *.local.json
 ```
 
-- [ ] **Étape 3 :** créer `.editorconfig` racine : UTF-8, LF, indentation 4 espaces pour `*.cs`, 2 pour `*.{ts,html,scss,json,yml}`, `csharp_style_namespace_declarations = file_scoped:warning`, `dotnet_style_qualification_for_*  = false`.
-- [ ] **Étape 4 :** vérification — `git status` ne montre plus `.vs/` ; commit `chore: retire les fichiers locaux de l'IDE et ajoute gitignore et editorconfig`.
+- [x] **Étape 3 :** créer `.editorconfig` racine : UTF-8, LF, indentation 4 espaces pour `*.cs`, 2 pour `*.{ts,html,scss,json,yml}`, `csharp_style_namespace_declarations = file_scoped:warning`, `dotnet_style_qualification_for_*  = false`.
+- [x] **Étape 4 :** vérification — `git status` ne montre plus `.vs/` ; commit `chore: retire les fichiers locaux de l'IDE et ajoute gitignore et editorconfig`.
 
 ---
 
@@ -77,8 +82,8 @@ dist/
 **Interfaces :**
 - Produit : la solution complète, utilisée par toutes les tâches suivantes.
 
-- [ ] **Étape 1 :** déplacement du projet avec `git mv`, puis renommer l'espace de noms racine `EnglishBridgeBackend` → `EnglishBridge.Api`.
-- [ ] **Étape 2 :** `Directory.Build.props` :
+- [x] **Étape 1 :** déplacement du projet avec `git mv`, puis renommer l'espace de noms racine `EnglishBridgeBackend` → `EnglishBridge.Api`.
+- [x] **Étape 2 :** `Directory.Build.props` :
 
 ```xml
 <Project>
@@ -93,14 +98,14 @@ dist/
 </Project>
 ```
 
-- [ ] **Étape 3 :** `Directory.Packages.props` avec `<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>` et les packages : `Microsoft.AspNetCore.OpenApi`, `Microsoft.EntityFrameworkCore`, `Microsoft.EntityFrameworkCore.Design`, `Npgsql.EntityFrameworkCore.PostgreSQL`, `EFCore.NamingConventions`, `Microsoft.AspNetCore.Mvc.Testing`, `Microsoft.Extensions.TimeProvider.Testing`, `Microsoft.NET.Test.Sdk`, `xunit.v3`, `xunit.runner.visualstudio`, `Shouldly`. Retirer `Microsoft.EntityFrameworkCore.InMemory`, `NeinLinq`, `NeinLinq.EntityFrameworkCore` et `Microsoft.EntityFrameworkCore.Tools`.
-- [ ] **Étape 4 :** créer les projets (`dotnet new classlib` pour `Models` et `Entities`, `console` pour `Mcp`, `xunit3` pour `Tests`), retirer les `<TargetFramework>` et `Version` redondants, les ajouter à `EnglishBridgeBackend.slnx`, poser les références :
+- [x] **Étape 3 :** `Directory.Packages.props` avec `<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>` et les packages : `Microsoft.AspNetCore.OpenApi`, `Microsoft.EntityFrameworkCore`, `Microsoft.EntityFrameworkCore.Design`, `Npgsql.EntityFrameworkCore.PostgreSQL`, `EFCore.NamingConventions`, `Microsoft.AspNetCore.Mvc.Testing`, `Microsoft.Extensions.TimeProvider.Testing`, `Microsoft.NET.Test.Sdk`, `xunit.v3`, `xunit.runner.visualstudio`, `Shouldly`. Retirer `Microsoft.EntityFrameworkCore.InMemory`, `NeinLinq`, `NeinLinq.EntityFrameworkCore` et `Microsoft.EntityFrameworkCore.Tools`.
+- [x] **Étape 4 :** créer les projets (`dotnet new classlib` pour `Models` et `Entities`, `console` pour `Mcp`, `xunit3` pour `Tests`), retirer les `<TargetFramework>` et `Version` redondants, les ajouter à `EnglishBridgeBackend.slnx`, poser les références :
   - `Entities` → `Models`
   - `Api` → `Models`, `Entities`
   - `Mcp` → `Models`
   - `Tests` → `Api` (et donc `Entities`, `Models`)
-- [ ] **Étape 5 :** `Mcp/Program.cs` : hôte générique vide, avec un commentaire indiquant que les outils (`Tools/`) et le client de l'API (`Services/`) arrivent avec la fonctionnalité `serveur-mcp`.
-- [ ] **Étape 6 :** vérification — `dotnet build EnglishBridgeBackend/EnglishBridgeBackend.slnx` : 0 erreur, 0 avertissement. Commit `refactor(api): découpe la solution en projets Models, Entities, Api et Mcp`.
+- [x] **Étape 5 :** `Mcp/Program.cs` : hôte générique vide, avec un commentaire indiquant que les outils (`Tools/`) et le client de l'API (`Services/`) arrivent avec la fonctionnalité `serveur-mcp`.
+- [x] **Étape 6 :** vérification — `dotnet build EnglishBridgeBackend/EnglishBridgeBackend.slnx` : 0 erreur, 0 avertissement. Commit `refactor(api): découpe la solution en projets Models, Entities, Api et Mcp`.
 
 ---
 
@@ -141,9 +146,9 @@ public sealed record PaginatedResponse<T>(PageMeta Meta, IReadOnlyList<T> Data);
 public sealed record HealthDto(string Status, bool Database);
 ```
 
-- [ ] **Étape 1 :** écrire ces types (sans `[JsonPropertyName]` : la politique snake_case globale s'en charge). `ErrorCode` devient une **chaîne** stable plutôt qu'un entier, conformément à BACKEND.md. `Fail` sur `ApiResponse<T>` accepte `data` pour renvoyer l'élément existant en cas de doublon.
-- [ ] **Étape 2 :** ne pas reprendre `LookupDto`, `ClassroomLookupWithClasseDto`, `UserLookupDto`, `EntityAuditDto` (issus d'un autre projet).
-- [ ] **Étape 3 :** vérification — build vert. Commit `feat(api): enveloppe de réponse commune dans Models`.
+- [x] **Étape 1 :** écrire ces types (sans `[JsonPropertyName]` : la politique snake_case globale s'en charge). `ErrorCode` devient une **chaîne** stable plutôt qu'un entier, conformément à BACKEND.md. `Fail` sur `ApiResponse<T>` accepte `data` pour renvoyer l'élément existant en cas de doublon.
+- [x] **Étape 2 :** ne pas reprendre `LookupDto`, `ClassroomLookupWithClasseDto`, `UserLookupDto`, `EntityAuditDto` (issus d'un autre projet).
+- [x] **Étape 3 :** vérification — build vert. Commit `feat(api): enveloppe de réponse commune dans Models`.
 
 ---
 
@@ -176,10 +181,10 @@ public sealed class EnglishBridgeDataContext(DbContextOptions<EnglishBridgeDataC
 }
 ```
 
-- [ ] **Étape 1 : test qui échoue** — `NewEntity_HasNonEmptyTimeOrderedId` (deux entités de test créées l'une après l'autre ont des identifiants non vides et croissants).
-- [ ] **Étape 2 : lancer — ÉCHEC.**
-- [ ] **Étape 3 : implémenter** `EntityBase`, `EnglishBridgeDataContext`, et `DesignTimeDbContextFactory` (lit la variable d'environnement `ConnectionStrings__Default`, applique `UseNpgsql` + `UseSnakeCaseNamingConvention`).
-- [ ] **Étape 4 : lancer — SUCCÈS.** Commit `feat(db): contexte de données et entité de base`.
+- [x] **Étape 1 : test qui échoue** — `NewEntity_HasNonEmptyTimeOrderedId` (deux entités de test créées l'une après l'autre ont des identifiants non vides et croissants).
+- [x] **Étape 2 : lancer — ÉCHEC.**
+- [x] **Étape 3 : implémenter** `EntityBase`, `EnglishBridgeDataContext`, et `DesignTimeDbContextFactory` (lit la variable d'environnement `ConnectionStrings__Default`, applique `UseNpgsql` + `UseSnakeCaseNamingConvention`).
+- [x] **Étape 4 : lancer — SUCCÈS.** Commit `feat(db): contexte de données et entité de base`.
 
 Les colonnes d'audit (`created_at`, `created_by`…), la suppression logique et l'écriture de `audit_log` dans `SaveChangesAsync` arrivent avec la fonctionnalité `contenu`, là où elles servent.
 
@@ -197,13 +202,13 @@ Les colonnes d'audit (`created_at`, `created_by`…), la suppression logique et 
 **Interfaces :**
 - Produit : `IHealthService.CheckAsync(CancellationToken) : Task<ApiResponse<HealthDto>>`, `GET /api/health`, `ApiFactory` et `TestDatabaseFixture` réutilisés par toutes les fonctionnalités.
 
-- [ ] **Étape 1 : tests qui échouent.**
+- [x] **Étape 1 : tests qui échouent.**
   - `TestDatabaseFixture` lit `ConnectionStrings:Tests` (variable d'environnement ou user-secrets du projet de tests), refuse une valeur identique à `ConnectionStrings:Default`, crée la base `englishbridge_test_<guid>`, applique `Database.MigrateAsync()` (sans effet tant qu'il n'y a pas de migration) puis supprime la base à la fin (`IAsyncLifetime`). Partagée par une collection xUnit. `ApiFactory : WebApplicationFactory<Program>` remplace `ConnectionStrings:Default` par celle de la base temporaire.
   - `HealthServiceTests.Check_WithReachableDatabase_ReturnsHealthy` : le service, construit sur un `EnglishBridgeDataContext` pointant vers la base temporaire, renvoie `success = true` et `database = true`.
   - `HealthControllerTests.Get_WithDatabase_Returns200` : `GET /api/health` → 200, `data.status = "healthy"`.
   - `ErrorHandlingTests.UnhandledException_ReturnsApiResponse500InSnakeCase` : un endpoint de test, ajouté uniquement dans la fabrique, lève une exception ; la réponse est 500, `success = false`, `error_code = "server.unexpected"`.
-- [ ] **Étape 2 : lancer — ÉCHEC attendu.**
-- [ ] **Étape 3 : implémenter.**
+- [x] **Étape 2 : lancer — ÉCHEC attendu.**
+- [x] **Étape 3 : implémenter.**
 
 ```csharp
 // Services/HealthService.cs
@@ -281,8 +286,8 @@ public partial class Program;   // pour WebApplicationFactory
 
   `GlobalExceptionHandler : IExceptionHandler` journalise l'exception et écrit `ApiResponse.Fail("server.unexpected")` en 500, avec le message de l'exception dans `error` **uniquement** en développement.
   `appsettings.Development.json` : `Cors:Origins = ["http://localhost:4200"]`, niveaux de log ; **pas** de chaîne de connexion.
-- [ ] **Étape 4 : lancer — SUCCÈS** (`dotnet test EnglishBridgeBackend/EnglishBridgeBackend.slnx`).
-- [ ] **Étape 5 : vérification.** Commit `feat(api): démarrage, santé et gestion globale des erreurs`.
+- [x] **Étape 4 : lancer — SUCCÈS** (`dotnet test EnglishBridgeBackend/EnglishBridgeBackend.slnx`).
+- [x] **Étape 5 : vérification.** Commit `feat(api): démarrage, santé et gestion globale des erreurs`.
 
 ---
 
@@ -294,7 +299,7 @@ public partial class Program;   // pour WebApplicationFactory
 
 Aucun Docker Compose : l'API et les tests utilisent l'instance PostgreSQL déjà installée sur le poste.
 
-- [ ] **Étape 1 :** `create-local-database.sql` :
+- [x] **Étape 1 :** `create-local-database.sql` :
 
 ```sql
 -- À exécuter une fois avec un compte administrateur PostgreSQL.
@@ -303,10 +308,10 @@ CREATE ROLE englishbridge LOGIN PASSWORD '<mot-de-passe>' CREATEDB;
 CREATE DATABASE englishbridge OWNER englishbridge;
 ```
 
-- [ ] **Étape 2 :** `dotnet user-secrets init` sur `EnglishBridge.Api` et sur `EnglishBridge.Tests`, puis documenter dans le README :
+- [x] **Étape 2 :** `dotnet user-secrets init` sur `EnglishBridge.Api` et sur `EnglishBridge.Tests`, puis documenter dans le README :
   - API : `dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Database=englishbridge;Username=englishbridge;Password=<mot-de-passe>"`
   - Tests : `dotnet user-secrets set "ConnectionStrings:Tests" "Host=localhost;Database=postgres;Username=englishbridge;Password=<mot-de-passe>"` (base d'administration, utilisée seulement pour créer et supprimer les bases temporaires)
-- [ ] **Étape 3 : vérification** — `dotnet run --project EnglishBridgeBackend/src/EnglishBridge.Api`, `GET http://localhost:<port>/api/health` → 200 ; `dotnet test` vert ; aucune base `englishbridge_test_*` ne reste après les tests (`\l` dans `psql`). Commit `chore(db): script de création de la base locale`.
+- [x] **Étape 3 : vérification** — `dotnet run --project EnglishBridgeBackend/src/EnglishBridge.Api`, `GET http://localhost:<port>/api/health` → 200 ; `dotnet test` vert ; aucune base `englishbridge_test_*` ne reste après les tests (`\l` dans `psql`). Commit `chore(db): script de création de la base locale`.
 
 ---
 
@@ -317,9 +322,9 @@ CREATE DATABASE englishbridge OWNER englishbridge;
 - Créer : `src/app/shared/shared-module.ts`, `src/app/core/api/health-service.ts`, `src/styles/_tokens.scss`, `src/styles/_breakpoints.scss`, `src/environments/environment.ts`, `proxy.conf.json`, dossiers `shared/ui/ features/ admin/` (`.gitkeep`)
 - Modifier : `src/app/app-module.ts`, `src/app/app-routing-module.ts`, `src/app/app.ts`, `src/app/app.html`, `src/app/app.spec.ts`, `src/styles.scss`, `angular.json`
 
-- [ ] **Étape 1 :** garder `"standalone": false` dans les schematics de `angular.json` ; ajouter `"changeDetection": "OnPush"` aux schematics de composant.
-- [ ] **Étape 2 :** `npm install @angular/cdk lucide-angular`.
-- [ ] **Étape 3 :** modules :
+- [x] **Étape 1 :** garder `"standalone": false` dans les schematics de `angular.json` ; ajouter `"changeDetection": "OnPush"` aux schematics de composant.
+- [x] **Étape 2 :** `npm install @angular/cdk lucide-angular`.
+- [x] **Étape 3 :** modules :
 
 ```ts
 // shared/shared-module.ts
@@ -347,10 +352,10 @@ export class AppModule {}
 ```
 
   `app-routing-module.ts` reste vide de routes pour l'instant ; les modules de fonctionnalité y seront ajoutés en `loadChildren`.
-- [ ] **Étape 4 :** `HealthService` (`core/api`, `providedIn: 'root'`) appelle `GET /api/health` ; `App` affiche « API : disponible / indisponible » avec une icône Lucide, via `toSignal`. Proxy `/api` → `http://localhost:<port de l'API>` déclaré dans `angular.json` (`serve.options.proxyConfig`).
-- [ ] **Étape 5 :** `_tokens.scss` et `_breakpoints.scss` repris de FRONTEND.md (partie 2), importés par `styles.scss` (`@use 'styles/tokens';`), reset minimal (`box-sizing`, marges, police, `letter-spacing: 0`, `overflow-wrap: anywhere` sur le texte).
-- [ ] **Étape 6 :** adapter `app.spec.ts` (`TestBed` avec `declarations: [App]`, `imports: [SharedModule]`, `provideHttpClientTesting()` ; vérifie l'affichage de l'état).
-- [ ] **Étape 7 : vérification** — `npx ng build` : 0 erreur ; `npx ng test --watch=false` : vert ; `npx ng serve` avec l'API lancée affiche « API : disponible » ; checklist « Vérification avant de terminer un écran » de FRONTEND.md passée (captures 360 px et 1280 px). Commit `refactor(web): pose la structure en modules et les jetons de design`.
+- [x] **Étape 4 :** `HealthService` (`core/api`, `providedIn: 'root'`) appelle `GET /api/health` ; `App` affiche « API : disponible / indisponible » avec une icône Lucide, via `toSignal`. Proxy `/api` → `http://localhost:<port de l'API>` déclaré dans `angular.json` (`serve.options.proxyConfig`).
+- [x] **Étape 5 :** `_tokens.scss` et `_breakpoints.scss` repris de FRONTEND.md (partie 2), importés par `styles.scss` (`@use 'styles/tokens';`), reset minimal (`box-sizing`, marges, police, `letter-spacing: 0`, `overflow-wrap: anywhere` sur le texte).
+- [x] **Étape 6 :** adapter `app.spec.ts` (`TestBed` avec `declarations: [App]`, `imports: [SharedModule]`, `provideHttpClientTesting()` ; vérifie l'affichage de l'état).
+- [x] **Étape 7 : vérification** — `npx ng build` : 0 erreur ; `npx ng test --watch=false` : vert ; `npx ng serve` avec l'API lancée affiche « API : disponible » ; checklist « Vérification avant de terminer un écran » de FRONTEND.md passée (captures 360 px et 1280 px). Commit `refactor(web): pose la structure en modules et les jetons de design`.
 
 ---
 
@@ -359,7 +364,7 @@ export class AppModule {}
 **Fichiers :**
 - Créer : `.github/workflows/ci.yml`
 
-- [ ] **Étape 1 :**
+- [x] **Étape 1 :**
 
 ```yaml
 name: CI
@@ -414,7 +419,7 @@ jobs:
 ```
 
   Le contrôle `has-pending-model-changes` est ajouté dans la fonctionnalité `contenu`, avec la première migration.
-- [ ] **Étape 2 : vérification** — pousser `feature/fondations`, ouvrir la PR vers `develop` : les deux jobs sont verts. Commit `ci: compilation et tests du backend et du frontend`.
+- [x] **Étape 2 : vérification** — pousser `feature/fondations`, ouvrir la PR vers `develop` : les deux jobs sont verts. Commit `ci: compilation et tests du backend et du frontend`.
 
 ---
 
@@ -423,16 +428,16 @@ jobs:
 **Fichiers :**
 - Créer : `CLAUDE.md`, `README.md` (racine)
 
-- [ ] **Étape 1 :** `README.md` : une phrase de présentation, prérequis (.NET 10, Node 22, PostgreSQL installé), démarrage local (script `create-local-database.sql`, `user-secrets`, `dotnet run`, `npm start`), lien vers `docs/README.md`.
-- [ ] **Étape 2 :** vérifier que `CLAUDE.md` (créé avec la documentation) est à jour avec les commandes réelles.
-- [ ] **Étape 3 :** commit `docs: README de démarrage`.
+- [x] **Étape 1 :** `README.md` : une phrase de présentation, prérequis (.NET 10, Node 22, PostgreSQL installé), démarrage local (script `create-local-database.sql`, `user-secrets`, `dotnet run`, `npm start`), lien vers `docs/README.md`.
+- [x] **Étape 2 :** vérifier que `CLAUDE.md` (créé avec la documentation) est à jour avec les commandes réelles.
+- [x] **Étape 3 :** commit `docs: README de démarrage`.
 
 ---
 
 ### Tâche 10 : Vérification finale
 
-- [ ] `dotnet build` : 0 avertissement ; `dotnet test` : 0 échec.
-- [ ] `npx ng build` : 0 erreur ; `npx ng test --watch=false` : vert.
-- [ ] Parcours manuel : base lancée → API lancée → `ng serve` → la page affiche « API : disponible » ; service PostgreSQL local arrêté → « indisponible » et `/api/health` en 503.
-- [ ] `git grep -i -E "password=|classroom|rabbit|weatherforecast"` ne renvoie rien d'inattendu.
-- [ ] Spec passée à `Implémentée`, ligne `fondations` de `docs/README.md` à jour, PR `feat(fondations): socle du projet` vers `develop`.
+- [x] `dotnet build` : 0 avertissement ; `dotnet test` : 0 échec.
+- [x] `npx ng build` : 0 erreur ; `npx ng test --watch=false` : vert.
+- [x] Parcours manuel : base lancée → API lancée → `ng serve` → la page affiche « API : disponible » ; service PostgreSQL local arrêté → « indisponible » et `/api/health` en 503.
+- [x] `git grep -i -E "password=|classroom|rabbit|weatherforecast"` ne renvoie rien d'inattendu.
+- [x] Spec passée à `Implémentée`, ligne `fondations` de `docs/README.md` à jour, PR `feat(fondations): socle du projet` vers `develop`.
