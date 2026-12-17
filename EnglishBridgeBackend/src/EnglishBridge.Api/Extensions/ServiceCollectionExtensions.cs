@@ -4,6 +4,7 @@ using EnglishBridge.Entities;
 using EnglishBridge.Entities.Data;
 using EnglishBridge.Models;
 using Microsoft.EntityFrameworkCore;
+using System.Text;
 using Microsoft.Extensions.Options;
 
 namespace EnglishBridge.Api.Extensions;
@@ -53,6 +54,44 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAiContentService, AiContentService>();
         services.AddScoped<IReviewService, ReviewService>();
 
+        services.AddEnglishBridgeAccounts(configuration);
+        return services;
+    }
+
+    /// <summary>
+    /// Comptes : Identity (sans ses cookies), règles de mot de passe et de verrouillage, jetons et services de comptes.
+    /// Séparé pour être réutilisé tel quel par les tests de services.
+    /// </summary>
+    public static IServiceCollection AddEnglishBridgeAccounts(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<JwtOptions>()
+            .Bind(configuration.GetSection(JwtOptions.SectionName))
+            .Validate(o => Encoding.UTF8.GetByteCount(o.SigningKey) >= 32, "Jwt:SigningKey est obligatoire (32 octets au moins).")
+            .ValidateOnStart();
+        services.AddOptions<AccountOptions>().Bind(configuration.GetSection(AccountOptions.SectionName));
+
+        services.AddIdentityCore<User>(o =>
+            {
+                // Spec comptes, C6 : 8 caractères, sans règle de composition ; verrouillage de 15 minutes après 5 échecs.
+                o.Password.RequiredLength = 8;
+                o.Password.RequireDigit = false;
+                o.Password.RequireLowercase = false;
+                o.Password.RequireUppercase = false;
+                o.Password.RequireNonAlphanumeric = false;
+                o.Password.RequiredUniqueChars = 1;
+                o.Lockout.MaxFailedAccessAttempts = 5;
+                o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+                o.Lockout.AllowedForNewUsers = true;
+                o.User.RequireUniqueEmail = true;
+                o.User.AllowedUserNameCharacters = string.Empty; // le nom d'utilisateur est l'e-mail
+            })
+            .AddRoles<Role>()
+            .AddEntityFrameworkStores<EnglishBridgeDataContext>()
+            .AddPasswordValidator<CommonPasswordValidator>();
+
+        services.AddScoped<ITokenService, TokenService>();
+        services.AddScoped<IAdminBootstrapService, AdminBootstrapService>();
+        services.AddScoped<IAccountService, AccountService>();
         return services;
     }
 }

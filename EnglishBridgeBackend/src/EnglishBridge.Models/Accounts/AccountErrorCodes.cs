@@ -9,6 +9,7 @@ public static class AccountErrorCodes
     public const string Disabled = "account.disabled";
     public const string WeakPassword = "account.weak_password";
     public const string InvalidEmail = "account.invalid_email";
+    public const string InvalidDisplayName = "account.invalid_display_name";
     public const string LastAdmin = "account.last_admin";
     public const string NotYourself = "account.not_yourself";
     public const string NotFound = "account.not_found";

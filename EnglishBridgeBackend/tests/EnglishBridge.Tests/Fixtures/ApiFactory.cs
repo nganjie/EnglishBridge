@@ -28,6 +28,7 @@ public sealed class ApiFactory(TestDatabaseFixture database, bool withAiToken = 
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Default", database.ConnectionString);
+        builder.UseSetting("Jwt:SigningKey", Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)));
         if (withAiToken)
         {
             builder.UseSetting("Ai:Token", AiToken);

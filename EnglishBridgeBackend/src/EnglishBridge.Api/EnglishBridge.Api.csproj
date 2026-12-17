@@ -20,4 +20,9 @@
     <ProjectReference Include="..\EnglishBridge.Entities\EnglishBridge.Entities.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- 1 000 mots de passe les plus courants (SecLists, xato-net) : refusés à l'inscription. -->
+    <EmbeddedResource Include="Resources/common-passwords.txt" LogicalName="common-passwords.txt" />
+  </ItemGroup>
+
 </Project>
