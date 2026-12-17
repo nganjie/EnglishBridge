@@ -17,6 +17,10 @@
 1. Les deux nouveaux champs sont ajoutés **en fin** des records `SaveItemRequest`, `NewItemRequest` et `ImportItem`, avec une valeur par défaut, pour ne pas changer les appels existants.
 2. Le formulaire d'élément (tâche 7, étape 2) est fait dès la tâche 3 : le type `SaveItemRequest` exige les deux champs, la compilation l'impose.
 3. `SpeechService` reçoit le navigateur par un seul jeton `SPEECH_PLATFORM` (synthèse, création d'énoncé, création d'`Audio`) au lieu de deux ; faux partagé dans `core/audio/speech-testing.ts`.
+4. Le catalogue apprenant renvoie aussi le nombre de **mini-cours** validés par niveau (`lesson_counts`) : sans lui, un thème qui n'a que des mini-cours paraîtrait vide.
+5. La page d'un thème charge tout son contenu validé en une fois et filtre par niveau dans le navigateur ; un thème introuvable affiche un message avec le lien « Catalogue », sans redirection.
+6. Les mini-cours réutilisent `app-lesson-preview` (déjà « tel que l'apprenant le voit »), complété par l'écoute du résumé, des exemples et des pièges : l'aperçu de l'administration en profite aussi.
+7. Sur téléphone, le lien « Administration » de l'en-tête devient une icône avec infobulle, pour laisser la place à la bascule UK / US.
 
 ## Contraintes globales
 
@@ -83,18 +87,18 @@
 - Modifier : `app-routing-module.ts`, `app.html` / en-tête (bascule d'accent, lien Administration)
 - Supprimer : `features/home/` (l'état de l'API n'apparaît plus que dans le message d'erreur)
 
-- [ ] **Étape 1 :** `LearnerApi` : `catalog()`, `themeItems(id, level?)`, `themeLessons(id, level?)` ; tests HTTP.
-- [ ] **Étape 2 :** catalogue : domaines en sections pleine largeur, thèmes en liste ; niveaux disponibles et nombre d'éléments par thème ; thème sans contenu grisé et non cliquable ; chargement, vide, erreur + « Réessayer ».
-- [ ] **Étape 3 :** tests (rendu, thème grisé, erreur) ; captures 360 / 1280 px ; commit `feat(consultation-audio): catalogue apprenant`.
+- [x] **Étape 1 :** `LearnerApi` : `catalog()`, `themeItems(id, level?)`, `themeLessons(id, level?)` ; tests HTTP.
+- [x] **Étape 2 :** catalogue : domaines en sections pleine largeur, thèmes en liste ; niveaux disponibles et nombre d'éléments par thème ; thème sans contenu grisé et non cliquable ; chargement, vide, erreur + « Réessayer ».
+- [x] **Étape 3 :** tests (rendu, thème grisé, erreur) ; captures 360 / 1280 px ; commit `feat(consultation-audio): catalogue apprenant`.
 
 ### Tâche 6 : page d'un thème
 
 **Fichiers :**
 - Créer : `features/theme/` (module, routing `themes/:id`, `theme-page`, `item-row`, `lesson-view`)
 
-- [ ] **Étape 1 :** niveaux présents en contrôle segmenté (premier niveau par défaut, mémorisé dans l'URL `?level=`) ; onglets Éléments / Mini-cours (compte dans l'onglet) ; ligne d'élément (A7) avec exemples dépliables ; mini-cours : résumés, explication, exemples écoutables, pièges.
-- [ ] **Étape 2 :** thème introuvable → retour au catalogue avec message ; niveau vide ; erreur.
-- [ ] **Étape 3 :** tests (niveaux, onglets, dépliage, introuvable) ; captures 360 / 1280 px ; commit `feat(consultation-audio): page d'un thème`.
+- [x] **Étape 1 :** niveaux présents en contrôle segmenté (premier niveau par défaut, mémorisé dans l'URL `?level=`) ; onglets Éléments / Mini-cours (compte dans l'onglet) ; ligne d'élément (A7) avec exemples dépliables ; mini-cours : résumés, explication, exemples écoutables, pièges.
+- [x] **Étape 2 :** thème introuvable → retour au catalogue avec message ; niveau vide ; erreur.
+- [x] **Étape 3 :** tests (niveaux, onglets, dépliage, introuvable) ; captures 360 / 1280 px ; commit `feat(consultation-audio): page d'un thème`.
 
 ### Tâche 7 : écoute en administration
 

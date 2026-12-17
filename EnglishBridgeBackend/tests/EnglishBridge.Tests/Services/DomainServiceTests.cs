@@ -130,12 +130,15 @@ public sealed class DomainServiceTests(TestDatabaseFixture database)
         await ContentSamples.AddItemAsync(database, theme.Id, "father", ct);
         await ContentSamples.AddItemAsync(database, theme.Id, "cousin", ct, ContentStatus.PendingReview);
         await ContentSamples.AddItemAsync(database, hidden.Id, "nephew", ct);
+        await ContentSamples.AddLessonAsync(database, theme.Id, CefrLevel.B1, ct);
+        await ContentSamples.AddLessonAsync(database, theme.Id, CefrLevel.B1, ct, ContentStatus.PendingReview);
 
         await using var context = database.CreateContext();
         var catalog = (await new DomainService(context).GetCatalogAsync(ct)).Data!;
 
         var themeDto = catalog.SelectMany(d => d.Themes).Single(t => t.Id == theme.Id);
         themeDto.ItemCounts.ShouldBe([new LevelCountDto(CefrLevel.A1, 1)]);
+        themeDto.LessonCounts.ShouldBe([new LevelCountDto(CefrLevel.B1, 1)]);
         catalog.SelectMany(d => d.Themes).ShouldNotContain(t => t.Id == hidden.Id);
     }
 

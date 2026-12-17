@@ -35,6 +35,12 @@ public sealed record ReorderRequest(IReadOnlyList<Guid>? Ids);
 /// <summary>Domaine actif vu par l'apprenant.</summary>
 public sealed record CatalogDomainDto(Guid Id, string Name, IReadOnlyList<CatalogThemeDto> Themes);
 
-public sealed record CatalogThemeDto(Guid Id, string Name, string? Description, IReadOnlyList<LevelCountDto> ItemCounts);
+/// <summary>Thème du catalogue apprenant, avec le nombre d'éléments et de mini-cours validés par niveau.</summary>
+public sealed record CatalogThemeDto(
+    Guid Id,
+    string Name,
+    string? Description,
+    IReadOnlyList<LevelCountDto> ItemCounts,
+    IReadOnlyList<LevelCountDto> LessonCounts);
 
 public sealed record LevelCountDto(CefrLevel Level, int Count);

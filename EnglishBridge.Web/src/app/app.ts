@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Accent, AccentService } from './core/audio/accent-service';
 
 @Component({
   selector: 'app-root',
@@ -7,4 +8,12 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class App {}
+export class App {
+  private readonly accents = inject(AccentService);
+
+  protected readonly accent = this.accents.accent;
+
+  protected setAccent(accent: Accent): void {
+    this.accents.set(accent);
+  }
+}

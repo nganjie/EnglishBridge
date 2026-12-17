@@ -9,7 +9,3 @@ export interface ApiResponse<T = unknown> {
   data?: T | null;
 }
 
-export interface HealthDto {
-  status: 'healthy' | 'unhealthy';
-  database: boolean;
-}

@@ -230,3 +230,23 @@ export interface ReviewCountDto {
   items: number;
   lessons: number;
 }
+
+export interface LevelCountDto {
+  level: CefrLevel;
+  count: number;
+}
+
+/** Thème du catalogue apprenant : contenu validé uniquement. */
+export interface CatalogThemeDto {
+  id: string;
+  name: string;
+  description: string | null;
+  item_counts: LevelCountDto[];
+  lesson_counts: LevelCountDto[];
+}
+
+export interface CatalogDomainDto {
+  id: string;
+  name: string;
+  themes: CatalogThemeDto[];
+}
