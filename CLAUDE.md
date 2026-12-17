@@ -21,3 +21,9 @@ Plateforme personnelle d'apprentissage de l'anglais (A1 → C2) : API ASP.NET Co
 - Frontend Angular en **`NgModule`** (pas de composants standalone) : `SharedModule`, un module par fonctionnalité chargé à la demande.
 - TDD pour les règles du domaine et de l'API ; tests d'intégration sur PostgreSQL réel (base de test temporaire), pas EF InMemory.
 - Une convention qui change est mise à jour dans `docs/` dans la même PR.
+
+## Commandes
+
+- Backend : `dotnet build EnglishBridgeBackend/EnglishBridgeBackend.slnx` ; tests : `dotnet test --solution EnglishBridgeBackend/EnglishBridgeBackend.slnx` (nécessite `ConnectionStrings__Tests`).
+- Frontend (dans `EnglishBridge.Web/`) : `npx ng build`, `npx ng test --watch=false`, `npm start`.
+- Démarrage local complet : voir [`README.md`](README.md).

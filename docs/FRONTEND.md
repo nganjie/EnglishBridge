@@ -44,7 +44,7 @@ Règles de dépendance : `features/*` et `admin/` peuvent utiliser `core/` et `s
 
 - **Application organisée en `NgModule`**, pas en composants standalone. Les schematics gardent `"standalone": false` : chaque composant, directive ou pipe est **déclaré** dans exactement un module.
 - **Un module par fonctionnalité** (`ReviewModule`) avec son module de routage (`ReviewRoutingModule`, `RouterModule.forChild`), chargé à la demande depuis `AppRoutingModule` : `loadChildren: () => import('./features/review/review-module').then(m => m.ReviewModule)`.
-- **`SharedModule`** déclare et exporte les briques de `shared/ui`, et réexporte `CommonModule`, `ReactiveFormsModule` et `LucideAngularModule`. Chaque module de fonctionnalité l'importe. Il ne fournit aucun service.
+- **`SharedModule`** déclare et exporte les briques de `shared/ui`, et réexporte `CommonModule`, `ReactiveFormsModule` et les icônes Lucide utilisées (liste `ICONS` de `shared-module.ts`, à compléter à chaque nouvelle icône). Chaque module de fonctionnalité l'importe. Il ne fournit aucun service.
 - **Pas de `CoreModule`** : les services de `core/` sont `providedIn: 'root'` ; les providers globaux (`provideZonelessChangeDetection`, `provideHttpClient(withInterceptors(...))`) sont dans `AppModule`.
 - Un module de fonctionnalité n'importe jamais un autre module de fonctionnalité.
 - Application **sans zone.js** (zoneless, déjà le cas) : l'état d'un composant est porté par des **signals** (`signal`, `computed`, `input()`, `output()`), ce qui déclenche la mise à jour de l'affichage sans `markForCheck()`.
@@ -99,7 +99,7 @@ Règles de dépendance : `features/*` et `admin/` peuvent utiliser `core/` et `s
 
 ### Icônes
 
-- Bibliothèque unique : **Lucide** (`lucide-angular`). Pas de SVG dessiné à la main quand une icône Lucide existe.
+- Bibliothèque unique : **Lucide**, paquet officiel `@lucide/angular` (l'ancien `lucide-angular` ne supporte pas Angular 22). Une icône s'écrit `<svg lucideCircleCheck aria-hidden="true"></svg>` ; son composant (`LucideCircleCheck`) est déclaré dans la liste `ICONS` de `SharedModule`. Pas de SVG dessiné à la main quand une icône Lucide existe.
 - **Icône seule** pour les gestes universels : écouter (`volume-2`), ralentir (`snail`), suivant / précédent, fermer, modifier, supprimer, rechercher, filtrer, télécharger, annuler / rétablir. Chaque bouton icône a un `aria-label` explicite et une infobulle au survol sur ordinateur.
 - **Icône + texte** pour les actions qui engagent la progression ou le contenu : « Vérifier », « Je savais », « À revoir », « Valider », « Rejeter ». Sur téléphone il n'y a pas de survol : une mauvaise interprétation fausserait la note de révision ou validerait un contenu par erreur.
 - Pas de rectangle arrondi avec du texte là où un symbole familier suffit.
@@ -194,7 +194,7 @@ Un thème sombre redéfinit ces mêmes variables sous `[data-theme="dark"]` ; le
 
 ### Bibliothèque de composants
 
-**Angular CDK** (accessibilité, overlays, menus, glisser-déposer pour l'ordre des thèmes) + **`lucide-angular`** pour les icônes + composants maison dans `shared/ui`. Pas de bibliothèque complète comme Angular Material : l'interface est simple et doit rester légère pour la PWA.
+**Angular CDK** (accessibilité, overlays, menus, glisser-déposer pour l'ordre des thèmes) + **`@lucide/angular`** pour les icônes + composants maison dans `shared/ui`. Pas de bibliothèque complète comme Angular Material : l'interface est simple et doit rester légère pour la PWA.
 
 ### Accessibilité
 

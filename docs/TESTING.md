@@ -34,8 +34,10 @@ Un seul projet de tests, `EnglishBridgeBackend/tests/EnglishBridge.Tests`, dont 
 
 ## Commandes
 
+Les tests .NET passent par Microsoft.Testing.Platform (activé dans `global.json` à la racine, requis par xUnit v3 sur le SDK .NET 10) : d'où l'option `--solution`. `ConnectionStrings:Tests` doit être définie (voir le README).
+
 ```bash
-dotnet test EnglishBridgeBackend/EnglishBridgeBackend.slnx
+dotnet test --solution EnglishBridgeBackend/EnglishBridgeBackend.slnx
 ```
 
 ```bash
