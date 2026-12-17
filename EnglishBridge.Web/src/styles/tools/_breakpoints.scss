@@ -23,13 +23,13 @@ $breakpoints: (
 
 // Strictement en dessous d'un point de rupture : @include ds.below(lg) { ... }
 @mixin below($name) {
-  @media (max-width: calc(#{-bp($name)} - 0.02px)) {
+  @media (width <= calc(#{-bp($name)} - 0.02px)) {
     @content;
   }
 }
 
 @mixin between($from, $to) {
-  @media (min-width: -bp($from)) and (max-width: calc(#{-bp($to)} - 0.02px)) {
+  @media (min-width: -bp($from)) and (width <= calc(#{-bp($to)} - 0.02px)) {
     @content;
   }
 }

@@ -25,7 +25,7 @@
       width: auto;
       height: auto;
       margin: 0;
-      clip: auto;
+      clip-path: none;
       @include ds.button(inverse, sm);
     }
   }

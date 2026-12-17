@@ -32,6 +32,7 @@ $-kinds: (
   @if not map.has-key($-kinds, $kind) {
     @error 'Type d’alerte inconnu : #{$kind}. Valeurs possibles : #{map.keys($-kinds)}';
   }
+
   $k: map.get($-kinds, $kind);
   border: 1px solid f.color(map.get($k, border));
   background: f.color(map.get($k, bg));

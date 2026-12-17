@@ -77,7 +77,7 @@
   }
 
   &__count {
-    @include ds.badge(neutral);
+    @include ds.badge('neutral');
   }
 
   &__none {

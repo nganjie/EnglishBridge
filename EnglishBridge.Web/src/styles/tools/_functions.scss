@@ -31,7 +31,7 @@ $tones: 'violet', 'sun', 'coral', 'mint', 'sky', 'neutral';
   @return var(--#{$prefix}-color-#{$role});
 }
 
-// ds.tone(mint, bg) → var(--eb-color-tone-mint-bg)
+// ds.tone('mint', bg) → var(--eb-color-tone-mint-bg)
 @function tone($tone, $part: fg) {
   $name: tone-name($tone);
   @if not list.index($tones, $name) {

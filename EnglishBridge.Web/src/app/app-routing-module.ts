@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { DESIGN_ROUTES } from './design/design-routes';
 import { Shell } from './layout/shell/shell';
 
 // Un module par fonctionnalité, chargé à la demande.
@@ -14,6 +15,8 @@ const routes: Routes = [
     ],
   },
   { path: 'admin', loadChildren: () => import('./admin/admin-module').then((m) => m.AdminModule) },
+  // Vitrine du système de design : développement seulement.
+  ...DESIGN_ROUTES,
   { path: '**', redirectTo: '' },
 ];
 

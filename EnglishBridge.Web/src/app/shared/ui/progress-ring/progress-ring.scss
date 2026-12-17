@@ -7,7 +7,7 @@
   place-items: center;
   width: var(--size);
   height: var(--size);
-  color: ds.tone(violet);
+  color: ds.tone('violet');
 
   @each $tone in ds.$tones {
     &[data-tone='#{$tone}'] {
@@ -32,7 +32,7 @@
   }
 
   &__value {
-    stroke: currentColor;
+    stroke: currentcolor;
     stroke-linecap: round;
     transition: stroke-dasharray ds.duration(slow) ds.easing(standard);
   }

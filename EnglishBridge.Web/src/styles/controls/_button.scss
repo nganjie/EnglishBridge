@@ -12,7 +12,6 @@ $-variants: (
   'danger': (bg: danger-soft, fg: on-danger-soft, border: danger-soft, hover-bg: danger, hover-fg: on-accent),
   'inverse': (bg: inverse, fg: on-inverse, border: inverse, hover-bg: text-muted, hover-fg: on-inverse),
 );
-
 $-sizes: (
   'sm': (height: control-sm, pad: 3.5, text: label),
   'md': (height: control, pad: 5, text: label),
@@ -24,6 +23,7 @@ $-sizes: (
   @if not map.has-key($-variants, $variant) {
     @error 'Variante de bouton inconnue : #{$variant}. Valeurs possibles : #{map.keys($-variants)}';
   }
+
   $v: map.get($-variants, $variant);
   color: f.color(map.get($v, fg));
   @if map.get($v, bg) {
@@ -77,6 +77,7 @@ $-sizes: (
   @if not map.has-key($-sizes, $size) {
     @error 'Taille de bouton inconnue : #{$size} (sm, md, lg)';
   }
+
   $s: map.get($-sizes, $size);
   @include -base;
   @include button-variant($variant);
@@ -93,6 +94,7 @@ $-sizes: (
   @if not map.has-key($-sizes, $size) {
     @error 'Taille de bouton inconnue : #{$size} (sm, md, lg)';
   }
+
   $s: map.get($-sizes, $size);
   @include -base;
   @include button-variant($variant);

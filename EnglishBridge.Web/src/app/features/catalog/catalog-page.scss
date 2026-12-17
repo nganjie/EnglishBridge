@@ -104,7 +104,7 @@
     position: absolute;
     top: ds.space(3);
     right: ds.space(3);
-    @include ds.chip(neutral);
+    @include ds.chip('neutral');
     background: ds.color(surface);
   }
 
@@ -137,7 +137,7 @@
   }
 
   &__level {
-    @include ds.chip(neutral);
+    @include ds.chip('neutral');
   }
 
   &__counts {

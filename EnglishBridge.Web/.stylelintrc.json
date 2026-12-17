@@ -1,0 +1,51 @@
+{
+  "extends": [
+    "stylelint-config-standard-scss"
+  ],
+  "rules": {
+    "color-no-hex": true,
+    "color-named": "never",
+    "function-disallowed-list": [
+      "rgb",
+      "rgba",
+      "hsl",
+      "hsla"
+    ],
+    "declaration-no-important": true,
+    "scss/at-use-no-unnamespaced": true,
+    "selector-class-pattern": null,
+    "scss/at-mixin-pattern": null,
+    "scss/dollar-variable-pattern": null,
+    "scss/at-function-pattern": null,
+    "no-descending-specificity": null,
+    "declaration-empty-line-before": null,
+    "scss/double-slash-comment-empty-line-before": null,
+    "custom-property-pattern": null,
+    "keyframes-name-pattern": null,
+    "selector-type-no-unknown": [
+      true,
+      {
+        "ignoreTypes": [
+          "/^app-/"
+        ]
+      }
+    ],
+    "property-no-vendor-prefix": null,
+    "at-rule-empty-line-before": null,
+    "declaration-block-no-redundant-longhand-properties": null
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/styles/tokens/**/*.scss",
+        "src/styles/themes/**/*.scss",
+        "src/styles/tools/_functions.scss"
+      ],
+      "rules": {
+        "color-no-hex": null,
+        "color-named": null,
+        "function-disallowed-list": null
+      }
+    }
+  ]
+}

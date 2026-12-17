@@ -28,7 +28,7 @@
     width: 2.5rem;
     height: 2.5rem;
     border-radius: ds.radius(pill);
-    @include ds.tone(violet);
+    @include ds.tone('violet');
     @include ds.text(label);
     text-transform: uppercase;
   }

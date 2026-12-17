@@ -1,6 +1,6 @@
 @use 'ds';
 
 :host {
-  @include ds.chip(neutral);
+  @include ds.chip('neutral');
   @include ds.tone-variants;
 }

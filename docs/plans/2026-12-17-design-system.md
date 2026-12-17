@@ -15,7 +15,8 @@
 ## Écarts par rapport à la spec (décidés à la planification)
 
 1. **Budget du bundle initial relevé à 600 kB (avertissement).** `@lucide/angular` est publié en un seul fichier : toutes les icônes utilisées, même par les modules chargés à la demande, atterrissent dans le bundle principal dès que la structure de l'application en utilise une. Environ 90 kB bruts de plus, mais 3 kB seulement une fois compressés (92 kB transférés au total).
-2. **Budget de style par composant relevé à 10 kB (avertissement) / 16 kB (erreur).** Les contrôles sont des mixins inclus dans le SCSS de chaque composant (DS4, DS13) : leur CSS est recopié dans chaque composant qui les utilise au lieu d'être partagé par des classes globales. C'est le prix de « une classe par élément » ; la page thème, la plus chargée, pèse 8 kB bruts.
+2. **Budget de style par composant relevé à 10 kB (avertissement) / 16 kB (erreur).** Les contrôles sont des mixins inclus dans le SCSS de chaque composant (DS4, DS13) : leur CSS est recopié dans chaque composant qui les utilise au lieu d'être partagé par des classes globales. C'est le prix de « une classe par élément » ; la page thème, la plus chargée, pèse 8 kB bruts. Pour le limiter, les variantes ne recopient que leurs couleurs (`ds.button-variant`, `ds.alert-colors`).
+3. **Vitrine exclue du build de production par remplacement de fichier**, pas par `environment` : `design/design-routes.ts` (liste vide) est remplacé en développement par `design-routes.development.ts`. Une condition sur `environment` laissait le module de la vitrine dans le build de production.
 
 ## Contraintes globales
 
@@ -89,9 +90,9 @@
 
 **Fichiers :** `src/app/design/` (module chargé seulement en développement via `environment`), `.stylelintrc.json`, `scripts/check-template-classes.mjs`, `package.json` (`lint:styles`, `lint:templates`, `test:styles`), `.github/workflows/ci.yml`.
 
-- [ ] **Étape 1 :** vitrine : chaque composant et contrôle dans ses états, bascule clair / sombre.
-- [ ] **Étape 2 :** Stylelint (couleurs en dur interdites hors jetons, `@use` avec espace de noms, pas de `!important`) et script des classes de gabarit (> 2 classes = échec).
-- [ ] **Étape 3 :** scripts ajoutés à la CI ; commit `chore(design-system): vitrine et garde-fous`.
+- [x] **Étape 1 :** vitrine : chaque composant et contrôle dans ses états, bascule clair / sombre.
+- [x] **Étape 2 :** Stylelint (couleurs en dur interdites hors jetons, `@use` avec espace de noms, pas de `!important`) et script des classes de gabarit (> 2 classes = échec).
+- [x] **Étape 3 :** scripts ajoutés à la CI ; commit `chore(design-system): vitrine et garde-fous`.
 
 ### Tâche 8 : vérification finale et documentation
 

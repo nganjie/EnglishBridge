@@ -6,7 +6,7 @@
   gap: ds.space(3.5);
   padding: ds.space(4);
   border-radius: ds.radius(lg);
-  background: ds.tone(coral, bg);
+  background: ds.tone('coral', bg);
 
   &[data-compact] {
     flex-direction: row;
@@ -25,7 +25,7 @@
 
   &__label {
     @include ds.text(overline);
-    color: ds.tone(coral, fg);
+    color: ds.tone('coral', fg);
   }
 
   &__accent {
