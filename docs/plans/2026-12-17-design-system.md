@@ -15,6 +15,7 @@
 ## Écarts par rapport à la spec (décidés à la planification)
 
 1. **Budget du bundle initial relevé à 600 kB (avertissement).** `@lucide/angular` est publié en un seul fichier : toutes les icônes utilisées, même par les modules chargés à la demande, atterrissent dans le bundle principal dès que la structure de l'application en utilise une. Environ 90 kB bruts de plus, mais 3 kB seulement une fois compressés (92 kB transférés au total).
+2. **Budget de style par composant relevé à 10 kB (avertissement) / 16 kB (erreur).** Les contrôles sont des mixins inclus dans le SCSS de chaque composant (DS4, DS13) : leur CSS est recopié dans chaque composant qui les utilise au lieu d'être partagé par des classes globales. C'est le prix de « une classe par élément » ; la page thème, la plus chargée, pèse 8 kB bruts.
 
 ## Contraintes globales
 
