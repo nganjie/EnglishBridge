@@ -1,7 +1,7 @@
 # Design — Fondations du projet
 
 Date : 2026-12-16
-Statut : Brouillon (décisions D1, D2, D3 (dossier `Extensions/`) et D7 à valider)
+Statut : Brouillon (décisions D1 et D3 (dossier `Extensions/`) à valider)
 Branche : `feature/fondations`
 Plan : [`docs/plans/2026-12-16-fondations.md`](../plans/2026-12-16-fondations.md)
 
@@ -28,13 +28,13 @@ Le commit d'initialisation (`cc85b19`) contient :
 | # | Question | Décision | État |
 | --- | --- | --- | --- |
 | D1 | Noms des dossiers racine | `EnglishBridgeBackend/` → `backend/`, `EnglishBridge.Web/` → `frontend/` | **à valider** |
-| D2 | Angular : `NgModule` ou standalone | Standalone + signals + OnPush, en supprimant `AppModule` / `AppRoutingModule` tant qu'il n'y a aucun écran | **à valider** |
+| D2 | Angular : `NgModule` ou standalone | **`NgModule`** : `AppModule` et `AppRoutingModule` conservés, `SharedModule`, un module par fonctionnalité chargé à la demande ; signals + OnPush dans les composants | validée (choix du propriétaire) |
 | D3 | Découpage backend | 4 projets : `Models`, `Entities`, `Api`, `Mcp` ; dans l'API, uniquement `Controllers/` et `Services/` (interfaces dans `Services/Interfaces/`), plus `Extensions/` pour le câblage de démarrage (voir [ARCHITECTURE.md](../ARCHITECTURE.md)) ; `Mcp` est créé vide ici et rempli dans la fonctionnalité `serveur-mcp` | validée (structure demandée par le propriétaire) |
 | D4 | Base de tests | PostgreSQL réel : base temporaire créée sur l'instance existante (`ConnectionStrings__Tests`) puis supprimée ; service PostgreSQL du runner en CI ; suppression d'EF InMemory | proposée |
 | D5 | Packages NuGet | Versions centralisées (`Directory.Packages.props`) ; suppression de `NeinLinq` (réintroduit plus tard seulement si un besoin réel apparaît) ; ajout de `EFCore.NamingConventions` | proposée |
 | D6 | Assertions de test | Shouldly (licence libre ; FluentAssertions est devenu payant en v8) | proposée |
 | D8 | PostgreSQL et Docker | PostgreSQL toujours **hors** de tout Docker Compose : installé sur le poste, conteneur indépendant déjà en place sur le VPS. Pas de Nginx : l'API servira le frontend compilé (spec `mise-en-ligne`) | validée (demandée par le propriétaire) |
-| D7 | Version de PostgreSQL | Celle déjà installée sur le poste et sur le VPS (à préciser) ; la même version partout | **à préciser** |
+| D7 | Version de PostgreSQL | **PostgreSQL 16**, celle déjà installée ; la même version en local, sur le VPS et en CI | validée |
 
 ## Périmètre
 
@@ -76,7 +76,7 @@ backend/
 
 ### C. Frontend
 
-- Renommage du dossier (si D1), passage en standalone (si D2) : `app.config.ts`, `app.routes.ts`, `bootstrapApplication`.
+- Renommage du dossier (si D1). Organisation en modules conservée (D2) : `AppModule` reçoit les providers globaux (zoneless, `HttpClient`), création de `SharedModule`.
 - Arborescence `core/`, `shared/`, `features/`, `admin/` créée (fichiers `.gitkeep`).
 - `styles/_tokens.scss` avec les jetons de [FRONTEND.md](../FRONTEND.md), importé dans `styles.scss`.
 - `environment.ts` avec l'URL de l'API ; proxy de développement `/api` → API locale.

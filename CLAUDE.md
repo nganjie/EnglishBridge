@@ -17,6 +17,7 @@ Plateforme personnelle d'apprentissage de l'anglais (A1 → C2) : API ASP.NET Co
 - Backend : projets `Models`, `Entities`, `Api`, `Mcp`. Dans l'API, **uniquement** `Controllers/` et `Services/` (interfaces dans `Services/Interfaces/`), plus `Extensions/` pour le câblage : pas de dossier `Auth`, `Infrastructure`, etc. Tout le métier est dans un service, chaque service a son interface.
 - Seule l'API accède à la base ; le serveur MCP passe par l'API.
 - Aucun secret dans le dépôt, même en commentaire.
-- PostgreSQL est **toujours extérieur** au Docker Compose (installé en local, conteneur indépendant sur le VPS). **Pas de Nginx** : l'API sert le frontend compilé.
+- PostgreSQL est **toujours extérieur** au Docker Compose (installé en local, conteneur indépendant sur le VPS). **Pas de Nginx** : l'API sert le frontend compilé. PostgreSQL 16.
+- Frontend Angular en **`NgModule`** (pas de composants standalone) : `SharedModule`, un module par fonctionnalité chargé à la demande.
 - TDD pour les règles du domaine et de l'API ; tests d'intégration sur PostgreSQL réel (base de test temporaire), pas EF InMemory.
 - Une convention qui change est mise à jour dans `docs/` dans la même PR.

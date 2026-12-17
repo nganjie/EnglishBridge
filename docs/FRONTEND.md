@@ -1,7 +1,5 @@
 # Conventions frontend (Angular) et style de l'interface
 
-> Les points marqués **(à valider)** dépendent des décisions ouvertes de la spec [`fondations`](specs/2026-12-16-fondations-design.md).
->
 > La partie 2 s'applique à **chaque écran** construit ou modifié.
 
 ## Partie 1 — Code
@@ -11,17 +9,20 @@
 ```
 frontend/src/
 ├── app/
-│   ├── app.ts / app.routes.ts / app.config.ts
-│   ├── core/          singletons : intercepteurs HTTP, auth, service audio, gestion d'erreurs
-│   ├── shared/        composants, directives et pipes réutilisables, sans dépendance à une fonctionnalité
+│   ├── app.ts / app.html / app.scss    composant racine
+│   ├── app-module.ts                   AppModule : providers globaux (zoneless, HttpClient, intercepteurs)
+│   ├── app-routing-module.ts           routes racine, chargement à la demande des modules de fonctionnalité
+│   ├── core/          services singletons (providedIn: 'root') : intercepteurs HTTP, auth, audio, gestion d'erreurs ; pas de module
+│   ├── shared/
+│   │   ├── shared-module.ts            déclare et exporte les briques réutilisables
 │   │   └── ui/        briques d'interface (bouton, carte, bouton audio, bascule EN/FR…)
-│   ├── features/      une fonctionnalité apprenant par dossier, chargée à la demande
+│   ├── features/      un module de fonctionnalité apprenant par dossier, chargé à la demande
 │   │   ├── session/
 │   │   ├── review/
 │   │   ├── themes/
 │   │   ├── tests/
 │   │   └── dashboard/
-│   └── admin/         espace d'administration, route /admin, chargé à la demande, gardé par rôle
+│   └── admin/         AdminModule, route /admin, chargé à la demande, gardé par rôle
 ├── styles/            jetons de design et styles globaux (voir partie 2)
 └── environments/
 ```
@@ -30,7 +31,8 @@ Dans une fonctionnalité :
 
 ```
 features/review/
-├── review.routes.ts
+├── review-module.ts           ReviewModule : déclare les composants de la fonctionnalité, importe SharedModule
+├── review-routing-module.ts   RouterModule.forChild(routes)
 ├── data-access/       services HTTP et état de la fonctionnalité
 ├── pages/             composants routés (un par écran)
 └── components/        composants propres à cette fonctionnalité
@@ -40,7 +42,11 @@ Règles de dépendance : `features/*` et `admin/` peuvent utiliser `core/` et `s
 
 ### Angular
 
-- **Composants standalone (à valider)**, sans `NgModule`. Routes déclarées dans des fichiers `*.routes.ts`, chargées avec `loadChildren` / `loadComponent`.
+- **Application organisée en `NgModule`**, pas en composants standalone. Les schematics gardent `"standalone": false` : chaque composant, directive ou pipe est **déclaré** dans exactement un module.
+- **Un module par fonctionnalité** (`ReviewModule`) avec son module de routage (`ReviewRoutingModule`, `RouterModule.forChild`), chargé à la demande depuis `AppRoutingModule` : `loadChildren: () => import('./features/review/review-module').then(m => m.ReviewModule)`.
+- **`SharedModule`** déclare et exporte les briques de `shared/ui`, et réexporte `CommonModule`, `ReactiveFormsModule` et `LucideAngularModule`. Chaque module de fonctionnalité l'importe. Il ne fournit aucun service.
+- **Pas de `CoreModule`** : les services de `core/` sont `providedIn: 'root'` ; les providers globaux (`provideZonelessChangeDetection`, `provideHttpClient(withInterceptors(...))`) sont dans `AppModule`.
+- Un module de fonctionnalité n'importe jamais un autre module de fonctionnalité.
 - Application **sans zone.js** (zoneless, déjà le cas) : l'état d'un composant est porté par des **signals** (`signal`, `computed`, `input()`, `output()`), ce qui déclenche la mise à jour de l'affichage sans `markForCheck()`.
 - `ChangeDetectionStrategy.OnPush` sur tous les composants.
 - Injection avec `inject()`.

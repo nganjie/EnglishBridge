@@ -197,3 +197,5 @@ Une décision structurante (choix d'une bibliothèque, changement de règle de d
 | 2026-12-16 | Dans l'API, uniquement `Controllers` et `Services` ; une interface par service ; pas de repository | fondations |
 | 2026-12-16 | Tests d'intégration sur un vrai PostgreSQL (base de test temporaire sur l'instance existante), pas EF InMemory | fondations |
 | 2026-12-17 | Pas de Nginx ; l'API sert le frontend compilé ; PostgreSQL hors de tout Docker Compose | fondations |
+| 2026-12-17 | PostgreSQL 16 partout (local, VPS, CI) | fondations |
+| 2026-12-17 | Frontend Angular en `NgModule` (un module par fonctionnalité, chargé à la demande), pas en standalone | fondations |

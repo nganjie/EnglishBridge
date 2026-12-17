@@ -4,17 +4,17 @@
 
 **Objectif :** un socle qui compile, tourne en local (API + PostgreSQL + Angular) et est vérifié par la CI, structuré selon `docs/ARCHITECTURE.md`, sans aucune fonctionnalité métier.
 
-**Architecture :** solution `backend/EnglishBridge.slnx` en 4 projets (`Models`, `Entities`, `Api`, `Mcp`) + 1 projet de tests ; dans l'API, uniquement `Controllers/`, `Services/` (+ `Interfaces/`) et `Extensions/` ; frontend Angular standalone dans `frontend/` ; PostgreSQL déjà installé sur le poste (hors Docker) ; CI GitHub Actions avec service PostgreSQL.
+**Architecture :** solution `backend/EnglishBridge.slnx` en 4 projets (`Models`, `Entities`, `Api`, `Mcp`) + 1 projet de tests ; dans l'API, uniquement `Controllers/`, `Services/` (+ `Interfaces/`) et `Extensions/` ; frontend Angular en modules dans `frontend/` ; PostgreSQL déjà installé sur le poste (hors Docker) ; CI GitHub Actions avec service PostgreSQL.
 
 **Spec :** [`docs/specs/2026-12-16-fondations-design.md`](../specs/2026-12-16-fondations-design.md)
 
 **Branche :** `feature/fondations` (depuis `develop`)
 
-**Stack concernée :** .NET 10 / EF Core 10 (Npgsql) / xUnit + Shouldly / Angular 22 (zoneless, Vitest) / PostgreSQL (version installée).
+**Stack concernée :** .NET 10 / EF Core 10 (Npgsql) / xUnit + Shouldly / Angular 22 (zoneless, Vitest) / PostgreSQL 16.
 
 ## Écarts par rapport à la spec
 
-1. *Aucun pour l'instant.* Si D1 ou D2 sont refusées, les tâches 2 et 8 s'adaptent : les chemins `backend/` et `frontend/` redeviennent `EnglishBridgeBackend/` et `EnglishBridge.Web/`, et l'étape « passage en standalone » de la tâche 8 est retirée.
+1. *Aucun pour l'instant.* Si D1 est refusée, les tâches 2 et 7 gardent les chemins `EnglishBridgeBackend/` et `EnglishBridge.Web/`.
 
 ## Contraintes globales
 
@@ -309,39 +309,47 @@ CREATE DATABASE englishbridge OWNER englishbridge;
 
 ---
 
-### Tâche 7 : Frontend — renommage, standalone, structure, jetons
+### Tâche 7 : Frontend — renommage, modules, structure, jetons
 
 **Fichiers :**
 - Renommer : `EnglishBridge.Web/` → `frontend/` (nom du projet dans `angular.json` et `package.json` : `englishbridge-web`)
-- Supprimer : `src/app/app-module.ts`, `src/app/app-routing-module.ts`
-- Créer : `src/app/app.config.ts`, `src/app/app.routes.ts`, `src/app/core/api/health.service.ts`, `src/styles/_tokens.scss`, `src/environments/environment.ts`, `proxy.conf.json`, dossiers `core/ shared/ui/ features/ admin/` (`.gitkeep`)
-- Modifier : `src/main.ts`, `src/app/app.ts`, `src/app/app.html`, `src/app/app.spec.ts`, `src/styles.scss`, `angular.json`
+- Créer : `src/app/shared/shared-module.ts`, `src/app/core/api/health-service.ts`, `src/styles/_tokens.scss`, `src/styles/_breakpoints.scss`, `src/environments/environment.ts`, `proxy.conf.json`, dossiers `shared/ui/ features/ admin/` (`.gitkeep`)
+- Modifier : `src/app/app-module.ts`, `src/app/app-routing-module.ts`, `src/app/app.ts`, `src/app/app.html`, `src/app/app.spec.ts`, `src/styles.scss`, `angular.json`
 
-- [ ] **Étape 1 :** `git mv EnglishBridge.Web frontend` ; retirer `"standalone": false` des schematics de `angular.json` ; ajouter `"changeDetection": "OnPush"` aux schematics de composant.
-- [ ] **Étape 2 :** passage en standalone :
+- [ ] **Étape 1 :** `git mv EnglishBridge.Web frontend` ; garder `"standalone": false` dans les schematics de `angular.json` ; ajouter `"changeDetection": "OnPush"` aux schematics de composant.
+- [ ] **Étape 2 :** `npm install @angular/cdk lucide-angular`.
+- [ ] **Étape 3 :** modules :
 
 ```ts
-// app.config.ts
-export const appConfig: ApplicationConfig = {
+// shared/shared-module.ts
+@NgModule({
+  declarations: [],            // briques de shared/ui, ajoutées au fil des fonctionnalités
+  imports: [CommonModule, ReactiveFormsModule, LucideAngularModule.pick({ CircleCheck, CircleX })],
+  exports: [CommonModule, ReactiveFormsModule, LucideAngularModule],
+})
+export class SharedModule {}
+```
+
+```ts
+// app-module.ts
+@NgModule({
+  declarations: [App],
+  imports: [BrowserModule, AppRoutingModule, SharedModule],
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
-    provideRouter(routes, withComponentInputBinding()),
     provideHttpClient(withFetch()),
   ],
-};
+  bootstrap: [App],
+})
+export class AppModule {}
 ```
 
-```ts
-// main.ts
-bootstrapApplication(App, appConfig).catch((err) => console.error(err));
-```
-
-- [ ] **Étape 3 :** `HealthService` (`core/api`) appelle `GET /api/health` ; `App` affiche « API : disponible / indisponible » via `toSignal`. Proxy `/api` → `http://localhost:<port de l'API>` déclaré dans `angular.json` (`serve.options.proxyConfig`).
-- [ ] **Étape 4 :** `_tokens.scss` et `_breakpoints.scss` repris de FRONTEND.md (partie 2), importés par `styles.scss` (`@use 'styles/tokens';`), reset minimal (`box-sizing`, marges, police, `letter-spacing: 0`, `overflow-wrap: anywhere` sur le texte).
-- [ ] **Étape 4 bis :** `npm install @angular/cdk lucide-angular` ; la page provisoire utilise une icône Lucide pour l'état de l'API (preuve que la bibliothèque est branchée).
-- [ ] **Étape 5 :** adapter `app.spec.ts` (HttpClient de test, vérifie l'affichage de l'état).
-- [ ] **Étape 6 : vérification** — `npx ng build` : 0 erreur ; `npx ng test --watch=false` : vert ; `npx ng serve` avec l'API lancée affiche « API : disponible » ; checklist « Vérification avant de terminer un écran » de FRONTEND.md passée (captures 360 px et 1280 px). Commit `refactor(web): passe en composants standalone et pose la structure`.
+  `app-routing-module.ts` reste vide de routes pour l'instant ; les modules de fonctionnalité y seront ajoutés en `loadChildren`.
+- [ ] **Étape 4 :** `HealthService` (`core/api`, `providedIn: 'root'`) appelle `GET /api/health` ; `App` affiche « API : disponible / indisponible » avec une icône Lucide, via `toSignal`. Proxy `/api` → `http://localhost:<port de l'API>` déclaré dans `angular.json` (`serve.options.proxyConfig`).
+- [ ] **Étape 5 :** `_tokens.scss` et `_breakpoints.scss` repris de FRONTEND.md (partie 2), importés par `styles.scss` (`@use 'styles/tokens';`), reset minimal (`box-sizing`, marges, police, `letter-spacing: 0`, `overflow-wrap: anywhere` sur le texte).
+- [ ] **Étape 6 :** adapter `app.spec.ts` (`TestBed` avec `declarations: [App]`, `imports: [SharedModule]`, `provideHttpClientTesting()` ; vérifie l'affichage de l'état).
+- [ ] **Étape 7 : vérification** — `npx ng build` : 0 erreur ; `npx ng test --watch=false` : vert ; `npx ng serve` avec l'API lancée affiche « API : disponible » ; checklist « Vérification avant de terminer un écran » de FRONTEND.md passée (captures 360 px et 1280 px). Commit `refactor(web): pose la structure en modules et les jetons de design`.
 
 ---
 
@@ -365,7 +373,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:                       # base éphémère propre à la CI, détruite après le job
-        image: postgres:17            # aligner sur la version installée (D7)
+        image: postgres:16            # même version qu'en local et sur le VPS (D7)
         env:
           POSTGRES_USER: ci
           POSTGRES_PASSWORD: ci
