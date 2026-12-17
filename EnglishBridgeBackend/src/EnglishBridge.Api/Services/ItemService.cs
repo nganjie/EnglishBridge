@@ -124,6 +124,7 @@ public sealed class ItemService(EnglishBridgeDataContext db, ICurrentUserService
         db.ExpectVersion(item, request.Version!.Value);
         item.ThemeId = request.ThemeId;
         Apply(item, request);
+        item.Status = ContentAuthorship.AfterUpdate(currentUser, item.Status);
 
         return await SaveAndReturnAsync(id, ct);
     }

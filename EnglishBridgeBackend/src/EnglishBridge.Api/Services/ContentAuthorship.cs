@@ -13,4 +13,11 @@ internal static class ContentAuthorship
         => currentUser.ActorType == ActorType.Ai
             ? (ContentStatus.PendingReview, ContentSource.Ai)
             : (ContentStatus.Validated, ContentSource.Manual);
+
+    /// <summary>
+    /// Statut après une modification : une correction de l'IA repasse « à vérifier » (spec serveur-mcp, M9) ;
+    /// la mienne ne change pas le statut.
+    /// </summary>
+    public static ContentStatus AfterUpdate(ICurrentUserService currentUser, ContentStatus current)
+        => currentUser.ActorType == ActorType.Ai ? ContentStatus.PendingReview : current;
 }

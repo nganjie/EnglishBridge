@@ -17,6 +17,7 @@ public static class ServiceCollectionExtensions
             .Validate(o => !string.IsNullOrWhiteSpace(o.Default), "ConnectionStrings:Default est obligatoire.")
             .ValidateOnStart();
 
+        services.AddOptions<AiOptions>().Bind(configuration.GetSection(AiOptions.SectionName));
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddScoped<IAuditActorAccessor>(sp => sp.GetRequiredService<ICurrentUserService>());

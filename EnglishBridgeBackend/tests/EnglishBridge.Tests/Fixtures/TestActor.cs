@@ -15,4 +15,6 @@ public sealed class TestActor(ActorType actorType, Guid? actorId) : ICurrentUser
     public ActorType ActorType { get; } = actorType;
 
     public Guid? ActorId { get; } = actorId;
+
+    public bool HasInvalidToken => false;
 }
