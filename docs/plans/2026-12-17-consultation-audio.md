@@ -34,11 +34,11 @@
 **Interfaces :**
 - Produit : `SaveItemRequest(…, uint? Version = null, string? HumanAudioUrl = null, bool PronunciationCheckNeeded = false)` ; idem en fin de `NewItemRequest` et `ImportItem`. `RequestValidation.WikimediaAudio(field, value)`.
 
-- [ ] **Étape 1 : tests qui échouent** — création avec lien Wikimedia valide (enregistré, renvoyé) et drapeau ; liens refusés : `http://`, autre domaine, sans extension audio, trop long ; ajout IA par lot avec lien invalide → `invalid` + `human_audio_url` ; import avec lien → conservé.
-- [ ] **Étape 2 : lancer — ÉCHEC attendu**
-- [ ] **Étape 3 : implémenter** — champs, validation, `Apply`, transmission dans l'IA et l'import.
-- [ ] **Étape 4 : lancer — SUCCÈS** ; suite complète.
-- [ ] **Étape 5 :** commit `feat(consultation-audio): lien d'enregistrement humain et drapeau de prononciation`.
+- [x] **Étape 1 : tests qui échouent** — création avec lien Wikimedia valide (enregistré, renvoyé) et drapeau ; liens refusés : `http://`, autre domaine, sans extension audio, trop long ; ajout IA par lot avec lien invalide → `invalid` + `human_audio_url` ; import avec lien → conservé.
+- [x] **Étape 2 : lancer — ÉCHEC attendu**
+- [x] **Étape 3 : implémenter** — champs, validation, `Apply`, transmission dans l'IA et l'import.
+- [x] **Étape 4 : lancer — SUCCÈS** ; suite complète.
+- [x] **Étape 5 :** commit `feat(consultation-audio): lien d'enregistrement humain et drapeau de prononciation`.
 
 ### Tâche 2 : outils MCP
 

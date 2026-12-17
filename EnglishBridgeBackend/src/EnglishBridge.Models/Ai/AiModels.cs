@@ -42,7 +42,9 @@ public sealed record NewItemRequest(
     string? French,
     string? Phonetic,
     string? Notes,
-    IReadOnlyList<BilingualText>? Examples);
+    IReadOnlyList<BilingualText>? Examples,
+    string? HumanAudioUrl = null,
+    bool PronunciationCheckNeeded = false);
 
 public enum AddItemOutcome
 {

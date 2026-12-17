@@ -107,7 +107,17 @@ public sealed class AiContentService(EnglishBridgeDataContext db, IDomainService
         {
             var item = request.Items[index];
             var created = await itemService.CreateAsync(
-                new SaveItemRequest(themeId, request.Level, item?.Type, item?.English, item?.French, item?.Phonetic, item?.Notes, item?.Examples),
+                new SaveItemRequest(
+                    themeId,
+                    request.Level,
+                    item?.Type,
+                    item?.English,
+                    item?.French,
+                    item?.Phonetic,
+                    item?.Notes,
+                    item?.Examples,
+                    HumanAudioUrl: item?.HumanAudioUrl,
+                    PronunciationCheckNeeded: item?.PronunciationCheckNeeded ?? false),
                 ct);
 
             var outcome = created.Success ? AddItemOutcome.Created

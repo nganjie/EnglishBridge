@@ -18,7 +18,9 @@ public sealed record ImportItem(
     string? French,
     string? Phonetic,
     string? Notes,
-    IReadOnlyList<BilingualText>? Examples);
+    IReadOnlyList<BilingualText>? Examples,
+    string? HumanAudioUrl = null,
+    bool PronunciationCheckNeeded = false);
 
 public sealed record ImportLesson(
     CefrLevel? Level,
