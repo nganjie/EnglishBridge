@@ -20,6 +20,12 @@ Un seul projet de tests, `EnglishBridgeBackend/tests/EnglishBridge.Tests`, dont 
 - Au début d'une exécution, `Fixtures/TestDatabaseFixture` crée une base temporaire `englishbridge_test_<identifiant>`, y applique les migrations, puis la supprime à la fin. Les données de développement ne sont jamais touchées.
 - Entre deux tests, les tables sont vidées (`TRUNCATE … CASCADE`) pour que chaque test parte d'un état connu.
 
+### Composants Angular
+
+- Un composant déclaré dans un module (`standalone: false`) se teste en **important son module de fonctionnalité** (`imports: [AdminModule]`), jamais en le redéclarant : il dispose ainsi des mêmes dépendances (formulaires, icônes, `SharedModule`) qu'à l'exécution.
+- Fournir `provideZonelessChangeDetection()`, `provideRouter([])` si le module a des routes, et `provideHttpClient()` + `provideHttpClientTesting()` ; chaque test se termine par `HttpTestingController.verify()`.
+- On teste le comportement visible : ce qui est affiché, la requête envoyée (URL, méthode, corps), le message d'erreur après un refus de l'API.
+
 ## Méthode
 
 - **TDD pour les règles du domaine et de l'API** : écrire le test qui échoue, le voir échouer, implémenter, le voir passer. Les plans suivent ce rythme.

@@ -13,3 +13,10 @@ $breakpoints: (
     @content;
   }
 }
+
+// Strictement en dessous d'un point de rupture : @include bp.below(lg) { ... }
+@mixin below($name) {
+  @media (max-width: calc(#{map.get($breakpoints, $name)} - 0.02px)) {
+    @content;
+  }
+}

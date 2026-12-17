@@ -48,17 +48,11 @@
   }
 }
 
-.is-hidden {
-  display: none;
-
-  @include bp.up(lg) {
-    display: flex;
-  }
-}
-
-.lesson-editor__preview.is-hidden {
-  @include bp.up(lg) {
-    display: block;
+// Sous lg, une seule vue à la fois (formulaire ou aperçu). Le sélecteur parent
+// donne la priorité sur « display » de .lesson-form et de l'aperçu.
+.lesson-editor__body > .is-hidden {
+  @include bp.below(lg) {
+    display: none;
   }
 }
 

@@ -1,7 +1,7 @@
 # Design — Modèle de contenu, administration et journal des actions
 
 Date : 2026-12-17
-Statut : Validée
+Statut : Implémentée
 Branche : `feature/contenu`
 Plan : [`docs/plans/2026-12-17-contenu.md`](../plans/2026-12-17-contenu.md)
 
