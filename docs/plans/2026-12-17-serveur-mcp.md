@@ -84,15 +84,15 @@
 
 **Fichiers :** `Mcp/Tools/CatalogTools.cs`, `OrganisationTools.cs`, `ItemTools.cs`, `LessonTools.cs`, `ImportTools.cs` ; tests `Mcp/ContentToolsTests.cs`.
 
-- [ ] **Étape 1 :** outils de la spec (§ D) avec descriptions en anglais, paramètres décrits, suppressions annotées `Destructive = true` ; une erreur d'API devient un résultat d'outil en erreur (code + message + champs).
-- [ ] **Étape 2 :** tests : liste des outils exposés ; appel d'outil avec client simulé (succès, doublon, erreur) ; commit.
+- [x] **Étape 1 :** outils de la spec (§ D) avec descriptions en anglais, paramètres décrits, suppressions annotées `Destructive = true` ; une erreur d'API devient un résultat d'outil en erreur (code + message + champs).
+- [x] **Étape 2 :** tests : liste des outils exposés ; appel d'outil avec client simulé (succès, doublon, erreur) ; commit.
 
 ### Tâche 8 : Hôte HTTP + stdio, jeton d'accès
 
 **Fichiers :** `Mcp/Program.cs`, `Mcp/Extensions/McpServerExtensions.cs`, `Mcp/Extensions/AccessTokenMiddleware.cs`, `Mcp/appsettings.json`, `Mcp/Properties/launchSettings.json` ; tests `Mcp/McpHostTests.cs`.
 
-- [ ] **Étape 1 :** tests (`WebApplicationFactory<Program>` du MCP) : `/mcp` sans jeton → 401 + `WWW-Authenticate: Bearer` ; jeton faux → 401 ; jeton correct → `initialize` puis `tools/list` répondent ; démarrage HTTP sans `Mcp:AccessToken` → erreur explicite.
-- [ ] **Étape 2 :** implémenter ; option `--stdio` (journaux sur stderr) ; test manuel avec MCP Inspector ou un client HTTP sur l'API locale ; commit ; **push (fin du bloc 2)**.
+- [x] **Étape 1 :** tests (`WebApplicationFactory<Program>` du MCP) : `/mcp` sans jeton → 401 + `WWW-Authenticate: Bearer` ; jeton faux → 401 ; jeton correct → `initialize` puis `tools/list` répondent ; démarrage HTTP sans `Mcp:AccessToken` → erreur explicite.
+- [x] **Étape 2 :** implémenter ; option `--stdio` (journaux sur stderr) ; test manuel avec MCP Inspector ou un client HTTP sur l'API locale ; commit ; **push (fin du bloc 2)**.
 
 ## Bloc 3 — File de validation et finalisation
 
@@ -120,3 +120,5 @@
 5. **`JsonDefaults` déplacé de `Api/Extensions` vers `Models`** : le serveur MCP doit écrire et lire exactement le même JSON que l'API (snake_case, énumérations en texte) ; c'est une partie du contrat partagé.
 6. **Client générique** : `IEnglishBridgeApiClient` expose `Get/Post/Put/DeleteAsync(chemin)` et renvoie `data` ; ce sont les outils qui connaissent les routes. `ApiCallException` dérive de `McpException`, pour que le SDK renvoie son message (enveloppe complète de l'API) à l'IA.
 7. **`Program` du serveur MCP en classe nommée** (`EnglishBridge.Mcp.Program`) : le projet de tests référence l'API et le serveur MCP, dont les `Program` de premier niveau entreraient en conflit.
+8. **Paramètres des outils en snake_case dans le code C#** (`theme_id`, `is_active`…) : le SDK expose le nom C# du paramètre tel quel, sans option de renommage, et tout le reste du contrat est en snake_case. CA1707 est désactivée pour le seul dossier `Mcp/Tools/` (`.editorconfig` avec la raison). Les paramètres facultatifs en fin de liste ont une valeur par défaut, sinon le SDK les exige.
+9. **Tests du serveur MCP de bout en bout** (`Mcp/McpFactory.cs`) : un vrai client MCP (SDK) → le serveur MCP en mémoire → l'API de test (`ApiFactory`) → la base temporaire. `WebApplicationFactory<CatalogTools>` : `Program` du serveur MCP est statique et ne peut pas servir d'argument générique. Le mode stdio est vérifié à la main (initialize, `get_catalog` sur l'API locale).
