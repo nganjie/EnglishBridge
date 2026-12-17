@@ -96,6 +96,9 @@ export interface SaveItemRequest {
   notes: string | null;
   examples: BilingualText[];
   version?: number;
+  /** Une modification remplace tous les champs : toujours envoyer le lien et le drapeau. */
+  human_audio_url: string | null;
+  pronunciation_check_needed: boolean;
 }
 
 export interface ItemQuery {

@@ -35,7 +35,7 @@ describe('AdminContentService', () => {
 
   it("transforme un refus en ApiError avec l'élément existant d'un doublon", async () => {
     const result = firstValueFrom(
-      service.createItem({ theme_id: 't1', level: 'a1', type: 'word', english: 'mother', french: 'mère', phonetic: null, notes: null, examples: [] }),
+      service.createItem({ theme_id: 't1', level: 'a1', type: 'word', english: 'mother', french: 'mère', phonetic: null, notes: null, examples: [], human_audio_url: null, pronunciation_check_needed: false }),
     );
 
     http.expectOne('/api/admin/items').flush(

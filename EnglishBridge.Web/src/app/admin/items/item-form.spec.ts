@@ -88,4 +88,39 @@ describe('ItemForm', () => {
     Array.from(element.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.includes('Ouvrir'))!.click();
     expect(opened.map((i) => i.id)).toEqual(['i1']);
   });
+
+  it("envoie le lien d'enregistrement et le drapeau de prononciation", async () => {
+    type('#item-english', 'read');
+    type('#item-french', 'lire');
+    type('#example-en-0', 'I read every day.');
+    type('#example-fr-0', 'Je lis tous les jours.');
+    type('#item-audio', ' https://upload.wikimedia.org/x/En-uk-read.ogg ');
+    element.querySelector<HTMLInputElement>('input[formcontrolname="pronunciation_check_needed"]')!.click();
+    await submit();
+
+    const request = http.expectOne('/api/admin/items');
+    expect(request.request.body).toMatchObject({
+      human_audio_url: 'https://upload.wikimedia.org/x/En-uk-read.ogg',
+      pronunciation_check_needed: true,
+    });
+    request.flush({ success: true, data: null });
+  });
+
+  it("affiche l'erreur du serveur sous le lien d'enregistrement", async () => {
+    type('#item-english', 'read');
+    type('#item-french', 'lire');
+    type('#example-en-0', 'I read every day.');
+    type('#example-fr-0', 'Je lis tous les jours.');
+    type('#item-audio', 'https://example.com/read.ogg');
+    await submit();
+
+    http.expectOne('/api/admin/items').flush(
+      { success: false, error_code: 'validation.invalid', details: { human_audio_url: 'invalid' } },
+      { status: 400, statusText: 'Bad Request' },
+    );
+    await fixture.whenStable();
+
+    expect(element.querySelector('#item-audio')!.closest('.field')!.querySelector('.field__error')).not.toBeNull();
+  });
 });
+

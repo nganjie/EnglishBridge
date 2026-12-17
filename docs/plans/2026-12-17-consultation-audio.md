@@ -15,6 +15,8 @@
 ## Écarts par rapport à la spec (décidés à la planification)
 
 1. Les deux nouveaux champs sont ajoutés **en fin** des records `SaveItemRequest`, `NewItemRequest` et `ImportItem`, avec une valeur par défaut, pour ne pas changer les appels existants.
+2. Le formulaire d'élément (tâche 7, étape 2) est fait dès la tâche 3 : le type `SaveItemRequest` exige les deux champs, la compilation l'impose.
+3. `SpeechService` reçoit le navigateur par un seul jeton `SPEECH_PLATFORM` (synthèse, création d'énoncé, création d'`Audio`) au lieu de deux ; faux partagé dans `core/audio/speech-testing.ts`.
 
 ## Contraintes globales
 
@@ -60,9 +62,9 @@
 - `AccentService` : `accent: Signal<'en-GB' | 'en-US'>`, `set(accent)` ; clé `localStorage` `eb.accent`.
 - `SpeechService` : `available: Signal<boolean>`, `playing: Signal<string | null>` (clé de la lecture en cours), `play(key, text, { slow, humanAudioUrl })`, `stop()`. Jeton d'injection `SPEECH_SYNTHESIS` (par défaut `window.speechSynthesis`, ou `null`) et fabrique `AUDIO_FACTORY` pour les tests.
 
-- [ ] **Étape 1 : tests qui échouent** — accent par défaut et persistance ; choix de la voix (`en-GB` exacte, sinon toute voix `en-*`, sinon indisponible) ; voix chargées après coup (`voiceschanged`) ; vitesse 1 et 0,7 ; lecture humaine en normal, synthèse en ralenti ; échec de l'enregistrement → synthèse ; nouvelle lecture coupe la précédente ; même clé → arrêt ; `playing` revient à `null` à la fin.
-- [ ] **Étape 2 : implémenter.**
-- [ ] **Étape 3 :** tests verts ; commit `feat(consultation-audio): services de lecture et d'accent`.
+- [x] **Étape 1 : tests qui échouent** — accent par défaut et persistance ; choix de la voix (`en-GB` exacte, sinon toute voix `en-*`, sinon indisponible) ; voix chargées après coup (`voiceschanged`) ; vitesse 1 et 0,7 ; lecture humaine en normal, synthèse en ralenti ; échec de l'enregistrement → synthèse ; nouvelle lecture coupe la précédente ; même clé → arrêt ; `playing` revient à `null` à la fin.
+- [x] **Étape 2 : implémenter.**
+- [x] **Étape 3 :** tests verts ; commit `feat(consultation-audio): services de lecture et d'accent`.
 
 ### Tâche 4 : boutons d'écoute partagés
 
@@ -70,9 +72,9 @@
 - Créer : `shared/ui/listen-buttons/listen-buttons.ts|html|scss|spec.ts`
 - Modifier : `shared/shared-module.ts` (déclaration, icônes `Volume2`, `Snail`, `Square`)
 
-- [ ] **Étape 1 :** composant : entrées `text`, `humanAudioUrl`, `label` (texte lu pour l'`aria-label`) ; deux `icon-button` de taille fixe ; l'icône devient « arrêter » pendant sa propre lecture ; désactivés + infobulle « Aucune voix anglaise sur cet appareil » si indisponible.
-- [ ] **Étape 2 :** tests (appel du service normal / ralenti, état en lecture, désactivé).
-- [ ] **Étape 3 :** commit `feat(consultation-audio): boutons d'écoute`.
+- [x] **Étape 1 :** composant : entrées `text`, `humanAudioUrl`, `label` (texte lu pour l'`aria-label`) ; deux `icon-button` de taille fixe ; l'icône devient « arrêter » pendant sa propre lecture ; désactivés + infobulle « Aucune voix anglaise sur cet appareil » si indisponible.
+- [x] **Étape 2 :** tests (appel du service normal / ralenti, état en lecture, désactivé).
+- [x] **Étape 3 :** commit `feat(consultation-audio): boutons d'écoute`.
 
 ### Tâche 5 : en-tête apprenant et catalogue
 
@@ -100,7 +102,7 @@
 - Modifier : `admin/review/review-page.html`, `admin/items/…` (liste et formulaire), aperçu de `lesson-form`
 
 - [ ] **Étape 1 :** `app-listen-buttons` dans la file « À valider » (éléments), la liste des éléments et l'aperçu des mini-cours (exemples) ; icône d'alerte « Prononciation à vérifier » quand le drapeau est levé.
-- [ ] **Étape 2 :** formulaire d'élément : champ « Enregistrement (Wikimedia) » avec bouton d'écoute, case « Prononciation à vérifier » ; erreur `invalid` affichée sous le champ.
+- [x] **Étape 2 :** formulaire d'élément : champ « Enregistrement (Wikimedia) » avec bouton d'écoute, case « Prononciation à vérifier » ; erreur `invalid` affichée sous le champ.
 - [ ] **Étape 3 :** tests ; captures ; commit `feat(consultation-audio): écoute dans l'administration`.
 
 ### Tâche 8 : vérification finale et documentation

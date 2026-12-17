@@ -294,6 +294,14 @@ textarea.input {
   }
 }
 
+.check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  cursor: pointer;
+}
+
 .muted {
   color: var(--color-text-muted);
 }
