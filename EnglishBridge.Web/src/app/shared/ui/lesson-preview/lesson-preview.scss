@@ -1,0 +1,53 @@
+.lesson {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 38rem;
+
+  &__title {
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+  }
+
+  &__block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+
+    &--pitfalls {
+      padding-left: var(--space-3);
+      border-left: 3px solid var(--color-warning);
+    }
+  }
+
+  &__heading {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  &__en {
+    color: var(--color-text);
+    white-space: pre-line;
+  }
+
+  &__fr {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    white-space: pre-line;
+  }
+
+  &__pairs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      flex-direction: column;
+    }
+  }
+}

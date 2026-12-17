@@ -1,0 +1,101 @@
+<header class="page-header">
+  <h1 class="page-title">Éléments</h1>
+  <button type="button" class="btn btn--primary" (click)="editing.set('new')">
+    <svg lucidePlus aria-hidden="true"></svg>Nouvel élément
+  </button>
+</header>
+
+<div class="toolbar filters">
+  <div class="field filters__theme">
+    <label class="field__label" for="filter-theme">Thème</label>
+    <app-theme-select selectId="filter-theme" [tree]="tree()" [value]="query().theme_id ?? null" (valueChange)="setFilter({ theme_id: $event })" />
+  </div>
+  <div class="field">
+    <label class="field__label" for="filter-level">Niveau</label>
+    <select id="filter-level" class="input" (change)="setFilter({ level: levelValue(levelSelect.value) })" #levelSelect>
+      <option value="">Tous</option>
+      @for (l of levels; track l) { <option [value]="l">{{ l | uppercase }}</option> }
+    </select>
+  </div>
+  <div class="field">
+    <label class="field__label" for="filter-type">Type</label>
+    <select id="filter-type" class="input" (change)="setFilter({ type: typeValue(typeSelect.value) })" #typeSelect>
+      <option value="">Tous</option>
+      @for (t of types; track t[0]) { <option [value]="t[0]">{{ t[1] }}</option> }
+    </select>
+  </div>
+  <div class="field">
+    <label class="field__label" for="filter-status">Statut</label>
+    <select id="filter-status" class="input" (change)="setFilter({ status: statusValue(statusSelect.value) })" #statusSelect>
+      <option value="">Tous</option>
+      @for (s of statuses; track s[0]) { <option [value]="s[0]">{{ s[1] }}</option> }
+    </select>
+  </div>
+  <form class="field filters__search" (ngSubmit)="applySearch()">
+    <label class="field__label" for="filter-q">Recherche</label>
+    <span class="search">
+      <input id="filter-q" class="input" name="q" type="search" [(ngModel)]="search" placeholder="Anglais ou français" />
+      <button type="submit" class="icon-button" aria-label="Rechercher" title="Rechercher"><svg lucideSearch aria-hidden="true"></svg></button>
+    </span>
+  </form>
+</div>
+
+@if (error(); as message) {
+  <p class="alert alert--error" role="alert"><svg lucideTriangleAlert aria-hidden="true"></svg>{{ message }}</p>
+}
+
+@if (page(); as p) {
+  <div class="table-scroll" [class.is-loading]="loading()">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Anglais</th>
+          <th scope="col">Français</th>
+          <th scope="col">Type</th>
+          <th scope="col">Niveau</th>
+          <th scope="col">Statut</th>
+          <th scope="col">Thème</th>
+          <th scope="col" class="table__actions"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of p.data; track item.id) {
+          <tr>
+            <td lang="en">
+              <span class="english">{{ item.english }}</span>
+              @if (item.phonetic) { <span class="muted"> {{ item.phonetic }}</span> }
+            </td>
+            <td>{{ item.french }}</td>
+            <td>{{ typeLabels[item.type] }}</td>
+            <td>{{ item.level | uppercase }}</td>
+            <td><app-status-badge [status]="item.status" /></td>
+            <td class="muted">{{ themeNames().get(item.theme_id) }}</td>
+            <td class="table__actions">
+              <button type="button" class="icon-button" aria-label="Modifier" title="Modifier" (click)="editing.set(item)"><svg lucidePencil aria-hidden="true"></svg></button>
+              <button type="button" class="icon-button icon-button--danger" aria-label="Supprimer" title="Supprimer" (click)="delete(item)"><svg lucideTrash2 aria-hidden="true"></svg></button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7" class="muted">Aucun élément.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-paginator [meta]="p.meta" (offsetChange)="setOffset($event)" />
+} @else if (loading()) {
+  <p class="muted" role="status">Chargement…</p>
+}
+
+@if (editing()) {
+  <div class="panel-backdrop" (click)="editing.set(null)" aria-hidden="true"></div>
+  <aside class="panel" aria-label="Édition de l'élément">
+    <app-item-form
+      [item]="editedItem()"
+      [tree]="tree()"
+      [defaultThemeId]="query().theme_id ?? null"
+      (saved)="onSaved()"
+      (cancelled)="editing.set(null)"
+      (openExisting)="editing.set($event)"
+    />
+  </aside>
+}

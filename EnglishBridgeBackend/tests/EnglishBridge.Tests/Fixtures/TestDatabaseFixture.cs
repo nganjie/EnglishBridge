@@ -1,4 +1,5 @@
 using EnglishBridge.Entities;
+using EnglishBridge.Entities.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Npgsql;
@@ -43,11 +44,14 @@ public sealed class TestDatabaseFixture : IAsyncLifetime
     /// <summary>Connexion à la base temporaire de cette exécution.</summary>
     public string ConnectionString { get; }
 
-    public EnglishBridgeDataContext CreateContext()
-        => new(new DbContextOptionsBuilder<EnglishBridgeDataContext>()
-            .UseNpgsql(ConnectionString)
-            .UseSnakeCaseNamingConvention()
-            .Options);
+    public EnglishBridgeDataContext CreateContext(IAuditActorAccessor? actor = null, TimeProvider? clock = null)
+        => new(
+            new DbContextOptionsBuilder<EnglishBridgeDataContext>()
+                .UseNpgsql(ConnectionString)
+                .UseSnakeCaseNamingConvention()
+                .Options,
+            actor,
+            clock);
 
     public async ValueTask InitializeAsync()
     {

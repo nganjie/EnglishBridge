@@ -1,7 +1,7 @@
 # Design — Modèle de contenu, administration et journal des actions
 
 Date : 2026-12-17
-Statut : Validée
+Statut : Implémentée
 Branche : `feature/contenu`
 Plan : [`docs/plans/2026-12-17-contenu.md`](../plans/2026-12-17-contenu.md)
 
@@ -43,8 +43,7 @@ Toutes les entités héritent de `EntityBase` enrichie des colonnes d'audit (`cr
 | --- | --- | --- |
 | `Domain` (`domains`) | `Name`, `Position`, `IsActive` | Nom unique parmi les domaines non supprimés |
 | `Theme` (`themes`) | `DomainId`, `Name`, `Description?`, `Position`, `IsActive` | Nom unique dans son domaine ; `Position` = ordre dans le domaine, qui donne l'ordre du parcours |
-| `Item` (`items`) | `ThemeId`, `Level` (`CefrLevel`), `Type` (`ItemType`), `English`, `NormalizedEnglish`, `French`, `Phonetic?`, `HumanAudioUrl?`, `PronunciationCheckNeeded`, `Status` (`ContentStatus`), `Source` (`ContentSource`), `Notes?` | Index unique (`theme_id`, `normalized_english`, `type`) hors supprimés (C1) ; au moins un exemple |
-| `Example` (`examples`) | `ItemId`, `English`, `French`, `Position` | Remplacés en bloc à chaque modification de l'élément |
+| `Item` (`items`) | `ThemeId`, `Level` (`CefrLevel`), `Type` (`ItemType`), `English`, `NormalizedEnglish`, `French`, `Phonetic?`, `HumanAudioUrl?`, `PronunciationCheckNeeded`, `Status` (`ContentStatus`), `Source` (`ContentSource`), `Notes?`, `Examples` (jsonb : `[{ english, french }]`) | Index unique (`theme_id`, `normalized_english`, `type`) hors supprimés (C1) ; au moins un exemple |
 | `Lesson` (`lessons`) | `ThemeId`, `Level`, `Title`, `SummaryEn`, `SummaryFr`, `ExplanationEn`, `ExplanationFr`, `Examples` (jsonb : `[{ english, french }]`), `Pitfalls` (jsonb : `[{ english, french }]`), `Status`, `Source` | Structure du mini-cours du cahier des charges ; titre unique par (thème, niveau) hors supprimés ; le mini-exercice de vérification arrive avec `quiz-tests` |
 | `AuditLogEntry` (`audit_log`) | `OccurredAt`, `ActorType` (`User` / `Ai` / `System`), `ActorId?`, `EntityType`, `EntityId`, `Action` (`Created` / `Updated` / `Deleted`), `Before` (jsonb), `After` (jsonb) | Écrit automatiquement dans `SaveChangesAsync` pour toute entité de contenu, dans la même transaction ; jamais modifié ni supprimé |
 
@@ -67,7 +66,7 @@ Le seed ne s'exécute que si aucun domaine n'existe (supprimés compris) : il ne
 
 | Service | Rôle |
 | --- | --- |
-| `TextNormalization` (extension pure dans `Entities/Extensions`) | Normalisation anti-doublon : minuscules, apostrophes typographiques unifiées, ponctuation retirée, espaces réduits. `"I’m looking forward to…"` → `"im looking forward to"` |
+| `TextNormalization` (extension pure dans `Entities/Extensions`) | Normalisation anti-doublon : minuscules, apostrophes typographiques unifiées, ponctuation retirée, espaces réduits. `"I’m looking  forward to…"` → `"i'm looking forward to"` (l'apostrophe est conservée : *it's* et *its* restent distincts) |
 | `ICurrentUserService` | Acteur de la requête (C2) |
 | `IDomainService` | Lister (avec thèmes et compteurs), créer, renommer, activer / désactiver, réordonner, supprimer (refusé si le domaine contient des thèmes) |
 | `IThemeService` | Créer, renommer, décrire, déplacer vers un autre domaine (placé en dernier), activer / désactiver, réordonner dans un domaine, supprimer (refusé si le thème contient des éléments ou des mini-cours) |

@@ -1,0 +1,172 @@
+// Reflet des DTO de EnglishBridge.Models/Content : snake_case et énumérations en chaînes, comme le JSON.
+
+export type CefrLevel = 'a1' | 'a2' | 'b1' | 'b2' | 'c1' | 'c2';
+export type ItemType = 'word' | 'expression' | 'chunk' | 'grammar_rule' | 'dialogue';
+export type ContentStatus = 'pending_review' | 'validated' | 'rejected';
+export type ContentSource = 'manual' | 'ai' | 'immersion';
+export type ActorType = 'user' | 'ai' | 'system';
+export type AuditAction = 'created' | 'updated' | 'deleted';
+
+export const CEFR_LEVELS: readonly CefrLevel[] = ['a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
+
+export const ITEM_TYPE_LABELS: Readonly<Record<ItemType, string>> = {
+  word: 'Mot',
+  expression: 'Expression',
+  chunk: 'Bloc de phrase',
+  grammar_rule: 'Règle',
+  dialogue: 'Dialogue',
+};
+
+export const STATUS_LABELS: Readonly<Record<ContentStatus, string>> = {
+  pending_review: 'À vérifier',
+  validated: 'Validé',
+  rejected: 'Rejeté',
+};
+
+export const ACTOR_LABELS: Readonly<Record<ActorType, string>> = {
+  user: 'Moi',
+  ai: 'IA',
+  system: 'Plateforme',
+};
+
+export const ACTION_LABELS: Readonly<Record<AuditAction, string>> = {
+  created: 'Création',
+  updated: 'Modification',
+  deleted: 'Suppression',
+};
+
+export const ENTITY_LABELS: Readonly<Record<string, string>> = {
+  Domain: 'Domaine',
+  Theme: 'Thème',
+  Item: 'Élément',
+  Lesson: 'Mini-cours',
+};
+
+export interface BilingualText {
+  english: string;
+  french: string;
+}
+
+export interface ThemeDto {
+  id: string;
+  domain_id: string;
+  name: string;
+  description: string | null;
+  position: number;
+  is_active: boolean;
+  version: number;
+  item_count: number;
+  lesson_count: number;
+}
+
+export interface DomainTreeDto {
+  id: string;
+  name: string;
+  position: number;
+  is_active: boolean;
+  version: number;
+  themes: ThemeDto[];
+}
+
+export interface ItemDto {
+  id: string;
+  theme_id: string;
+  level: CefrLevel;
+  type: ItemType;
+  english: string;
+  french: string;
+  phonetic: string | null;
+  human_audio_url: string | null;
+  pronunciation_check_needed: boolean;
+  status: ContentStatus;
+  source: ContentSource;
+  notes: string | null;
+  examples: BilingualText[];
+  version: number;
+  updated_at: string;
+}
+
+export interface SaveItemRequest {
+  theme_id: string;
+  level: CefrLevel;
+  type: ItemType;
+  english: string;
+  french: string;
+  phonetic: string | null;
+  notes: string | null;
+  examples: BilingualText[];
+  version?: number;
+}
+
+export interface ItemQuery {
+  theme_id?: string | null;
+  level?: CefrLevel | null;
+  type?: ItemType | null;
+  status?: ContentStatus | null;
+  q?: string | null;
+  offset: number;
+  limit: number;
+}
+
+export interface LessonDto {
+  id: string;
+  theme_id: string;
+  level: CefrLevel;
+  title: string;
+  summary_en: string;
+  summary_fr: string;
+  explanation_en: string;
+  explanation_fr: string;
+  examples: BilingualText[];
+  pitfalls: BilingualText[];
+  status: ContentStatus;
+  source: ContentSource;
+  version: number;
+  updated_at: string;
+}
+
+export type SaveLessonRequest = Omit<LessonDto, 'id' | 'status' | 'source' | 'version' | 'updated_at'> & { version?: number };
+
+export interface PageMeta {
+  offset: number;
+  limit: number;
+  total: number;
+}
+
+export interface PaginatedResponse<T> {
+  meta: PageMeta;
+  data: T[];
+}
+
+export interface AuditLogEntryDto {
+  id: string;
+  occurred_at: string;
+  actor_type: ActorType;
+  actor_id: string | null;
+  entity_type: string;
+  entity_id: string;
+  action: AuditAction;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+}
+
+export interface AuditLogQuery {
+  entity_type?: string | null;
+  actor_type?: ActorType | null;
+  offset: number;
+  limit: number;
+}
+
+export interface ImportCounts {
+  domains: number;
+  themes: number;
+  items: number;
+  lessons: number;
+}
+
+export interface ImportReport {
+  dry_run: boolean;
+  created: ImportCounts;
+  skipped: { path: string; code: string; label: string }[];
+  errors: { path: string; code: string }[];
+}

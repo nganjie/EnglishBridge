@@ -2,17 +2,16 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { RouterModule } from '@angular/router';
-import { App } from './app';
-import { SharedModule } from './shared/shared-module';
+import { SharedModule } from '../../shared/shared-module';
+import { HomePage } from './home-page';
 
-describe('App', () => {
+describe('HomePage', () => {
   let http: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [App],
-      imports: [RouterModule.forRoot([]), SharedModule],
+      declarations: [HomePage],
+      imports: [SharedModule],
       providers: [provideZonelessChangeDetection(), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
@@ -22,7 +21,7 @@ describe('App', () => {
   afterEach(() => http.verify());
 
   async function render() {
-    const fixture = TestBed.createComponent(App);
+    const fixture = TestBed.createComponent(HomePage);
     await fixture.whenStable();
     return fixture;
   }

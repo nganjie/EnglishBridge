@@ -1,0 +1,73 @@
+@use '../../../styles/breakpoints' as bp;
+
+.admin {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+
+  @include bp.up(md) {
+    flex-direction: row;
+  }
+
+  &__nav {
+    display: flex;
+    gap: var(--space-1);
+    padding: var(--space-2);
+    overflow-x: auto;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
+
+    @include bp.up(md) {
+      flex: none;
+      flex-direction: column;
+      width: 13rem;
+      padding: var(--space-3);
+      border-right: 1px solid var(--color-border);
+      border-bottom: 0;
+    }
+  }
+
+  &__link {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--touch-target);
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-muted);
+    text-decoration: none;
+    white-space: nowrap;
+
+    svg {
+      flex: none;
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+
+    &:hover {
+      background: var(--color-hover);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    &--active {
+      background: var(--color-selected);
+      color: var(--color-text);
+      font-weight: 600;
+    }
+  }
+
+  &__content {
+    flex: 1;
+    min-width: 0;
+    padding: var(--space-4);
+
+    @include bp.up(md) {
+      padding: var(--space-6);
+    }
+  }
+}

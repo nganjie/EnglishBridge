@@ -1,33 +1,10 @@
 <header class="app-header">
-  <span class="app-header__brand">EnglishBridge</span>
+  <a class="app-header__brand" routerLink="/">EnglishBridge</a>
+  <nav class="app-header__nav" aria-label="Navigation principale">
+    <a class="app-header__link" routerLink="/admin" routerLinkActive="app-header__link--active">Administration</a>
+  </nav>
 </header>
 
 <main class="app-main">
-  <p class="api-status" [class]="'api-status--' + health()" role="status">
-    @switch (health()) {
-      @case ('checking') {
-        <svg lucideLoaderCircle class="api-status__icon api-status__icon--spin" aria-hidden="true"></svg>
-        <span>API : vérification…</span>
-      }
-      @case ('up') {
-        <svg lucideCircleCheck class="api-status__icon" aria-hidden="true"></svg>
-        <span>API : disponible</span>
-      }
-      @case ('down') {
-        <svg lucideCircleX class="api-status__icon" aria-hidden="true"></svg>
-        <span>API : indisponible</span>
-        <button
-          type="button"
-          class="icon-button"
-          aria-label="Réessayer"
-          title="Réessayer"
-          (click)="retry()"
-        >
-          <svg lucideRefreshCw aria-hidden="true"></svg>
-        </button>
-      }
-    }
-  </p>
+  <router-outlet />
 </main>
-
-<router-outlet />

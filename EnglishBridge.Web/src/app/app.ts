@@ -1,9 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { map, startWith, switchMap } from 'rxjs';
-import { ApiHealth, HealthService } from './core/api/health-service';
-
-type HealthState = ApiHealth | 'checking';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 @Component({
   selector: 'app-root',
@@ -12,23 +7,4 @@ type HealthState = ApiHealth | 'checking';
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class App {
-  private readonly healthService = inject(HealthService);
-  private readonly attempt = signal(0);
-
-  protected readonly health = toSignal(
-    toObservable(this.attempt).pipe(
-      switchMap(() =>
-        this.healthService.check().pipe(
-          map((state): HealthState => state),
-          startWith<HealthState>('checking'),
-        ),
-      ),
-    ),
-    { initialValue: 'checking' as HealthState },
-  );
-
-  protected retry(): void {
-    this.attempt.update((n) => n + 1);
-  }
-}
+export class App {}
