@@ -46,6 +46,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IThemeService, ThemeService>();
         services.AddScoped<IItemService, ItemService>();
         services.AddScoped<ILessonService, LessonService>();
+        services.AddScoped<IContentImportService, ContentImportService>();
 
         return services;
     }
