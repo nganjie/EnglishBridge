@@ -61,15 +61,15 @@ public sealed class AiAuthorizationTests(TestDatabaseFixture database) : IDispos
 
         response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
         (await ErrorCodeAsync(response, ct)).ShouldBe("auth.invalid_token");
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
         context.Lessons.Count(l => l.ThemeId == theme.Id).ShouldBe(0);
     }
 
     [Fact]
-    public async Task NoToken_IsOwner_ValidatedManual()
+    public async Task Admin_CreatesValidatedManualContent()
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAdminClientAsync();
 
         using var response = await client.PostAsJsonAsync("/api/admin/lessons", Lesson(theme.Id), ct);
 
@@ -92,10 +92,10 @@ public sealed class AiAuthorizationTests(TestDatabaseFixture database) : IDispos
     }
 
     [Fact]
-    public async Task Owner_OnAiRoutes_Returns403()
+    public async Task Admin_OnAiRoutes_Returns403()
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAdminClientAsync();
 
         using var response = await client.PostAsJsonAsync("/api/ai/lessons", Lesson(theme.Id), ct);
 
@@ -139,11 +139,11 @@ public sealed class AiAuthorizationTests(TestDatabaseFixture database) : IDispos
     }
 
     [Fact]
-    public async Task OwnerUpdate_KeepsPendingReviewStatus()
+    public async Task AdminUpdate_KeepsPendingReviewStatus()
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
         var item = await ContentSamples.AddItemAsync(database, theme.Id, "fork", ct, ContentStatus.PendingReview);
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAdminClientAsync();
 
         using var response = await client.PutAsJsonAsync($"/api/admin/items/{item.Id}", new
         {

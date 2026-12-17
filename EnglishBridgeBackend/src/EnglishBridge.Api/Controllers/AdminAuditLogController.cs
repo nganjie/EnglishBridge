@@ -1,12 +1,13 @@
 using EnglishBridge.Api.Extensions;
 using EnglishBridge.Api.Services.Interfaces;
 using EnglishBridge.Models.Content;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EnglishBridge.Api.Controllers;
 
 [ApiController]
-[OwnerOnly]
+[Authorize(Policy = AuthPolicies.Admin)]
 [Route("api/admin/audit-log")]
 public sealed class AdminAuditLogController(IAuditLogService auditLogService) : ControllerBase
 {

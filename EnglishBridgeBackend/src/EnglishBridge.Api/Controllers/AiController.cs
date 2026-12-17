@@ -2,6 +2,7 @@ using EnglishBridge.Api.Extensions;
 using EnglishBridge.Api.Services.Interfaces;
 using EnglishBridge.Models.Ai;
 using EnglishBridge.Models.Content;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EnglishBridge.Api.Controllers;
@@ -12,7 +13,7 @@ namespace EnglishBridge.Api.Controllers;
 /// lui est fermée (M10).
 /// </summary>
 [ApiController]
-[AiOnly]
+[Authorize(Policy = AuthPolicies.Ai)]
 [Route("api/ai")]
 public sealed class AiController(
     IAiContentService aiContentService,

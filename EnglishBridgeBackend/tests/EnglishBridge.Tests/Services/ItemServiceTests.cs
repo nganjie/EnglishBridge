@@ -16,9 +16,9 @@ public sealed class ItemServiceTests(TestDatabaseFixture database)
     public async Task Create_ByOwner_IsValidatedManual()
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
 
-        var result = await new ItemService(context, TestActor.Owner).CreateAsync(Request(theme.Id, " table "), ct);
+        var result = await new ItemService(context, TestActor.Admin).CreateAsync(Request(theme.Id, " table "), ct);
 
         result.Success.ShouldBeTrue();
         result.Data!.English.ShouldBe("table");
@@ -44,8 +44,8 @@ public sealed class ItemServiceTests(TestDatabaseFixture database)
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
         var other = await ContentSamples.CreateThemeAsync(database, ct);
-        await using var context = database.CreateContext(TestActor.Owner);
-        var service = new ItemService(context, TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
+        var service = new ItemService(context, TestActor.Admin);
         var first = (await service.CreateAsync(Request(theme.Id, "I’m fine"), ct)).Data!;
 
         var duplicate = await service.CreateAsync(Request(theme.Id, "i'm FINE!"), ct);
@@ -62,9 +62,9 @@ public sealed class ItemServiceTests(TestDatabaseFixture database)
     public async Task Create_WithoutExample_IsRefused()
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
 
-        var result = await new ItemService(context, TestActor.Owner).CreateAsync(Request(theme.Id, "lamp") with { Examples = [] }, ct);
+        var result = await new ItemService(context, TestActor.Admin).CreateAsync(Request(theme.Id, "lamp") with { Examples = [] }, ct);
 
         result.ErrorCode.ShouldBe(ContentErrorCodes.ExampleRequired);
     }
@@ -73,10 +73,10 @@ public sealed class ItemServiceTests(TestDatabaseFixture database)
     public async Task Create_MissingFields_ListsEachField()
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
         var request = new SaveItemRequest(theme.Id, null, ItemType.Word, "", null, null, null, [new BilingualText("", "x")]);
 
-        var result = await new ItemService(context, TestActor.Owner).CreateAsync(request, ct);
+        var result = await new ItemService(context, TestActor.Admin).CreateAsync(request, ct);
 
         result.ErrorCode.ShouldBe(ContentErrorCodes.ValidationInvalid);
         var details = result.Details.ShouldBeAssignableTo<IReadOnlyDictionary<string, string>>()!;
@@ -86,9 +86,9 @@ public sealed class ItemServiceTests(TestDatabaseFixture database)
     [Fact]
     public async Task Create_InUnknownTheme_IsParentNotFound()
     {
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
 
-        var result = await new ItemService(context, TestActor.Owner).CreateAsync(Request(Guid.NewGuid(), "sofa"), ct);
+        var result = await new ItemService(context, TestActor.Admin).CreateAsync(Request(Guid.NewGuid(), "sofa"), ct);
 
         result.ErrorCode.ShouldBe(ContentErrorCodes.ParentNotFound);
     }
@@ -97,8 +97,8 @@ public sealed class ItemServiceTests(TestDatabaseFixture database)
     public async Task Update_ReplacesExamples_AndDetectsDuplicate()
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
-        await using var context = database.CreateContext(TestActor.Owner);
-        var service = new ItemService(context, TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
+        var service = new ItemService(context, TestActor.Admin);
         await service.CreateAsync(Request(theme.Id, "door"), ct);
         var window = (await service.CreateAsync(Request(theme.Id, "window"), ct)).Data!;
 
@@ -120,15 +120,15 @@ public sealed class ItemServiceTests(TestDatabaseFixture database)
     public async Task Update_WithoutVersion_IsInvalid_AndStaleVersionIsConflict()
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
-        await using var context = database.CreateContext(TestActor.Owner);
-        var service = new ItemService(context, TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
+        var service = new ItemService(context, TestActor.Admin);
         var item = (await service.CreateAsync(Request(theme.Id, "roof"), ct)).Data!;
         await service.UpdateAsync(item.Id, Request(theme.Id, "roof", version: item.Version) with { French = "toit" }, ct);
 
         (await service.UpdateAsync(item.Id, Request(theme.Id, "roof"), ct)).ErrorCode.ShouldBe(ContentErrorCodes.ValidationInvalid);
 
-        await using var other = database.CreateContext(TestActor.Owner);
-        (await new ItemService(other, TestActor.Owner).UpdateAsync(item.Id, Request(theme.Id, "roof", version: item.Version), ct))
+        await using var other = database.CreateContext(TestActor.Admin);
+        (await new ItemService(other, TestActor.Admin).UpdateAsync(item.Id, Request(theme.Id, "roof", version: item.Version), ct))
             .ErrorCode.ShouldBe(ContentErrorCodes.ConcurrentUpdate);
     }
 
@@ -137,8 +137,8 @@ public sealed class ItemServiceTests(TestDatabaseFixture database)
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
         var item = await ContentSamples.AddItemAsync(database, theme.Id, "garden", ct);
-        await using var context = database.CreateContext(TestActor.Owner);
-        var service = new ItemService(context, TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
+        var service = new ItemService(context, TestActor.Admin);
 
         (await service.DeleteAsync(item.Id, ct)).Success.ShouldBeTrue();
 
@@ -157,7 +157,7 @@ public sealed class ItemServiceTests(TestDatabaseFixture database)
 
         await ContentSamples.AddItemAsync(database, theme.Id, "april", ct, ContentStatus.PendingReview);
         await using var context = database.CreateContext();
-        var service = new ItemService(context, TestActor.Owner);
+        var service = new ItemService(context, TestActor.Admin);
 
         var page = (await service.ListAsync(new ItemQuery(ThemeId: theme.Id, Q: "AP", Limit: 2), ct)).Data!;
         var pending = (await service.ListAsync(new ItemQuery(ThemeId: theme.Id, Status: ContentStatus.PendingReview), ct)).Data!;
@@ -177,7 +177,7 @@ public sealed class ItemServiceTests(TestDatabaseFixture database)
         await ContentSamples.AddItemAsync(database, theme.Id, "bread", ct);
         await ContentSamples.AddItemAsync(database, theme.Id, "butter", ct, ContentStatus.PendingReview);
         await using var context = database.CreateContext();
-        var service = new ItemService(context, TestActor.Owner);
+        var service = new ItemService(context, TestActor.Admin);
 
         (await service.GetValidatedForThemeAsync(theme.Id, CefrLevel.A1, ct)).Data!.Select(i => i.English).ShouldBe(["bread"]);
         (await service.GetValidatedForThemeAsync(theme.Id, CefrLevel.B1, ct)).Data!.ShouldBeEmpty();
@@ -190,9 +190,9 @@ public sealed class ItemServiceTests(TestDatabaseFixture database)
     public async Task Create_WithHumanAudioAndPronunciationFlag_KeepsBoth()
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
 
-        var result = await new ItemService(context, TestActor.Owner).CreateAsync(
+        var result = await new ItemService(context, TestActor.Admin).CreateAsync(
             Request(theme.Id, "read") with { HumanAudioUrl = $"  {WikimediaAudio} ", PronunciationCheckNeeded = true }, ct);
 
         result.Data!.HumanAudioUrl.ShouldBe(WikimediaAudio);
@@ -208,9 +208,9 @@ public sealed class ItemServiceTests(TestDatabaseFixture database)
     public async Task Create_WithAudioOutsideWikimedia_IsRefused(string url)
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
 
-        var result = await new ItemService(context, TestActor.Owner).CreateAsync(
+        var result = await new ItemService(context, TestActor.Admin).CreateAsync(
             Request(theme.Id, "live") with { HumanAudioUrl = url }, ct);
 
         result.ErrorCode.ShouldBe(ContentErrorCodes.ValidationInvalid);
@@ -221,8 +221,8 @@ public sealed class ItemServiceTests(TestDatabaseFixture database)
     public async Task Update_WithoutAudioFields_ClearsThem()
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
-        await using var context = database.CreateContext(TestActor.Owner);
-        var service = new ItemService(context, TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
+        var service = new ItemService(context, TestActor.Admin);
         var item = (await service.CreateAsync(
             Request(theme.Id, "lead") with { HumanAudioUrl = WikimediaAudio, PronunciationCheckNeeded = true }, ct)).Data!;
 

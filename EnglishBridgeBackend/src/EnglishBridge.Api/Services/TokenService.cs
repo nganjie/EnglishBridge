@@ -16,10 +16,12 @@ namespace EnglishBridge.Api.Services;
 public sealed class TokenService(EnglishBridgeDataContext db, IOptions<JwtOptions> options, TimeProvider clock) : ITokenService
 {
     /// <summary>Nom affiché de l'utilisateur dans le jeton d'accès.</summary>
-    public const string NameClaim = "name";
+    public const string NameClaim = AuthClaims.Name;
 
     /// <summary>Tampon de sécurité : un jeton dont le tampon ne correspond plus au compte est refusé.</summary>
-    public const string StampClaim = "stamp";
+    public const string StampClaim = AuthClaims.Stamp;
+
+    public const string RoleClaim = AuthClaims.Role;
 
     private readonly JwtOptions settings = options.Value;
 
@@ -45,7 +47,7 @@ public sealed class TokenService(EnglishBridgeDataContext db, IOptions<JwtOption
             new(StampClaim, user.SecurityStamp ?? string.Empty),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N")),
         };
-        claims.AddRange(roles.Select(r => new Claim(ClaimTypes.Role, r)));
+        claims.AddRange(roles.Select(r => new Claim(RoleClaim, r)));
 
         var token = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
         {
@@ -139,6 +141,9 @@ public sealed class TokenService(EnglishBridgeDataContext db, IOptions<JwtOption
 
         await db.SaveChangesAsync(ct);
     }
+
+    public async Task<bool> IsPersistentAsync(string? refreshToken, CancellationToken ct)
+        => !string.IsNullOrEmpty(refreshToken) && (await FindAsync(refreshToken, ct))?.Persistent == true;
 
     private static string Hash(string token) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 }

@@ -14,7 +14,7 @@ public sealed class AdminImportControllerTests(TestDatabaseFixture database) : I
     [Fact]
     public async Task DryRun_Returns200WithReport_InvalidReturns400WithErrors()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAdminClientAsync();
         var valid = new
         {
             domains = new[]
@@ -46,7 +46,7 @@ public sealed class AdminImportControllerTests(TestDatabaseFixture database) : I
     [Fact]
     public async Task AuditLog_Returns200()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAdminClientAsync();
 
         using var response = await client.GetAsync(new Uri("/api/admin/audit-log?actor_type=user&limit=5", UriKind.Relative), ct);
 

@@ -13,7 +13,7 @@ public sealed class DomainServiceTests(TestDatabaseFixture database)
     [Fact]
     public async Task Create_PlacesDomainLast()
     {
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
         var service = new DomainService(context);
 
         var first = await service.CreateAsync(new CreateDomainRequest(ContentSamples.UniqueName("A")), ct);
@@ -29,7 +29,7 @@ public sealed class DomainServiceTests(TestDatabaseFixture database)
     [Fact]
     public async Task Create_NameTakenIgnoringCase_IsRefused()
     {
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
         var service = new DomainService(context);
         var name = ContentSamples.UniqueName("Voyage");
         await service.CreateAsync(new CreateDomainRequest(name), ct);
@@ -42,7 +42,7 @@ public sealed class DomainServiceTests(TestDatabaseFixture database)
     [Fact]
     public async Task Create_EmptyName_IsInvalid()
     {
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
 
         var result = await new DomainService(context).CreateAsync(new CreateDomainRequest(" "), ct);
 
@@ -53,7 +53,7 @@ public sealed class DomainServiceTests(TestDatabaseFixture database)
     [Fact]
     public async Task Update_RenamesAndDeactivates_WithCurrentVersion()
     {
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
         var service = new DomainService(context);
         var created = (await service.CreateAsync(new CreateDomainRequest(ContentSamples.UniqueName("Old")), ct)).Data!;
         var newName = ContentSamples.UniqueName("New");
@@ -69,12 +69,12 @@ public sealed class DomainServiceTests(TestDatabaseFixture database)
     [Fact]
     public async Task Update_StaleVersion_IsConcurrentUpdate()
     {
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
         var service = new DomainService(context);
         var created = (await service.CreateAsync(new CreateDomainRequest(ContentSamples.UniqueName("V")), ct)).Data!;
         await service.UpdateAsync(created.Id, new UpdateDomainRequest(ContentSamples.UniqueName("V1"), true, created.Version), ct);
 
-        await using var other = database.CreateContext(TestActor.Owner);
+        await using var other = database.CreateContext(TestActor.Admin);
         var result = await new DomainService(other).UpdateAsync(created.Id, new UpdateDomainRequest(ContentSamples.UniqueName("V2"), true, created.Version), ct);
 
         result.ErrorCode.ShouldBe(ContentErrorCodes.ConcurrentUpdate);
@@ -83,7 +83,7 @@ public sealed class DomainServiceTests(TestDatabaseFixture database)
     [Fact]
     public async Task Update_Unknown_IsNotFound()
     {
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
 
         var result = await new DomainService(context).UpdateAsync(Guid.NewGuid(), new UpdateDomainRequest("x", true, 1), ct);
 
@@ -94,7 +94,7 @@ public sealed class DomainServiceTests(TestDatabaseFixture database)
     public async Task Delete_WithThemes_IsRefused_ThenAllowedOnceEmpty()
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
         var service = new DomainService(context);
 
         (await service.DeleteAsync(theme.DomainId, ct)).ErrorCode.ShouldBe(ContentErrorCodes.NotEmpty);
@@ -107,7 +107,7 @@ public sealed class DomainServiceTests(TestDatabaseFixture database)
     [Fact]
     public async Task Reorder_RequiresExactListAndAppliesIt()
     {
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
         var service = new DomainService(context);
         await service.CreateAsync(new CreateDomainRequest(ContentSamples.UniqueName("R")), ct);
         var ids = await context.Domains.OrderBy(d => d.Position).Select(d => d.Id).ToListAsync(ct);

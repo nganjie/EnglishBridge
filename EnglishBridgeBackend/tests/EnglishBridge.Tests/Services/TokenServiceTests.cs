@@ -40,7 +40,7 @@ public sealed class TokenServiceTests(TestDatabaseFixture database)
         claims.FindFirst(JwtRegisteredClaimNames.Email)!.Value.ShouldBe(user.Email);
         claims.FindFirst(TokenService.NameClaim)!.Value.ShouldBe("Alex");
         claims.FindFirst(TokenService.StampClaim)!.Value.ShouldBe(user.SecurityStamp);
-        claims.FindAll(ClaimTypes.Role).Select(c => c.Value).ShouldBe([Role.Learner, Role.Admin], ignoreOrder: true);
+        claims.FindAll(TokenService.RoleClaim).Select(c => c.Value).ShouldBe([Role.Learner, Role.Admin], ignoreOrder: true);
     }
 
     [Fact]

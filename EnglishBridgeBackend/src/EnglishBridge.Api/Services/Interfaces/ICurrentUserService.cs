@@ -3,12 +3,12 @@ using EnglishBridge.Entities.Data;
 namespace EnglishBridge.Api.Services.Interfaces;
 
 /// <summary>
-/// Acteur de la requête en cours. Un appel portant le jeton de l'IA (<c>Ai:Token</c>) est celui de l'IA ;
-/// avant l'authentification (fonctionnalité « mise-en-ligne »), tout autre appel HTTP est attribué au
-/// propriétaire ; un travail hors requête (seed) à la plateforme.
+/// Acteur de la requête en cours, lu depuis l'authentification : un compte connecté (son identifiant),
+/// l'IA (jeton <c>Ai:Token</c>), ou la plateforme pour un travail hors requête (seed).
+/// Une requête anonyme n'a pas d'identifiant.
 /// </summary>
 public interface ICurrentUserService : IAuditActorAccessor
 {
-    /// <summary>Vrai si la requête présente un jeton qui n'est pas reconnu : elle doit être refusée.</summary>
-    bool HasInvalidToken { get; }
+    /// <summary>Vrai si le compte connecté a le rôle Admin.</summary>
+    bool IsAdmin { get; }
 }

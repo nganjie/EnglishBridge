@@ -97,7 +97,7 @@ public sealed class McpServerTests : IDisposable
         result.IsError.ShouldNotBe(true, Text(result));
         using var report = JsonDocument.Parse(Text(result));
         report.RootElement.GetProperty("created").GetInt32().ShouldBe(1);
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
         var item = await context.Items.SingleAsync(i => i.ThemeId == theme.Id, ct);
         (item.Status, item.Source, item.Level).ShouldBe((ContentStatus.PendingReview, ContentSource.Ai, CefrLevel.A2));
     }

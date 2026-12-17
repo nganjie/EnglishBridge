@@ -14,4 +14,7 @@ public static class AuthErrorCodes
 
     /// <summary>L'acteur est reconnu mais n'a pas accès à cette route (403).</summary>
     public const string Forbidden = "auth.forbidden";
+
+    /// <summary>Trop de tentatives de connexion ou d'inscription depuis cette adresse (429).</summary>
+    public const string TooManyRequests = "auth.too_many_requests";
 }

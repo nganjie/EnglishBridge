@@ -40,7 +40,7 @@ public sealed class ReviewServiceTests(TestDatabaseFixture database)
         await ContentSamples.AddItemAsync(database, theme.Id, "validated", ct);
         await ContentSamples.AddItemAsync(database, theme.Id, "rejected", ct, ContentStatus.Rejected);
         await AddLessonAsync(theme.Id, ContentStatus.PendingReview);
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
         var service = new ReviewService(context);
 
         var pending = await service.ListAsync(new ReviewQuery(ThemeId: theme.Id), ct);
@@ -68,7 +68,7 @@ public sealed class ReviewServiceTests(TestDatabaseFixture database)
         }
 
         await AddLessonAsync(theme.Id, ContentStatus.PendingReview);
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
 
         var entries = (await new ReviewService(context).ListAsync(new ReviewQuery(ThemeId: theme.Id), ct)).Data!.Data;
 
@@ -83,7 +83,7 @@ public sealed class ReviewServiceTests(TestDatabaseFixture database)
     public async Task Count_CountsPendingItemsAndLessons()
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
         var before = (await new ReviewService(context).CountAsync(ct)).Data!;
         await ContentSamples.AddItemAsync(database, theme.Id, "one", ct, ContentStatus.PendingReview);
         await AddLessonAsync(theme.Id, ContentStatus.PendingReview);
@@ -101,7 +101,7 @@ public sealed class ReviewServiceTests(TestDatabaseFixture database)
         var stale = await ContentSamples.AddItemAsync(database, theme.Id, "stale", ct, ContentStatus.PendingReview);
         var done = await ContentSamples.AddItemAsync(database, theme.Id, "done", ct);
         var lesson = await AddLessonAsync(theme.Id, ContentStatus.PendingReview);
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
 
         var result = await new ReviewService(context).ValidateAsync(new ReviewSelection(
             [new ReviewTarget(ok.Id, ok.Version), new ReviewTarget(stale.Id, stale.Version + 1), new ReviewTarget(done.Id, done.Version)],
@@ -112,7 +112,7 @@ public sealed class ReviewServiceTests(TestDatabaseFixture database)
         report.Results.Single(r => r.Id == stale.Id).ErrorCode.ShouldBe(ContentErrorCodes.ConcurrentUpdate);
         report.Results.Single(r => r.Id == done.Id).ErrorCode.ShouldBe(ContentErrorCodes.InvalidStatus);
 
-        await using var check = database.CreateContext(TestActor.Owner);
+        await using var check = database.CreateContext(TestActor.Admin);
         (await check.Items.SingleAsync(i => i.Id == ok.Id, ct)).Status.ShouldBe(ContentStatus.Validated);
         (await check.Items.SingleAsync(i => i.Id == stale.Id, ct)).Status.ShouldBe(ContentStatus.PendingReview);
         (await check.Lessons.SingleAsync(l => l.Id == lesson.Id, ct)).Status.ShouldBe(ContentStatus.Validated);
@@ -123,12 +123,12 @@ public sealed class ReviewServiceTests(TestDatabaseFixture database)
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
         var item = await ContentSamples.AddItemAsync(database, theme.Id, "bad", ct, ContentStatus.PendingReview);
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
 
         var result = await new ReviewService(context).RejectAsync(new ReviewSelection([new ReviewTarget(item.Id, item.Version)], null), ct);
 
         result.Data!.Succeeded.ShouldBe(1);
-        await using var check = database.CreateContext(TestActor.Owner);
+        await using var check = database.CreateContext(TestActor.Admin);
         (await check.Items.SingleAsync(i => i.Id == item.Id, ct)).Status.ShouldBe(ContentStatus.Rejected);
         var entry = await check.AuditLog.Where(e => e.EntityId == item.Id && e.Action == AuditAction.Updated).SingleAsync(ct);
         entry.Before!.ShouldContain("pending_review");
@@ -138,7 +138,7 @@ public sealed class ReviewServiceTests(TestDatabaseFixture database)
     [Fact]
     public async Task Validate_UnknownOrEmpty_IsReported()
     {
-        await using var context = database.CreateContext(TestActor.Owner);
+        await using var context = database.CreateContext(TestActor.Admin);
         var service = new ReviewService(context);
 
         var unknown = await service.ValidateAsync(new ReviewSelection([new ReviewTarget(Guid.NewGuid(), 1)], null), ct);

@@ -25,7 +25,7 @@ public sealed class AdminItemsControllerTests(TestDatabaseFixture database) : ID
     public async Task Create_Returns201InSnakeCase_ThenDuplicate409WithExisting()
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAdminClientAsync();
 
         using var created = await client.PostAsJsonAsync("/api/admin/items", Body(theme.Id, "spoon"), ct);
         using var duplicate = await client.PostAsJsonAsync("/api/admin/items", Body(theme.Id, "Spoon"), ct);
@@ -47,7 +47,7 @@ public sealed class AdminItemsControllerTests(TestDatabaseFixture database) : ID
     public async Task Create_UnknownLevel_Returns400()
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAdminClientAsync();
 
         using var response = await client.PostAsJsonAsync("/api/admin/items", new { theme_id = theme.Id, level = "z9", type = "word" }, ct);
 
@@ -59,7 +59,7 @@ public sealed class AdminItemsControllerTests(TestDatabaseFixture database) : ID
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
         await ContentSamples.AddItemAsync(database, theme.Id, "pending", ct, Models.Content.ContentStatus.PendingReview);
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAdminClientAsync();
 
         using var ok = await client.GetAsync(new Uri($"/api/admin/items?theme_id={theme.Id}&status=pending_review&type=word&level=a1", UriKind.Relative), ct);
         using var bad = await client.GetAsync(new Uri("/api/admin/items?status=maybe", UriKind.Relative), ct);
@@ -73,7 +73,7 @@ public sealed class AdminItemsControllerTests(TestDatabaseFixture database) : ID
     [Fact]
     public async Task LearnerItems_UnknownTheme_Returns404()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAdminClientAsync();
 
         using var response = await client.GetAsync(new Uri($"/api/themes/{Guid.NewGuid()}/items?level=a1", UriKind.Relative), ct);
 

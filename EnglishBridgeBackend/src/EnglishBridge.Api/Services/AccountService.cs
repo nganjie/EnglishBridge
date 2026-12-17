@@ -13,6 +13,7 @@ public sealed class AccountService(
     UserManager<User> users,
     ITokenService tokens,
     IAdminBootstrapService admins,
+    ISessionValidationService sessions,
     TimeProvider clock) : IAccountService
 {
     private const int DisplayNameMaxLength = 60;
@@ -164,6 +165,7 @@ public sealed class AccountService(
         user.MustChangePassword = false;
         await users.UpdateAsync(user);
         await tokens.RevokeAllAsync(user.Id, ct);
+        sessions.Forget(user.Id);
         return ApiResponse<SessionResult>.Ok(await OpenSessionAsync(user, persistent, familyId: null, ct));
     }
 
@@ -190,6 +192,7 @@ public sealed class AccountService(
         // Le journal garde la trace des écritures, sans l'auteur (spec comptes, C9).
         await db.AuditLog.Where(e => e.ActorId == user.Id).ExecuteUpdateAsync(s => s.SetProperty(e => e.ActorId, (Guid?)null), ct);
         await users.DeleteAsync(user);
+        sessions.Forget(user.Id);
         return ApiResponse.Ok();
     }
 

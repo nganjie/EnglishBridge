@@ -14,7 +14,7 @@ public sealed class AdminDomainsControllerTests(TestDatabaseFixture database) : 
     [Fact]
     public async Task Create_Returns201_ThenDuplicateReturns409()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAdminClientAsync();
         var name = ContentSamples.UniqueName("Http");
 
         using var created = await client.PostAsJsonAsync("/api/admin/domains", new { name }, ct);
@@ -31,7 +31,7 @@ public sealed class AdminDomainsControllerTests(TestDatabaseFixture database) : 
     [Fact]
     public async Task Create_MalformedBody_Returns400WithValidationCode()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAdminClientAsync();
         using var content = new StringContent("{ \"name\": 12", System.Text.Encoding.UTF8, "application/json");
 
         using var response = await client.PostAsync(new Uri("/api/admin/domains", UriKind.Relative), content, ct);
@@ -45,7 +45,7 @@ public sealed class AdminDomainsControllerTests(TestDatabaseFixture database) : 
     public async Task DeleteNonEmpty_Returns422_AndUnknownReturns404()
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAdminClientAsync();
 
         using var nonEmpty = await client.DeleteAsync(new Uri($"/api/admin/domains/{theme.DomainId}", UriKind.Relative), ct);
         using var unknown = await client.DeleteAsync(new Uri($"/api/admin/domains/{Guid.NewGuid()}", UriKind.Relative), ct);
@@ -57,7 +57,7 @@ public sealed class AdminDomainsControllerTests(TestDatabaseFixture database) : 
     [Fact]
     public async Task Catalog_Returns200()
     {
-        using var client = factory.CreateClient();
+        using var client = await factory.CreateAdminClientAsync();
 
         using var response = await client.GetAsync(new Uri("/api/domains", UriKind.Relative), ct);
 

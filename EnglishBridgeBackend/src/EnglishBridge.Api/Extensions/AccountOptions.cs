@@ -7,4 +7,7 @@ public sealed class AccountOptions
 
     /// <summary>Comptes qui reçoivent le rôle Admin à l'inscription ou au démarrage (spec comptes, C4).</summary>
     public string[] AdminEmails { get; set; } = [];
+
+    /// <summary>Tentatives de connexion et d'inscription admises par minute et par adresse IP (spec comptes, C6).</summary>
+    public int AuthAttemptsPerMinute { get; set; } = 10;
 }

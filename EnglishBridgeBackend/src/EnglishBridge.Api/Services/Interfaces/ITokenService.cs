@@ -22,6 +22,9 @@ public interface ITokenService
 
     /// <summary>Révoque tous les jetons de renouvellement d'un utilisateur.</summary>
     Task RevokeAllAsync(Guid userId, CancellationToken ct);
+
+    /// <summary>Vrai si ce jeton de renouvellement existe et a été émis avec « Rester connecté ».</summary>
+    Task<bool> IsPersistentAsync(string? refreshToken, CancellationToken ct);
 }
 
 public sealed record AccessToken(string Token, DateTimeOffset ExpiresAt);
