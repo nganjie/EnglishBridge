@@ -46,6 +46,26 @@ public sealed class AiControllerTests(TestDatabaseFixture database) : IDisposabl
     }
 
     [Fact]
+    public async Task AddedByAi_ThenValidatedByOwner_BecomesVisibleToLearner()
+    {
+        var theme = await ContentSamples.CreateThemeAsync(database, ct);
+        using var ai = factory.CreateAiClient();
+        using var owner = factory.CreateClient();
+        using var added = await ai.PostAsJsonAsync($"/api/ai/themes/{theme.Id}/items", new { level = "a1", items = new[] { Item("tiger") } }, ct);
+        var item = (await RootAsync(added, ct)).GetProperty("data").GetProperty("results")[0].GetProperty("item");
+
+        using var queue = await owner.GetAsync($"/api/admin/review?status=pending_review&kind=item&theme_id={theme.Id}", ct);
+        using var forbidden = await ai.PostAsJsonAsync("/api/admin/review/validate", new { items = new[] { new { id = item.GetProperty("id").GetGuid(), version = item.GetProperty("version").GetUInt32() } } }, ct);
+        using var validated = await owner.PostAsJsonAsync("/api/admin/review/validate", new { items = new[] { new { id = item.GetProperty("id").GetGuid(), version = item.GetProperty("version").GetUInt32() } } }, ct);
+        using var learner = await owner.GetAsync($"/api/themes/{theme.Id}/items", ct);
+
+        (await RootAsync(queue, ct)).GetProperty("data").GetProperty("data")[0].GetProperty("kind").GetString().ShouldBe("item");
+        forbidden.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        (await RootAsync(validated, ct)).GetProperty("data").GetProperty("succeeded").GetInt32().ShouldBe(1);
+        (await RootAsync(learner, ct)).GetProperty("data")[0].GetProperty("english").GetString().ShouldBe("tiger");
+    }
+
+    [Fact]
     public async Task Search_FindsAcrossThemes_WithStatus()
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);

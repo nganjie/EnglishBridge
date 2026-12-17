@@ -65,8 +65,8 @@
 - Créer : `Models/Content/ReviewModels.cs` (`ReviewQuery`, `ReviewEntryDto`, `ReviewSelection`, `ReviewReport`), `Api/Services/ReviewService.cs`, `Interfaces/IReviewService.cs`, `Api/Controllers/AdminReviewController.cs` ; code `content.invalid_status`
 - Tests : `Services/ReviewServiceTests.cs`, cas HTTP dans `AiAuthorizationTests`
 
-- [ ] **Étape 1 :** tests : liste paginée éléments + mini-cours filtrée ; compteur ; validation par lot avec une ligne en conflit de version et une déjà validée ; rejet ; journal `Update` avec statut avant / après ; contenu validé visible côté apprenant.
-- [ ] **Étape 2 :** implémenter ; tests verts ; commit ; **push (fin du bloc 1)**.
+- [x] **Étape 1 :** tests : liste paginée éléments + mini-cours filtrée ; compteur ; validation par lot avec une ligne en conflit de version et une déjà validée ; rejet ; journal `Update` avec statut avant / après ; contenu validé visible côté apprenant.
+- [x] **Étape 2 :** implémenter ; tests verts ; commit ; **push (fin du bloc 1)**.
 
 ## Bloc 2 — Serveur MCP
 
@@ -116,3 +116,4 @@
 1. **`AiController` créé dès la tâche 1**, avec les routes qui ne demandent aucun nouveau service (modifier et supprimer un élément, mini-cours) : il fallait une route `/api/ai/*` pour tester les filtres d'acteur. La règle « modifié par l'IA → à vérifier » (`ContentAuthorship.AfterUpdate`) est faite dans la même tâche.
 2. **Jeton présent mais faux → 401 sur toutes les routes**, y compris quand `Ai:Token` n'est pas configuré : sans en-tête, l'appel reste celui du propriétaire (403 sur `/api/ai/*`). Le refus se fait dans `Extensions/AiTokenMiddleware.cs`, avant les contrôleurs, avec `WWW-Authenticate: Bearer`.
 3. **Pas de `IItemService.SearchAsync`** : `ListAsync` cherche déjà le texte (anglais ou français, sans casse) dans tous les thèmes et tous les statuts ; la route `/api/ai/items/search` l'appelle avec une limite de 20.
+4. **File de validation : union par projection anonyme** (`ReviewService.ListAsync`) : EF Core ne traduit pas `Concat` après une projection vers un record ; les lignes sont converties en `ReviewEntryDto` après la pagination. Un filtre de type d'élément exclut les mini-cours.
