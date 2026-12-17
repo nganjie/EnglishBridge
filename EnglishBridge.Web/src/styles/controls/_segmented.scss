@@ -27,6 +27,7 @@
     color: f.color(text-muted);
     @include m.text(label);
     text-decoration: none;
+    white-space: nowrap;
     cursor: pointer;
     @include m.transition;
     @include m.focus-ring(0);

@@ -94,10 +94,10 @@ describe('ThemePage', () => {
     const root = await open('/themes/t1', [item('i1', 'mother', 'a2'), item('i2', 'grandmother', 'b1')], [LESSON]);
 
     expect(root.querySelector('h1')?.textContent).toContain('Famille et relations');
-    expect(texts(root, '.levels button')).toEqual(['A2', 'B1']);
+    expect(texts(root, '.theme__levels button')).toEqual(['A2', 'B1']);
     expect(texts(root, '.item__english')).toEqual(['mother']);
 
-    (root.querySelectorAll<HTMLButtonElement>('.levels button')[1]).click();
+    (root.querySelectorAll<HTMLButtonElement>('.theme__levels button')[1]).click();
     await harness.fixture.whenStable();
 
     expect(TestBed.inject(Router).url).toBe('/themes/t1?level=b1');
@@ -107,7 +107,7 @@ describe('ThemePage', () => {
   it('affiche les mini-cours du niveau dans leur onglet, avec écoute des exemples', async () => {
     const root = await open('/themes/t1?level=a2', [item('i1', 'mother', 'a2')], [LESSON]);
 
-    expect(texts(root, '[role="tab"] .tabs__count')).toEqual(['1', '1']);
+    expect(texts(root, '[role="tab"] .theme__count')).toEqual(['1', '1']);
     root.querySelector<HTMLButtonElement>('#tab-lessons')!.click();
     await harness.fixture.whenStable();
 

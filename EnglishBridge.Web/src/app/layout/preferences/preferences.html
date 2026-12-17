@@ -7,19 +7,27 @@
     <button type="button" title="Anglais américain" [attr.aria-pressed]="accent() === 'en-US'" (click)="setAccent('en-US')">US</button>
   </div>
 </div>
-<div class="prefs__group">
-  @if (!compact()) {
-    <span class="prefs__label" id="theme-label">Thème</span>
-  }
-  <div class="prefs__theme" role="group" [attr.aria-labelledby]="compact() ? null : 'theme-label'" [attr.aria-label]="compact() ? 'Thème' : null">
-    @for (option of themeOptions; track option.value) {
-      <button type="button" [attr.aria-label]="option.label" [title]="option.label" [attr.aria-pressed]="theme() === option.value" (click)="setTheme(option.value)">
-        @switch (option.value) {
-          @case ('light') { <svg lucideSun aria-hidden="true"></svg> }
-          @case ('dark') { <svg lucideMoon aria-hidden="true"></svg> }
-          @default { <svg lucideMonitor aria-hidden="true"></svg> }
-        }
-      </button>
+@if (compact()) {
+  <button type="button" class="prefs__cycle" [attr.aria-label]="nextThemeLabel()" [title]="nextThemeLabel()" (click)="cycleTheme()">
+    @switch (theme()) {
+      @case ('light') { <svg lucideSun aria-hidden="true"></svg> }
+      @case ('dark') { <svg lucideMoon aria-hidden="true"></svg> }
+      @default { <svg lucideMonitor aria-hidden="true"></svg> }
     }
+  </button>
+} @else {
+  <div class="prefs__group">
+    <span class="prefs__label" id="theme-label">Thème</span>
+    <div class="prefs__theme" role="group" aria-labelledby="theme-label">
+      @for (option of themeOptions; track option.value) {
+        <button type="button" [attr.aria-label]="option.label" [title]="option.label" [attr.aria-pressed]="theme() === option.value" (click)="setTheme(option.value)">
+          @switch (option.value) {
+            @case ('light') { <svg lucideSun aria-hidden="true"></svg> }
+            @case ('dark') { <svg lucideMoon aria-hidden="true"></svg> }
+            @default { <svg lucideMonitor aria-hidden="true"></svg> }
+          }
+        </button>
+      }
+    </div>
   </div>
-</div>
+}

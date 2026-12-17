@@ -1,73 +1,95 @@
-@switch (state().status) {
-  @case ('loading') {
-    <p class="catalog__status" role="status">
-      <svg lucideLoaderCircle class="spin" aria-hidden="true"></svg>Chargement…
-    </p>
+<app-page-header heading="Parcours" [subtitle]="state().status === 'ready' ? summary() : null">
+  @if (levels().length > 1) {
+    <div class="catalog__levels" role="group" aria-label="Niveau">
+      <button type="button" [attr.aria-pressed]="level() === null" (click)="setLevel(null)">Tous</button>
+      @for (l of levels(); track l) {
+        <button type="button" [attr.aria-pressed]="level() === l" (click)="setLevel(l)">{{ l | uppercase }}</button>
+      }
+    </div>
   }
-  @case ('error') {
-    @if (state(); as s) {
-      @if (s.status === 'error') {
-        <div class="catalog__status">
-          <div class="alert alert--error" role="alert">
-            <svg lucideTriangleAlert aria-hidden="true"></svg>
-            <span>{{ s.message }}</span>
-          </div>
-          <button type="button" class="btn" (click)="retry()"><svg lucideRefreshCw aria-hidden="true"></svg>Réessayer</button>
+</app-page-header>
+
+@let s = state();
+@switch (s.status) {
+  @case ('loading') {
+    <div class="catalog__grid" role="status" aria-label="Chargement du parcours">
+      @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+        <div class="catalog__placeholder">
+          <app-skeleton variant="block" />
+          <app-skeleton [lines]="2" />
         </div>
       }
+    </div>
+  }
+  @case ('error') {
+    @if (s.status === 'error') {
+      <app-error-state [message]="s.message" (retry)="retry()" />
     }
   }
   @case ('ready') {
-    @if (state(); as s) {
-      @if (s.status === 'ready') {
-        @for (domain of s.domains; track domain.id) {
-          <section class="domain" [attr.aria-labelledby]="'domain-' + domain.id">
-            <h2 class="domain__title" [id]="'domain-' + domain.id">{{ domain.name }}</h2>
-            <ul class="themes">
-              @for (theme of domain.themes; track theme.id) {
-                <li>
-                  @if (hasContent(theme)) {
-                    <a class="theme" [routerLink]="['/themes', theme.id]">
-                      <ng-container *ngTemplateOutlet="themeBody; context: { $implicit: theme }" />
-                      <svg lucideChevronRight class="theme__chevron" aria-hidden="true"></svg>
-                    </a>
-                  } @else {
-                    <div class="theme theme--empty" aria-disabled="true">
-                      <ng-container *ngTemplateOutlet="themeBody; context: { $implicit: theme }" />
-                    </div>
-                  }
-                </li>
-              } @empty {
-                <li class="muted">Aucun thème</li>
+    @for (section of sections(); track section.domain.id) {
+      <section class="domain" [attr.aria-labelledby]="'domain-' + section.domain.id">
+        <header class="domain__header">
+          <app-icon-tile [icon]="section.visual.icon" [tone]="section.visual.tone" />
+          <div class="domain__text">
+            <h2 class="domain__title" [id]="'domain-' + section.domain.id">{{ section.domain.name }}</h2>
+            <span class="domain__meta">
+              {{ section.themes.length }} {{ section.themes.length > 1 ? 'thèmes' : 'thème' }} · {{ section.items }}
+              {{ section.items > 1 ? 'éléments' : 'élément' }}
+            </span>
+          </div>
+        </header>
+        <ul class="catalog__grid" role="list">
+          @for (card of section.themes; track card.theme.id) {
+            <li class="catalog__cell">
+              @if (card.levels.length) {
+                <a
+                  class="theme-card"
+                  [attr.data-tone]="section.visual.tone"
+                  [routerLink]="['/themes', card.theme.id]"
+                  [queryParams]="level() ? { level: level() } : {}"
+                >
+                  <ng-container *ngTemplateOutlet="cardBody; context: { $implicit: card, visual: section.visual }" />
+                </a>
+              } @else {
+                <div class="theme-card" [attr.data-tone]="section.visual.tone" aria-disabled="true">
+                  <ng-container *ngTemplateOutlet="cardBody; context: { $implicit: card, visual: section.visual }" />
+                </div>
               }
-            </ul>
-          </section>
-        } @empty {
-          <p class="catalog__status muted">Aucun contenu pour l'instant.</p>
-        }
-      }
+            </li>
+          }
+        </ul>
+      </section>
+    } @empty {
+      <app-empty-state heading="Aucun contenu pour l’instant" mood="think">
+        <p>Les thèmes apparaissent ici dès que leur contenu est validé.</p>
+      </app-empty-state>
     }
   }
 }
 
-<ng-template #themeBody let-theme>
-  <span class="theme__main">
-    <span class="theme__name">{{ theme.name }}</span>
-    @if (theme.description) {
-      <span class="theme__description">{{ theme.description }}</span>
+<ng-template #cardBody let-card let-visual="visual">
+  <span class="theme-card__band">
+    <app-icon-tile [icon]="visual.icon" [tone]="visual.tone" size="lg" />
+    @if (!card.levels.length) {
+      <span class="theme-card__soon">Bientôt</span>
     }
   </span>
-  <span class="theme__meta">
-    @if (hasContent(theme)) {
-      <span class="theme__levels">
-        @for (level of levels(theme); track level) {
-          <span class="level">{{ level | uppercase }}</span>
+  <span class="theme-card__body">
+    <span class="theme-card__name">{{ card.theme.name }}</span>
+    @if (card.theme.description) {
+      <span class="theme-card__description">{{ card.theme.description }}</span>
+    }
+    @if (card.levels.length) {
+      <span class="theme-card__levels">
+        @for (l of card.levels; track l) {
+          <span class="theme-card__level">{{ l | uppercase }}</span>
         }
       </span>
-      <span class="theme__counts">
-        <span class="nowrap">{{ itemCount(theme) }} {{ itemCount(theme) > 1 ? 'éléments' : 'élément' }}</span>
-        @if (lessonCount(theme)) {
-          <span class="nowrap">· {{ lessonCount(theme) }} mini-cours</span>
+      <span class="theme-card__counts">
+        {{ card.items }} {{ card.items > 1 ? 'éléments' : 'élément' }}
+        @if (card.lessons) {
+          · {{ card.lessons }} mini-cours
         }
       </span>
     }

@@ -1,4 +1,6 @@
+import { Provider } from '@angular/core';
 import {
+  provideLucideIcons,
   LucideArrowLeft,
   LucideArrowRight,
   LucideArrowRightLeft,
@@ -126,8 +128,8 @@ export const ICONS = [
 ];
 
 /**
- * Icônes affichées par nom (<svg [lucideIcon]="'users'">, app-icon-tile), enregistrées par AppModule.
- * Liste courte : elles sont chargées au démarrage.
+ * Icônes affichées par nom (<svg [lucideIcon]="'users'">, app-icon-tile).
+ * Enregistrées par SharedModule et LayoutModule avec provideNamedIcons().
  */
 export const NAMED_ICONS = [
   LucideBookOpen,
@@ -148,3 +150,8 @@ export const NAMED_ICONS = [
   LucideUtensils,
   LucideWifiOff,
 ];
+
+/** Registre des icônes affichées par nom (pas un service : une table de correspondance). */
+export function provideNamedIcons(): Provider {
+  return provideLucideIcons(...NAMED_ICONS);
+}

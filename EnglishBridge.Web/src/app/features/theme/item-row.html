@@ -1,6 +1,7 @@
 @let i = item();
 <div class="item">
   <div class="item__head">
+    <span class="item__initial" aria-hidden="true">{{ i.english.charAt(0) }}</span>
     <div class="item__text">
       <span class="item__english" lang="en">{{ i.english }}</span>
       @if (i.phonetic) {
@@ -31,11 +32,11 @@
       {{ i.examples.length > 1 ? i.examples.length + ' exemples' : '1 exemple' }}
     </button>
     @if (open()) {
-      <ul class="item__examples" [id]="'examples-' + i.id">
+      <ul class="item__examples" role="list" [id]="'examples-' + i.id">
         @for (example of i.examples; track $index) {
-          <li>
+          <li class="item__example-row">
             <span class="item__example">
-              <span lang="en">{{ example.english }}</span>
+              <span class="item__example-en" lang="en">{{ example.english }}</span>
               <span class="item__french">{{ example.french }}</span>
             </span>
             <app-listen-buttons [text]="example.english" />

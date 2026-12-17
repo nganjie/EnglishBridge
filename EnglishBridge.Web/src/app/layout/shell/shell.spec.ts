@@ -1,8 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideLucideIcons } from '@lucide/angular';
 import { provideRouter, Router } from '@angular/router';
-import { NAMED_ICONS } from '../../shared/icons';
 import { LayoutModule } from '../layout-module';
 import { Shell } from './shell';
 import { DARK_SCHEME_QUERY } from '../../core/theme/theme-service';
@@ -16,7 +14,6 @@ describe('Shell', () => {
     TestBed.configureTestingModule({
       imports: [LayoutModule],
       providers: [
-        provideLucideIcons(...NAMED_ICONS),
         provideRouter([{ path: '', component: Blank }, { path: 'admin', component: Blank }]),
         { provide: DARK_SCHEME_QUERY, useValue: null },
       ],
@@ -59,5 +56,17 @@ describe('Shell', () => {
     expect(localStorage.getItem('eb.theme')).toBe('dark');
     expect(localStorage.getItem('eb.accent')).toBe('en-US');
     expect(prefs.querySelector('button[aria-label="Thème sombre"]')?.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('en-tête mobile : un bouton fait passer au thème suivant', async () => {
+    const el = await render();
+    const cycle = el.querySelector('.shell__header .prefs__cycle') as HTMLButtonElement;
+
+    expect(cycle.getAttribute('aria-label')).toBe('Passer au thème clair');
+    cycle.click();
+    TestBed.tick();
+
+    expect(localStorage.getItem('eb.theme')).toBe('light');
+    expect(cycle.getAttribute('aria-label')).toBe('Passer au thème sombre');
   });
 });

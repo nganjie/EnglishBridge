@@ -1,3 +1,5 @@
+@use 'ds';
+
 :host {
   display: block;
 }
@@ -5,78 +7,81 @@
 .item {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3) 0;
+  gap: ds.space(2);
+  padding: ds.space(3.5) ds.space(4);
+
+  @include ds.up(md) {
+    padding: ds.space(4) ds.space(5);
+  }
 
   &__head,
-  &__examples li {
+  &__example-row {
     display: flex;
-    align-items: flex-start;
-    gap: var(--space-2);
+    align-items: center;
+    gap: ds.space(3);
+  }
+
+  &__initial {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: ds.radius(pill);
+    @include ds.tone(violet);
+    @include ds.text(label);
+    text-transform: uppercase;
   }
 
   &__text,
   &__example {
     display: flex;
     flex: 1 1 auto;
-    flex-direction: column;
-    gap: var(--space-1);
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: ds.space(2);
     min-width: 0;
   }
 
   &__english {
-    font-size: var(--font-size-lg);
-    font-weight: 600;
+    @include ds.text(word-sm);
   }
 
   &__phonetic {
-    color: var(--color-text-muted);
-    font-family: 'Charis SIL', 'Doulos SIL', 'Gentium Plus', 'Lucida Sans Unicode', var(--font-sans);
+    @include ds.text(caption);
+    color: ds.color(text-subtle);
   }
 
   &__french {
-    color: var(--color-text-muted);
-    font-size: var(--font-size-sm);
+    flex-basis: 100%;
+    @include ds.text(caption);
+    color: ds.color(text-muted);
   }
 
   &__notes {
-    color: var(--color-text-muted);
-    font-size: var(--font-size-sm);
-    white-space: pre-line;
+    padding-left: calc(2.5rem + #{ds.space(3)});
+    @include ds.text(caption);
+    color: ds.color(text-muted);
   }
 
   &__toggle {
-    display: inline-flex;
-    align-items: center;
     align-self: flex-start;
-    gap: var(--space-1);
-    min-height: var(--touch-target);
-    padding: 0 var(--space-2) 0 0;
-    border: 0;
-    background: none;
-    color: var(--color-primary);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    cursor: pointer;
-
-    svg {
-      width: 1rem;
-      height: 1rem;
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--color-primary);
-      outline-offset: 2px;
-    }
+    margin-left: calc(2.5rem + #{ds.space(1)});
+    @include ds.button(ghost, sm);
   }
 
   &__examples {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0 0 0 var(--space-3);
-    border-left: 2px solid var(--color-border);
-    list-style: none;
+    gap: ds.space(2);
+    margin-left: calc(2.5rem + #{ds.space(3)});
+    padding: ds.space(3) ds.space(4);
+    border-radius: ds.radius(md);
+    background: ds.color(surface-muted);
+  }
+
+  &__example-en {
+    @include ds.text(body);
+    font-weight: 600;
   }
 }

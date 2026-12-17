@@ -64,7 +64,9 @@
 
   &__name {
     @include ds.text(heading);
+    @include ds.truncate;
     font-size: 1.1875rem;
+    white-space: nowrap;
   }
 
   &__prefs {
@@ -79,7 +81,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: ds.space(3);
+    gap: ds.space(2);
     padding: ds.space(3) ds.space(4);
     border-bottom: 1px solid ds.color(border);
     background: ds.color(surface);

@@ -4,7 +4,7 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
-import { ICONS } from './icons';
+import { ICONS, provideNamedIcons } from './icons';
 import { Avatar } from './ui/avatar/avatar';
 import { EmptyState } from './ui/empty-state/empty-state';
 import { ErrorState } from './ui/error-state/error-state';
@@ -40,11 +40,13 @@ const UI = [
 
 /**
  * Briques réutilisables (shared/ui), modules Angular courants et icônes.
- * Importé par chaque module de fonctionnalité ; ne fournit aucun service.
+ * Importé par chaque module de fonctionnalité ; ne fournit aucun service, seulement le registre
+ * des icônes nommées.
  */
 @NgModule({
   declarations: [...UI],
   imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, DialogModule, LucideDynamicIcon, MascotModule, ...ICONS],
+  providers: [provideNamedIcons()],
   exports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, LucideDynamicIcon, MascotModule, ...ICONS, ...UI],
 })
 export class SharedModule {}
