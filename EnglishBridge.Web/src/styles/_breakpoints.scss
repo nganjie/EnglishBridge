@@ -1,0 +1,13 @@
+// Points de rupture (mobile d'abord) : @include bp.up(md) { ... }
+$breakpoints: (
+  sm: 480px,
+  md: 768px,
+  lg: 1024px,
+  xl: 1280px,
+);
+
+@mixin up($name) {
+  @media (min-width: map-get($breakpoints, $name)) {
+    @content;
+  }
+}
