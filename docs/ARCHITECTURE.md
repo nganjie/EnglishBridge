@@ -36,8 +36,8 @@ L'audio n'a pas de composant serveur : il est produit dans le navigateur (Web Sp
 
 ```
 EnglishBridge/
-├── backend/
-│   ├── EnglishBridge.slnx
+├── EnglishBridgeBackend/
+│   ├── EnglishBridgeBackend.slnx
 │   ├── Directory.Build.props        réglages communs (net10.0, nullable, avertissements = erreurs)
 │   ├── Directory.Packages.props     versions NuGet centralisées
 │   ├── src/
@@ -47,7 +47,7 @@ EnglishBridge/
 │   │   └── EnglishBridge.Mcp/
 │   └── tests/
 │       └── EnglishBridge.Tests/
-├── frontend/                        application Angular (voir FRONTEND.md)
+├── EnglishBridge.Web/               application Angular (voir FRONTEND.md)
 ├── content/                         contenu du cours en JSON, versionné, prêt à importer
 ├── deploy/                          docker-compose de production (api, mcp), sans base de données
 ├── docs/

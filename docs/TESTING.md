@@ -2,14 +2,14 @@
 
 ## Ce qu'on teste, et où
 
-Un seul projet de tests, `backend/tests/EnglishBridge.Tests`, dont les dossiers reprennent ceux de l'API : `Services/`, `Controllers/`, et `Fixtures/` pour la fabrique d'application et la base de test partagées.
+Un seul projet de tests, `EnglishBridgeBackend/tests/EnglishBridge.Tests`, dont les dossiers reprennent ceux de l'API : `Services/`, `Controllers/`, et `Fixtures/` pour la fabrique d'application et la base de test partagées.
 
 | Niveau | Dossier | Outils | Ce qui y va |
 | --- | --- | --- | --- |
 | Unitaire | `EnglishBridge.Tests/Services/` | xUnit, Shouldly | Services de calcul pur : FSRS, notation des exercices, états d'acquisition, ordre du parcours ; extensions pures (normalisation anti-doublon). Rapides, sans base ni horloge réelle. |
 | Service + base | `EnglishBridge.Tests/Services/` | xUnit, Shouldly, PostgreSQL réel | Services qui écrivent : doublon refusé, contenu IA en « à vérifier », journal des actions. Le service est appelé directement, sur une vraie base. |
 | Intégration HTTP | `EnglishBridge.Tests/Controllers/` | xUnit, Shouldly, `WebApplicationFactory`, PostgreSQL réel | Endpoints de bout en bout : codes HTTP, format JSON, rôles. |
-| Frontend | `frontend` | Vitest (déjà configuré par Angular) | Services `data-access`, logique des composants non triviale (correction d'une réponse, enchaînement de la session). |
+| Frontend | `EnglishBridge.Web` | Vitest (déjà configuré par Angular) | Services `data-access`, logique des composants non triviale (correction d'une réponse, enchaînement de la session). |
 
 **Pas d'EF InMemory** : il ignore les contraintes d'unicité, les transactions et les types PostgreSQL, alors que plusieurs règles métier en dépendent. 
 
@@ -35,11 +35,11 @@ Un seul projet de tests, `backend/tests/EnglishBridge.Tests`, dont les dossiers 
 ## Commandes
 
 ```bash
-dotnet test backend/EnglishBridge.slnx
+dotnet test EnglishBridgeBackend/EnglishBridgeBackend.slnx
 ```
 
 ```bash
-cd frontend && npx ng test --watch=false
+cd EnglishBridge.Web && npx ng test --watch=false
 ```
 
 ## Règle de fusion

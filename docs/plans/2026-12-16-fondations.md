@@ -4,7 +4,7 @@
 
 **Objectif :** un socle qui compile, tourne en local (API + PostgreSQL + Angular) et est vérifié par la CI, structuré selon `docs/ARCHITECTURE.md`, sans aucune fonctionnalité métier.
 
-**Architecture :** solution `backend/EnglishBridge.slnx` en 4 projets (`Models`, `Entities`, `Api`, `Mcp`) + 1 projet de tests ; dans l'API, uniquement `Controllers/`, `Services/` (+ `Interfaces/`) et `Extensions/` ; frontend Angular en modules dans `frontend/` ; PostgreSQL déjà installé sur le poste (hors Docker) ; CI GitHub Actions avec service PostgreSQL.
+**Architecture :** solution `EnglishBridgeBackend/EnglishBridgeBackend.slnx` en 4 projets (`Models`, `Entities`, `Api`, `Mcp`) + 1 projet de tests ; dans l'API, uniquement `Controllers/`, `Services/` (+ `Interfaces/`) et `Extensions/` ; frontend Angular en modules dans `EnglishBridge.Web/` ; PostgreSQL déjà installé sur le poste (hors Docker) ; CI GitHub Actions avec service PostgreSQL.
 
 **Spec :** [`docs/specs/2026-12-16-fondations-design.md`](../specs/2026-12-16-fondations-design.md)
 
@@ -14,7 +14,7 @@
 
 ## Écarts par rapport à la spec
 
-1. *Aucun pour l'instant.* Si D1 est refusée, les tâches 2 et 7 gardent les chemins `EnglishBridgeBackend/` et `EnglishBridge.Web/`.
+1. *Aucun.*
 
 ## Contraintes globales
 
@@ -67,16 +67,17 @@ dist/
 ### Tâche 2 : Restructuration de la solution backend
 
 **Fichiers :**
-- Renommer : `EnglishBridgeBackend/` → `backend/`, `EnglishBridgeBackend.slnx` → `EnglishBridge.slnx`, projet → `src/EnglishBridge.Api/EnglishBridge.Api.csproj`
-- Créer : `backend/Directory.Build.props`, `backend/Directory.Packages.props`
+- Conserver : le dossier `EnglishBridgeBackend/` et la solution `EnglishBridgeBackend.slnx` (D1)
+- Déplacer : le projet `EnglishBridgeBackend/EnglishBridgeBackend/` → `EnglishBridgeBackend/src/EnglishBridge.Api/EnglishBridge.Api.csproj`
+- Créer : `EnglishBridgeBackend/Directory.Build.props`, `EnglishBridgeBackend/Directory.Packages.props`
 - Créer : `src/EnglishBridge.Models`, `src/EnglishBridge.Entities`, `src/EnglishBridge.Mcp`, `tests/EnglishBridge.Tests`
 - Créer : dans `EnglishBridge.Api`, les dossiers `Controllers/`, `Services/Interfaces/`, `Extensions/`
-- Supprimer : `backend/.gitignore` (couvert par la racine), `WeatherForecast.cs`, `Controllers/WeatherForecastController.cs`, `EnglishBridgeBackend.http`, tout le dossier `Entities/` de l'ancien projet API (son contenu utile est repris dans les projets `Models` et `Entities` aux tâches 3 et 4)
+- Supprimer : `EnglishBridgeBackend/.gitignore` (couvert par la racine), `WeatherForecast.cs`, `Controllers/WeatherForecastController.cs`, `EnglishBridgeBackend.http`, tout le dossier `Entities/` de l'ancien projet API (son contenu utile est repris dans les projets `Models` et `Entities` aux tâches 3 et 4)
 
 **Interfaces :**
 - Produit : la solution complète, utilisée par toutes les tâches suivantes.
 
-- [ ] **Étape 1 :** déplacements avec `git mv`, puis renommer l'espace de noms racine `EnglishBridgeBackend` → `EnglishBridge.Api`.
+- [ ] **Étape 1 :** déplacement du projet avec `git mv`, puis renommer l'espace de noms racine `EnglishBridgeBackend` → `EnglishBridge.Api`.
 - [ ] **Étape 2 :** `Directory.Build.props` :
 
 ```xml
@@ -93,13 +94,13 @@ dist/
 ```
 
 - [ ] **Étape 3 :** `Directory.Packages.props` avec `<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>` et les packages : `Microsoft.AspNetCore.OpenApi`, `Microsoft.EntityFrameworkCore`, `Microsoft.EntityFrameworkCore.Design`, `Npgsql.EntityFrameworkCore.PostgreSQL`, `EFCore.NamingConventions`, `Microsoft.AspNetCore.Mvc.Testing`, `Microsoft.Extensions.TimeProvider.Testing`, `Microsoft.NET.Test.Sdk`, `xunit.v3`, `xunit.runner.visualstudio`, `Shouldly`. Retirer `Microsoft.EntityFrameworkCore.InMemory`, `NeinLinq`, `NeinLinq.EntityFrameworkCore` et `Microsoft.EntityFrameworkCore.Tools`.
-- [ ] **Étape 4 :** créer les projets (`dotnet new classlib` pour `Models` et `Entities`, `console` pour `Mcp`, `xunit3` pour `Tests`), retirer les `<TargetFramework>` et `Version` redondants, les ajouter à `EnglishBridge.slnx`, poser les références :
+- [ ] **Étape 4 :** créer les projets (`dotnet new classlib` pour `Models` et `Entities`, `console` pour `Mcp`, `xunit3` pour `Tests`), retirer les `<TargetFramework>` et `Version` redondants, les ajouter à `EnglishBridgeBackend.slnx`, poser les références :
   - `Entities` → `Models`
   - `Api` → `Models`, `Entities`
   - `Mcp` → `Models`
   - `Tests` → `Api` (et donc `Entities`, `Models`)
 - [ ] **Étape 5 :** `Mcp/Program.cs` : hôte générique vide, avec un commentaire indiquant que les outils (`Tools/`) et le client de l'API (`Services/`) arrivent avec la fonctionnalité `serveur-mcp`.
-- [ ] **Étape 6 :** vérification — `dotnet build backend/EnglishBridge.slnx` : 0 erreur, 0 avertissement. Commit `refactor(api): découpe la solution en projets Models, Entities, Api et Mcp`.
+- [ ] **Étape 6 :** vérification — `dotnet build EnglishBridgeBackend/EnglishBridgeBackend.slnx` : 0 erreur, 0 avertissement. Commit `refactor(api): découpe la solution en projets Models, Entities, Api et Mcp`.
 
 ---
 
@@ -280,7 +281,7 @@ public partial class Program;   // pour WebApplicationFactory
 
   `GlobalExceptionHandler : IExceptionHandler` journalise l'exception et écrit `ApiResponse.Fail("server.unexpected")` en 500, avec le message de l'exception dans `error` **uniquement** en développement.
   `appsettings.Development.json` : `Cors:Origins = ["http://localhost:4200"]`, niveaux de log ; **pas** de chaîne de connexion.
-- [ ] **Étape 4 : lancer — SUCCÈS** (`dotnet test backend/EnglishBridge.slnx`).
+- [ ] **Étape 4 : lancer — SUCCÈS** (`dotnet test EnglishBridgeBackend/EnglishBridgeBackend.slnx`).
 - [ ] **Étape 5 : vérification.** Commit `feat(api): démarrage, santé et gestion globale des erreurs`.
 
 ---
@@ -288,7 +289,7 @@ public partial class Program;   // pour WebApplicationFactory
 ### Tâche 6 : Environnement local (PostgreSQL existant)
 
 **Fichiers :**
-- Créer : `backend/scripts/create-local-database.sql` (modèle à adapter, sans mot de passe réel)
+- Créer : `EnglishBridgeBackend/scripts/create-local-database.sql` (modèle à adapter, sans mot de passe réel)
 - Modifier : `README.md` (tâche 9)
 
 Aucun Docker Compose : l'API et les tests utilisent l'instance PostgreSQL déjà installée sur le poste.
@@ -305,18 +306,18 @@ CREATE DATABASE englishbridge OWNER englishbridge;
 - [ ] **Étape 2 :** `dotnet user-secrets init` sur `EnglishBridge.Api` et sur `EnglishBridge.Tests`, puis documenter dans le README :
   - API : `dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Database=englishbridge;Username=englishbridge;Password=<mot-de-passe>"`
   - Tests : `dotnet user-secrets set "ConnectionStrings:Tests" "Host=localhost;Database=postgres;Username=englishbridge;Password=<mot-de-passe>"` (base d'administration, utilisée seulement pour créer et supprimer les bases temporaires)
-- [ ] **Étape 3 : vérification** — `dotnet run --project backend/src/EnglishBridge.Api`, `GET http://localhost:<port>/api/health` → 200 ; `dotnet test` vert ; aucune base `englishbridge_test_*` ne reste après les tests (`\l` dans `psql`). Commit `chore(db): script de création de la base locale`.
+- [ ] **Étape 3 : vérification** — `dotnet run --project EnglishBridgeBackend/src/EnglishBridge.Api`, `GET http://localhost:<port>/api/health` → 200 ; `dotnet test` vert ; aucune base `englishbridge_test_*` ne reste après les tests (`\l` dans `psql`). Commit `chore(db): script de création de la base locale`.
 
 ---
 
-### Tâche 7 : Frontend — renommage, modules, structure, jetons
+### Tâche 7 : Frontend — modules, structure, jetons
 
 **Fichiers :**
-- Renommer : `EnglishBridge.Web/` → `frontend/` (nom du projet dans `angular.json` et `package.json` : `englishbridge-web`)
+- Conserver : le dossier `EnglishBridge.Web/` et le nom du projet dans `angular.json` et `package.json` (D1)
 - Créer : `src/app/shared/shared-module.ts`, `src/app/core/api/health-service.ts`, `src/styles/_tokens.scss`, `src/styles/_breakpoints.scss`, `src/environments/environment.ts`, `proxy.conf.json`, dossiers `shared/ui/ features/ admin/` (`.gitkeep`)
 - Modifier : `src/app/app-module.ts`, `src/app/app-routing-module.ts`, `src/app/app.ts`, `src/app/app.html`, `src/app/app.spec.ts`, `src/styles.scss`, `angular.json`
 
-- [ ] **Étape 1 :** `git mv EnglishBridge.Web frontend` ; garder `"standalone": false` dans les schematics de `angular.json` ; ajouter `"changeDetection": "OnPush"` aux schematics de composant.
+- [ ] **Étape 1 :** garder `"standalone": false` dans les schematics de `angular.json` ; ajouter `"changeDetection": "OnPush"` aux schematics de composant.
 - [ ] **Étape 2 :** `npm install @angular/cdk lucide-angular`.
 - [ ] **Étape 3 :** modules :
 
@@ -391,22 +392,22 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - run: dotnet restore backend/EnglishBridge.slnx
-      - run: dotnet build backend/EnglishBridge.slnx --no-restore -c Release
-      - run: dotnet test backend/EnglishBridge.slnx --no-build -c Release
+      - run: dotnet restore EnglishBridgeBackend/EnglishBridgeBackend.slnx
+      - run: dotnet build EnglishBridgeBackend/EnglishBridgeBackend.slnx --no-restore -c Release
+      - run: dotnet test EnglishBridgeBackend/EnglishBridgeBackend.slnx --no-build -c Release
 
   frontend:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: frontend
+        working-directory: EnglishBridge.Web
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: EnglishBridge.Web/package-lock.json
       - run: npm ci
       - run: npx ng build
       - run: npx ng test --watch=false

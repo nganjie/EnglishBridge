@@ -40,15 +40,15 @@ Les tables de progression (`review_logs`, `test_results`…) ne sont jamais supp
 ## Commandes
 
 ```bash
-dotnet ef migrations add <Nom> --project backend/src/EnglishBridge.Entities --startup-project backend/src/EnglishBridge.Api
+dotnet ef migrations add <Nom> --project EnglishBridgeBackend/src/EnglishBridge.Entities --startup-project EnglishBridgeBackend/src/EnglishBridge.Api
 ```
 
 ```bash
-dotnet ef database update --project backend/src/EnglishBridge.Entities --startup-project backend/src/EnglishBridge.Api
+dotnet ef database update --project EnglishBridgeBackend/src/EnglishBridge.Entities --startup-project EnglishBridgeBackend/src/EnglishBridge.Api
 ```
 
 ```bash
-dotnet ef migrations has-pending-model-changes --project backend/src/EnglishBridge.Entities --startup-project backend/src/EnglishBridge.Api
+dotnet ef migrations has-pending-model-changes --project EnglishBridgeBackend/src/EnglishBridge.Entities --startup-project EnglishBridgeBackend/src/EnglishBridge.Api
 ```
 
 ## Sauvegardes

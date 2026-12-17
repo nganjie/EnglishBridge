@@ -1,7 +1,7 @@
 # Design — Fondations du projet
 
 Date : 2026-12-16
-Statut : Brouillon (décisions D1 et D3 (dossier `Extensions/`) à valider)
+Statut : Brouillon (décision D3, dossier `Extensions/`, à valider)
 Branche : `feature/fondations`
 Plan : [`docs/plans/2026-12-16-fondations.md`](../plans/2026-12-16-fondations.md)
 
@@ -27,7 +27,7 @@ Le commit d'initialisation (`cc85b19`) contient :
 
 | # | Question | Décision | État |
 | --- | --- | --- | --- |
-| D1 | Noms des dossiers racine | `EnglishBridgeBackend/` → `backend/`, `EnglishBridge.Web/` → `frontend/` | **à valider** |
+| D1 | Noms des dossiers racine | **Inchangés** : `EnglishBridgeBackend/` (solution `EnglishBridgeBackend.slnx`) et `EnglishBridge.Web/` (projet Angular `EnglishBridge.Web`) | validée (choix du propriétaire) |
 | D2 | Angular : `NgModule` ou standalone | **`NgModule`** : `AppModule` et `AppRoutingModule` conservés, `SharedModule`, un module par fonctionnalité chargé à la demande ; signals + OnPush dans les composants | validée (choix du propriétaire) |
 | D3 | Découpage backend | 4 projets : `Models`, `Entities`, `Api`, `Mcp` ; dans l'API, uniquement `Controllers/` et `Services/` (interfaces dans `Services/Interfaces/`), plus `Extensions/` pour le câblage de démarrage (voir [ARCHITECTURE.md](../ARCHITECTURE.md)) ; `Mcp` est créé vide ici et rempli dans la fonctionnalité `serveur-mcp` | validée (structure demandée par le propriétaire) |
 | D4 | Base de tests | PostgreSQL réel : base temporaire créée sur l'instance existante (`ConnectionStrings__Tests`) puis supprimée ; service PostgreSQL du runner en CI ; suppression d'EF InMemory | proposée |
@@ -47,8 +47,8 @@ Le commit d'initialisation (`cc85b19`) contient :
 ### B. Solution backend
 
 ```
-backend/
-├── EnglishBridge.slnx
+EnglishBridgeBackend/
+├── EnglishBridgeBackend.slnx
 ├── Directory.Build.props
 ├── Directory.Packages.props
 ├── src/
@@ -76,7 +76,7 @@ backend/
 
 ### C. Frontend
 
-- Renommage du dossier (si D1). Organisation en modules conservée (D2) : `AppModule` reçoit les providers globaux (zoneless, `HttpClient`), création de `SharedModule`.
+- Dossier et nom du projet conservés (D1). Organisation en modules conservée (D2) : `AppModule` reçoit les providers globaux (zoneless, `HttpClient`), création de `SharedModule`.
 - Arborescence `core/`, `shared/`, `features/`, `admin/` créée (fichiers `.gitkeep`).
 - `styles/_tokens.scss` avec les jetons de [FRONTEND.md](../FRONTEND.md), importé dans `styles.scss`.
 - `environment.ts` avec l'URL de l'API ; proxy de développement `/api` → API locale.
@@ -126,5 +126,4 @@ backend/
 ## Risques et limites connues
 
 - La chaîne de connexion commentée reste lisible dans l'historique Git (`cc85b19`). La supprimer du code ne la retire pas de l'historique : **changer ce mot de passe s'il est encore utilisé**. Réécrire l'historique n'est pas prévu.
-- Renommer les dossiers casse les chemins enregistrés par Visual Studio dans `.vs/` : rouvrir la solution depuis `backend/EnglishBridge.slnx`.
 - Les tests créent et suppriment des bases sur l'instance PostgreSQL locale : le compte de test ne doit jamais être celui de la base de production. La fixture refuse une chaîne `Tests` identique à `Default`.

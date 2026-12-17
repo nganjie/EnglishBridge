@@ -7,7 +7,7 @@
 ### Structure
 
 ```
-frontend/src/
+EnglishBridge.Web/src/
 ├── app/
 │   ├── app.ts / app.html / app.scss    composant racine
 │   ├── app-module.ts                   AppModule : providers globaux (zoneless, HttpClient, intercepteurs)
