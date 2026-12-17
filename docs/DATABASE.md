@@ -26,7 +26,7 @@ Les tables de progression (`review_logs`, `test_results`…) ne sont jamais supp
 
 ## Règles métier portées par la base
 
-- **Anti-doublon** : index unique sur (`normalized_text`, `type`) des éléments non supprimés. `normalized_text` est calculé par une extension pure de `Entities/Extensions/` (minuscules, sans ponctuation, espaces réduits) et stocké en colonne.
+- **Anti-doublon** : index unique sur (`theme_id`, `normalized_english`, `type`) des éléments non supprimés : un élément est unique dans son thème. `normalized_english` est calculé par une extension pure de `Entities/Extensions/` (minuscules, sans ponctuation, espaces réduits) et stocké en colonne.
 - Contraintes `CHECK` pour les invariants simples (note de révision dans l'intervalle attendu, niveau CECRL valide).
 
 ## Migrations

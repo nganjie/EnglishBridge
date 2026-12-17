@@ -53,7 +53,7 @@ Les fonctionnalités de la version 1, dans l'ordre de réalisation. Chaque ligne
 | # | Fonctionnalité (slug) | Résultat utilisable | Spec | Plan |
 | --- | --- | --- | --- | --- |
 | 0 | `fondations` | Le projet compile, tourne en local, CI verte | [spec](specs/2026-12-16-fondations-design.md) | [plan](plans/2026-12-16-fondations.md) |
-| 1 | `contenu` | Domaines, thèmes, éléments, mini-cours, import du cours, journal des actions | [spec](specs/2026-12-17-contenu-design.md) | — |
+| 1 | `contenu` | Domaines, thèmes, éléments, mini-cours, administration, import JSON, journal des actions | [spec](specs/2026-12-17-contenu-design.md) | [plan](plans/2026-12-17-contenu.md) |
 | 2 | `serveur-mcp` | Claude consulte et enrichit le contenu ; file de validation | — | — |
 | 3 | `consultation-audio` | Parcourir un thème, écouter (normal et ralenti), phonétique | — | — |
 | 4 | `revision-fsrs` | Session quotidienne, cartes « reconnaître » et « produire » | — | — |

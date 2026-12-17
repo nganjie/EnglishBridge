@@ -18,7 +18,7 @@ Le cahier des charges parle français, le code parle anglais. Ce tableau fixe la
 | Test | `Test` | `tests` | Évaluation ; type `Placement`, `ThemeEnd`, `Level` |
 | Source d'immersion | `ImmersionSource` | `immersion_sources` | Vidéo, podcast, article |
 | Statut de contenu | `ContentStatus` | — | `PendingReview` (« à vérifier »), `Validated`, `Rejected` |
-| Origine du contenu | `ContentSource` | — | `Course`, `Ai`, `Immersion`, `Manual` |
+| Origine du contenu | `ContentSource` | — | `Manual`, `Ai`, `Immersion` |
 | Prononciation à vérifier | `PronunciationCheckNeeded` | — | Drapeau sur un élément piégeux (*read*, *live*) |
 
 ## Progression
