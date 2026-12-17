@@ -1,0 +1,94 @@
+<section class="auth__aside" aria-hidden="true">
+  <span class="auth__brand"><app-mascot [size]="40" />EnglishBridge</span>
+  <div class="auth__scene">
+    <span class="auth__bubble" data-tone="coral">Hello!</span>
+    <span class="auth__bubble" data-tone="white">to get along with</span>
+    <app-mascot class="auth__mascot" [size]="200" [mood]="mode === 'register' ? 'cheer' : 'happy'" />
+    <span class="auth__bubble" data-tone="sun">niece · nièce</span>
+    <span class="auth__bubble" data-tone="word">/ˈfæm.əl.i/</span>
+  </div>
+  <p class="auth__pitch">L’anglais, 15 minutes par jour, de A1 à C2.</p>
+  <p class="auth__pitch-sub">Des révisions au bon moment, des mini-cours courts et de l’écoute à chaque mot.</p>
+</section>
+
+<main class="auth__panel">
+  <a class="auth__brand-mobile" routerLink="/connexion"><app-mascot [size]="32" />EnglishBridge</a>
+  <form class="auth__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <h1 class="auth__title">{{ heading }}</h1>
+    <p class="auth__sub">{{ sub }}</p>
+
+    <nav class="auth__tabs" aria-label="Connexion ou inscription">
+      <a routerLink="/connexion" [queryParams]="returnUrl === '/' ? null : { returnUrl }" [attr.aria-current]="mode === 'login' ? 'page' : null">Connexion</a>
+      <a routerLink="/inscription" [queryParams]="returnUrl === '/' ? null : { returnUrl }" [attr.aria-current]="mode === 'register' ? 'page' : null">Inscription</a>
+    </nav>
+
+    @if (serverError(); as message) {
+      <p class="alert" data-kind="danger" role="alert"><svg lucideTriangleAlert aria-hidden="true"></svg>{{ message }}</p>
+    }
+
+    @if (mode === 'register') {
+      <div class="auth__field">
+        <label for="displayName">Prénom</label>
+        <span class="auth__input">
+          <svg lucideUser aria-hidden="true"></svg>
+          <input id="displayName" formControlName="displayName" autocomplete="given-name" placeholder="Ton prénom" [attr.aria-invalid]="showError('displayName')" aria-describedby="displayName-error" />
+        </span>
+        @if (showError('displayName')) {
+          <span class="auth__error" id="displayName-error">Indique ton prénom (60 caractères au plus).</span>
+        }
+      </div>
+    }
+
+    <div class="auth__field">
+      <label for="email">Adresse e-mail</label>
+      <span class="auth__input">
+        <svg lucideMail aria-hidden="true"></svg>
+        <input id="email" type="email" formControlName="email" autocomplete="email" placeholder="nom@exemple.com" [attr.aria-invalid]="showError('email')" aria-describedby="email-error" />
+      </span>
+      @if (showError('email')) {
+        <span class="auth__error" id="email-error">Adresse e-mail invalide.</span>
+      }
+    </div>
+
+    <div class="auth__field">
+      <label for="password">Mot de passe</label>
+      <span class="auth__input">
+        <svg lucideLock aria-hidden="true"></svg>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          [attr.autocomplete]="mode === 'register' ? 'new-password' : 'current-password'"
+          [placeholder]="mode === 'register' ? minLength + ' caractères minimum' : 'Ton mot de passe'"
+          [attr.aria-invalid]="showError('password')"
+          aria-describedby="password-error"
+        />
+      </span>
+      @if (showError('password')) {
+        <span class="auth__error" id="password-error">{{ mode === 'register' ? minLength + ' caractères minimum.' : 'Saisis ton mot de passe.' }}</span>
+      }
+    </div>
+
+    @if (mode === 'register') {
+      <fieldset class="auth__levels">
+        <legend>Ton niveau aujourd’hui</legend>
+        <div class="auth__level-grid">
+          @for (level of levels; track level.code) {
+            <label class="auth__level">
+              <input type="radio" formControlName="level" [value]="level.code" />
+              <strong>{{ level.code | uppercase }}</strong>
+              <span>{{ level.label }}</span>
+            </label>
+          }
+        </div>
+      </fieldset>
+    } @else {
+      <label class="toggle">
+        <input type="checkbox" role="switch" formControlName="rememberMe" />
+        Rester connecté
+      </label>
+    }
+
+    <button class="auth__submit" type="submit" [attr.aria-busy]="submitting()">{{ cta() }}</button>
+  </form>
+</main>

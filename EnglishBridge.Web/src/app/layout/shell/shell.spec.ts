@@ -1,21 +1,26 @@
-import { Component } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { LayoutModule } from '../layout-module';
 import { Shell } from './shell';
 import { DARK_SCHEME_QUERY } from '../../core/theme/theme-service';
+import { RoleName } from '../../core/auth/account-models';
+import { AuthService } from '../../core/auth/auth-service';
 
 @Component({ standalone: true, template: '' })
 class Blank {}
 
 describe('Shell', () => {
-  async function render(url = '/') {
+  async function render(url = '/', roles: RoleName[] = ['Learner', 'Admin']) {
     localStorage.clear();
+    const profile = signal({ id: 'u', email: 'a@b.c', display_name: 'Alex Martin', starting_level: 'a1' as const, roles, must_change_password: false });
+    const fakeAuth = { profile, isAdmin: computed(() => profile().roles.includes('Admin')) };
     TestBed.configureTestingModule({
       imports: [LayoutModule],
       providers: [
         provideRouter([{ path: '', component: Blank }, { path: 'admin', component: Blank }]),
         { provide: DARK_SCHEME_QUERY, useValue: null },
+        { provide: AuthService, useValue: fakeAuth },
       ],
     });
     const fixture = TestBed.createComponent(Shell);
@@ -29,12 +34,22 @@ describe('Shell', () => {
     const sidebar = el.querySelector('app-nav[data-variant="sidebar"]')!;
     const tabs = el.querySelector('app-nav[data-variant="tabs"]')!;
 
+    const labels = (nav: Element) => Array.from(nav.querySelectorAll('a')).map((a) => a.textContent?.trim());
+    expect(labels(sidebar)).toEqual(['Parcours', 'Administration']);
+    expect(labels(tabs)).toEqual(['Parcours', 'Profil', 'Administration']);
     for (const nav of [sidebar, tabs]) {
       const links = Array.from(nav.querySelectorAll('a'));
-      expect(links.map((a) => a.textContent?.trim())).toEqual(['Parcours', 'Administration']);
       expect(links[0].getAttribute('aria-current')).toBe('page');
       expect(links[1].getAttribute('aria-current')).toBeNull();
     }
+  });
+
+  it('cache l’administration à un apprenant et mène au profil par l’avatar', async () => {
+    const el = await render('/', ['Learner']);
+    expect(el.querySelector('app-nav[data-variant="sidebar"]')!.textContent).not.toContain('Administration');
+    const me = el.querySelector<HTMLAnchorElement>('.shell__me')!;
+    expect(me.getAttribute('href')).toBe('/profil');
+    expect(me.textContent).toContain('Alex Martin');
   });
 
   it('propose un lien d’évitement vers le contenu', async () => {

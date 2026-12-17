@@ -5,7 +5,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
 import { ICONS, provideNamedIcons } from './icons';
-import { Avatar } from './ui/avatar/avatar';
+import { AvatarModule } from './ui/avatar/avatar-module';
 import { EmptyState } from './ui/empty-state/empty-state';
 import { ErrorState } from './ui/error-state/error-state';
 import { IconTile } from './ui/icon-tile/icon-tile';
@@ -22,7 +22,6 @@ import { Paginator } from './ui/paginator/paginator';
 import { StatusBadge } from './ui/status-badge/status-badge';
 
 const UI = [
-  Avatar,
   ConfirmDialog,
   EmptyState,
   ErrorState,
@@ -45,8 +44,8 @@ const UI = [
  */
 @NgModule({
   declarations: [...UI],
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, DialogModule, LucideDynamicIcon, MascotModule, ...ICONS],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, DialogModule, LucideDynamicIcon, MascotModule, AvatarModule, ...ICONS],
   providers: [provideNamedIcons()],
-  exports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, LucideDynamicIcon, MascotModule, ...ICONS, ...UI],
+  exports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, LucideDynamicIcon, MascotModule, AvatarModule, ...ICONS, ...UI],
 })
 export class SharedModule {}

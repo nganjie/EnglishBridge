@@ -1,0 +1,240 @@
+@use 'ds';
+
+:host {
+  display: grid;
+  min-height: 100dvh;
+  background: ds.color(surface);
+
+  @include ds.up(lg) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.auth {
+  &__aside {
+    display: none;
+    flex-direction: column;
+    gap: ds.space(3);
+    padding: ds.space(12);
+    background: ds.gradient(hero);
+
+    @include ds.up(lg) {
+      display: flex;
+    }
+  }
+
+  &__brand,
+  &__brand-mobile {
+    display: inline-flex;
+    align-items: center;
+    gap: ds.space(3);
+    color: ds.color(text);
+    @include ds.text(heading);
+    text-decoration: none;
+  }
+
+  &__brand-mobile {
+    @include ds.up(lg) {
+      display: none;
+    }
+  }
+
+  &__scene {
+    position: relative;
+    display: grid;
+    flex: 1;
+    place-items: center;
+    min-height: 22rem;
+  }
+
+  &__mascot {
+    padding: ds.space(12);
+    border-radius: 50%;
+    background: ds.color(surface);
+    box-shadow: ds.shadow(lg);
+  }
+
+  &__bubble {
+    position: absolute;
+    padding: ds.space(2) ds.space(4);
+    border-radius: ds.radius(pill);
+    box-shadow: ds.shadow(md);
+    @include ds.text(body-strong);
+
+    &[data-tone='coral'] {
+      top: 12%;
+      left: 12%;
+      background: ds.color(streak);
+      color: ds.color(on-accent);
+      transform: rotate(-8deg);
+    }
+
+    &[data-tone='white'] {
+      top: 20%;
+      right: 10%;
+      background: ds.color(surface);
+      color: ds.color(text);
+      transform: rotate(4deg);
+    }
+
+    &[data-tone='sun'] {
+      bottom: 18%;
+      left: 8%;
+      background: ds.color(cta);
+      color: ds.color(on-cta);
+      transform: rotate(5deg);
+    }
+
+    &[data-tone='word'] {
+      right: 14%;
+      bottom: 10%;
+      background: ds.color(surface);
+      color: ds.color(accent);
+      @include ds.text(word-sm);
+      transform: rotate(-6deg);
+    }
+  }
+
+  &__pitch {
+    max-width: 32rem;
+    color: ds.color(text);
+    @include ds.text(title);
+  }
+
+  &__pitch-sub {
+    max-width: 32rem;
+    color: ds.color(text-muted);
+    @include ds.text(body);
+  }
+
+  &__panel {
+    display: flex;
+    flex-direction: column;
+    gap: ds.space(8);
+    align-items: center;
+    justify-content: center;
+    padding: ds.space(6) ds.space(4);
+
+    @include ds.up(md) {
+      padding: ds.space(12);
+    }
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: ds.space(5);
+    width: 100%;
+    max-width: 26rem;
+  }
+
+  &__title {
+    @include ds.text(title);
+  }
+
+  &__sub {
+    margin-top: calc(-1 * #{ds.space(4)});
+    color: ds.color(text-muted);
+    @include ds.text(body);
+  }
+
+  &__tabs {
+    @include ds.segmented;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    > a[aria-current='page'] {
+      background: ds.color(surface);
+      color: ds.color(text);
+      box-shadow: ds.shadow(sm);
+    }
+  }
+
+  &__field {
+    @include ds.field;
+
+    > label {
+      @include ds.field-label;
+    }
+  }
+
+  &__input {
+    @include ds.input-with-icon;
+  }
+
+  &__error {
+    @include ds.field-error;
+  }
+
+  &__levels {
+    display: flex;
+    flex-direction: column;
+    gap: ds.space(2);
+    padding: 0;
+    border: 0;
+
+    > legend {
+      margin-bottom: ds.space(2);
+      @include ds.field-label;
+    }
+  }
+
+  &__level-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: ds.space(2);
+  }
+
+  &__level {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: ds.space(0.5);
+    padding: ds.space(2);
+    border: 1px solid ds.color(border);
+    border-radius: ds.radius(md);
+    cursor: pointer;
+    @include ds.transition(border-color, background-color);
+
+    > input {
+      @include ds.visually-hidden;
+    }
+
+    > strong {
+      @include ds.text(subheading);
+    }
+
+    > span {
+      color: ds.color(text-muted);
+      @include ds.text(caption);
+      text-align: center;
+    }
+
+    &:has(input:checked) {
+      border-color: ds.color(accent);
+      background: ds.color(accent-soft);
+      color: ds.color(on-accent-soft);
+    }
+
+    &:has(input:focus-visible) {
+      outline: 2px solid ds.color(focus);
+      outline-offset: 2px;
+    }
+  }
+
+  &__submit {
+    @include ds.button(cta, lg, true);
+  }
+}
+
+.alert {
+  @include ds.alert-variants;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: ds.space(3);
+  @include ds.text(label);
+  cursor: pointer;
+}

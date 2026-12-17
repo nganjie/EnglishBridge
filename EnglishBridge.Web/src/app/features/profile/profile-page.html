@@ -1,0 +1,105 @@
+<app-page-header heading="Profil et réglages" subtitle="Ton compte et ta façon d’apprendre." />
+
+@if (me(); as me) {
+  <div class="profile">
+    <section class="profile__identity" aria-label="Mon compte">
+      <app-avatar [name]="me.display_name" [size]="96" />
+      <h2 class="profile__name">{{ me.display_name }}</h2>
+      <p class="profile__email">{{ me.email }}</p>
+      <p class="profile__chips">
+        <span class="profile__chip" data-tone="violet">{{ levelLabel() }}</span>
+        @if (isAdmin()) {
+          <span class="profile__chip" data-tone="sun">Admin</span>
+        }
+      </p>
+    </section>
+
+    <div class="profile__panels">
+      <form class="panel" [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+        <h2 class="panel__title">Mon profil</h2>
+        @if (profileFeedback(); as feedback) {
+          <p class="alert" [attr.data-kind]="feedback.kind" role="status">{{ feedback.message }}</p>
+        }
+        <div class="panel__field">
+          <label for="displayName">Prénom</label>
+          <input id="displayName" formControlName="displayName" autocomplete="given-name" [attr.aria-invalid]="profileForm.controls.displayName.invalid && profileForm.controls.displayName.touched" />
+          @if (profileForm.controls.displayName.invalid && profileForm.controls.displayName.touched) {
+            <span class="panel__error">Indique ton prénom (60 caractères au plus).</span>
+          }
+        </div>
+        <div class="panel__field">
+          <label for="level">Niveau</label>
+          <select id="level" formControlName="level">
+            @for (level of levels; track level.code) {
+              <option [value]="level.code">{{ level.code | uppercase }} · {{ level.label }}</option>
+            }
+          </select>
+        </div>
+        <button class="panel__submit" type="submit" [disabled]="profileForm.pristine" [attr.aria-busy]="busy() === 'profile'">Enregistrer</button>
+      </form>
+
+      <form class="panel" [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
+        <h2 class="panel__title">Mot de passe</h2>
+        @if (passwordFeedback(); as feedback) {
+          <p class="alert" [attr.data-kind]="feedback.kind" role="status">{{ feedback.message }}</p>
+        }
+        <div class="panel__field">
+          <label for="current">Mot de passe actuel</label>
+          <input id="current" type="password" formControlName="current" autocomplete="current-password" />
+        </div>
+        <div class="panel__field">
+          <label for="next">Nouveau mot de passe</label>
+          <input id="next" type="password" formControlName="next" autocomplete="new-password" [placeholder]="minLength + ' caractères minimum'" [attr.aria-invalid]="passwordSubmitted() && passwordForm.controls.next.invalid" />
+          @if (passwordSubmitted() && passwordForm.controls.next.invalid) {
+            <span class="panel__error">{{ minLength }} caractères minimum.</span>
+          }
+        </div>
+        <div class="panel__field">
+          <label for="confirm">Confirmation</label>
+          <input id="confirm" type="password" formControlName="confirm" autocomplete="new-password" [attr.aria-invalid]="passwordSubmitted() && passwordForm.hasError('mismatch')" />
+          @if (passwordSubmitted() && passwordForm.hasError('mismatch')) {
+            <span class="panel__error">Les deux mots de passe sont différents.</span>
+          }
+        </div>
+        <button class="panel__submit" type="submit" [attr.aria-busy]="busy() === 'password'">Changer le mot de passe</button>
+      </form>
+
+      <section class="panel" aria-labelledby="session-title">
+        <h2 class="panel__title" id="session-title">Session et compte</h2>
+        <div class="row">
+          <app-icon-tile icon="log-out" tone="coral" />
+          <div class="row__text">
+            <strong>Se déconnecter</strong>
+            <span>Ferme la session sur cet appareil.</span>
+          </div>
+          <button class="row__action" type="button" (click)="logout()">Déconnexion</button>
+        </div>
+        <div class="row">
+          <app-icon-tile icon="trash-2" tone="coral" />
+          <div class="row__text">
+            <strong>Supprimer mon compte</strong>
+            <span>Ta progression est effacée. Le contenu reste sur la plateforme.</span>
+          </div>
+          @if (!confirmingDelete()) {
+            <button class="row__danger" type="button" (click)="confirmingDelete.set(true)">Supprimer</button>
+          }
+        </div>
+        @if (confirmingDelete()) {
+          <form class="panel__confirm" [formGroup]="deleteForm" (ngSubmit)="deleteAccount()" novalidate>
+            @if (deleteError(); as message) {
+              <p class="alert" data-kind="danger" role="alert">{{ message }}</p>
+            }
+            <div class="panel__field">
+              <label for="delete-password">Confirme avec ton mot de passe</label>
+              <input id="delete-password" type="password" formControlName="password" autocomplete="current-password" />
+            </div>
+            <div class="panel__buttons">
+              <button class="panel__cancel" type="button" (click)="cancelDelete()">Annuler</button>
+              <button class="row__danger" type="submit" [disabled]="deleteForm.invalid" [attr.aria-busy]="busy() === 'delete'">Supprimer définitivement</button>
+            </div>
+          </form>
+        }
+      </section>
+    </div>
+  </div>
+}

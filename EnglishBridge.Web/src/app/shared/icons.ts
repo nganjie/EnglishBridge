@@ -29,6 +29,7 @@ import {
   LucideHistory,
   LucideHouse,
   LucideInbox,
+  LucideKeyRound,
   LucideLayers,
   LucideLayoutGrid,
   LucideLightbulb,
@@ -95,6 +96,7 @@ export const ICONS = [
   LucideHistory,
   LucideHouse,
   LucideInbox,
+  LucideKeyRound,
   LucideLayers,
   LucideLayoutGrid,
   LucideLightbulb,
@@ -154,6 +156,10 @@ export const NAMED_ICONS = [
   LucideList,
   LucideUpload,
   LucideHistory,
+  LucideUser,
+  LucideLogOut,
+  LucideTrash2,
+  LucideKeyRound,
 ];
 
 /** Registre des icônes affichées par nom (pas un service : une table de correspondance). */

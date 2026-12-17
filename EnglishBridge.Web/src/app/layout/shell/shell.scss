@@ -69,8 +69,40 @@
     white-space: nowrap;
   }
 
+  &__me {
+    display: flex;
+    align-items: center;
+    gap: ds.space(3);
+    margin-top: auto;
+    padding: ds.space(2);
+    border-radius: ds.radius(md);
+    color: ds.color(text);
+    @include ds.text(label);
+    text-decoration: none;
+    @include ds.transition;
+    @include ds.focus-ring(0);
+
+    &:hover {
+      background: ds.color(surface-hover);
+    }
+
+    &[aria-current='page'] {
+      background: ds.color(accent-soft);
+      color: ds.color(on-accent-soft);
+    }
+  }
+
+  &__me-name {
+    min-width: 0;
+    @include ds.truncate;
+  }
+
   &__prefs {
     margin-top: auto;
+  }
+
+  &__me + &__prefs {
+    margin-top: 0;
   }
 
   &__header {

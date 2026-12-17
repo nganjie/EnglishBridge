@@ -1,0 +1,57 @@
+@use 'ds';
+@use '../admin-kit' as kit;
+
+@include kit.header;
+@include kit.buttons;
+@include kit.fields;
+@include kit.filters;
+@include kit.alerts;
+@include kit.table(46rem);
+@include kit.hint;
+
+.toggle {
+  display: inline-flex;
+}
+
+.date {
+  white-space: nowrap;
+}
+
+.secret {
+  font-family: ui-monospace, monospace;
+  user-select: all;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: ds.space(3);
+  min-width: 0;
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    > strong {
+      @include ds.text(body-strong);
+    }
+
+    > span {
+      color: ds.color(text-muted);
+      @include ds.text(caption);
+      @include ds.truncate;
+    }
+  }
+
+  &__me {
+    margin-left: ds.space(1);
+    color: ds.color(text-muted);
+    font-weight: 500;
+  }
+}
+
+app-paginator {
+  display: block;
+  margin-top: ds.space(3);
+}
