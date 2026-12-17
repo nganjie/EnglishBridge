@@ -49,7 +49,7 @@ EnglishBridge/
 │       └── EnglishBridge.Tests/
 ├── frontend/                        application Angular (voir FRONTEND.md)
 ├── content/                         contenu du cours en JSON, versionné, prêt à importer
-├── deploy/                          docker-compose (dev, prod), Nginx
+├── deploy/                          docker-compose de production (api, mcp), sans base de données
 ├── docs/
 ├── .github/workflows/               CI
 └── CLAUDE.md                        résumé des règles pour les sessions de travail avec Claude
@@ -168,6 +168,21 @@ EnglishBridge.Mcp/
 
 Un apprenant futur aura sa propre progression sur un contenu partagé : toutes les tables de progression portent un identifiant d'utilisateur dès le départ.
 
+## Environnements et déploiement
+
+**PostgreSQL est toujours extérieur au projet** : il n'apparaît dans aucun fichier Docker Compose du dépôt.
+
+| Environnement | PostgreSQL | Application |
+| --- | --- | --- |
+| Poste de développement | Instance déjà installée sur la machine | `dotnet run` (API), `ng serve` (frontend, avec proxy `/api`) |
+| VPS | Conteneur PostgreSQL indépendant, déjà en place, géré hors de ce dépôt | `deploy/docker-compose.yml` : conteneurs `api` et `mcp` uniquement |
+| CI GitHub Actions | Service PostgreSQL éphémère du runner (propre à la CI) | Compilation et tests |
+
+- La connexion est toujours fournie par la variable `ConnectionStrings__Default` (ou `dotnet user-secrets` en local), jamais par un fichier versionné.
+- Sur le VPS, les conteneurs rejoignent le réseau Docker du conteneur PostgreSQL existant (réseau déclaré `external` dans le compose) pour l'atteindre par son nom.
+- **Pas de Nginx.** L'API sert elle-même le frontend Angular compilé (`UseStaticFiles` + `MapFallbackToFile("index.html")`) : une seule origine, donc pas de CORS en production, et un conteneur de moins. Le serveur MCP est un second conteneur.
+- La terminaison HTTPS (obligatoire pour la PWA, le micro et les notifications) sera décidée dans la spec `mise-en-ligne`, selon ce qui existe déjà sur le VPS.
+
 ## Rôles
 
 Deux rôles distincts dès la V1, même s'ils sont portés par le même compte : `Learner` et `Admin`. Le serveur MCP s'authentifie avec un jeton dédié et révocable, associé à l'acteur `Ai`. Les endpoints `/api/admin/*` refusent tout autre rôle que `Admin`, y compris le serveur MCP.
@@ -180,4 +195,5 @@ Une décision structurante (choix d'une bibliothèque, changement de règle de d
 | --- | --- | --- |
 | 2026-12-16 | Solution en 4 projets (Models, Entities, Api, Mcp) ; le MCP passe par l'API | fondations |
 | 2026-12-16 | Dans l'API, uniquement `Controllers` et `Services` ; une interface par service ; pas de repository | fondations |
-| 2026-12-16 | Tests d'intégration sur un vrai PostgreSQL (Testcontainers), pas EF InMemory | fondations |
+| 2026-12-16 | Tests d'intégration sur un vrai PostgreSQL (base de test temporaire sur l'instance existante), pas EF InMemory | fondations |
+| 2026-12-17 | Pas de Nginx ; l'API sert le frontend compilé ; PostgreSQL hors de tout Docker Compose | fondations |

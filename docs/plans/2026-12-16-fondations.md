@@ -4,13 +4,13 @@
 
 **Objectif :** un socle qui compile, tourne en local (API + PostgreSQL + Angular) et est vérifié par la CI, structuré selon `docs/ARCHITECTURE.md`, sans aucune fonctionnalité métier.
 
-**Architecture :** solution `backend/EnglishBridge.slnx` en 4 projets (`Models`, `Entities`, `Api`, `Mcp`) + 1 projet de tests ; dans l'API, uniquement `Controllers/`, `Services/` (+ `Interfaces/`) et `Extensions/` ; frontend Angular standalone dans `frontend/` ; PostgreSQL local par Docker Compose ; CI GitHub Actions.
+**Architecture :** solution `backend/EnglishBridge.slnx` en 4 projets (`Models`, `Entities`, `Api`, `Mcp`) + 1 projet de tests ; dans l'API, uniquement `Controllers/`, `Services/` (+ `Interfaces/`) et `Extensions/` ; frontend Angular standalone dans `frontend/` ; PostgreSQL déjà installé sur le poste (hors Docker) ; CI GitHub Actions avec service PostgreSQL.
 
 **Spec :** [`docs/specs/2026-12-16-fondations-design.md`](../specs/2026-12-16-fondations-design.md)
 
 **Branche :** `feature/fondations` (depuis `develop`)
 
-**Stack concernée :** .NET 10 / EF Core 10 (Npgsql) / xUnit + Shouldly + Testcontainers / Angular 22 (zoneless, Vitest) / PostgreSQL 17.
+**Stack concernée :** .NET 10 / EF Core 10 (Npgsql) / xUnit + Shouldly / Angular 22 (zoneless, Vitest) / PostgreSQL (version installée).
 
 ## Écarts par rapport à la spec
 
@@ -20,8 +20,9 @@
 
 - Conventions : [BACKEND.md](../BACKEND.md), [DATABASE.md](../DATABASE.md), [FRONTEND.md](../FRONTEND.md), [TESTING.md](../TESTING.md), [GIT_WORKFLOW.md](../GIT_WORKFLOW.md).
 - Déplacer les fichiers avec `git mv` pour conserver leur historique.
-- Aucun secret dans un fichier versionné, même en exemple : `.env.example` ne contient que des valeurs factices évidentes.
-- Versions NuGet déclarées **uniquement** dans `Directory.Packages.props` ; les `.csproj` n'ont pas d'attribut `Version`. Ajouter chaque package avec sa dernière version 10.x stable (ou 4.x pour Testcontainers et Shouldly).
+- Aucun secret dans un fichier versionné, même en exemple : les modèles ne contiennent que des marqueurs (`<mot-de-passe>`).
+- PostgreSQL n'apparaît dans **aucun** fichier Docker Compose ; pas de Nginx.
+- Versions NuGet déclarées **uniquement** dans `Directory.Packages.props` ; les `.csproj` n'ont pas d'attribut `Version`. Ajouter chaque package avec sa dernière version 10.x stable (ou 4.x pour Shouldly).
 - Un commit par tâche, au format `type(portée): message` en français.
 
 ---
@@ -91,7 +92,7 @@ dist/
 </Project>
 ```
 
-- [ ] **Étape 3 :** `Directory.Packages.props` avec `<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>` et les packages : `Microsoft.AspNetCore.OpenApi`, `Microsoft.EntityFrameworkCore`, `Microsoft.EntityFrameworkCore.Design`, `Npgsql.EntityFrameworkCore.PostgreSQL`, `EFCore.NamingConventions`, `Microsoft.AspNetCore.Mvc.Testing`, `Microsoft.Extensions.TimeProvider.Testing`, `Microsoft.NET.Test.Sdk`, `xunit.v3`, `xunit.runner.visualstudio`, `Shouldly`, `Testcontainers.PostgreSql`. Retirer `Microsoft.EntityFrameworkCore.InMemory`, `NeinLinq`, `NeinLinq.EntityFrameworkCore` et `Microsoft.EntityFrameworkCore.Tools`.
+- [ ] **Étape 3 :** `Directory.Packages.props` avec `<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>` et les packages : `Microsoft.AspNetCore.OpenApi`, `Microsoft.EntityFrameworkCore`, `Microsoft.EntityFrameworkCore.Design`, `Npgsql.EntityFrameworkCore.PostgreSQL`, `EFCore.NamingConventions`, `Microsoft.AspNetCore.Mvc.Testing`, `Microsoft.Extensions.TimeProvider.Testing`, `Microsoft.NET.Test.Sdk`, `xunit.v3`, `xunit.runner.visualstudio`, `Shouldly`. Retirer `Microsoft.EntityFrameworkCore.InMemory`, `NeinLinq`, `NeinLinq.EntityFrameworkCore` et `Microsoft.EntityFrameworkCore.Tools`.
 - [ ] **Étape 4 :** créer les projets (`dotnet new classlib` pour `Models` et `Entities`, `console` pour `Mcp`, `xunit3` pour `Tests`), retirer les `<TargetFramework>` et `Version` redondants, les ajouter à `EnglishBridge.slnx`, poser les références :
   - `Entities` → `Models`
   - `Api` → `Models`, `Entities`
@@ -190,14 +191,14 @@ Les colonnes d'audit (`created_at`, `created_by`…), la suppression logique et 
 - Créer : `src/EnglishBridge.Api/Services/Interfaces/IHealthService.cs`, `src/EnglishBridge.Api/Services/HealthService.cs`
 - Créer : `src/EnglishBridge.Api/Extensions/ServiceCollectionExtensions.cs`, `.../Extensions/ApplicationBuilderExtensions.cs`, `.../Extensions/GlobalExceptionHandler.cs`, `.../Extensions/DatabaseOptions.cs`
 - Modifier : `src/EnglishBridge.Api/Program.cs`, `appsettings.json`, `appsettings.Development.json`
-- Créer : `tests/EnglishBridge.Tests/Fixtures/PostgreSqlFixture.cs`, `tests/EnglishBridge.Tests/Fixtures/ApiFactory.cs`, `tests/EnglishBridge.Tests/Services/HealthServiceTests.cs`, `tests/EnglishBridge.Tests/Controllers/HealthControllerTests.cs`, `tests/EnglishBridge.Tests/Controllers/ErrorHandlingTests.cs`
+- Créer : `tests/EnglishBridge.Tests/Fixtures/TestDatabaseFixture.cs`, `tests/EnglishBridge.Tests/Fixtures/ApiFactory.cs`, `tests/EnglishBridge.Tests/Services/HealthServiceTests.cs`, `tests/EnglishBridge.Tests/Controllers/HealthControllerTests.cs`, `tests/EnglishBridge.Tests/Controllers/ErrorHandlingTests.cs`
 
 **Interfaces :**
-- Produit : `IHealthService.CheckAsync(CancellationToken) : Task<ApiResponse<HealthDto>>`, `GET /api/health`, `ApiFactory` et `PostgreSqlFixture` réutilisés par toutes les fonctionnalités.
+- Produit : `IHealthService.CheckAsync(CancellationToken) : Task<ApiResponse<HealthDto>>`, `GET /api/health`, `ApiFactory` et `TestDatabaseFixture` réutilisés par toutes les fonctionnalités.
 
 - [ ] **Étape 1 : tests qui échouent.**
-  - `PostgreSqlFixture` démarre un `PostgreSqlContainer` (image `postgres:17`) partagé par la collection de tests ; `ApiFactory : WebApplicationFactory<Program>` remplace `ConnectionStrings:Default` par celle du conteneur.
-  - `HealthServiceTests.Check_WithReachableDatabase_ReturnsHealthy` : le service, construit sur un `EnglishBridgeDataContext` pointant vers le conteneur, renvoie `success = true` et `database = true`.
+  - `TestDatabaseFixture` lit `ConnectionStrings:Tests` (variable d'environnement ou user-secrets du projet de tests), refuse une valeur identique à `ConnectionStrings:Default`, crée la base `englishbridge_test_<guid>`, applique `Database.MigrateAsync()` (sans effet tant qu'il n'y a pas de migration) puis supprime la base à la fin (`IAsyncLifetime`). Partagée par une collection xUnit. `ApiFactory : WebApplicationFactory<Program>` remplace `ConnectionStrings:Default` par celle de la base temporaire.
+  - `HealthServiceTests.Check_WithReachableDatabase_ReturnsHealthy` : le service, construit sur un `EnglishBridgeDataContext` pointant vers la base temporaire, renvoie `success = true` et `database = true`.
   - `HealthControllerTests.Get_WithDatabase_Returns200` : `GET /api/health` → 200, `data.status = "healthy"`.
   - `ErrorHandlingTests.UnhandledException_ReturnsApiResponse500InSnakeCase` : un endpoint de test, ajouté uniquement dans la fabrique, lève une exception ; la réponse est 500, `success = false`, `error_code = "server.unexpected"`.
 - [ ] **Étape 2 : lancer — ÉCHEC attendu.**
@@ -284,36 +285,27 @@ public partial class Program;   // pour WebApplicationFactory
 
 ---
 
-### Tâche 6 : Environnement local
+### Tâche 6 : Environnement local (PostgreSQL existant)
 
 **Fichiers :**
-- Créer : `deploy/docker-compose.dev.yml`, `.env.example`
+- Créer : `backend/scripts/create-local-database.sql` (modèle à adapter, sans mot de passe réel)
+- Modifier : `README.md` (tâche 9)
 
-- [ ] **Étape 1 :** `docker-compose.dev.yml` :
+Aucun Docker Compose : l'API et les tests utilisent l'instance PostgreSQL déjà installée sur le poste.
 
-```yaml
-services:
-  db:
-    image: postgres:17
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-    ports:
-      - "5432:5432"
-    volumes:
-      - db-data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
-      interval: 5s
-      retries: 10
-volumes:
-  db-data:
+- [ ] **Étape 1 :** `create-local-database.sql` :
+
+```sql
+-- À exécuter une fois avec un compte administrateur PostgreSQL.
+-- Remplacer <mot-de-passe> avant exécution ; ne jamais commiter la version remplie.
+CREATE ROLE englishbridge LOGIN PASSWORD '<mot-de-passe>' CREATEDB;
+CREATE DATABASE englishbridge OWNER englishbridge;
 ```
 
-- [ ] **Étape 2 :** `.env.example` avec `POSTGRES_DB=englishbridge`, `POSTGRES_USER=englishbridge`, `POSTGRES_PASSWORD=change-me`.
-- [ ] **Étape 3 :** `dotnet user-secrets init` sur `Api`, puis documenter dans le README la commande `dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Database=englishbridge;Username=englishbridge;Password=<ton mot de passe>"`.
-- [ ] **Étape 4 : vérification** — `docker compose -f deploy/docker-compose.dev.yml --env-file .env up -d`, `dotnet run --project backend/src/EnglishBridge.Api`, `GET http://localhost:<port>/api/health` → 200. Commit `chore(deploy): base PostgreSQL locale avec Docker Compose`.
+- [ ] **Étape 2 :** `dotnet user-secrets init` sur `EnglishBridge.Api` et sur `EnglishBridge.Tests`, puis documenter dans le README :
+  - API : `dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Database=englishbridge;Username=englishbridge;Password=<mot-de-passe>"`
+  - Tests : `dotnet user-secrets set "ConnectionStrings:Tests" "Host=localhost;Database=postgres;Username=englishbridge;Password=<mot-de-passe>"` (base d'administration, utilisée seulement pour créer et supprimer les bases temporaires)
+- [ ] **Étape 3 : vérification** — `dotnet run --project backend/src/EnglishBridge.Api`, `GET http://localhost:<port>/api/health` → 200 ; `dotnet test` vert ; aucune base `englishbridge_test_*` ne reste après les tests (`\l` dans `psql`). Commit `chore(db): script de création de la base locale`.
 
 ---
 
@@ -371,6 +363,21 @@ on:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:                       # base éphémère propre à la CI, détruite après le job
+        image: postgres:17            # aligner sur la version installée (D7)
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      ConnectionStrings__Tests: Host=localhost;Database=postgres;Username=ci;Password=ci
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -407,7 +414,7 @@ jobs:
 **Fichiers :**
 - Créer : `CLAUDE.md`, `README.md` (racine)
 
-- [ ] **Étape 1 :** `README.md` : une phrase de présentation, prérequis (.NET 10, Node 22, Docker), démarrage local (copier `.env.example`, `docker compose up`, `user-secrets`, `dotnet run`, `npm start`), lien vers `docs/README.md`.
+- [ ] **Étape 1 :** `README.md` : une phrase de présentation, prérequis (.NET 10, Node 22, PostgreSQL installé), démarrage local (script `create-local-database.sql`, `user-secrets`, `dotnet run`, `npm start`), lien vers `docs/README.md`.
 - [ ] **Étape 2 :** vérifier que `CLAUDE.md` (créé avec la documentation) est à jour avec les commandes réelles.
 - [ ] **Étape 3 :** commit `docs: README de démarrage`.
 
@@ -417,6 +424,6 @@ jobs:
 
 - [ ] `dotnet build` : 0 avertissement ; `dotnet test` : 0 échec.
 - [ ] `npx ng build` : 0 erreur ; `npx ng test --watch=false` : vert.
-- [ ] Parcours manuel : base lancée → API lancée → `ng serve` → la page affiche « API : disponible » ; base arrêtée → « indisponible » et `/api/health` en 503.
+- [ ] Parcours manuel : base lancée → API lancée → `ng serve` → la page affiche « API : disponible » ; service PostgreSQL local arrêté → « indisponible » et `/api/health` en 503.
 - [ ] `git grep -i -E "password=|classroom|rabbit|weatherforecast"` ne renvoie rien d'inattendu.
 - [ ] Spec passée à `Implémentée`, ligne `fondations` de `docs/README.md` à jour, PR `feat(fondations): socle du projet` vers `develop`.

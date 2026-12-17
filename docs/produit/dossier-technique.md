@@ -4,6 +4,11 @@ Dec 16, 2026 · @nganjie nzatsi
 
 Ce dossier décrit les outils et la stack technique qui mettent en œuvre le cahier des charges simplifié.
 
+> **Mises à jour depuis la rédaction** (le détail fait foi dans [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md)) :
+> - **Pas de Nginx** : l'API sert elle-même le frontend compilé ; les conteneurs `web` et `proxy` disparaissent.
+> - **PostgreSQL hors de Docker Compose** : instance installée sur le poste en développement, conteneur indépendant déjà en place sur le VPS ; le conteneur `db` disparaît.
+> - Organisation du backend : projets `Models`, `Entities`, `Api`, `Mcp` ; dans l'API, uniquement `Controllers/` et `Services/`.
+
 ## Architecture d’ensemble
 
 *Diagram: Toute la logique passe par l'API, l'IA comprise (architecture · 7 composants)*

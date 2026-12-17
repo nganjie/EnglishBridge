@@ -1,7 +1,7 @@
 # Design — Fondations du projet
 
 Date : 2026-12-16
-Statut : Brouillon (décisions D1, D2 et D7 à valider)
+Statut : Brouillon (décisions D1, D2, D3 (dossier `Extensions/`) et D7 à valider)
 Branche : `feature/fondations`
 Plan : [`docs/plans/2026-12-16-fondations.md`](../plans/2026-12-16-fondations.md)
 
@@ -30,10 +30,11 @@ Le commit d'initialisation (`cc85b19`) contient :
 | D1 | Noms des dossiers racine | `EnglishBridgeBackend/` → `backend/`, `EnglishBridge.Web/` → `frontend/` | **à valider** |
 | D2 | Angular : `NgModule` ou standalone | Standalone + signals + OnPush, en supprimant `AppModule` / `AppRoutingModule` tant qu'il n'y a aucun écran | **à valider** |
 | D3 | Découpage backend | 4 projets : `Models`, `Entities`, `Api`, `Mcp` ; dans l'API, uniquement `Controllers/` et `Services/` (interfaces dans `Services/Interfaces/`), plus `Extensions/` pour le câblage de démarrage (voir [ARCHITECTURE.md](../ARCHITECTURE.md)) ; `Mcp` est créé vide ici et rempli dans la fonctionnalité `serveur-mcp` | validée (structure demandée par le propriétaire) |
-| D4 | Base de tests | Testcontainers PostgreSQL ; suppression d'EF InMemory | proposée |
+| D4 | Base de tests | PostgreSQL réel : base temporaire créée sur l'instance existante (`ConnectionStrings__Tests`) puis supprimée ; service PostgreSQL du runner en CI ; suppression d'EF InMemory | proposée |
 | D5 | Packages NuGet | Versions centralisées (`Directory.Packages.props`) ; suppression de `NeinLinq` (réintroduit plus tard seulement si un besoin réel apparaît) ; ajout de `EFCore.NamingConventions` | proposée |
 | D6 | Assertions de test | Shouldly (licence libre ; FluentAssertions est devenu payant en v8) | proposée |
-| D7 | Version de PostgreSQL | PostgreSQL 17 en local et en production | **à valider** |
+| D8 | PostgreSQL et Docker | PostgreSQL toujours **hors** de tout Docker Compose : installé sur le poste, conteneur indépendant déjà en place sur le VPS. Pas de Nginx : l'API servira le frontend compilé (spec `mise-en-ligne`) | validée (demandée par le propriétaire) |
+| D7 | Version de PostgreSQL | Celle déjà installée sur le poste et sur le VPS (à préciser) ; la même version partout | **à préciser** |
 
 ## Périmètre
 
@@ -83,15 +84,15 @@ backend/
 
 ### D. Environnement local
 
-- `deploy/docker-compose.dev.yml` : PostgreSQL avec volume nommé et contrôle de santé.
-- `.env.example` documentant les variables ; `.env` ignoré par Git.
-- Connexion locale fournie par `dotnet user-secrets` (jamais dans `appsettings*.json`).
+- PostgreSQL : l'instance **déjà installée** sur le poste. Pas de Docker Compose de développement.
+- Base `englishbridge` et compte dédié, créés une fois (commandes SQL documentées dans le README) ; ce compte a le droit `CREATEDB` pour les bases de test temporaires.
+- Connexions fournies par `dotnet user-secrets` (jamais dans `appsettings*.json`) : `ConnectionStrings:Default` pour l'API, `ConnectionStrings:Tests` pour le projet de tests.
 
 ### E. Intégration continue
 
 `.github/workflows/ci.yml`, déclenché sur les pushs et PR vers `develop` et `main` :
 
-- **backend** : `dotnet restore`, `dotnet build` (avertissements = erreurs), `dotnet test` (Docker disponible sur les runners GitHub pour Testcontainers), contrôle `has-pending-model-changes`.
+- **backend** : `dotnet restore`, `dotnet build` (avertissements = erreurs), `dotnet test` contre un service PostgreSQL du runner (`services: postgres`, propre à la CI), contrôle `has-pending-model-changes`.
 - **frontend** : `npm ci`, `ng build`, `ng test --watch=false`.
 
 ### F. Instructions de travail
@@ -105,11 +106,12 @@ backend/
 | --- | --- |
 | Base injoignable au démarrage | L'API démarre ; `/api/health` renvoie 503 avec l'état « Unhealthy » |
 | Chaîne de connexion absente | Échec immédiat au démarrage avec un message explicite (validation des options) |
-| Docker absent sur le poste | Les tests de domaine passent ; les tests d'intégration échouent avec un message clair |
+| `ConnectionStrings:Tests` absente | Les tests unitaires passent ; les tests qui utilisent la base échouent avec un message indiquant la variable à définir |
+| Compte de test sans droit `CREATEDB` | Échec de la fixture avec un message explicite |
 
 ## Tests attendus
 
-- Services : `EntityBase` génère des identifiants non vides et ordonnés ; `HealthService` signale une base disponible sur le conteneur de test.
+- Services : `EntityBase` génère des identifiants non vides et ordonnés ; `HealthService` signale une base disponible sur la base de test.
 - Contrôleurs : `GET /api/health` renvoie 200 contre un PostgreSQL de test ; une exception non gérée produit une `ApiResponse` 500 au format snake_case.
 - Frontend : le test du composant racine est adapté à la nouvelle structure.
 
@@ -117,7 +119,7 @@ backend/
 
 - Aucune entité métier ni migration de contenu (fonctionnalité `contenu`).
 - Pas d'authentification (fonctionnalité `mise-en-ligne`, ou plus tôt si besoin).
-- Pas de déploiement, de Nginx ni de configuration de production.
+- Pas de déploiement ni de configuration de production (fonctionnalité `mise-en-ligne`).
 - Pas de PWA (service worker) : ajoutée avec la consultation hors ligne.
 - Le projet `Mcp` reste un squelette sans outil.
 
@@ -125,4 +127,4 @@ backend/
 
 - La chaîne de connexion commentée reste lisible dans l'historique Git (`cc85b19`). La supprimer du code ne la retire pas de l'historique : **changer ce mot de passe s'il est encore utilisé**. Réécrire l'historique n'est pas prévu.
 - Renommer les dossiers casse les chemins enregistrés par Visual Studio dans `.vs/` : rouvrir la solution depuis `backend/EnglishBridge.slnx`.
-- Testcontainers impose Docker sur le poste de développement.
+- Les tests créent et suppriment des bases sur l'instance PostgreSQL locale : le compte de test ne doit jamais être celui de la base de production. La fixture refuse une chaîne `Tests` identique à `Default`.

@@ -2,16 +2,23 @@
 
 ## Ce qu'on teste, et où
 
-Un seul projet de tests, `backend/tests/EnglishBridge.Tests`, dont les dossiers reprennent ceux de l'API : `Services/`, `Controllers/`, et `Fixtures/` pour la fabrique d'application et le conteneur PostgreSQL partagés.
+Un seul projet de tests, `backend/tests/EnglishBridge.Tests`, dont les dossiers reprennent ceux de l'API : `Services/`, `Controllers/`, et `Fixtures/` pour la fabrique d'application et la base de test partagées.
 
 | Niveau | Dossier | Outils | Ce qui y va |
 | --- | --- | --- | --- |
 | Unitaire | `EnglishBridge.Tests/Services/` | xUnit, Shouldly | Services de calcul pur : FSRS, notation des exercices, états d'acquisition, ordre du parcours ; extensions pures (normalisation anti-doublon). Rapides, sans base ni horloge réelle. |
-| Service + base | `EnglishBridge.Tests/Services/` | xUnit, Shouldly, Testcontainers (PostgreSQL) | Services qui écrivent : doublon refusé, contenu IA en « à vérifier », journal des actions. Le service est appelé directement, sur une vraie base. |
-| Intégration HTTP | `EnglishBridge.Tests/Controllers/` | xUnit, Shouldly, `WebApplicationFactory`, Testcontainers | Endpoints de bout en bout : codes HTTP, format JSON, rôles. |
+| Service + base | `EnglishBridge.Tests/Services/` | xUnit, Shouldly, PostgreSQL réel | Services qui écrivent : doublon refusé, contenu IA en « à vérifier », journal des actions. Le service est appelé directement, sur une vraie base. |
+| Intégration HTTP | `EnglishBridge.Tests/Controllers/` | xUnit, Shouldly, `WebApplicationFactory`, PostgreSQL réel | Endpoints de bout en bout : codes HTTP, format JSON, rôles. |
 | Frontend | `frontend` | Vitest (déjà configuré par Angular) | Services `data-access`, logique des composants non triviale (correction d'une réponse, enchaînement de la session). |
 
-**Pas d'EF InMemory** : il ignore les contraintes d'unicité, les transactions et les types PostgreSQL, alors que plusieurs règles métier en dépendent. Les tests d'intégration démarrent un conteneur PostgreSQL (Docker requis en local et en CI).
+**Pas d'EF InMemory** : il ignore les contraintes d'unicité, les transactions et les types PostgreSQL, alors que plusieurs règles métier en dépendent. 
+
+### Base de test
+
+- Les tests utilisent **l'instance PostgreSQL déjà disponible** : celle installée sur le poste en local, un service PostgreSQL du runner en CI. Aucun conteneur n'est lancé par les tests.
+- La chaîne de connexion vient de la variable `ConnectionStrings__Tests` (ou `dotnet user-secrets` du projet de tests). Elle désigne un compte autorisé à créer des bases (`CREATEDB`), **jamais** la base de développement ni celle de production.
+- Au début d'une exécution, `Fixtures/TestDatabaseFixture` crée une base temporaire `englishbridge_test_<identifiant>`, y applique les migrations, puis la supprime à la fin. Les données de développement ne sont jamais touchées.
+- Entre deux tests, les tables sont vidées (`TRUNCATE … CASCADE`) pour que chaque test parte d'un état connu.
 
 ## Méthode
 
