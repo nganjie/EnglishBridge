@@ -1,4 +1,4 @@
-@use '../styles/breakpoints' as bp;
+@use 'ds';
 
 :host {
   display: flex;
@@ -28,14 +28,14 @@
     width: 1.25rem;
     height: 1.25rem;
 
-    @include bp.up(md) {
+    @include ds.up(md) {
       display: none;
     }
   }
 
   // Sur téléphone, l'icône seule (avec infobulle) laisse la place à la bascule d'accent.
   &__label {
-    @include bp.below(md) {
+    @include ds.below(md) {
       position: absolute;
       width: 1px;
       height: 1px;

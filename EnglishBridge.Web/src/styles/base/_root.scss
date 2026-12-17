@@ -1,0 +1,63 @@
+// Génère les variables CSS des thèmes à partir des maps (themes/_light, themes/_dark).
+// Le thème sombre s'applique avec data-theme="dark" sur <html>.
+@use 'sass:map';
+@use 'sass:meta';
+@use '../tokens/palette';
+@use '../themes/light';
+@use '../themes/dark';
+@use '../tools/functions' as f;
+
+@function -resolve($name) {
+  @if not map.has-key(palette.$palette, $name) {
+    @error 'Couleur de palette inconnue : #{$name}';
+  }
+  @return map.get(palette.$palette, $name);
+}
+
+// Les deux thèmes doivent déclarer exactement les mêmes clés.
+@each $role, $_ in light.$colors {
+  @if not map.has-key(dark.$colors, $role) {
+    @error 'Le thème sombre ne définit pas la couleur « #{$role} »';
+  }
+}
+@each $role, $_ in dark.$colors {
+  @if not map.has-key(light.$colors, $role) {
+    @error 'Le thème sombre définit « #{$role} », absent du thème clair';
+  }
+}
+@each $key, $_ in light.$values {
+  @if not map.has-key(dark.$values, $key) {
+    @error 'Le thème sombre ne définit pas la valeur « #{$key} »';
+  }
+}
+
+@mixin -emit($colors, $values) {
+  @each $role, $name in $colors {
+    --#{f.$prefix}-color-#{$role}: #{-resolve($name)};
+  }
+  @each $key, $value in $values {
+    @if $key == 'color-scheme' {
+      color-scheme: #{$value};
+    } @else {
+      --#{f.$prefix}-#{$key}: #{$value};
+    }
+  }
+}
+
+:root {
+  @include -emit(light.$colors, light.$values);
+}
+
+:root[data-theme='dark'] {
+  @include -emit(dark.$colors, dark.$values);
+}
+
+@keyframes eb-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}

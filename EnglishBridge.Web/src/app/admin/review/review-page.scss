@@ -1,4 +1,4 @@
-@use '../../../styles/breakpoints' as bp;
+@use 'ds';
 
 .page-header {
   display: flex;
@@ -94,7 +94,7 @@ app-paginator {
   padding: var(--space-4);
   background: var(--color-surface);
 
-  @include bp.up(md) {
+  @include ds.up(md) {
     inset: 0 0 0 auto;
     width: min(34rem, 100vw);
     padding: var(--space-6);

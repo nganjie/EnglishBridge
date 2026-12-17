@@ -1,0 +1,22 @@
+// Style de base des éléments natifs de formulaire, sans classe.
+@use '../controls/field';
+@use '../controls/switch';
+
+input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']),
+select,
+textarea {
+  @include field.input;
+}
+
+textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+input[type='checkbox'][role='switch'] {
+  @include switch.switch;
+}
+
+input[type='checkbox']:not([role='switch']) {
+  @include switch.checkbox;
+}

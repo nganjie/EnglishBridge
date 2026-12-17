@@ -1,4 +1,4 @@
-@use '../../../styles/breakpoints' as bp;
+@use 'ds';
 
 .lesson-editor {
   display: flex;
@@ -20,7 +20,7 @@
 
   // Sur grand écran, formulaire et aperçu côte à côte : le sélecteur ne sert plus.
   &__switch {
-    @include bp.up(lg) {
+    @include ds.up(lg) {
       display: none;
     }
   }
@@ -29,7 +29,7 @@
     display: grid;
     gap: var(--space-6);
 
-    @include bp.up(lg) {
+    @include ds.up(lg) {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
   }
@@ -40,7 +40,7 @@
     border-radius: var(--radius-md);
     background: var(--color-bg);
 
-    @include bp.up(lg) {
+    @include ds.up(lg) {
       position: sticky;
       top: var(--space-4);
       align-self: start;
@@ -51,7 +51,7 @@
 // Sous lg, une seule vue à la fois (formulaire ou aperçu). Le sélecteur parent
 // donne la priorité sur « display » de .lesson-form et de l'aperçu.
 .lesson-editor__body > .is-hidden {
-  @include bp.below(lg) {
+  @include ds.below(lg) {
     display: none;
   }
 }

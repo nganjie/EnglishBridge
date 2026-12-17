@@ -1,0 +1,67 @@
+// Puces (état, filtre) et badges (compteur).
+@use '../tools/functions' as f;
+@use '../tools/mixins' as m;
+
+// Puce d'information colorée : @include ds.chip(mint)
+@mixin chip($tone: neutral) {
+  display: inline-flex;
+  align-items: center;
+  gap: f.space(1);
+  min-height: 1.5rem;
+  padding: 0 f.space(2.5);
+  border-radius: f.radius(pill);
+  @include m.text(overline);
+  white-space: nowrap;
+  @include m.tone($tone);
+
+  svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+}
+
+// Puce de filtre cliquable (bouton) ; état sélectionné par aria-pressed.
+@mixin filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: f.space(1.5);
+  min-height: f.size(control-sm);
+  padding: 0 f.space(4);
+  border: 1px solid f.color(border);
+  border-radius: f.radius(pill);
+  background: f.color(surface);
+  color: f.color(text);
+  @include m.text(label);
+  cursor: pointer;
+  @include m.transition;
+  @include m.focus-ring;
+
+  &:hover {
+    border-color: f.color(border-strong);
+  }
+
+  &[aria-pressed='true'],
+  &[aria-selected='true'] {
+    border-color: f.color(inverse);
+    background: f.color(inverse);
+    color: f.color(on-inverse);
+  }
+}
+
+// Compteur rond (menu latéral, onglets).
+@mixin badge($tone: coral) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.375rem;
+  height: 1.375rem;
+  padding: 0 f.space(1.5);
+  border-radius: f.radius(pill);
+  @include m.text(overline);
+  @if f.tone-name($tone) == 'coral' {
+    background: f.color(streak);
+    color: f.color(on-accent);
+  } @else {
+    @include m.tone($tone);
+  }
+}

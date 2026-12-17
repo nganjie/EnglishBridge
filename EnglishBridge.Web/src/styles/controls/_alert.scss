@@ -1,0 +1,56 @@
+// Messages : alertes dans la page et toasts.
+@use 'sass:map';
+@use '../tools/functions' as f;
+@use '../tools/mixins' as m;
+
+$-kinds: (
+  'info': (bg: tone-sky-bg, fg: tone-sky-fg, border: tone-sky-bg),
+  'success': (bg: success-soft, fg: on-success-soft, border: success-soft),
+  'warning': (bg: warning-soft, fg: on-warning-soft, border: warning-border),
+  'danger': (bg: danger-soft, fg: on-danger-soft, border: danger-soft),
+);
+
+@mixin alert($kind: info) {
+  @if not map.has-key($-kinds, $kind) {
+    @error 'Type d’alerte inconnu : #{$kind}. Valeurs possibles : #{map.keys($-kinds)}';
+  }
+  $k: map.get($-kinds, $kind);
+  display: flex;
+  align-items: flex-start;
+  gap: f.space(3);
+  padding: f.space(3.5) f.space(4);
+  border: 1px solid f.color(map.get($k, border));
+  border-radius: f.radius(md);
+  background: f.color(map.get($k, bg));
+  color: f.color(map.get($k, fg));
+  @include m.text(body);
+  font-weight: 600;
+
+  svg {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+// Variantes [data-kind='…'] générées pour tous les types.
+@mixin alert-variants {
+  @each $kind, $_ in $-kinds {
+    &[data-kind='#{$kind}'] {
+      @include alert($kind);
+    }
+  }
+}
+
+@mixin toast {
+  display: flex;
+  align-items: center;
+  gap: f.space(3);
+  padding: f.space(3.5) f.space(4);
+  border-radius: f.radius(md);
+  background: f.color(inverse);
+  color: f.color(on-inverse);
+  box-shadow: f.shadow(lg);
+  @include m.text(body);
+  font-weight: 600;
+}

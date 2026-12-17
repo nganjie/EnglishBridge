@@ -1,4 +1,4 @@
-@use '../../../styles/breakpoints' as bp;
+@use 'ds';
 
 .page-header {
   display: flex;
@@ -41,7 +41,7 @@
 .themes {
   padding-left: var(--space-4);
 
-  @include bp.up(md) {
+  @include ds.up(md) {
     padding-left: var(--space-8);
   }
 }
@@ -80,7 +80,7 @@
     font-size: var(--font-size-sm);
     white-space: nowrap;
 
-    @include bp.up(md) {
+    @include ds.up(md) {
       display: inline;
     }
   }

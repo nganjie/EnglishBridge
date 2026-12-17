@@ -1,0 +1,101 @@
+// Boutons : @include ds.button(cta) sur la classe du composant.
+// Variantes : cta (action principale, jaune), primary (violet), secondary (contour), ghost, danger, inverse.
+@use 'sass:map';
+@use '../tools/functions' as f;
+@use '../tools/mixins' as m;
+
+$-variants: (
+  'cta': (bg: cta, fg: on-cta, border: cta, hover-bg: cta-hover, hover-fg: on-cta),
+  'primary': (bg: accent, fg: on-accent, border: accent, hover-bg: accent-strong, hover-fg: on-accent),
+  'secondary': (bg: surface, fg: text, border: border-strong, hover-bg: surface-hover, hover-fg: text),
+  'ghost': (bg: null, fg: text, border: null, hover-bg: surface-muted, hover-fg: text),
+  'danger': (bg: danger-soft, fg: on-danger-soft, border: danger-soft, hover-bg: danger, hover-fg: on-accent),
+  'inverse': (bg: inverse, fg: on-inverse, border: inverse, hover-bg: text-muted, hover-fg: on-inverse),
+);
+
+$-sizes: (
+  'sm': (height: control-sm, pad: 3.5, text: label),
+  'md': (height: control, pad: 5, text: label),
+  'lg': (height: control-lg, pad: 6, text: subheading),
+);
+
+@mixin -variant($variant) {
+  @if not map.has-key($-variants, $variant) {
+    @error 'Variante de bouton inconnue : #{$variant}. Valeurs possibles : #{map.keys($-variants)}';
+  }
+  $v: map.get($-variants, $variant);
+  color: f.color(map.get($v, fg));
+  @if map.get($v, bg) {
+    background: f.color(map.get($v, bg));
+  } @else {
+    background: transparent;
+  }
+  @if map.get($v, border) {
+    border: 1px solid f.color(map.get($v, border));
+  } @else {
+    border: 1px solid transparent;
+  }
+
+  &:hover:not(:disabled, [aria-disabled='true']) {
+    background: f.color(map.get($v, hover-bg));
+    color: f.color(map.get($v, hover-fg));
+  }
+}
+
+@mixin -base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: f.space(2);
+  flex: none;
+  border-radius: f.radius(pill);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  @include m.transition;
+  @include m.focus-ring;
+
+  svg {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+@mixin button($variant: secondary, $size: md, $block: false) {
+  @if not map.has-key($-sizes, $size) {
+    @error 'Taille de bouton inconnue : #{$size} (sm, md, lg)';
+  }
+  $s: map.get($-sizes, $size);
+  @include -base;
+  @include -variant($variant);
+  @include m.text(map.get($s, text));
+  min-height: f.size(map.get($s, height));
+  padding: 0 f.space(map.get($s, pad));
+  @if $block {
+    width: 100%;
+  }
+}
+
+// Bouton rond à icône seule (aria-label obligatoire).
+@mixin icon-button($variant: secondary, $size: md) {
+  @if not map.has-key($-sizes, $size) {
+    @error 'Taille de bouton inconnue : #{$size} (sm, md, lg)';
+  }
+  $s: map.get($-sizes, $size);
+  @include -base;
+  @include -variant($variant);
+  width: f.size(map.get($s, height));
+  height: f.size(map.get($s, height));
+  padding: 0;
+}

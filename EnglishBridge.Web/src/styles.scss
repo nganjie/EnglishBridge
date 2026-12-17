@@ -1,43 +1,15 @@
-@use 'styles/tokens';
-@use 'styles/controls';
+// Styles globaux : variables des thèmes, remise à zéro, polices, éléments natifs.
+// Tout le reste est écrit dans le .scss de chaque composant avec @use 'ds'; (docs/FRONTEND.md).
+@use 'styles/base/root';
+@use 'styles/base/typography';
+@use 'styles/base/reset';
+@use 'styles/base/elements';
 @use '@angular/cdk/overlay-prebuilt.css';
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html {
-  -webkit-text-size-adjust: 100%;
-}
-
-body {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: var(--font-size-md);
-  line-height: 1.5;
-  letter-spacing: var(--letter-spacing);
-  color: var(--color-text);
-  background: var(--color-bg);
-  overflow-wrap: anywhere;
-}
-
-h1,
-h2,
-h3,
-p {
-  margin: 0;
-}
-
-button,
-input,
-select,
-textarea {
-  font: inherit;
-  letter-spacing: inherit;
-}
+// Anciens jetons et contrôles : retirés quand tous les écrans sont passés à ds (tâche 6 du plan).
+@use 'styles/tokens';
+@use 'styles/controls';
 
 .dialog-backdrop {
-  background: rgb(28 25 23 / 0.4);
+  background: var(--eb-backdrop);
 }

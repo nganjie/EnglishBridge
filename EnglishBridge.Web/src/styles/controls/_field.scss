@@ -1,0 +1,85 @@
+// Champs de formulaire. Les éléments input, select et textarea ont déjà leur style de base
+// (base/_elements.scss) ; ces mixins servent à la mise en page autour.
+@use '../tools/functions' as f;
+@use '../tools/mixins' as m;
+
+// Libellé + champ + message, en colonne.
+@mixin field {
+  display: flex;
+  flex-direction: column;
+  gap: f.space(1.5);
+  min-width: 0;
+}
+
+@mixin field-label {
+  @include m.text(label);
+  color: f.color(text);
+}
+
+@mixin field-hint {
+  @include m.text(caption);
+  color: f.color(text-muted);
+}
+
+@mixin field-error {
+  @include m.text(caption);
+  font-weight: 600;
+  color: f.color(danger);
+}
+
+// Apparence d'un champ (utilisée par base/_elements.scss).
+@mixin input {
+  width: 100%;
+  min-height: f.size(control);
+  padding: f.space(2.5) f.space(4);
+  border: 1px solid f.color(border-strong);
+  border-radius: f.radius(md);
+  background: f.color(surface);
+  color: f.color(text);
+  @include m.text(body);
+  @include m.transition(border-color, box-shadow);
+
+  &::placeholder {
+    color: f.color(text-subtle);
+  }
+
+  &:hover:not(:disabled, :focus) {
+    border-color: f.color(text-subtle);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: f.color(accent);
+    box-shadow: 0 0 0 3px f.color(accent-soft);
+  }
+
+  &[aria-invalid='true'],
+  &.ng-invalid.ng-touched {
+    border-color: f.color(danger);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+// Conteneur d'un champ avec icône à gauche : <label class="x"><svg …/><input …></label>
+@mixin input-with-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: f.color(text-muted);
+
+  svg {
+    position: absolute;
+    left: f.space(4);
+    width: 1.125rem;
+    height: 1.125rem;
+    pointer-events: none;
+  }
+
+  input {
+    padding-left: calc(#{f.space(4)} + 1.125rem + #{f.space(2.5)});
+  }
+}

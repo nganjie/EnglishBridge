@@ -1,0 +1,55 @@
+// Contrôle segmenté : conteneur role="group" (ou tablist) dont les boutons portent aria-pressed / aria-selected.
+@use '../tools/functions' as f;
+@use '../tools/mixins' as m;
+
+@mixin segmented($size: md) {
+  display: inline-flex;
+  gap: f.space(0.5);
+  padding: f.space(0.5) + 0.0625rem;
+  border-radius: f.radius(pill);
+  background: f.color(surface-muted);
+
+  > button,
+  > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: f.space(1.5);
+    @if $size == sm {
+      min-height: 2rem;
+    } @else {
+      min-height: f.size(control-sm);
+    }
+    padding: 0 f.space(3.5);
+    border: 0;
+    border-radius: f.radius(pill);
+    background: transparent;
+    color: f.color(text-muted);
+    @include m.text(label);
+    text-decoration: none;
+    cursor: pointer;
+    @include m.transition;
+    @include m.focus-ring(0);
+
+    &:hover {
+      color: f.color(text);
+    }
+
+    &[aria-pressed='true'],
+    &[aria-selected='true'],
+    &[aria-current='page'] {
+      background: f.color(surface);
+      color: f.color(text);
+      box-shadow: f.shadow(sm);
+    }
+  }
+}
+
+// Variante « encre » : l'option active est foncée (accent de lecture, filtres de niveau).
+@mixin segmented-strong {
+  > button[aria-pressed='true'],
+  > button[aria-selected='true'] {
+    background: f.color(inverse);
+    color: f.color(on-inverse);
+  }
+}

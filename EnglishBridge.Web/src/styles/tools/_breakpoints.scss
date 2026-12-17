@@ -1,0 +1,35 @@
+// Points de rupture (mobile d'abord) : @include ds.up(md) { ... }
+@use 'sass:map';
+
+$breakpoints: (
+  sm: 480px,
+  md: 768px,
+  lg: 1024px,
+  xl: 1280px,
+);
+
+@function -bp($name) {
+  @if not map.has-key($breakpoints, $name) {
+    @error 'Point de rupture inconnu : #{$name}. Valeurs possibles : #{map.keys($breakpoints)}';
+  }
+  @return map.get($breakpoints, $name);
+}
+
+@mixin up($name) {
+  @media (min-width: -bp($name)) {
+    @content;
+  }
+}
+
+// Strictement en dessous d'un point de rupture : @include ds.below(lg) { ... }
+@mixin below($name) {
+  @media (max-width: calc(#{-bp($name)} - 0.02px)) {
+    @content;
+  }
+}
+
+@mixin between($from, $to) {
+  @media (min-width: -bp($from)) and (max-width: calc(#{-bp($to)} - 0.02px)) {
+    @content;
+  }
+}
