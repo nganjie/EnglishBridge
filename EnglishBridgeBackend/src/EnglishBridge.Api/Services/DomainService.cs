@@ -31,6 +31,14 @@ public sealed class DomainService(EnglishBridgeDataContext db) : IDomainService
             .ToListAsync(ct);
         var countsByTheme = counts.ToLookup(c => c.ThemeId);
 
+        var lessonCounts = await db.Lessons
+            .AsNoTracking()
+            .Where(l => l.Status == ContentStatus.Validated && l.Theme!.IsActive && l.Theme.Domain!.IsActive)
+            .GroupBy(l => new { l.ThemeId, l.Level })
+            .Select(g => new { g.Key.ThemeId, g.Key.Level, Count = g.Count() })
+            .ToListAsync(ct);
+        var lessonCountsByTheme = lessonCounts.ToLookup(c => c.ThemeId);
+
         IReadOnlyList<CatalogDomainDto> catalog = domains
             .Select(d => new CatalogDomainDto(
                 d.Id,
@@ -39,7 +47,8 @@ public sealed class DomainService(EnglishBridgeDataContext db) : IDomainService
                     t.Id,
                     t.Name,
                     t.Description,
-                    countsByTheme[t.Id].OrderBy(c => c.Level).Select(c => new LevelCountDto(c.Level, c.Count)).ToList())).ToList()))
+                    countsByTheme[t.Id].OrderBy(c => c.Level).Select(c => new LevelCountDto(c.Level, c.Count)).ToList(),
+                    lessonCountsByTheme[t.Id].OrderBy(c => c.Level).Select(c => new LevelCountDto(c.Level, c.Count)).ToList())).ToList()))
             .ToList();
 
         return ApiResponse<IReadOnlyList<CatalogDomainDto>>.Ok(catalog);

@@ -19,6 +19,9 @@ public sealed class ItemTools(IEnglishBridgeApiClient api)
         (CEFR descriptors, reputable learner's dictionaries and grammars).
         The result reports each item: created, duplicate (with the existing item and its status: do not re-add a
         rejected item) or invalid (with the fields in error). Everything added waits for the owner's review.
+        Optional audio: human_audio_url is a direct link to a native speaker's recording on upload.wikimedia.org
+        (https, .ogg/.oga/.mp3/.wav/.flac) that you have checked exists; never guess one. Set
+        pronunciation_check_needed for tricky words (read, live, lead, wind, acronyms) so the owner listens to them.
         """)]
     public Task<JsonElement> AddItemsAsync(
         [Description("Theme id, from get_catalog.")] Guid theme_id,
@@ -29,8 +32,8 @@ public sealed class ItemTools(IEnglishBridgeApiClient api)
 
     [McpServerTool(Name = "update_item", Title = "Update item", Idempotent = true)]
     [Description("""
-        Correct an item. All fields are replaced (examples included), so send the full item. Requires the current
-        version (from get_theme_content). A corrected item goes back to the owner's review queue.
+        Correct an item. All fields are replaced (examples and audio link included), so send the full item. Requires
+        the current version (from get_theme_content). A corrected item goes back to the owner's review queue.
         """)]
     public Task<JsonElement> UpdateItemAsync(
         [Description("Item id.")] Guid item_id,
@@ -43,10 +46,12 @@ public sealed class ItemTools(IEnglishBridgeApiClient api)
         [Description("Usage notes in French, or null.")] string? notes,
         [Description("Example sentence pairs, at least one.")] IReadOnlyList<BilingualText> examples,
         [Description("Current version of the item.")] uint version,
-        CancellationToken cancellationToken)
+        [Description("Direct upload.wikimedia.org link to a native speaker's recording, checked to exist; null removes it.")] string? human_audio_url = null,
+        [Description("True for a tricky pronunciation the owner should listen to.")] bool pronunciation_check_needed = false,
+        CancellationToken cancellationToken = default)
         => api.PutAsync(
             $"ai/items/{item_id}",
-            new SaveItemRequest(theme_id, level, type, english, french, phonetic, notes, examples, version),
+            new SaveItemRequest(theme_id, level, type, english, french, phonetic, notes, examples, version, human_audio_url, pronunciation_check_needed),
             cancellationToken);
 
     [McpServerTool(Name = "delete_item", Title = "Delete item", Destructive = true)]

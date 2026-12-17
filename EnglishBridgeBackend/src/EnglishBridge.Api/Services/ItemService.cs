@@ -192,6 +192,7 @@ public sealed class ItemService(EnglishBridgeDataContext db, ICurrentUserService
             .Required("french", request.French, RequestValidation.TextMaxLength)
             .Optional("phonetic", request.Phonetic, RequestValidation.NameMaxLength)
             .Optional("notes", request.Notes, RequestValidation.LongTextMaxLength)
+            .WikimediaAudio("human_audio_url", request.HumanAudioUrl)
             .BilingualList("examples", request.Examples, atLeastOne: false);
 
         return versionRequired ? validation.Present("version", request.Version) : validation;
@@ -216,6 +217,8 @@ public sealed class ItemService(EnglishBridgeDataContext db, ICurrentUserService
         item.Phonetic = RequestValidation.CleanOptional(request.Phonetic);
         item.Notes = RequestValidation.CleanOptional(request.Notes);
         item.Examples = RequestValidation.Clean(request.Examples);
+        item.HumanAudioUrl = RequestValidation.CleanOptional(request.HumanAudioUrl);
+        item.PronunciationCheckNeeded = request.PronunciationCheckNeeded;
     }
 
     private async Task<ApiResponse<ItemDto>> SaveAndReturnAsync(Guid id, CancellationToken ct)

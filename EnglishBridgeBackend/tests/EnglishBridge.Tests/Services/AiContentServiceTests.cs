@@ -124,4 +124,23 @@ public sealed class AiContentServiceTests(TestDatabaseFixture database)
 
         result.ErrorCode.ShouldBe(ContentErrorCodes.NotFound);
     }
+
+    [Fact]
+    public async Task AddItems_WithAudio_KeepsValidLink_AndReportsInvalidOne()
+    {
+        var theme = await ContentSamples.CreateThemeAsync(database, ct);
+        await using var context = database.CreateContext(TestActor.Ai);
+
+        var result = await Service(context).AddItemsAsync(theme.Id, new AddItemsRequest(CefrLevel.A1,
+        [
+            NewItem("aunt") with { HumanAudioUrl = "https://upload.wikimedia.org/wikipedia/commons/1/1a/En-us-aunt.ogg", PronunciationCheckNeeded = true },
+            NewItem("uncle") with { HumanAudioUrl = "https://example.com/uncle.mp3" },
+        ]), ct);
+
+        var report = result.Data!;
+        report.Results[0].Item!.HumanAudioUrl.ShouldEndWith("En-us-aunt.ogg");
+        report.Results[0].Item!.PronunciationCheckNeeded.ShouldBeTrue();
+        report.Results[1].Outcome.ShouldBe(AddItemOutcome.Invalid);
+        report.Results[1].Details.ShouldBeAssignableTo<IReadOnlyDictionary<string, string>>()!["human_audio_url"].ShouldBe(FieldErrorCodes.Invalid);
+    }
 }

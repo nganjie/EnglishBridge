@@ -48,4 +48,29 @@ public static class ContentSamples
         await context.SaveChangesAsync(ct);
         return item;
     }
+
+    public static async Task<Lesson> AddLessonAsync(
+        TestDatabaseFixture database,
+        Guid themeId,
+        CefrLevel level,
+        CancellationToken ct,
+        ContentStatus status = ContentStatus.Validated)
+    {
+        await using EnglishBridgeDataContext context = database.CreateContext(TestActor.Owner);
+        var lesson = new Lesson
+        {
+            ThemeId = themeId,
+            Level = level,
+            Title = UniqueName("Lesson"),
+            SummaryEn = "Summary.",
+            SummaryFr = "Résumé.",
+            ExplanationEn = "Explanation.",
+            ExplanationFr = "Explication.",
+            Status = status,
+            Source = ContentSource.Manual,
+        };
+        context.Lessons.Add(lesson);
+        await context.SaveChangesAsync(ct);
+        return lesson;
+    }
 }

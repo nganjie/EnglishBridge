@@ -55,6 +55,31 @@ public sealed class ReviewServiceTests(TestDatabaseFixture database)
     }
 
     [Fact]
+    public async Task List_GivesItemAudio_ForListeningBeforeValidation()
+    {
+        var theme = await ContentSamples.CreateThemeAsync(database, ct);
+        await using (var write = database.CreateContext(TestActor.Ai))
+        {
+            var item = ContentSamples.NewItem(theme.Id, "live", status: ContentStatus.PendingReview);
+            item.HumanAudioUrl = "https://upload.wikimedia.org/wikipedia/commons/0/0a/En-us-live.ogg";
+            item.PronunciationCheckNeeded = true;
+            write.Items.Add(item);
+            await write.SaveChangesAsync(ct);
+        }
+
+        await AddLessonAsync(theme.Id, ContentStatus.PendingReview);
+        await using var context = database.CreateContext(TestActor.Owner);
+
+        var entries = (await new ReviewService(context).ListAsync(new ReviewQuery(ThemeId: theme.Id), ct)).Data!.Data;
+
+        var entry = entries.Single(e => e.Kind == ReviewKind.Item);
+        entry.HumanAudioUrl.ShouldEndWith("En-us-live.ogg");
+        entry.PronunciationCheckNeeded.ShouldBeTrue();
+        var lesson = entries.Single(e => e.Kind == ReviewKind.Lesson);
+        (lesson.HumanAudioUrl, lesson.PronunciationCheckNeeded).ShouldBe((null, false));
+    }
+
+    [Fact]
     public async Task Count_CountsPendingItemsAndLessons()
     {
         var theme = await ContentSamples.CreateThemeAsync(database, ct);

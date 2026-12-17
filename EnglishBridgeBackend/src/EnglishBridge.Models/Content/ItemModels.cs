@@ -17,7 +17,10 @@ public sealed record ItemDto(
     uint Version,
     DateTimeOffset UpdatedAt);
 
-/// <summary>Création (sans <see cref="Version"/>) ou modification (avec la version lue).</summary>
+/// <summary>
+/// Création (sans <see cref="Version"/>) ou modification (avec la version lue). Une modification
+/// remplace tous les champs : un lien audio absent est effacé.
+/// </summary>
 public sealed record SaveItemRequest(
     Guid ThemeId,
     CefrLevel? Level,
@@ -27,7 +30,9 @@ public sealed record SaveItemRequest(
     string? Phonetic,
     string? Notes,
     IReadOnlyList<BilingualText>? Examples,
-    uint? Version = null);
+    uint? Version = null,
+    string? HumanAudioUrl = null,
+    bool PronunciationCheckNeeded = false);
 
 public sealed record ItemQuery(
     Guid? ThemeId = null,

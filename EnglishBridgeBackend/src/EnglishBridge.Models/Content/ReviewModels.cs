@@ -34,7 +34,9 @@ public sealed record ReviewEntryDto(
     ContentSource Source,
     uint Version,
     DateTimeOffset CreatedAt,
-    DateTimeOffset UpdatedAt);
+    DateTimeOffset UpdatedAt,
+    string? HumanAudioUrl,
+    bool PronunciationCheckNeeded);
 
 public sealed record ReviewCountDto(int Items, int Lessons);
 

@@ -3,7 +3,10 @@
   <h3 class="lesson__title">{{ l.title || '—' }}</h3>
 
   <section class="lesson__block">
-    <p class="lesson__en">{{ l.summary_en }}</p>
+    <div class="lesson__line">
+      <p class="lesson__en">{{ l.summary_en }}</p>
+      <app-listen-buttons [text]="l.summary_en" />
+    </div>
     <p class="lesson__fr" lang="fr">{{ l.summary_fr }}</p>
   </section>
 
@@ -18,8 +21,11 @@
       <ul class="lesson__pairs">
         @for (pair of l.examples; track $index) {
           <li>
-            <span class="lesson__en">{{ pair.english }}</span>
-            <span class="lesson__fr" lang="fr">{{ pair.french }}</span>
+            <span class="lesson__pair">
+              <span class="lesson__en">{{ pair.english }}</span>
+              <span class="lesson__fr" lang="fr">{{ pair.french }}</span>
+            </span>
+            <app-listen-buttons [text]="pair.english" />
           </li>
         }
       </ul>
@@ -32,8 +38,11 @@
       <ul class="lesson__pairs">
         @for (pair of l.pitfalls; track $index) {
           <li>
-            <span class="lesson__en">{{ pair.english }}</span>
-            <span class="lesson__fr" lang="fr">{{ pair.french }}</span>
+            <span class="lesson__pair">
+              <span class="lesson__en">{{ pair.english }}</span>
+              <span class="lesson__fr" lang="fr">{{ pair.french }}</span>
+            </span>
+            <app-listen-buttons [text]="pair.english" />
           </li>
         }
       </ul>

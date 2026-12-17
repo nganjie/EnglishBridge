@@ -54,6 +54,20 @@
     <input id="item-phonetic" class="input" formControlName="phonetic" placeholder="/ˈmʌðə/" autocomplete="off" />
   </div>
 
+  <div class="field">
+    <label class="field__label" for="item-audio">Enregistrement (Wikimedia)</label>
+    <div class="item-form__audio">
+      <input id="item-audio" class="input" type="url" formControlName="human_audio_url" placeholder="https://upload.wikimedia.org/…" autocomplete="off" />
+      <app-listen-buttons [text]="form.controls.english.value" [humanAudioUrl]="form.controls.human_audio_url.value || null" />
+    </div>
+    @if (fieldError('human_audio_url', form.controls.human_audio_url); as e) { <span class="field__error">{{ e }}</span> }
+  </div>
+
+  <label class="check-label">
+    <input type="checkbox" class="checkbox" formControlName="pronunciation_check_needed" />
+    Prononciation à vérifier
+  </label>
+
   <fieldset class="examples">
     <legend class="field__label">Exemples</legend>
     @for (group of examples.controls; track group; let i = $index) {

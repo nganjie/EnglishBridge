@@ -183,4 +183,52 @@ public sealed class ItemServiceTests(TestDatabaseFixture database)
         (await service.GetValidatedForThemeAsync(theme.Id, CefrLevel.B1, ct)).Data!.ShouldBeEmpty();
         (await service.GetValidatedForThemeAsync(inactive.Id, null, ct)).ErrorCode.ShouldBe(ContentErrorCodes.NotFound);
     }
+
+    private const string WikimediaAudio = "https://upload.wikimedia.org/wikipedia/commons/a/a1/En-uk-mother.ogg";
+
+    [Fact]
+    public async Task Create_WithHumanAudioAndPronunciationFlag_KeepsBoth()
+    {
+        var theme = await ContentSamples.CreateThemeAsync(database, ct);
+        await using var context = database.CreateContext(TestActor.Owner);
+
+        var result = await new ItemService(context, TestActor.Owner).CreateAsync(
+            Request(theme.Id, "read") with { HumanAudioUrl = $"  {WikimediaAudio} ", PronunciationCheckNeeded = true }, ct);
+
+        result.Data!.HumanAudioUrl.ShouldBe(WikimediaAudio);
+        result.Data.PronunciationCheckNeeded.ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData("http://upload.wikimedia.org/wikipedia/commons/a/a1/En-uk-mother.ogg")]
+    [InlineData("https://example.com/mother.ogg")]
+    [InlineData("https://upload.wikimedia.org.example.com/mother.ogg")]
+    [InlineData("https://upload.wikimedia.org/wikipedia/commons/a/a1/En-uk-mother.png")]
+    [InlineData("upload.wikimedia.org/mother.ogg")]
+    public async Task Create_WithAudioOutsideWikimedia_IsRefused(string url)
+    {
+        var theme = await ContentSamples.CreateThemeAsync(database, ct);
+        await using var context = database.CreateContext(TestActor.Owner);
+
+        var result = await new ItemService(context, TestActor.Owner).CreateAsync(
+            Request(theme.Id, "live") with { HumanAudioUrl = url }, ct);
+
+        result.ErrorCode.ShouldBe(ContentErrorCodes.ValidationInvalid);
+        result.Details.ShouldBeAssignableTo<IReadOnlyDictionary<string, string>>()!["human_audio_url"].ShouldBe(FieldErrorCodes.Invalid);
+    }
+
+    [Fact]
+    public async Task Update_WithoutAudioFields_ClearsThem()
+    {
+        var theme = await ContentSamples.CreateThemeAsync(database, ct);
+        await using var context = database.CreateContext(TestActor.Owner);
+        var service = new ItemService(context, TestActor.Owner);
+        var item = (await service.CreateAsync(
+            Request(theme.Id, "lead") with { HumanAudioUrl = WikimediaAudio, PronunciationCheckNeeded = true }, ct)).Data!;
+
+        var updated = await service.UpdateAsync(item.Id, Request(theme.Id, "lead", version: item.Version), ct);
+
+        updated.Data!.HumanAudioUrl.ShouldBeNull();
+        updated.Data.PronunciationCheckNeeded.ShouldBeFalse();
+    }
 }

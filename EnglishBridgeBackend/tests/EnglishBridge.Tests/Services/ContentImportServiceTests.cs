@@ -132,4 +132,37 @@ public sealed class ContentImportServiceTests(TestDatabaseFixture database)
 
         result.Data!.Errors.Single().Path.ShouldBe("domains");
     }
+
+    [Fact]
+    public async Task Import_KeepsAudioFields()
+    {
+        var domainName = ContentSamples.UniqueName("Audio");
+        var word = Word("lead") with
+        {
+            HumanAudioUrl = "https://upload.wikimedia.org/wikipedia/commons/2/2b/En-uk-lead.oga",
+            PronunciationCheckNeeded = true,
+        };
+        await using var context = database.CreateContext(TestActor.Owner);
+
+        (await new ContentImportService(context, TestActor.Owner).ImportAsync(Document(domainName, "Métaux", word), dryRun: false, ct))
+            .Success.ShouldBeTrue();
+
+        await using var check = database.CreateContext();
+        var item = await check.Items.SingleAsync(i => i.Theme!.Domain!.Name == domainName, ct);
+        item.HumanAudioUrl.ShouldEndWith("En-uk-lead.oga");
+        item.PronunciationCheckNeeded.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Import_InvalidAudio_IsReportedWithItsPath()
+    {
+        var word = Word("lead") with { HumanAudioUrl = "https://example.com/lead.ogg" };
+        await using var context = database.CreateContext(TestActor.Owner);
+
+        var result = await new ContentImportService(context, TestActor.Owner)
+            .ImportAsync(Document(ContentSamples.UniqueName("BadAudio"), "Métaux", word), dryRun: true, ct);
+
+        result.ErrorCode.ShouldBe(ContentErrorCodes.ImportInvalid);
+        result.Data!.Errors.ShouldContain(e => e.Path.EndsWith("human_audio_url", StringComparison.Ordinal) && e.Code == FieldErrorCodes.Invalid);
+    }
 }

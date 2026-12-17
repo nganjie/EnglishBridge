@@ -103,6 +103,43 @@ public sealed class McpServerTests : IDisposable
     }
 
     [Fact]
+    public async Task UpdateItem_ExposesOptionalAudioFields()
+    {
+        await using var client = await mcp.ConnectAsync(ct);
+
+        var tools = await client.ListToolsAsync(cancellationToken: ct);
+
+        using var schema = JsonDocument.Parse(tools.Single(t => t.Name == "update_item").JsonSchema.GetRawText());
+        var properties = schema.RootElement.GetProperty("properties");
+        properties.TryGetProperty("human_audio_url", out _).ShouldBeTrue();
+        properties.TryGetProperty("pronunciation_check_needed", out _).ShouldBeTrue();
+        var required = schema.RootElement.GetProperty("required").EnumerateArray().Select(r => r.GetString()).ToList();
+        required.ShouldNotContain("human_audio_url");
+        required.ShouldNotContain("pronunciation_check_needed");
+    }
+
+    [Fact]
+    public async Task AddItems_WithAudioOutsideWikimedia_ReportsInvalidLine()
+    {
+        var theme = await ContentSamples.CreateThemeAsync(database, ct);
+        await using var client = await mcp.ConnectAsync(ct);
+
+        var result = await client.CallToolAsync("add_items", new Dictionary<string, object?>
+        {
+            ["theme_id"] = theme.Id,
+            ["level"] = "a1",
+            ["items"] = new[]
+            {
+                new { type = "word", english = "niece", french = "nièce", human_audio_url = "https://example.com/niece.ogg", examples = new[] { new { english = "My niece is six.", french = "Ma nièce a six ans." } } },
+            },
+        }, cancellationToken: ct);
+
+        using var report = JsonDocument.Parse(Text(result));
+        report.RootElement.GetProperty("invalid").GetInt32().ShouldBe(1);
+        report.RootElement.GetProperty("results")[0].GetProperty("details").GetProperty("human_audio_url").GetString().ShouldBe("invalid");
+    }
+
+    [Fact]
     public async Task ApiRefusal_IsReturnedAsToolError_WithCode()
     {
         await using var client = await mcp.ConnectAsync(ct);

@@ -27,13 +27,17 @@ import {
   LucidePlus,
   LucideRefreshCw,
   LucideSearch,
+  LucideSnail,
+  LucideSquare,
   LucideTrash2,
   LucideTriangleAlert,
   LucideUpload,
+  LucideVolume2,
   LucideX,
 } from '@lucide/angular';
 import { ConfirmDialog } from './ui/confirm-dialog/confirm-dialog';
 import { LessonPreview } from './ui/lesson-preview/lesson-preview';
+import { ListenButtons } from './ui/listen-buttons/listen-buttons';
 import { Paginator } from './ui/paginator/paginator';
 import { StatusBadge } from './ui/status-badge/status-badge';
 
@@ -62,13 +66,16 @@ const ICONS = [
   LucidePlus,
   LucideRefreshCw,
   LucideSearch,
+  LucideSnail,
+  LucideSquare,
   LucideTrash2,
   LucideTriangleAlert,
   LucideUpload,
+  LucideVolume2,
   LucideX,
 ];
 
-const UI = [ConfirmDialog, LessonPreview, Paginator, StatusBadge];
+const UI = [ConfirmDialog, LessonPreview, ListenButtons, Paginator, StatusBadge];
 
 /**
  * Briques réutilisables (shared/ui), modules Angular courants et icônes.

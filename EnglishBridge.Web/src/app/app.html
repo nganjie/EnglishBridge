@@ -1,7 +1,14 @@
 <header class="app-header">
   <a class="app-header__brand" routerLink="/">EnglishBridge</a>
+  <div class="segmented app-header__accent" role="group" aria-label="Accent">
+    <button type="button" title="Anglais britannique" [attr.aria-pressed]="accent() === 'en-GB'" (click)="setAccent('en-GB')">UK</button>
+    <button type="button" title="Anglais américain" [attr.aria-pressed]="accent() === 'en-US'" (click)="setAccent('en-US')">US</button>
+  </div>
   <nav class="app-header__nav" aria-label="Navigation principale">
-    <a class="app-header__link" routerLink="/admin" routerLinkActive="app-header__link--active">Administration</a>
+    <a class="app-header__link" routerLink="/admin" routerLinkActive="app-header__link--active" title="Administration">
+      <svg lucideSettings class="app-header__icon" aria-hidden="true"></svg>
+      <span class="app-header__label">Administration</span>
+    </a>
   </nav>
 </header>
 
