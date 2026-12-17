@@ -1,7 +1,7 @@
 # Design — Consultation et audio
 
 Date : 2026-12-17
-Statut : Brouillon (décisions A1 à A8 à valider)
+Statut : Validée
 Branche : `feature/consultation-audio`
 Plan : `docs/plans/2026-12-17-consultation-audio.md` (après validation)
 
@@ -18,12 +18,12 @@ Cahier des charges : « Chaque élément a son audio, sans exception » (§ él�
 - **Frontend apprenant** : seule la page d'accueil provisoire (`features/home`, état de l'API) existe. Aucun lecteur audio.
 - **Administration** : la file « À valider » et la liste des éléments ne permettent pas d'écouter, alors que le cahier des charges le demande pour la validation.
 
-## Décisions (à valider avec le propriétaire)
+## Décisions (validées avec le propriétaire le 2026-12-17)
 
-| # | Question | Proposition |
+| # | Question | Décision |
 | --- | --- | --- |
 | A1 | Source de l'audio | **Synthèse vocale du navigateur** (Web Speech API, `speechSynthesis`) pour tout, comme le prévoit le dossier technique. Si l'élément a un `HumanAudioUrl`, ce fichier est joué à la place pour la vitesse normale. Aucun fichier audio n'est généré ni stocké par le serveur. |
-| A2 | Enregistrements humains | Pas de recherche automatique sur Wikimedia Commons dans cette fonctionnalité (elle demande un accès réseau sortant et un traitement des licences). L'IA et l'administrateur peuvent renseigner `human_audio_url`, **limité aux fichiers de `upload.wikimedia.org`** (refus `content.invalid_audio_url` sinon). La recherche automatique est reportée à la V2 (« l'oral et l'image »). |
+| A2 | Enregistrements humains | Pas de recherche automatique sur Wikimedia Commons dans cette fonctionnalité (elle demande un accès réseau sortant et un traitement des licences). L'IA et l'administrateur peuvent renseigner `human_audio_url`, **limité aux fichiers de `upload.wikimedia.org`** (sinon refus `validation.invalid`, champ `human_audio_url` en `invalid`). La recherche automatique est reportée à la V2 (« l'oral et l'image »). |
 | A3 | Lecture ralentie | Synthèse à **0,7×** pour le bouton « ralenti » (y compris quand un enregistrement humain existe : le ralenti utilise alors la synthèse, plus naturelle qu'un fichier étiré). |
 | A4 | Accent | **Britannique par défaut**, bascule britannique / américain dans l'en-tête apprenant, mémorisée dans le navigateur (`localStorage`). Elle migrera vers les paramètres du compte avec la fonctionnalité `tableau-de-bord` ou `mise-en-ligne`. La voix choisie est la meilleure voix `en-GB` (ou `en-US`) disponible sur l'appareil. |
 | A5 | Aucune voix anglaise sur l'appareil | Les boutons d'écoute restent visibles mais désactivés, avec une infobulle « Aucune voix anglaise sur cet appareil ». Jamais d'erreur bloquante. |
@@ -39,8 +39,8 @@ Aucune nouvelle table ni colonne. Validation de `HumanAudioUrl` (A2) dans le ser
 
 ### B. Services (règles métier)
 
-- `ItemService` : `HumanAudioUrl` facultatif, mais s'il est fourni, URL absolue `https://upload.wikimedia.org/…` et extension audio (`.ogg`, `.oga`, `.mp3`, `.wav`, `.flac`) ; sinon `content.invalid_audio_url`.
-- Requêtes IA (`NewItemRequest`, mise à jour) : ajout de `HumanAudioUrl` et `PronunciationCheckNeeded`.
+- `ItemService` : `HumanAudioUrl` facultatif, mais s'il est fourni, URL absolue `https://upload.wikimedia.org/…` et extension audio (`.ogg`, `.oga`, `.mp3`, `.wav`, `.flac`) ; sinon champ `human_audio_url` en `invalid` dans `validation.invalid`, comme toute validation de champ.
+- Requêtes de création et de modification (`SaveItemRequest`, `NewItemRequest` de l'IA, `ImportItem` de l'import) : ajout de `HumanAudioUrl` et `PronunciationCheckNeeded`, facultatifs (absents = aucun lien, drapeau baissé).
 
 ### C. Contrôleurs (endpoints, rôles)
 
@@ -71,7 +71,7 @@ Pas de nouvel endpoint. Les endpoints existants (apprenant, administration, IA) 
 | Clic sur le bouton de la lecture en cours | Arrêt |
 | Thème inactif, inexistant, ou sans contenu validé au niveau choisi | Page thème : message « Aucun contenu à ce niveau » ; thème inexistant : retour au catalogue avec message |
 | API injoignable | Message d'erreur avec « Réessayer », sur le catalogue comme sur la page thème |
-| `human_audio_url` hors Wikimedia ou sans extension audio | 400 `content.invalid_audio_url` (API, MCP, administration) |
+| `human_audio_url` hors Wikimedia ou sans extension audio | 400 `validation.invalid`, `human_audio_url: invalid` (API, MCP, import, administration) |
 
 ## Tests attendus
 

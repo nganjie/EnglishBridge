@@ -30,8 +30,8 @@ Cahier des charges : « Enrichissement du contenu par l'IA », « Espace d'admin
 | M6 | Rejet | Un contenu rejeté passe au statut **`Rejected`** et reste en base (masqué partout sauf dans la file, filtre « Rejetés »). Il continue d'occuper sa place dans l'index anti-doublon : si l'IA le propose à nouveau, elle reçoit le doublon **avec son statut « rejeté »**. Je peux le supprimer pour libérer la place. | validée |
 | M7 | Périmètre des outils | Contenu uniquement dans cette fonctionnalité. Les outils d'exercices, de progression, de conversation et d'immersion arriveront avec leurs fonctionnalités respectives. | validée |
 | M8 | Droits de l'IA | **L'IA peut tout faire sur le contenu** : créer, modifier, supprimer, réordonner, importer, sur les domaines, thèmes, éléments et mini-cours, quel que soit leur statut. Deux garde-fous restent appliqués par l'API (voir M9 et M10). | validée |
-| M9 | Modification par l'IA d'un contenu | Un élément ou un mini-cours **modifié par l'IA repasse « à vérifier »**, comme un ajout : la règle « tout contenu de l'IA est vérifié » du cahier des charges s'applique aussi aux corrections. Une modification par moi ne change pas le statut. La suppression par l'IA est une suppression logique, inscrite au journal avec l'état d'avant. | proposée (interprétation de M8) |
-| M10 | Validation | **Valider ou rejeter reste réservé au propriétaire** (file de validation). Si l'IA pouvait valider son propre contenu, la file de validation n'aurait plus d'effet. | proposée (interprétation de M8) |
+| M9 | Modification par l'IA d'un contenu | Un élément ou un mini-cours **modifié par l'IA repasse « à vérifier »**, comme un ajout : la règle « tout contenu de l'IA est vérifié » du cahier des charges s'applique aussi aux corrections. Une modification par moi ne change pas le statut. La suppression par l'IA est une suppression logique, inscrite au journal avec l'état d'avant. | validée |
+| M10 | Validation | **Valider ou rejeter reste réservé au propriétaire** (file de validation). Si l'IA pouvait valider son propre contenu, la file de validation n'aurait plus d'effet. | validée |
 
 ## Périmètre
 

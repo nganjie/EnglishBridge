@@ -55,7 +55,7 @@ Les fonctionnalités de la version 1, dans l'ordre de réalisation. Chaque ligne
 | 0 | `fondations` | Le projet compile, tourne en local, CI verte | [spec](specs/2026-12-16-fondations-design.md) | [plan](plans/2026-12-16-fondations.md) |
 | 1 | `contenu` | Domaines, thèmes, éléments, mini-cours, administration, import JSON, journal des actions | [spec](specs/2026-12-17-contenu-design.md) | [plan](plans/2026-12-17-contenu.md) |
 | 2 | `serveur-mcp` | Une IA compatible MCP gère le contenu ; file de validation | [spec](specs/2026-12-17-serveur-mcp-design.md) | [plan](plans/2026-12-17-serveur-mcp.md) |
-| 3 | `consultation-audio` | Parcourir un thème, écouter (normal et ralenti), phonétique | [spec](specs/2026-12-17-consultation-audio-design.md) | — |
+| 3 | `consultation-audio` | Parcourir un thème, écouter (normal et ralenti), phonétique | [spec](specs/2026-12-17-consultation-audio-design.md) | [plan](plans/2026-12-17-consultation-audio.md) |
 | 4 | `revision-fsrs` | Session quotidienne, cartes « reconnaître » et « produire » | — | — |
 | 5 | `quiz-tests` | Mini-quiz de session, tests de fin de thème | — | — |
 | 6 | `tableau-de-bord` | Progression, série de jours, historique des tests | — | — |
