@@ -34,7 +34,7 @@
 | --- | --- |
 | 200 / 201 | Succès (201 avec la ressource créée) |
 | 400 | Requête mal formée (validation de forme) |
-| 401 / 403 | Non authentifié / rôle insuffisant |
+| 401 / 403 | Jeton invalide (`auth.invalid_token`) / appelant non autorisé sur cette route (`auth.forbidden`) |
 | 404 | Ressource introuvable ou hors du périmètre de l'appelant |
 | 409 | Conflit : **doublon** (l'élément existant est renvoyé dans `data`), modification concurrente |
 | 422 | Règle métier refusée (ex. supprimer un contenu validé depuis le MCP) |
@@ -71,4 +71,7 @@ Les règles complètes sont dans [ARCHITECTURE.md](ARCHITECTURE.md#règles-des-s
 
 - Chaque outil MCP correspond à un ou plusieurs appels de l'API ; aucune règle métier dans le serveur MCP.
 - Les descriptions d'outils sont écrites pour l'IA : ce que fait l'outil, ses limites, le format attendu, en anglais.
-- Les erreurs de l'API (doublon, refus) sont renvoyées à l'IA telles quelles, avec le code d'erreur, pour qu'elle puisse s'adapter.
+- Les erreurs de l'API (doublon, refus) sont renvoyées à l'IA telles quelles, avec le code d'erreur, pour qu'elle puisse s'adapter : `ApiCallException` (dérivée de `McpException`) devient une erreur d'outil. Une API injoignable donne `api.unavailable`, sans détail technique.
+- Outils déclarés avec `[McpServerToolType]` / `[McpServerTool]`, un fichier par domaine dans `Tools/`. Paramètres en snake_case (comme le JSON de l'API) ; un paramètre facultatif a une valeur par défaut. Annotations : `ReadOnly` pour les lectures, `Destructive` pour les suppressions.
+- Les outils appellent uniquement `/api/ai/*`. Un outil par opération lisible par l'IA ; les traitements par lot (ajout d'éléments) renvoient un rapport ligne par ligne (`created`, `duplicate`, `invalid`).
+- Tests : client de l'API testé avec un faux `HttpMessageHandler` ; bout en bout avec `McpFactory`, qui branche le serveur MCP sur une API de test en mémoire.

@@ -11,6 +11,9 @@ public static class ContentErrorCodes
     public const string ParentNotFound = "content.parent_not_found";
     public const string InvalidOrder = "content.invalid_order";
     public const string ConcurrentUpdate = "content.concurrent_update";
+
+    /// <summary>Le contenu est déjà dans le statut demandé (déjà validé, déjà rejeté).</summary>
+    public const string InvalidStatus = "content.invalid_status";
     public const string ValidationInvalid = "validation.invalid";
     public const string ImportInvalid = "import.invalid";
 }

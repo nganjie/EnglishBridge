@@ -1,0 +1,4 @@
+# Les noms des paramètres des outils deviennent les noms des arguments vus par l'IA :
+# ils sont en snake_case, comme tout le JSON du contrat (le SDK MCP n'offre pas de renommage).
+[*.cs]
+dotnet_diagnostic.CA1707.severity = none

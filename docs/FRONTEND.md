@@ -111,8 +111,8 @@ Règles de dépendance : `features/*` et `admin/` peuvent utiliser `core/` et `s
 - Arrondi des cartes et contrôles : **8 px maximum**.
 - Les éléments de format fixe (carte de révision, grille d'exercice, barre d'outils, boutons icône, compteurs, tuiles) ont des **dimensions stables** (`aspect-ratio`, pistes de grille, `min`/`max`) : révéler une réponse, charger un audio ou afficher un état de chargement ne fait pas bouger la mise en page.
 - Mise en page avec Flexbox et Grid ; points de rupture définis dans `styles/_breakpoints.scss` (`bp.up(md)` au-dessus, `bp.below(lg)` strictement en dessous).
-- Les contrôles de base (`.btn`, `.icon-button`, `.field`, `.input`, `.switch`, `.segmented`, `.table`, `.table-scroll`, `.alert`) sont des classes globales de `styles/_controls.scss`, posées sur les éléments HTML natifs. Un composant ne redéfinit pas ces contrôles ; il ne style que sa propre mise en page.
-- Un tableau large est placé dans `.table-scroll` : il défile horizontalement sur mobile au lieu d'élargir la page, et ses cellules ne coupent jamais un mot en deux.
+- Les contrôles de base (`.btn`, `.icon-button`, `.field`, `.input`, `.switch`, `.segmented`, `.checkbox`, `.table`, `.table-scroll`, `.alert`, `.alert--warning`) sont des classes globales de `styles/_controls.scss`, posées sur les éléments HTML natifs. Un composant ne redéfinit pas ces contrôles ; il ne style que sa propre mise en page.
+- Un tableau large est placé dans `.table-scroll` : il défile horizontalement sur mobile au lieu d'élargir la page, et ses cellules ne coupent jamais un mot en deux. Un tableau à nombreuses colonnes fixe un `min-width` pour ne pas écraser ses colonnes sur téléphone.
 
 ### Typographie
 

@@ -9,6 +9,7 @@ public static class ApplicationBuilderExtensions
 
         app.UseExceptionHandler();
         app.UseCors();
+        app.UseMiddleware<AiTokenMiddleware>();
 
         if (app.Environment.IsDevelopment())
         {

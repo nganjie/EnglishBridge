@@ -17,6 +17,8 @@ public static class ApiResponseExtensions
         var status = response.Success ? successStatus : response.ErrorCode switch
         {
             ContentErrorCodes.NotFound => StatusCodes.Status404NotFound,
+            AuthErrorCodes.InvalidToken => StatusCodes.Status401Unauthorized,
+            AuthErrorCodes.Forbidden => StatusCodes.Status403Forbidden,
             ContentErrorCodes.Duplicate or ContentErrorCodes.NameTaken or ContentErrorCodes.ConcurrentUpdate => StatusCodes.Status409Conflict,
             ContentErrorCodes.ValidationInvalid or ContentErrorCodes.ImportInvalid => StatusCodes.Status400BadRequest,
             _ => StatusCodes.Status422UnprocessableEntity,

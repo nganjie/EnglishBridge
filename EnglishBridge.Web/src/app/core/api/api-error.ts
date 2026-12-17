@@ -44,6 +44,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   'content.parent_not_found': "Le domaine ou le thème choisi n'existe plus.",
   'content.invalid_order': "L'ordre a changé entre-temps. Rechargez la page.",
   'content.concurrent_update': 'Ce contenu a été modifié entre-temps. Rechargez-le avant de recommencer.',
+  'content.invalid_status': 'Ce contenu a déjà ce statut.',
   'validation.invalid': 'Certains champs sont à corriger.',
   'import.invalid': 'Le fichier contient des erreurs : rien n’a été importé.',
   'network.unreachable': "L'API ne répond pas.",

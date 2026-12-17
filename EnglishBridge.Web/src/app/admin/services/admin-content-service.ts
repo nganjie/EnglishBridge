@@ -13,6 +13,11 @@ import {
   ItemQuery,
   LessonDto,
   PaginatedResponse,
+  ReviewCountDto,
+  ReviewEntryDto,
+  ReviewQuery,
+  ReviewReport,
+  ReviewSelection,
   SaveItemRequest,
   SaveLessonRequest,
   ThemeDto,
@@ -97,6 +102,10 @@ export class AdminContentService {
     return this.unwrap(this.http.put<ApiResponse<LessonDto>>(`${this.base}/lessons/${id}`, request));
   }
 
+  getLesson(id: string): Observable<LessonDto> {
+    return this.unwrap(this.http.get<ApiResponse<LessonDto>>(`${this.base}/lessons/${id}`));
+  }
+
   deleteLesson(id: string): Observable<void> {
     return this.done(this.http.delete<ApiResponse>(`${this.base}/lessons/${id}`));
   }
@@ -112,6 +121,24 @@ export class AdminContentService {
     return this.unwrap(
       this.http.get<ApiResponse<PaginatedResponse<AuditLogEntryDto>>>(`${this.base}/audit-log`, { params: toParams(query) }),
     );
+  }
+
+  listReview(query: ReviewQuery): Observable<PaginatedResponse<ReviewEntryDto>> {
+    return this.unwrap(
+      this.http.get<ApiResponse<PaginatedResponse<ReviewEntryDto>>>(`${this.base}/review`, { params: toParams(query) }),
+    );
+  }
+
+  countReview(): Observable<ReviewCountDto> {
+    return this.unwrap(this.http.get<ApiResponse<ReviewCountDto>>(`${this.base}/review/count`));
+  }
+
+  validate(selection: ReviewSelection): Observable<ReviewReport> {
+    return this.unwrap(this.http.post<ApiResponse<ReviewReport>>(`${this.base}/review/validate`, selection));
+  }
+
+  reject(selection: ReviewSelection): Observable<ReviewReport> {
+    return this.unwrap(this.http.post<ApiResponse<ReviewReport>>(`${this.base}/review/reject`, selection));
   }
 
   private unwrap<T>(request: Observable<ApiResponse<T>>): Observable<T> {

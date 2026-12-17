@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace EnglishBridge.Api.Controllers;
 
 [ApiController]
+[OwnerOnly]
 [Route("api/admin/themes")]
 public sealed class AdminThemesController(IThemeService themeService) : ControllerBase
 {

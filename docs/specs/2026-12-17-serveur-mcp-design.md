@@ -1,7 +1,7 @@
 # Design — Serveur MCP et file de validation
 
 Date : 2026-12-17
-Statut : Validée
+Statut : Implémentée
 Branche : `feature/serveur-mcp`
 Plan : [`docs/plans/2026-12-17-serveur-mcp.md`](../plans/2026-12-17-serveur-mcp.md)
 

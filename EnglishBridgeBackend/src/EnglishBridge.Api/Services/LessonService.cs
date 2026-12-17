@@ -94,6 +94,7 @@ public sealed class LessonService(EnglishBridgeDataContext db, ICurrentUserServi
         db.ExpectVersion(lesson, request.Version!.Value);
         lesson.ThemeId = request.ThemeId;
         Apply(lesson, request);
+        lesson.Status = ContentAuthorship.AfterUpdate(currentUser, lesson.Status);
 
         return await SaveAndReturnAsync(id, ct);
     }

@@ -224,6 +224,14 @@ textarea.input {
     background: var(--color-hover);
   }
 
+  tbody tr.is-selected {
+    background: var(--color-selected);
+  }
+
+  &__check {
+    width: 1%;
+  }
+
   &__actions {
     width: 1%;
     white-space: nowrap;
@@ -263,6 +271,26 @@ textarea.input {
     border-color: var(--color-success);
     background: var(--color-success-bg);
     color: var(--color-success);
+  }
+
+  &--warning {
+    border-color: var(--color-warning);
+    background: var(--color-warning-bg);
+    color: var(--color-warning);
+  }
+}
+
+// Case à cocher native agrandie à la taille d'une cible tactile utilisable.
+.checkbox {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
 }
 

@@ -2,6 +2,7 @@ using EnglishBridge.Api.Services;
 using EnglishBridge.Api.Services.Interfaces;
 using EnglishBridge.Entities;
 using EnglishBridge.Entities.Data;
+using EnglishBridge.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -17,6 +18,7 @@ public static class ServiceCollectionExtensions
             .Validate(o => !string.IsNullOrWhiteSpace(o.Default), "ConnectionStrings:Default est obligatoire.")
             .ValidateOnStart();
 
+        services.AddOptions<AiOptions>().Bind(configuration.GetSection(AiOptions.SectionName));
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddScoped<IAuditActorAccessor>(sp => sp.GetRequiredService<ICurrentUserService>());
@@ -48,6 +50,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ILessonService, LessonService>();
         services.AddScoped<IContentImportService, ContentImportService>();
         services.AddScoped<IAuditLogService, AuditLogService>();
+        services.AddScoped<IAiContentService, AiContentService>();
+        services.AddScoped<IReviewService, ReviewService>();
 
         return services;
     }
