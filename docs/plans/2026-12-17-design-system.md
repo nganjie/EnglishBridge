@@ -96,7 +96,7 @@
 
 ### Tâche 8 : vérification finale et documentation
 
-- [ ] `ng build` : 0 erreur, 0 avertissement de budget ; `ng test` vert ; `lint:styles`, `lint:templates`, `test:styles` verts.
-- [ ] Captures 360 px et 1280 px, clair et sombre : parcours, thème, administration, `/design`.
-- [ ] `docs/FRONTEND.md` partie 2 réécrite : architecture SCSS, règle d'une classe par élément, nouvelle palette, arrondis, dégradés nommés, mascotte, thème sombre.
-- [ ] Spec passée en « Implémentée » ; feuille de route à jour ; PR vers `develop`.
+- [x] `ng build` : 0 erreur, 0 avertissement de budget ; `ng test` vert ; `lint:styles`, `lint:templates`, `test:styles` verts.
+- [x] Captures 360 px et 1280 px, clair et sombre : parcours, thème, administration, `/design`.
+- [x] `docs/FRONTEND.md` partie 2 réécrite : architecture SCSS, règle d'une classe par élément, nouvelle palette, arrondis, dégradés nommés, mascotte, thème sombre.
+- [x] Spec passée en « Implémentée » ; feuille de route à jour ; PR vers `develop`.
