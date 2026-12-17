@@ -141,11 +141,12 @@ Les contrôleurs d'administration restent dans `Controllers`, préfixés `Admin`
 
 ```
 EnglishBridge.Mcp/
-├── Program.cs
-├── Tools/            outils MCP regroupés par domaine : ContentTools.cs, ProgressTools.cs…
-└── Services/
-    ├── Interfaces/   IEnglishBridgeApiClient.cs
-    └── EnglishBridgeApiClient.cs   client HTTP typé de l'API
+├── Program.cs        HTTP (par défaut) ou stdio (--stdio)
+├── Tools/            outils MCP regroupés par domaine : CatalogTools, OrganisationTools, ItemTools…
+├── Services/
+│   ├── Interfaces/   IEnglishBridgeApiClient.cs
+│   └── EnglishBridgeApiClient.cs   client HTTP de l'API, appels sous /api/ai/*
+└── Extensions/       câblage : options, jeton d'accès, enregistrement du serveur MCP
 ```
 
 ## Règles des services
@@ -185,7 +186,14 @@ Un apprenant futur aura sa propre progression sur un contenu partagé : toutes l
 
 ## Rôles
 
-Deux rôles distincts dès la V1, même s'ils sont portés par le même compte : `Learner` et `Admin`. Le serveur MCP s'authentifie avec un jeton dédié et révocable, associé à l'acteur `Ai`. Les endpoints `/api/admin/*` refusent tout autre rôle que `Admin`, y compris le serveur MCP.
+Deux rôles distincts dès la V1, même s'ils sont portés par le même compte : `Learner` et `Admin`. Les endpoints `/api/admin/*` refusent tout autre rôle que `Admin`, y compris le serveur MCP.
+
+**Authentification de l'IA (depuis `serveur-mcp`)** :
+
+- Le client MCP présente un jeton d'accès (`Mcp:AccessToken`) au serveur MCP en HTTP ; sans lui, le serveur refuse de démarrer.
+- Le serveur MCP présente à l'API un jeton IA partagé (`Ai:Token` côté API, `Api:Token` côté MCP). Un appel qui le porte a l'acteur `Ai` ; un jeton faux est refusé (401).
+- L'IA n'utilise que `/api/ai/*` (`[AiOnly]`) ; les routes d'administration sont `[OwnerOnly]` (403 pour l'IA).
+- Jetons révocables et OAuth (pour les connecteurs web) viendront avec `mise-en-ligne`.
 
 ## Décisions d'architecture (ADR)
 
@@ -198,4 +206,6 @@ Une décision structurante (choix d'une bibliothèque, changement de règle de d
 | 2026-12-16 | Tests d'intégration sur un vrai PostgreSQL (base de test temporaire sur l'instance existante), pas EF InMemory | fondations |
 | 2026-12-17 | Pas de Nginx ; l'API sert le frontend compilé ; PostgreSQL hors de tout Docker Compose | fondations |
 | 2026-12-17 | PostgreSQL 16 partout (local, VPS, CI) | fondations |
+| 2026-12-17 | Serveur MCP avec le SDK officiel C#, HTTP authentifié + stdio ; routes `/api/ai/*` réservées à l'IA | serveur-mcp |
+| 2026-12-17 | Tout ajout ou modification de l'IA passe « à vérifier » ; seul le propriétaire valide ou rejette | serveur-mcp |
 | 2026-12-17 | Frontend Angular en `NgModule` (un module par fonctionnalité, chargé à la demande), pas en standalone | fondations |

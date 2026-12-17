@@ -107,9 +107,9 @@
 
 ### Tâche 10 : Vérification finale et documentation
 
-- [ ] Suite backend complète : 0 échec ; `ng build` et tests frontend verts.
-- [ ] Parcours manuel : serveur MCP en HTTP avec jeton, `tools/list`, `add_items` sur l'API locale, élément visible dans la file, validé, visible côté apprenant.
-- [ ] Docs : `README.md` (lancer le serveur MCP, configurer les jetons, brancher un client), `ARCHITECTURE.md` (projet `Mcp`, authentification), `BACKEND.md` (serveur MCP), `GLOSSARY.md` (file de validation), feuille de route ; spec `Implémentée` ; PR vers `develop`, fusion.
+- [x] Suite backend complète : 0 échec ; `ng build` et tests frontend verts.
+- [x] Parcours manuel : serveur MCP en HTTP avec jeton, `tools/list`, `add_items` sur l'API locale, élément visible dans la file, validé, visible côté apprenant.
+- [x] Docs : `README.md` (lancer le serveur MCP, configurer les jetons, brancher un client), `ARCHITECTURE.md` (projet `Mcp`, authentification), `BACKEND.md` (serveur MCP), `GLOSSARY.md` (file de validation), feuille de route ; spec `Implémentée` ; PR vers `develop`, fusion.
 
 ## Écarts par rapport à la spec
 
