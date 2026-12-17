@@ -27,7 +27,7 @@ public static class ServiceCollectionExtensions
 
         services.AddSingleton(TimeProvider.System);
 
-        services.AddControllers()
+        services.AddControllers(o => o.ModelBinderProviders.Insert(0, new SnakeCaseEnumModelBinderProvider()))
             .AddJsonOptions(o => JsonDefaults.Apply(o.JsonSerializerOptions))
             .ConfigureApiBehaviorOptions(o => o.InvalidModelStateResponseFactory = InvalidRequest.CreateResponse);
         services.ConfigureHttpJsonOptions(o => JsonDefaults.Apply(o.SerializerOptions));
@@ -44,6 +44,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IContentSeedService, ContentSeedService>();
         services.AddScoped<IDomainService, DomainService>();
         services.AddScoped<IThemeService, ThemeService>();
+        services.AddScoped<IItemService, ItemService>();
 
         return services;
     }

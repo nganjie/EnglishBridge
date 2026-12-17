@@ -1,0 +1,16 @@
+using EnglishBridge.Api.Extensions;
+using EnglishBridge.Api.Services.Interfaces;
+using EnglishBridge.Models.Content;
+using Microsoft.AspNetCore.Mvc;
+
+namespace EnglishBridge.Api.Controllers;
+
+/// <summary>Contenu validé d'un thème, vu par l'apprenant.</summary>
+[ApiController]
+[Route("api/themes")]
+public sealed class ThemesController(IItemService itemService) : ControllerBase
+{
+    [HttpGet("{id:guid}/items")]
+    public async Task<IActionResult> GetItems(Guid id, [FromQuery(Name = "level")] CefrLevel? level, CancellationToken ct)
+        => (await itemService.GetValidatedForThemeAsync(id, level, ct)).ToActionResult();
+}
