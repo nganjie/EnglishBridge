@@ -1,0 +1,116 @@
+@use 'ds';
+
+// Grille : menu latéral + contenu (≥ lg) ; en-tête, contenu, barre d'onglets (< lg).
+:host {
+  display: grid;
+  grid-template-areas: 'header' 'main' 'tabs';
+  grid-template-rows: auto 1fr ds.size(tab-bar);
+  min-height: 100dvh;
+
+  @include ds.up(lg) {
+    grid-template-areas: 'sidebar main';
+    grid-template-columns: ds.size(sidebar) minmax(0, 1fr);
+    grid-template-rows: 1fr;
+  }
+}
+
+.shell {
+  &__skip {
+    @include ds.visually-hidden;
+
+    &:focus {
+      position: fixed;
+      top: ds.space(2);
+      left: ds.space(2);
+      z-index: ds.z(toast);
+      width: auto;
+      height: auto;
+      margin: 0;
+      clip: auto;
+      @include ds.button(inverse, sm);
+    }
+  }
+
+  &__sidebar {
+    display: none;
+
+    @include ds.up(lg) {
+      position: sticky;
+      top: 0;
+      grid-area: sidebar;
+      display: flex;
+      flex-direction: column;
+      gap: ds.space(2);
+      height: 100dvh;
+      padding: ds.space(5) ds.space(3.5);
+      overflow-y: auto;
+      border-right: 1px solid ds.color(border);
+      background: ds.color(surface);
+    }
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: ds.space(2.5);
+    padding: 0 ds.space(2) ds.space(3);
+    border-radius: ds.radius(md);
+    @include ds.focus-ring;
+
+    .shell__header & {
+      padding: 0;
+    }
+  }
+
+  &__name {
+    @include ds.text(heading);
+    font-size: 1.1875rem;
+  }
+
+  &__prefs {
+    margin-top: auto;
+  }
+
+  &__header {
+    position: sticky;
+    top: 0;
+    z-index: ds.z(sticky);
+    grid-area: header;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: ds.space(3);
+    padding: ds.space(3) ds.space(4);
+    border-bottom: 1px solid ds.color(border);
+    background: ds.color(surface);
+
+    @include ds.up(lg) {
+      display: none;
+    }
+  }
+
+  &__main {
+    grid-area: main;
+    min-width: 0;
+    padding: ds.space(5) ds.space(4) ds.space(8);
+    outline: none;
+
+    @include ds.up(md) {
+      padding: ds.space(7) ds.space(8) ds.space(10);
+    }
+  }
+
+  &__tabs {
+    position: sticky;
+    bottom: 0;
+    z-index: ds.z(nav);
+    grid-area: tabs;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid ds.color(border);
+    background: ds.color(surface);
+
+    @include ds.up(lg) {
+      display: none;
+    }
+  }
+}

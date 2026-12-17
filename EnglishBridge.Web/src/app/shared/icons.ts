@@ -131,6 +131,7 @@ export const ICONS = [
  */
 export const NAMED_ICONS = [
   LucideBookOpen,
+  LucideSettings,
   LucideBriefcase,
   LucideCheck,
   LucideClipboardCheck,

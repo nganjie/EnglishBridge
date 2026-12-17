@@ -1,0 +1,88 @@
+@use 'ds';
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(1);
+
+  &__section {
+    margin-top: ds.space(3);
+    padding: 0 ds.space(3.5);
+    @include ds.text(overline);
+    color: ds.color(text-subtle);
+    text-transform: uppercase;
+  }
+
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: ds.space(3);
+    min-height: ds.size(touch);
+    padding: 0 ds.space(3.5);
+    border-radius: ds.radius(md);
+    color: ds.color(text-muted);
+    @include ds.text(label);
+    font-weight: 600;
+    @include ds.transition;
+    @include ds.focus-ring(0);
+
+    svg {
+      flex: none;
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+
+    &:hover {
+      background: ds.color(surface-hover);
+      color: ds.color(text);
+    }
+
+    &[aria-current='page'] {
+      background: ds.color(accent-soft);
+      color: ds.color(on-accent-soft);
+      font-weight: 700;
+    }
+  }
+}
+
+// Barre d'onglets mobile : icône au-dessus du libellé, pastille jaune sur l'onglet actif.
+:host([data-variant='tabs']) {
+  .nav {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0;
+    height: 100%;
+  }
+
+  .nav__link {
+    flex-direction: column;
+    justify-content: center;
+    gap: ds.space(1);
+    padding: 0;
+    border-radius: 0;
+    @include ds.text(overline);
+    font-weight: 600;
+
+    svg {
+      box-sizing: content-box;
+      padding: ds.space(1) ds.space(3.5);
+      border-radius: ds.radius(pill);
+    }
+
+    &:hover {
+      background: none;
+    }
+
+    &[aria-current='page'] {
+      background: none;
+      color: ds.color(text);
+      font-weight: 800;
+
+      svg {
+        background: ds.color(tone-sun-bg);
+        color: ds.color(tone-sun-fg);
+      }
+    }
+  }
+}

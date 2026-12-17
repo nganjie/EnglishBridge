@@ -1,0 +1,24 @@
+<nav class="nav" aria-label="Navigation principale">
+  @if (variant() === 'sidebar') {
+    <span class="nav__section">Apprendre</span>
+  }
+  @for (item of learner; track item.link) {
+    <a
+      class="nav__link"
+      [routerLink]="item.link"
+      routerLinkActive
+      [routerLinkActiveOptions]="{ exact: item.exact }"
+      ariaCurrentWhenActive="page"
+    >
+      <svg [lucideIcon]="item.icon" aria-hidden="true"></svg>
+      <span class="nav__label">{{ item.label }}</span>
+    </a>
+  }
+  @if (variant() === 'sidebar') {
+    <span class="nav__section">Gestion</span>
+  }
+  <a class="nav__link" [routerLink]="admin.link" routerLinkActive ariaCurrentWhenActive="page">
+    <svg [lucideIcon]="admin.icon" aria-hidden="true"></svg>
+    <span class="nav__label">{{ admin.label }}</span>
+  </a>
+</nav>

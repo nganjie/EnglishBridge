@@ -9,7 +9,7 @@ import { Avatar } from './ui/avatar/avatar';
 import { EmptyState } from './ui/empty-state/empty-state';
 import { ErrorState } from './ui/error-state/error-state';
 import { IconTile } from './ui/icon-tile/icon-tile';
-import { Mascot } from './ui/mascot/mascot';
+import { MascotModule } from './ui/mascot/mascot-module';
 import { PageHeader } from './ui/page-header/page-header';
 import { ProgressRing } from './ui/progress-ring/progress-ring';
 import { Skeleton } from './ui/skeleton/skeleton';
@@ -29,7 +29,6 @@ const UI = [
   IconTile,
   LessonPreview,
   ListenButtons,
-  Mascot,
   PageHeader,
   Paginator,
   ProgressRing,
@@ -45,7 +44,7 @@ const UI = [
  */
 @NgModule({
   declarations: [...UI],
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, DialogModule, LucideDynamicIcon, ...ICONS],
-  exports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, LucideDynamicIcon, ...ICONS, ...UI],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, DialogModule, LucideDynamicIcon, MascotModule, ...ICONS],
+  exports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, LucideDynamicIcon, MascotModule, ...ICONS, ...UI],
 })
 export class SharedModule {}

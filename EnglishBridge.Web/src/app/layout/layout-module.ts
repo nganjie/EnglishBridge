@@ -1,0 +1,18 @@
+import { NgModule } from '@angular/core';
+import { RouterModule } from '@angular/router';
+import { LucideDynamicIcon, LucideMonitor, LucideMoon, LucideSun } from '@lucide/angular';
+import { MascotModule } from '../shared/ui/mascot/mascot-module';
+import { Nav } from './nav/nav';
+import { Preferences } from './preferences/preferences';
+import { Shell } from './shell/shell';
+
+/**
+ * Structure de l'espace apprenant (menu, en-tête, barre d'onglets). Importé par AppModule :
+ * il n'importe pas SharedModule, pour garder le bundle de démarrage léger.
+ */
+@NgModule({
+  declarations: [Shell, Nav, Preferences],
+  imports: [RouterModule, MascotModule, LucideDynamicIcon, LucideSun, LucideMoon, LucideMonitor],
+  exports: [Shell],
+})
+export class LayoutModule {}
