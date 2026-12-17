@@ -1,6 +1,8 @@
 # Conventions frontend (Angular) et style de l'interface
 
 > Les points marqués **(à valider)** dépendent des décisions ouvertes de la spec [`fondations`](specs/2026-12-16-fondations-design.md).
+>
+> La partie 2 s'applique à **chaque écran** construit ou modifié.
 
 ## Partie 1 — Code
 
@@ -64,11 +66,74 @@ Règles de dépendance : `features/*` et `admin/` peuvent utiliser `core/` et `s
 
 ## Partie 2 — Style de l'interface
 
-### Principes
+### Public et ton
 
-- **Mobile d'abord** : la session quotidienne se fait surtout au téléphone. Cible minimale : 360 px de large, zones tactiles d'au moins 44 × 44 px.
-- **Calme et lisible** : une action principale par écran, beaucoup d'espace, pas de décoration superflue. L'attention va au mot anglais.
-- Le **mot anglais** est l'élément le plus visible ; la traduction est secondaire, et masquable.
+- L'apprenant revient **chaque jour, 20 à 30 minutes, surtout sur téléphone**. L'interface doit être calme, prévisible et rapide à enchaîner : on ouvre l'application, on fait sa session, on voit où on en est.
+- **Côté apprenant : aéré et centré.** Une action principale par écran. Le **mot anglais** est l'élément le plus visible ; la traduction est secondaire et masquable.
+- **Côté administration : dense et utilitaire.** File de validation, tableaux d'éléments, journal des actions : interfaces faites pour parcourir, comparer et agir par lot (sélection multiple, filtres, tri), sans grandes marges ni composition décorative.
+- **Pas de page d'accueil marketing** : le premier écran est l'expérience réelle, c'est-à-dire la session du jour (ou le tableau de bord si elle est terminée).
+- Les parcours courants s'enchaînent sans impasse : d'une révision au mini-cours, d'une erreur à l'élément concerné, d'un thème à sa révision, avec un retour toujours évident.
+
+### Mobile d'abord
+
+- Cible minimale : 360 px de large. Zones tactiles d'au moins 44 × 44 px.
+- Chaque écran est vérifié sur mobile **et** sur ordinateur avant d'être considéré comme terminé.
+
+### Choisir le bon contrôle
+
+| Besoin | Contrôle |
+| --- | --- |
+| Réglage oui / non (afficher la traduction, lecture automatique) | Interrupteur ou case à cocher |
+| Choix d'un mode parmi quelques-uns (EN / FR / les deux, accent UK / US, vitesse normale / ralentie) | Contrôle segmenté |
+| Valeur numérique (durée de session, plafond de révisions, seuils) | Champ numérique ou stepper ; curseur si la précision importe peu |
+| Choix dans une liste longue (thème, niveau, domaine) | Menu déroulant |
+| Vues d'un même objet (éléments / mini-cours / exercices d'un thème) | Onglets |
+| Commande claire (Vérifier, Valider, Enregistrer) | Bouton texte, ou icône + texte |
+| Outil ou geste universel | Bouton icône seule |
+
+### Icônes
+
+- Bibliothèque unique : **Lucide** (`lucide-angular`). Pas de SVG dessiné à la main quand une icône Lucide existe.
+- **Icône seule** pour les gestes universels : écouter (`volume-2`), ralentir (`snail`), suivant / précédent, fermer, modifier, supprimer, rechercher, filtrer, télécharger, annuler / rétablir. Chaque bouton icône a un `aria-label` explicite et une infobulle au survol sur ordinateur.
+- **Icône + texte** pour les actions qui engagent la progression ou le contenu : « Vérifier », « Je savais », « À revoir », « Valider », « Rejeter ». Sur téléphone il n'y a pas de survol : une mauvaise interprétation fausserait la note de révision ou validerait un contenu par erreur.
+- Pas de rectangle arrondi avec du texte là où un symbole familier suffit.
+
+### Cartes et mise en page
+
+- Les cartes sont réservées aux **éléments répétés** (une carte de révision, un thème dans une liste, un élément dans la file de validation), aux **modales** et aux **outils réellement encadrés** (la carte de révision en session).
+- **Jamais de carte dans une carte.** Les sections de page ne sont pas des cartes flottantes : ce sont des bandes pleine largeur ou des zones sans cadre, avec un contenu de largeur contrainte.
+- Arrondi des cartes et contrôles : **8 px maximum**.
+- Les éléments de format fixe (carte de révision, grille d'exercice, barre d'outils, boutons icône, compteurs, tuiles) ont des **dimensions stables** (`aspect-ratio`, pistes de grille, `min`/`max`) : révéler une réponse, charger un audio ou afficher un état de chargement ne fait pas bouger la mise en page.
+- Mise en page avec Flexbox et Grid ; points de rupture définis dans `styles/_breakpoints.scss`.
+
+### Typographie
+
+- Pas de taille de police liée à la largeur de l'écran (`vw`) ; tailles fixes par jeton, ajustées aux points de rupture si besoin.
+- Espacement des lettres à **0**, jamais négatif.
+- Taille adaptée au conteneur : la grande taille (`--font-size-xl`) est réservée au mot étudié ; titres plus petits et plus serrés dans les panneaux, listes, barres latérales et tableaux de l'administration.
+- Le texte tient toujours dans son conteneur sur tous les écrans : retour à la ligne si nécessaire, et `overflow-wrap: anywhere` pour qu'un mot long (expression, URL) ne déborde pas. Aucun texte ne recouvre un autre élément.
+
+### Couleurs
+
+- Palette neutre (fond blanc cassé, texte presque noir) + **une couleur d'accent** (bleu) + couleurs d'état (vert : juste / acquis, orange : à revoir / à vérifier, rouge : erreur).
+- Pas de palette dominée par une seule famille de teintes (violet, bleu nuit, beige, brun), pas de dégradés décoratifs, pas d'orbes ni de taches floues en arrière-plan. Vérifier l'ensemble des couleurs utilisées avant de terminer un écran.
+- Un état (juste / faux, validé / à vérifier) n'est jamais porté par la seule couleur : une icône ou un texte l'accompagne.
+
+### Textes à l'écran
+
+- **Aucun texte qui décrit l'application** : pas de « Cliquez ici pour écouter », pas de paragraphe expliquant l'écran ou ses raccourcis. Les libellés, icônes et infobulles suffisent.
+- Ce qui **n'est pas** de l'aide à l'interface et reste donc affiché : les mini-cours, les consignes d'exercice, les corrections et les explications d'erreurs. C'est le contenu pédagogique.
+- États vides utiles : une liste vide propose l'action suivante (« Aucun élément à vérifier » + lien vers la session du jour), sans illustration décorative.
+
+### Images
+
+- Seulement là où elles servent l'apprentissage : **photo réelle** pour un objet concret (*a chair, a spoon*), **icône claire** pour une notion représentable (*morning, rain*), et dans les exercices d'association image / mot.
+- L'image montre la chose elle-même : pas d'image sombre, floue, recadrée à l'excès ou d'ambiance. Format stable (`aspect-ratio`) pour éviter les sauts de mise en page.
+- Aucune image décorative dans l'interface.
+
+### Composants complets
+
+Chaque composant livré gère tous les états qu'un utilisateur attend : chargement, vide, erreur (avec possibilité de réessayer), désactivé, focus clavier, et pour l'audio : lecture en cours, voix indisponible.
 
 ### Jetons de design
 
@@ -92,7 +157,8 @@ Toutes les valeurs visuelles passent par des propriétés CSS déclarées dans `
   --font-size-sm: 0.875rem;
   --font-size-md: 1rem;
   --font-size-lg: 1.25rem;
-  --font-size-xl: 1.75rem;    /* mot étudié */
+  --font-size-xl: 1.75rem;    /* mot étudié uniquement */
+  --letter-spacing: 0;
 
   /* Espacements (échelle de 4 px) */
   --space-1: 0.25rem;
@@ -103,9 +169,12 @@ Toutes les valeurs visuelles passent par des propriétés CSS déclarées dans `
   --space-8: 2rem;
 
   /* Formes */
-  --radius-sm: 0.375rem;
-  --radius-md: 0.75rem;
+  --radius-sm: 0.25rem;       /* 4 px : champs, petits boutons */
+  --radius-md: 0.5rem;        /* 8 px : cartes, modales — maximum */
   --shadow-card: 0 1px 3px rgb(0 0 0 / 0.08);
+
+  /* Tailles fixes */
+  --touch-target: 2.75rem;    /* 44 px */
 }
 ```
 
@@ -116,15 +185,21 @@ Un thème sombre redéfinit ces mêmes variables sous `[data-theme="dark"]` ; le
 - Styles propres au composant dans son `.scss` (encapsulation par défaut). Budget : 4 kB par composant (avertissement), 8 kB (erreur).
 - Classes en kebab-case, avec un nommage de type BEM léger : `.review-card`, `.review-card__answer`, `.review-card--flipped`.
 - Pas de `::ng-deep`, pas de `!important`.
-- Mise en page avec Flexbox et Grid ; points de rupture définis dans `styles/_breakpoints.scss`.
 
-### Bibliothèque de composants (à valider)
+### Bibliothèque de composants
 
-Proposition : **Angular CDK** (accessibilité, overlays, glisser-déposer pour l'ordre des thèmes) + composants maison dans `shared/ui`, plutôt qu'une bibliothèque complète comme Angular Material. L'interface est simple et doit rester légère pour la PWA.
+**Angular CDK** (accessibilité, overlays, menus, glisser-déposer pour l'ordre des thèmes) + **`lucide-angular`** pour les icônes + composants maison dans `shared/ui`. Pas de bibliothèque complète comme Angular Material : l'interface est simple et doit rester légère pour la PWA.
 
 ### Accessibilité
 
 - Contraste conforme WCAG AA (4,5:1 pour le texte).
 - Tout est utilisable au clavier, avec un focus visible.
 - Bouton audio : libellé explicite (`aria-label="Écouter « chair »"`).
-- Les retours de correction (juste / faux) ne reposent pas sur la seule couleur : une icône ou un texte les accompagne.
+
+### Vérification avant de terminer un écran
+
+- [ ] Captures sur mobile (360 px) et ordinateur (1280 px et plus) : aucun débordement, aucun chevauchement, rien de coupé.
+- [ ] Tous les états du composant affichés au moins une fois (chargement, vide, erreur).
+- [ ] Navigation au clavier et focus visibles.
+- [ ] Aucune valeur visuelle en dur hors des jetons.
+- [ ] Serveur de développement lancé et URL communiquée pour essai.

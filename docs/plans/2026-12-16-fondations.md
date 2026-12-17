@@ -300,9 +300,10 @@ bootstrapApplication(App, appConfig).catch((err) => console.error(err));
 ```
 
 - [ ] **Étape 3 :** `HealthService` (`core/api`) appelle `GET /api/health` ; `App` affiche « API : disponible / indisponible » via `toSignal`. Proxy `/api` → `http://localhost:<port de l'API>` déclaré dans `angular.json` (`serve.options.proxyConfig`).
-- [ ] **Étape 4 :** `_tokens.scss` repris de FRONTEND.md, importé par `styles.scss` (`@use 'styles/tokens';`), reset minimal (`box-sizing`, marges, police).
+- [ ] **Étape 4 :** `_tokens.scss` et `_breakpoints.scss` repris de FRONTEND.md (partie 2), importés par `styles.scss` (`@use 'styles/tokens';`), reset minimal (`box-sizing`, marges, police, `letter-spacing: 0`, `overflow-wrap: anywhere` sur le texte).
+- [ ] **Étape 4 bis :** `npm install @angular/cdk lucide-angular` ; la page provisoire utilise une icône Lucide pour l'état de l'API (preuve que la bibliothèque est branchée).
 - [ ] **Étape 5 :** adapter `app.spec.ts` (HttpClient de test, vérifie l'affichage de l'état).
-- [ ] **Étape 6 : vérification** — `npx ng build` : 0 erreur ; `npx ng test --watch=false` : vert ; `npx ng serve` avec l'API lancée affiche « API : disponible ». Commit `refactor(web): passe en composants standalone et pose la structure`.
+- [ ] **Étape 6 : vérification** — `npx ng build` : 0 erreur ; `npx ng test --watch=false` : vert ; `npx ng serve` avec l'API lancée affiche « API : disponible » ; checklist « Vérification avant de terminer un écran » de FRONTEND.md passée (captures 360 px et 1280 px). Commit `refactor(web): passe en composants standalone et pose la structure`.
 
 ---
 
