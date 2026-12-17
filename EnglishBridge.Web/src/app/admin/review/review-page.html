@@ -101,7 +101,17 @@
               <td class="table__check">
                 <input type="checkbox" class="checkbox" [attr.aria-label]="'Sélectionner ' + entry.text" [checked]="isSelected(entry)" (change)="toggle(entry)" />
               </td>
-              <td lang="en" class="english">{{ entry.text }}</td>
+              <td lang="en">
+                <span class="audio-cell">
+                  <span class="english">{{ entry.text }}</span>
+                  @if (entry.pronunciation_check_needed) {
+                    <span class="pronunciation-flag" role="img" aria-label="Prononciation à vérifier" title="Prononciation à vérifier"><svg lucideTriangleAlert aria-hidden="true"></svg></span>
+                  }
+                  @if (entry.kind === 'item') {
+                    <app-listen-buttons [text]="entry.text" [humanAudioUrl]="entry.human_audio_url" />
+                  }
+                </span>
+              </td>
               <td>{{ entry.translation }}</td>
               <td>
                 @if (entry.kind === 'lesson') {

@@ -191,6 +191,9 @@ export interface ReviewEntryDto {
   version: number;
   created_at: string;
   updated_at: string;
+  /** Éléments seulement ; `null` pour un mini-cours. */
+  human_audio_url: string | null;
+  pronunciation_check_needed: boolean;
 }
 
 export interface ReviewQuery {

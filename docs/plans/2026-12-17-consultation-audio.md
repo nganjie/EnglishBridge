@@ -20,6 +20,7 @@
 4. Le catalogue apprenant renvoie aussi le nombre de **mini-cours** validés par niveau (`lesson_counts`) : sans lui, un thème qui n'a que des mini-cours paraîtrait vide.
 5. La page d'un thème charge tout son contenu validé en une fois et filtre par niveau dans le navigateur ; un thème introuvable affiche un message avec le lien « Catalogue », sans redirection.
 6. Les mini-cours réutilisent `app-lesson-preview` (déjà « tel que l'apprenant le voit »), complété par l'écoute du résumé, des exemples et des pièges : l'aperçu de l'administration en profite aussi.
+8. La file de validation renvoie aussi `human_audio_url` et `pronunciation_check_needed` (`ReviewEntryDto`), pour écouter un élément avant de le valider.
 7. Sur téléphone, le lien « Administration » de l'en-tête devient une icône avec infobulle, pour laisser la place à la bascule UK / US.
 
 ## Contraintes globales
@@ -105,9 +106,9 @@
 **Fichiers :**
 - Modifier : `admin/review/review-page.html`, `admin/items/…` (liste et formulaire), aperçu de `lesson-form`
 
-- [ ] **Étape 1 :** `app-listen-buttons` dans la file « À valider » (éléments), la liste des éléments et l'aperçu des mini-cours (exemples) ; icône d'alerte « Prononciation à vérifier » quand le drapeau est levé.
+- [x] **Étape 1 :** `app-listen-buttons` dans la file « À valider » (éléments), la liste des éléments et l'aperçu des mini-cours (exemples) ; icône d'alerte « Prononciation à vérifier » quand le drapeau est levé.
 - [x] **Étape 2 :** formulaire d'élément : champ « Enregistrement (Wikimedia) » avec bouton d'écoute, case « Prononciation à vérifier » ; erreur `invalid` affichée sous le champ.
-- [ ] **Étape 3 :** tests ; captures ; commit `feat(consultation-audio): écoute dans l'administration`.
+- [x] **Étape 3 :** tests ; captures ; commit `feat(consultation-audio): écoute dans l'administration`.
 
 ### Tâche 8 : vérification finale et documentation
 

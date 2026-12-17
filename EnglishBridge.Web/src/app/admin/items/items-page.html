@@ -62,8 +62,16 @@
         @for (item of p.data; track item.id) {
           <tr>
             <td lang="en">
-              <span class="english">{{ item.english }}</span>
-              @if (item.phonetic) { <span class="muted"> {{ item.phonetic }}</span> }
+              <span class="audio-cell">
+                <span>
+                  <span class="english">{{ item.english }}</span>
+                  @if (item.phonetic) { <span class="muted"> {{ item.phonetic }}</span> }
+                </span>
+                @if (item.pronunciation_check_needed) {
+                  <span class="pronunciation-flag" role="img" aria-label="Prononciation à vérifier" title="Prononciation à vérifier"><svg lucideTriangleAlert aria-hidden="true"></svg></span>
+                }
+                <app-listen-buttons [text]="item.english" [humanAudioUrl]="item.human_audio_url" />
+              </span>
             </td>
             <td>{{ item.french }}</td>
             <td>{{ typeLabels[item.type] }}</td>

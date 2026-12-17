@@ -302,6 +302,29 @@ textarea.input {
   cursor: pointer;
 }
 
+// Texte anglais d'un tableau d'administration, suivi de son drapeau et de ses boutons d'écoute.
+.audio-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  > :first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+.pronunciation-flag {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-warning);
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
 .muted {
   color: var(--color-text-muted);
 }

@@ -24,6 +24,8 @@ function entry(id: string, kind: 'item' | 'lesson', text: string): ReviewEntryDt
     version: 7,
     created_at: '2026-12-17T10:00:00Z',
     updated_at: '2026-12-17T10:00:00Z',
+    human_audio_url: null,
+    pronunciation_check_needed: kind === 'item',
   };
 }
 
@@ -67,6 +69,13 @@ describe('ReviewPage', () => {
     expect(rows[0]!.textContent).toContain('mother');
     expect(rows[1]!.textContent).toContain('Mini-cours');
     expect(button('Valider la sélection').disabled).toBe(true);
+  });
+
+  it("propose l'écoute et signale la prononciation à vérifier, pour les éléments seulement", () => {
+    const rows = element.querySelectorAll('tbody tr');
+    expect(rows[0]!.querySelector('app-listen-buttons')).not.toBeNull();
+    expect(rows[0]!.querySelector('[aria-label="Prononciation à vérifier"]')).not.toBeNull();
+    expect(rows[1]!.querySelector('app-listen-buttons')).toBeNull();
   });
 
   it('valide la sélection en envoyant identifiants et versions par nature', async () => {
