@@ -1,0 +1,95 @@
+<form class="item-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <h2 class="item-form__title">{{ item() ? "Modifier l'élément" : 'Nouvel élément' }}</h2>
+
+  @if (error(); as message) {
+    <div class="alert alert--error" role="alert">
+      <svg lucideTriangleAlert aria-hidden="true"></svg>
+      <span>
+        {{ message }}
+        @if (duplicate(); as existing) {
+          <button type="button" class="link-button" (click)="openExisting.emit(existing)">
+            Ouvrir « {{ existing.english }} »<svg lucideExternalLink aria-hidden="true"></svg>
+          </button>
+        }
+      </span>
+    </div>
+  }
+
+  <div class="field">
+    <label class="field__label" for="item-theme">Thème</label>
+    <app-theme-select selectId="item-theme" [tree]="tree()" [allowEmpty]="false" [invalid]="form.controls.theme_id.invalid && form.controls.theme_id.touched"
+      [value]="form.controls.theme_id.value || null" (valueChange)="form.controls.theme_id.setValue($event ?? ''); form.controls.theme_id.markAsTouched()" />
+    @if (fieldError('theme_id', form.controls.theme_id); as e) { <span class="field__error">{{ e }}</span> }
+  </div>
+
+  <div class="item-form__row">
+    <div class="field">
+      <label class="field__label" for="item-level">Niveau</label>
+      <select id="item-level" class="input" formControlName="level">
+        @for (level of levels; track level) { <option [value]="level">{{ level | uppercase }}</option> }
+      </select>
+    </div>
+    <div class="field">
+      <label class="field__label" for="item-type">Type</label>
+      <select id="item-type" class="input" formControlName="type">
+        @for (type of types; track type[0]) { <option [value]="type[0]">{{ type[1] }}</option> }
+      </select>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="field__label" for="item-english">Anglais</label>
+    <input id="item-english" class="input" formControlName="english" lang="en" autocomplete="off" />
+    @if (fieldError('english', form.controls.english); as e) { <span class="field__error">{{ e }}</span> }
+  </div>
+
+  <div class="field">
+    <label class="field__label" for="item-french">Français</label>
+    <input id="item-french" class="input" formControlName="french" autocomplete="off" />
+    @if (fieldError('french', form.controls.french); as e) { <span class="field__error">{{ e }}</span> }
+  </div>
+
+  <div class="field">
+    <label class="field__label" for="item-phonetic">Phonétique</label>
+    <input id="item-phonetic" class="input" formControlName="phonetic" placeholder="/ˈmʌðə/" autocomplete="off" />
+  </div>
+
+  <fieldset class="examples">
+    <legend class="field__label">Exemples</legend>
+    @for (group of examples.controls; track group; let i = $index) {
+      <div class="example" [formGroup]="group">
+        <div class="field">
+          <label class="visually-hidden" [for]="'example-en-' + i">Exemple {{ i + 1 }} en anglais</label>
+          <input class="input" [id]="'example-en-' + i" formControlName="english" lang="en" placeholder="Phrase en anglais" />
+          @if (fieldError('examples[' + i + '].english', group.controls.english); as e) { <span class="field__error">{{ e }}</span> }
+        </div>
+        <div class="field">
+          <label class="visually-hidden" [for]="'example-fr-' + i">Exemple {{ i + 1 }} en français</label>
+          <input class="input" [id]="'example-fr-' + i" formControlName="french" placeholder="Traduction" />
+          @if (fieldError('examples[' + i + '].french', group.controls.french); as e) { <span class="field__error">{{ e }}</span> }
+        </div>
+        <button type="button" class="icon-button icon-button--danger" aria-label="Retirer l'exemple" title="Retirer l'exemple" (click)="removeExample(i)">
+          <svg lucideX aria-hidden="true"></svg>
+        </button>
+      </div>
+    }
+    @if (examples.invalid && examples.touched && !examples.length) {
+      <span class="field__error">{{ 'Au moins un exemple' }}</span>
+    }
+    <button type="button" class="btn examples__add" (click)="addExample()">
+      <svg lucidePlus aria-hidden="true"></svg>Exemple
+    </button>
+  </fieldset>
+
+  <div class="field">
+    <label class="field__label" for="item-notes">Notes</label>
+    <textarea id="item-notes" class="input" formControlName="notes"></textarea>
+  </div>
+
+  <div class="item-form__actions">
+    <button type="button" class="btn" (click)="cancelled.emit()">Annuler</button>
+    <button type="submit" class="btn btn--primary" [disabled]="saving()">
+      <svg lucideCheck aria-hidden="true"></svg>Enregistrer
+    </button>
+  </div>
+</form>

@@ -1,3 +1,5 @@
+@use 'sass:map';
+
 // Points de rupture (mobile d'abord) : @include bp.up(md) { ... }
 $breakpoints: (
   sm: 480px,
@@ -7,7 +9,7 @@ $breakpoints: (
 );
 
 @mixin up($name) {
-  @media (min-width: map-get($breakpoints, $name)) {
+  @media (min-width: map.get($breakpoints, $name)) {
     @content;
   }
 }

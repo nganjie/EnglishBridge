@@ -1,5 +1,6 @@
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
   min-height: 100dvh;
   background: var(--color-bg);
 }
@@ -7,6 +8,7 @@
 .app-header {
   display: flex;
   align-items: center;
+  gap: var(--space-4);
   min-height: 3.5rem;
   padding: 0 var(--space-4);
   border-bottom: 1px solid var(--color-border);
@@ -16,84 +18,34 @@
     font-size: var(--font-size-lg);
     font-weight: 600;
     color: var(--color-text);
+    text-decoration: none;
+  }
+
+  &__nav {
+    margin-left: auto;
+  }
+
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    padding: 0 var(--space-2);
+    color: var(--color-text-muted);
+    text-decoration: none;
+
+    &--active {
+      color: var(--color-text);
+      font-weight: 600;
+    }
+  }
+
+  a:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
 }
 
 .app-main {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: var(--space-6) var(--space-4);
-}
-
-.api-status {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--touch-target);
-  margin: 0;
-  font-size: var(--font-size-md);
-  color: var(--color-text);
-
-  &--up .api-status__icon {
-    color: var(--color-success);
-  }
-
-  &--down .api-status__icon {
-    color: var(--color-danger);
-  }
-
-  &--checking .api-status__icon {
-    color: var(--color-text-muted);
-  }
-
-  &__icon {
-    flex: none;
-    width: 1.25rem;
-    height: 1.25rem;
-
-    &--spin {
-      animation: spin 1s linear infinite;
-    }
-  }
-}
-
-.icon-button {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: var(--touch-target);
-  height: var(--touch-target);
-  margin-left: auto;
-  padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-text);
-  cursor: pointer;
-
-  &:hover {
-    border-color: var(--color-text-muted);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
-  }
-
-  svg {
-    width: 1.25rem;
-    height: 1.25rem;
-  }
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .api-status__icon--spin {
-    animation: none;
-  }
+  flex: 1;
+  min-width: 0;
 }

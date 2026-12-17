@@ -1,0 +1,69 @@
+<header class="page-header">
+  <h1 class="page-title">Import</h1>
+  <label class="btn">
+    <svg lucideFileUp aria-hidden="true"></svg>Choisir un fichier
+    <input class="visually-hidden" type="file" accept="application/json,.json" (change)="loadFile(file)" #file />
+  </label>
+</header>
+
+<div class="field">
+  <label class="field__label" for="import-json">Document JSON</label>
+  <textarea id="import-json" class="input import__text" spellcheck="false" [value]="text()" (input)="setText(json.value)" #json></textarea>
+</div>
+
+<div class="import__actions">
+  <button type="button" class="btn" [disabled]="!text().trim() || busy()" (click)="run(true)">
+    <svg lucideCheck aria-hidden="true"></svg>Vérifier
+  </button>
+  <button type="button" class="btn btn--primary" [disabled]="checkedText() !== text() || busy()" (click)="run(false)">
+    <svg lucideUpload aria-hidden="true"></svg>Importer
+  </button>
+</div>
+
+@if (error(); as message) {
+  <p class="alert alert--error" role="alert"><svg lucideTriangleAlert aria-hidden="true"></svg>{{ message }}</p>
+}
+
+@if (report(); as r) {
+  <section class="report" aria-live="polite">
+    @if (!r.errors.length) {
+      <p class="alert alert--success" role="status">
+        <svg lucideCircleCheck aria-hidden="true"></svg>
+        {{ r.dry_run ? 'Vérification terminée : rien n’a encore été écrit.' : 'Import terminé.' }}
+      </p>
+      <table class="table report__counts">
+        <thead>
+          <tr><th scope="col">{{ r.dry_run ? 'À créer' : 'Créés' }}</th><th scope="col">Nombre</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Domaines</td><td>{{ r.created.domains }}</td></tr>
+          <tr><td>Thèmes</td><td>{{ r.created.themes }}</td></tr>
+          <tr><td>Éléments</td><td>{{ r.created.items }}</td></tr>
+          <tr><td>Mini-cours</td><td>{{ r.created.lessons }}</td></tr>
+        </tbody>
+      </table>
+    }
+
+    @if (r.skipped.length) {
+      <h2 class="report__title">Ignorés, déjà présents ({{ r.skipped.length }})</h2>
+      <table class="table">
+        <tbody>
+          @for (s of r.skipped; track s.path) {
+            <tr><td lang="en">{{ s.label }}</td><td class="muted report__path">{{ s.path }}</td></tr>
+          }
+        </tbody>
+      </table>
+    }
+
+    @if (r.errors.length) {
+      <h2 class="report__title">Erreurs ({{ r.errors.length }})</h2>
+      <table class="table">
+        <tbody>
+          @for (e of r.errors; track e.path) {
+            <tr><td class="report__path">{{ e.path }}</td><td>{{ fieldMessage(e.code) }}</td></tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+}

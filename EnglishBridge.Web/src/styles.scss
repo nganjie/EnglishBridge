@@ -1,4 +1,6 @@
 @use 'styles/tokens';
+@use 'styles/controls';
+@use '@angular/cdk/overlay-prebuilt.css';
 
 *,
 *::before,
@@ -34,4 +36,8 @@ select,
 textarea {
   font: inherit;
   letter-spacing: inherit;
+}
+
+.dialog-backdrop {
+  background: rgb(28 25 23 / 0.4);
 }

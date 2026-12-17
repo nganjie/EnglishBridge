@@ -1,9 +1,12 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
-// Les modules de fonctionnalité s'ajoutent ici, chargés à la demande :
-// { path: 'review', loadChildren: () => import('./features/review/review-module').then((m) => m.ReviewModule) }
-const routes: Routes = [];
+// Un module par fonctionnalité, chargé à la demande.
+const routes: Routes = [
+  { path: '', loadChildren: () => import('./features/home/home-module').then((m) => m.HomeModule) },
+  { path: 'admin', loadChildren: () => import('./admin/admin-module').then((m) => m.AdminModule) },
+  { path: '**', redirectTo: '' },
+];
 
 @NgModule({
   imports: [RouterModule.forRoot(routes)],
