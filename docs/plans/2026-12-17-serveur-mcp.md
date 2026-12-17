@@ -56,8 +56,8 @@
 
 **Fichiers :** `Api/Controllers/AiController.cs` ; tests `Controllers/AiControllerTests.cs`.
 
-- [ ] **Étape 1 :** routes de la spec (§ C), toutes en `[AiOnly]`, déléguant aux services ; tests HTTP : ajout par lot, modification qui repasse « à vérifier », suppression, import à blanc ; contenu IA invisible côté apprenant.
-- [ ] **Étape 2 :** tests verts ; commit.
+- [x] **Étape 1 :** routes de la spec (§ C), toutes en `[AiOnly]`, déléguant aux services ; tests HTTP : ajout par lot, modification qui repasse « à vérifier », suppression, import à blanc ; contenu IA invisible côté apprenant.
+- [x] **Étape 2 :** tests verts ; commit.
 
 ### Tâche 5 : `IReviewService` et `AdminReviewController`
 
