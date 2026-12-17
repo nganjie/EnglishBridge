@@ -1,7 +1,8 @@
 # Design — Révision espacée (FSRS)
 
 Date : 2026-12-17
-Statut : Brouillon (décisions R1 à R10 à valider)
+Statut : Validée (R1 à R10 validées le 2026-12-17)
+Dépend de : `comptes` (la progression appartient à l'apprenant connecté)
 Branche : `feature/revision-fsrs`
 Plan : `docs/plans/2026-12-17-revision-fsrs.md` (après validation)
 
@@ -14,10 +15,10 @@ Cahier des charges : « Parcours d'apprentissage quotidien » (étapes 1 et 2), 
 ## Problème / état actuel
 
 - Le contenu validé est consultable (`consultation-audio`), mais rien n'enregistre ce que l'apprenant a appris : aucune table de progression.
-- L'API n'a pas encore d'authentification (elle viendra avec `mise-en-ligne`) : toute progression est rattachée au propriétaire (`ICurrentUserService.ActorId`, acteur `User`), ce qui suffit pour une plateforme personnelle et ne demandera qu'un filtre par utilisateur ensuite.
+- La plateforme est ouverte à plusieurs apprenants : la fonctionnalité `comptes`, livrée avant celle-ci, apporte l'inscription, la connexion et les rôles Apprenant / Admin. Toute progression est rattachée à **l'apprenant connecté** (`user_id`), et chaque requête ne voit que ses propres cartes.
 - Le lecteur audio (`app-listen-buttons`) est prêt à être réutilisé dans les cartes.
 
-## Décisions (à valider avec le propriétaire)
+## Décisions (validées)
 
 | # | Question | Proposition |
 | --- | --- | --- |
@@ -57,7 +58,7 @@ Cahier des charges : « Parcours d'apprentissage quotidien » (étapes 1 et 2), 
 | PUT | `/api/study/focus` | apprenant | `theme_id`, `level` (R4) ; `DELETE` pour revenir au parcours automatique |
 | GET | `/api/themes/{id}/progress` | apprenant | État de chaque élément validé du thème (R10) |
 
-L'IA n'a pas accès à ces routes (elles sont `[OwnerOnly]`).
+Ces routes exigent un apprenant connecté ; chacun ne lit et ne note que ses propres cartes (404 sur la carte d'un autre). L'IA n'y a pas accès (403).
 
 ### D. Frontend
 
@@ -89,7 +90,7 @@ Aucun outil en V1 : la progression de l'apprenant ne concerne pas l'IA à ce sta
 - **FSRS** : séquences de notes sur plusieurs cartes, comparées aux valeurs de py-fsrs 6.3.4 (stabilité, difficulté, échéance, état) à 1e-6 près ; intervalles prévus par note.
 - **Vérification des réponses** : table de cas (casse, ponctuation, apostrophes, contractions, articles, mauvaise réponse).
 - **Session** : ordre (révisions puis nouveaux), quotas et fuseau horaire, choix du thème en cours et thème choisi, carte À revoir qui revient dans la session, carte non due refusée, contenu non validé ignoré.
-- **API** : parcours complet sur PostgreSQL ; refus à l'IA (403).
+- **API** : parcours complet sur PostgreSQL ; refus à l'IA (403) et sans connexion (401) ; carte d'un autre apprenant (404).
 - **Frontend** : service de session, écrans de présentation, carte reconnaître, carte produire (juste, fausse, « J'avais bon »), fin de session, bandeau d'accueil ; captures 360 et 1280 px.
 
 ## Non-objectifs
@@ -100,10 +101,9 @@ Aucun outil en V1 : la progression de l'apprenant ne concerne pas l'IA à ce sta
 - Révision à la demande d'un thème, d'un niveau ou des erreurs récentes (avec `tableau-de-bord`).
 - Optimisation des paramètres FSRS sur l'historique de l'apprenant.
 - Écran Paramètres (quotas, seuils) : configuration serveur en attendant.
-- Comptes multiples et authentification (`mise-en-ligne`).
 
 ## Risques et limites connues
 
 - **Fidélité du portage FSRS** : maîtrisée par les valeurs de référence de py-fsrs ; une mise à jour de FSRS demandera de régénérer ces valeurs.
 - **Vérification tolérante** : elle peut accepter une réponse fausse proche ou refuser une variante juste (synonyme) ; le bouton « J'avais bon » couvre le second cas. Les synonymes acceptés pourront être ajoutés au contenu plus tard.
-- **Session sans compte** : tant que l'authentification n'existe pas, quiconque accède à l'API locale révise « en tant que » propriétaire ; c'est le même périmètre que le reste de l'API en local.
+- **Isolement des apprenants** : chaque requête filtre par `user_id` ; un test vérifie qu'un apprenant ne peut ni lire ni noter la carte d'un autre.
