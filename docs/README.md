@@ -56,7 +56,7 @@ Les fonctionnalités de la version 1, dans l'ordre de réalisation. Chaque ligne
 | 1 | `contenu` | Domaines, thèmes, éléments, mini-cours, administration, import JSON, journal des actions | [spec](specs/2026-12-17-contenu-design.md) | [plan](plans/2026-12-17-contenu.md) |
 | 2 | `serveur-mcp` | Une IA compatible MCP gère le contenu ; file de validation | [spec](specs/2026-12-17-serveur-mcp-design.md) | [plan](plans/2026-12-17-serveur-mcp.md) |
 | 3 | `consultation-audio` | Parcourir un thème, écouter (normal et ralenti), phonétique | [spec](specs/2026-12-17-consultation-audio-design.md) | [plan](plans/2026-12-17-consultation-audio.md) |
-| 4 | `design-system` | Système de design SCSS (jetons, thèmes clair et sombre, composants), nouvelle interface selon la maquette | [spec](specs/2026-12-17-design-system-design.md) | — |
+| 4 | `design-system` | Système de design SCSS (jetons, thèmes clair et sombre, composants), nouvelle interface selon la maquette | [spec](specs/2026-12-17-design-system-design.md) | [plan](plans/2026-12-17-design-system.md) |
 | 5 | `comptes` | Inscription ouverte, connexion, rôles Apprenant / Admin, données propres à chaque apprenant | — | — |
 | 6 | `revision-fsrs` | Session quotidienne, cartes « reconnaître » et « produire » | [spec](specs/2026-12-17-revision-fsrs-design.md) | — |
 | 7 | `quiz-tests` | Mini-quiz de session, tests de fin de thème | — | — |

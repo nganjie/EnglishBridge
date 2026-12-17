@@ -1,7 +1,7 @@
 # Design — Système de design et nouvelle interface
 
 Date : 2026-12-17
-Statut : Brouillon
+Statut : Validée
 Branche : `feature/design-system`
 Plan : `docs/plans/2026-12-17-design-system.md`
 
@@ -19,14 +19,14 @@ Toutes les fonctionnalités suivantes (comptes, révision, tests, progression, p
 - L'interface actuelle (accueil = catalogue, page d'un thème, administration) ne suit pas la maquette : pas de structure d'application (menu latéral, barre du haut, barre d'onglets mobile), pas de mascotte, pas de thème sombre.
 - `docs/FRONTEND.md` (partie 2) fixe un arrondi maximal de 8 px et interdit tout dégradé : ces deux règles contredisent la maquette validée.
 
-## Décisions (à valider avec le propriétaire)
+## Décisions (verrouillées avec le propriétaire)
 
 | # | Question | Décision proposée |
 | --- | --- | --- |
 | DS1 | Deux couches de jetons ? | **Oui.** Les valeurs vivent dans des maps SCSS (vérifiées à la compilation) ; les valeurs qui changent selon le thème sont émises en propriétés CSS (`--eb-…`) générées en boucle à partir de ces maps. Les composants n'utilisent jamais une propriété CSS ni une couleur directement : ils passent par des fonctions (`ds.color(surface)`), qui lèvent une erreur de compilation pour un jeton inconnu. |
 | DS2 | Jetons primitifs et jetons sémantiques ? | **Oui.** La palette brute (`violet-500`, `sun-400`…) n'est utilisée que dans les fichiers de thème. Les composants utilisent des rôles (`surface`, `text-muted`, `accent`, `cta`, `success-bg`…). Le thème sombre ne redéfinit que les rôles. |
 | DS3 | Point d'entrée unique ? | **Oui : `@use 'ds';`** dans chaque composant, grâce à `stylePreprocessorOptions.includePaths: ["src/styles"]`. Plus aucun chemin relatif vers `styles/`. |
-| DS4 | Primitives : classes globales ou composants Angular ? | **Les deux, chacun à sa place.** Les contrôles natifs (bouton, champ, interrupteur, contrôle segmenté, case à cocher, tableau, puce) restent des **classes globales posées sur l'élément HTML natif** (`<button class="btn btn--cta">`), pour garder l'accessibilité native et les formulaires réactifs. Les **blocs composés** (pastille d'icône, anneau de progression, carte statistique, mascotte, état vide, squelette, en-tête de page) sont des **composants Angular** de `shared/ui`. |
+| DS4 | Primitives : classes globales ou composants Angular ? | **Des mixins, pas des classes.** L'apparence des contrôles natifs (bouton, champ, interrupteur, contrôle segmenté, case à cocher, tableau, puce) est fournie par des **mixins** (`ds.button(cta)`, `ds.chip(mint)`), que chaque composant applique à **sa propre classe sémantique**. Les champs de formulaire (`input`, `select`, `textarea`) et l'interrupteur (`input[role='switch']`) ont un style de base global posé sur l'élément lui-même, sans classe. Les **blocs composés** (pastille d'icône, anneau de progression, carte statistique, mascotte, état vide, squelette, en-tête de page) sont des **composants Angular** de `shared/ui`. |
 | DS5 | Structure de l'application (menu latéral, barre du haut, barre d'onglets mobile) | Un `LayoutModule` dans `app/layout/`, importé par `AppModule` : `app-shell` (menu latéral sur ordinateur, barre d'onglets en bas sur mobile), `app-topbar`. L'administration garde sa propre structure (`admin/layout`), restylée avec le même système. |
 | DS6 | Polices | **Plus Jakarta Sans** (interface) et **Fraunces** (le mot anglais étudié), **auto-hébergées** avec les paquets `@fontsource-variable/*` : elles fonctionnent hors ligne dans la PWA et aucune requête ne part vers Google Fonts. |
 | DS7 | Thème sombre | Livré dans cette fonctionnalité. Choix **Clair / Sombre / Automatique** (préférence du système par défaut), mémorisé dans `localStorage` (`eb.theme`) par un `ThemeService` (`core/theme/`) qui pose `data-theme` sur `<html>`. Il sera enregistré dans le profil côté serveur avec la fonctionnalité `comptes`. |
@@ -34,6 +34,7 @@ Toutes les fonctionnalités suivantes (comptes, révision, tests, progression, p
 | DS9 | Garde-fou automatique | **Stylelint** (`stylelint-config-standard-scss`) lancé par `npm run lint:styles` et en CI : couleurs hexadécimales, `rgb()` et `!important` interdits hors de `src/styles/tokens/` et `src/styles/themes/`, `@use` obligatoirement avec espace de noms. |
 | DS10 | Arrondis et dégradés | La règle « 8 px maximum, aucun dégradé » est remplacée : échelle d'arrondis `sm 10 px`, `md 14 px`, `lg 20 px`, `xl 24 px`, `pill 999 px` ; dégradés autorisés **uniquement** via les jetons `gradient(hero)` et `gradient(avatar)`, jamais en dur. Les orbes et taches floues restent interdits. |
 | DS11 | Mascotte | Composant `app-mascot` en SVG, entrées `size` et `mood` (`happy`, `cheer`, `think`, `sad`). Elle accompagne : la carte « Reprendre » (happy), les questions (think), les bilans et tests réussis (cheer), le hors-ligne et les erreurs (sad). Jamais plus d'une mascotte par écran. |
+| DS13 | Combien de classes dans le HTML ? | **Pas de classes utilitaires, pas de nouveau Tailwind.** Un élément porte **une seule classe**, qui dit ce qu'il est dans son composant (`.review-card__answer`), plus au besoin **un modificateur d'état** (`--revealed`). Tout le style (couleur, espacement, mise en page, variante de bouton) est écrit dans le `.scss` du composant avec les fonctions et mixins de `ds`. Un état dynamique peut aussi passer par un attribut (`[aria-pressed]`, `[data-state]`). Stylelint et la revue de code le vérifient. |
 | DS12 | Ordre de la feuille de route | `design-system` devient la fonctionnalité 4, suivie de `comptes` (5, inscription ouverte, rôles Apprenant / Admin, données de chaque apprenant), puis `revision-fsrs`. L'authentification sort de `mise-en-ligne`. |
 
 ## Périmètre
@@ -62,18 +63,27 @@ EnglishBridge.Web/src/styles/
 │   ├── _root.scss            génère :root (thème clair) et [data-theme='dark'] à partir des maps, en boucle @each
 │   ├── _reset.scss
 │   └── _typography.scss      @font-face via @fontsource, styles de texte de base
-├── controls/                 une partielle par contrôle natif, construites sur les mixins
-│   ├── _button.scss          .btn + modificateurs --cta, --primary, --ghost, --danger, --icon, --sm, --lg
-│   ├── _field.scss           .field, .input, .input--with-icon, .field__error
+├── controls/                 une partielle par contrôle, chacune expose un mixin (aucun CSS émis)
+│   ├── _button.scss          button($variant: cta | primary | ghost | danger, $size: sm | md | lg), icon-button($variant)
+│   ├── _field.scss           field, field-label, field-error, input-with-icon
 │   ├── _switch.scss  _segmented.scss  _checkbox.scss  _chip.scss  _badge.scss
-│   ├── _progress.scss        .progress (barre)
-│   ├── _table.scss  _alert.scss  _toast.scss
-└── utilities/_index.scss     quelques classes de mise en page (.stack, .cluster, .visually-hidden), pas de framework utilitaire
+│   ├── _progress.scss        progress-bar($tone)
+│   └── _table.scss  _alert.scss  _toast.scss
+└── base/_elements.scss       style de base des éléments natifs, sans classe : input, select, textarea, input[role='switch'], table
 ```
 
-`src/styles.scss` ne fait qu'assembler : `base`, `controls`, `utilities`.
+`src/styles.scss` ne fait qu'assembler `base` (variables des thèmes, remise à zéro, polices, éléments natifs). Il n'y a **aucune classe globale** en dehors de `.visually-hidden`.
 
 **Exemple dans un composant :**
+
+```html
+<article class="stat-card">
+  <app-icon-tile [icon]="icon()" [tone]="tone()" />
+  <strong class="stat-card__value">{{ value() }}</strong>
+  <span class="stat-card__label">{{ label() }}</span>
+  <button class="stat-card__action" type="button">Réviser</button>
+</article>
+```
 
 ```scss
 @use 'ds';
@@ -88,15 +98,21 @@ EnglishBridge.Web/src/styles/
     color: ds.color(text);
   }
 
+  &__action {
+    @include ds.button(cta, $size: sm);
+  }
+
   @include ds.up(md) {
     padding: ds.space(6);
   }
 }
 ```
 
+Le HTML ne dit que **ce que sont** les éléments ; le SCSS dit **à quoi ils ressemblent**.
+
 `ds.color(text)` produit `var(--eb-color-text)` ; `ds.color(txt)` arrête la compilation avec le message « Jeton de couleur inconnu : txt ».
 
-**Variantes générées par boucle** : les tons d'icônes et de puces (`violet`, `sun`, `coral`, `mint`, `sky`, `neutral`) sont décrits une fois dans une map `$tones` (fond, texte, icône) ; les modificateurs `.chip--mint`, `.badge--coral` et l'entrée `tone` des composants en sont générés. Ajouter une teinte = une ligne dans la map.
+**Variantes tirées d'une map** : les tons d'icônes et de puces (`violet`, `sun`, `coral`, `mint`, `sky`, `neutral`) sont décrits une fois dans une map `$tones` (fond, texte, icône). Les mixins `ds.chip($tone)` et `ds.tone($tone)` les lisent, et les composants qui ont une entrée `tone` génèrent leurs variantes en boucle `@each` sur `[data-tone='…']`. Ajouter une teinte = une ligne dans la map.
 
 ### C. Composants de `shared/ui` (déclarés et exportés par `SharedModule`)
 
@@ -145,6 +161,7 @@ Aucun changement.
 
 - **Compilation** : `ng build` passe ; un test de compilation SCSS (fichier de test avec un jeton inconnu) vérifie que l'erreur est bien levée.
 - **Stylelint** : `npm run lint:styles` passe, ajouté à la CI.
+- **Classes dans le HTML** : `npm run lint:templates` (petit script Node dans `scripts/`) échoue si un élément d'un gabarit porte plus de deux classes (une classe et un modificateur) ; ajouté à la CI.
 - **Composants** : un test par composant de `shared/ui` (rendu, entrées, accessibilité : `aria-label`, rôle `progressbar`, etc.).
 - **ThemeService** : préférence enregistrée, `data-theme` posé, mode automatique.
 - **Écrans existants** : les tests actuels du catalogue, du thème et de l'administration restent verts.
