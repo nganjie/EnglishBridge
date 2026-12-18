@@ -14,7 +14,7 @@ import { LayoutModule } from './layout/layout-module';
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
-    // La session est rétablie (cookie de renouvellement) avant la première navigation et ses gardes.
+    // La session (jeton gardé dans le navigateur) est rétablie avant la première navigation et ses gardes.
     provideAppInitializer(() => inject(AuthService).restore()),
   ],
   bootstrap: [App],

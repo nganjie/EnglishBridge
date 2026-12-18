@@ -27,13 +27,12 @@ public static class ApiResponseExtensions
             TestErrorCodes.NotAvailable or TestErrorCodes.AlreadyFinished => StatusCodes.Status409Conflict,
             TestErrorCodes.InvalidRequest => StatusCodes.Status400BadRequest,
             AuthErrorCodes.InvalidToken or AuthErrorCodes.Unauthenticated
-                or AccountErrorCodes.InvalidCredentials or AccountErrorCodes.InvalidRefreshToken => StatusCodes.Status401Unauthorized,
+                or AccountErrorCodes.InvalidCredentials => StatusCodes.Status401Unauthorized,
             AccountErrorCodes.NotFound => StatusCodes.Status404NotFound,
             AccountErrorCodes.Locked => StatusCodes.Status423Locked,
             AccountErrorCodes.Disabled => StatusCodes.Status403Forbidden,
             AccountErrorCodes.EmailTaken or AccountErrorCodes.LastAdmin or AccountErrorCodes.NotYourself => StatusCodes.Status409Conflict,
-            AccountErrorCodes.WeakPassword or AccountErrorCodes.InvalidEmail or AccountErrorCodes.InvalidDisplayName
-                or AuthErrorCodes.MissingRequestedWith => StatusCodes.Status400BadRequest,
+            AccountErrorCodes.WeakPassword or AccountErrorCodes.InvalidEmail or AccountErrorCodes.InvalidDisplayName => StatusCodes.Status400BadRequest,
             AuthErrorCodes.Forbidden => StatusCodes.Status403Forbidden,
             ContentErrorCodes.Duplicate or ContentErrorCodes.NameTaken or ContentErrorCodes.ConcurrentUpdate => StatusCodes.Status409Conflict,
             ContentErrorCodes.ValidationInvalid or ContentErrorCodes.ImportInvalid => StatusCodes.Status400BadRequest,

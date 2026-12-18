@@ -11,7 +11,7 @@ public sealed class UserAdminServiceTests(TestDatabaseFixture database)
 {
     private readonly CancellationToken ct = TestContext.Current.CancellationToken;
 
-    private async Task<SessionResult> RegisterAsync(AccountHost host, string? email = null, string name = "Alex") =>
+    private async Task<SessionDto> RegisterAsync(AccountHost host, string? email = null, string name = "Alex") =>
         (await host.Get<IAccountService>().RegisterAsync(new RegisterRequest(email ?? AccountSamples.UniqueEmail(), name, AccountSamples.Password), ct)).Data!;
 
     [Fact]
@@ -28,7 +28,7 @@ public sealed class UserAdminServiceTests(TestDatabaseFixture database)
 
         all.Data!.Meta.Total.ShouldBe(3);
         all.Data.Data.Count.ShouldBe(2);
-        all.Data.Data[0].Id.ShouldBe(byName.Session.Profile.Id);
+        all.Data.Data[0].Id.ShouldBe(byName.Profile.Id);
         all.Data.Data.ShouldAllBe(u => !u.IsAdmin && !u.IsDisabled);
         second.Data!.Data.Count.ShouldBe(1);
     }
@@ -52,8 +52,8 @@ public sealed class UserAdminServiceTests(TestDatabaseFixture database)
         var admins = host.Get<IUserAdminService>();
         var first = await RegisterAsync(host);
         var second = await RegisterAsync(host);
-        var firstId = first.Session.Profile.Id;
-        var secondId = second.Session.Profile.Id;
+        var firstId = first.Profile.Id;
+        var secondId = second.Profile.Id;
         await host.Get<UserManager<User>>().AddToRoleAsync((await host.Get<UserManager<User>>().FindByIdAsync(firstId.ToString()))!, Role.Admin);
 
         (await admins.SetAdminAsync(firstId, firstId, false, ct)).ErrorCode.ShouldBe(AccountErrorCodes.NotYourself);
@@ -69,12 +69,12 @@ public sealed class UserAdminServiceTests(TestDatabaseFixture database)
         await using var host = new AccountHost(database);
         var target = await RegisterAsync(host);
         var users = host.Get<UserManager<User>>();
-        var stamp = (await users.FindByIdAsync(target.Session.Profile.Id.ToString()))!.SecurityStamp;
+        var stamp = (await users.FindByIdAsync(target.Profile.Id.ToString()))!.SecurityStamp;
 
-        await host.Get<IUserAdminService>().SetAdminAsync(Guid.NewGuid(), target.Session.Profile.Id, true, ct);
+        await host.Get<IUserAdminService>().SetAdminAsync(Guid.NewGuid(), target.Profile.Id, true, ct);
 
-        (await users.FindByIdAsync(target.Session.Profile.Id.ToString()))!.SecurityStamp.ShouldNotBe(stamp);
-        (await host.Get<IAccountService>().RefreshAsync(target.RefreshToken.Token, ct)).Data!.Session.Profile.Roles.ShouldContain(Role.Admin);
+        (await users.FindByIdAsync(target.Profile.Id.ToString()))!.SecurityStamp.ShouldNotBe(stamp);
+        (await host.Get<IAccountService>().RefreshAsync(target.Profile.Id, ct)).Data!.Profile.Roles.ShouldContain(Role.Admin);
     }
 
     [Fact]
@@ -86,11 +86,11 @@ public sealed class UserAdminServiceTests(TestDatabaseFixture database)
         var admins = host.Get<IUserAdminService>();
         var accounts = host.Get<IAccountService>();
 
-        (await admins.SetDisabledAsync(Guid.NewGuid(), target.Session.Profile.Id, true, ct)).Data!.IsDisabled.ShouldBeTrue();
-        (await accounts.RefreshAsync(target.RefreshToken.Token, ct)).Success.ShouldBeFalse();
+        (await admins.SetDisabledAsync(Guid.NewGuid(), target.Profile.Id, true, ct)).Data!.IsDisabled.ShouldBeTrue();
+        (await accounts.RefreshAsync(target.Profile.Id, ct)).ErrorCode.ShouldBe(AccountErrorCodes.Disabled);
         (await accounts.LoginAsync(new LoginRequest(email, AccountSamples.Password), ct)).ErrorCode.ShouldBe(AccountErrorCodes.Disabled);
 
-        await admins.SetDisabledAsync(Guid.NewGuid(), target.Session.Profile.Id, false, ct);
+        await admins.SetDisabledAsync(Guid.NewGuid(), target.Profile.Id, false, ct);
         (await accounts.LoginAsync(new LoginRequest(email, AccountSamples.Password), ct)).Success.ShouldBeTrue();
     }
 
@@ -100,7 +100,7 @@ public sealed class UserAdminServiceTests(TestDatabaseFixture database)
         await using var host = new AccountHost(database);
         await host.RemoveAllAdminsAsync();
         var admin = await RegisterAsync(host);
-        var adminId = admin.Session.Profile.Id;
+        var adminId = admin.Profile.Id;
         var users = host.Get<UserManager<User>>();
         await users.AddToRoleAsync((await users.FindByIdAsync(adminId.ToString()))!, Role.Admin);
 
@@ -115,16 +115,19 @@ public sealed class UserAdminServiceTests(TestDatabaseFixture database)
         var email = AccountSamples.UniqueEmail();
         var target = await RegisterAsync(host, email);
         var accounts = host.Get<IAccountService>();
+        var users = host.Get<UserManager<User>>();
+        var stamp = (await users.FindByIdAsync(target.Profile.Id.ToString()))!.SecurityStamp;
 
-        var reset = await host.Get<IUserAdminService>().ResetPasswordAsync(Guid.NewGuid(), target.Session.Profile.Id, ct);
+        var reset = await host.Get<IUserAdminService>().ResetPasswordAsync(Guid.NewGuid(), target.Profile.Id, ct);
 
         var temporary = reset.Data!.TemporaryPassword;
         temporary.Length.ShouldBe(14);
-        (await accounts.RefreshAsync(target.RefreshToken.Token, ct)).Success.ShouldBeFalse();
+        // Tampon changé : les jetons déjà émis sont refusés.
+        (await users.FindByIdAsync(target.Profile.Id.ToString()))!.SecurityStamp.ShouldNotBe(stamp);
         (await accounts.LoginAsync(new LoginRequest(email, AccountSamples.Password), ct)).Success.ShouldBeFalse();
         var login = await accounts.LoginAsync(new LoginRequest(email, temporary), ct);
-        login.Data!.Session.Profile.MustChangePassword.ShouldBeTrue();
-        var changed = await accounts.ChangePasswordAsync(target.Session.Profile.Id, new ChangePasswordRequest(temporary, "my-new-secret"), persistent: true, ct);
-        changed.Data!.Session.Profile.MustChangePassword.ShouldBeFalse();
+        login.Data!.Profile.MustChangePassword.ShouldBeTrue();
+        var changed = await accounts.ChangePasswordAsync(target.Profile.Id, new ChangePasswordRequest(temporary, "my-new-secret"), ct);
+        changed.Data!.Profile.MustChangePassword.ShouldBeFalse();
     }
 }

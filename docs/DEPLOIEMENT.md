@@ -29,7 +29,7 @@ Dans ce document, `app.example.com` (site), `api.example.com` (API) et `mcp.exam
 
 ### 1. Cloudflare
 
-1. Crée trois enregistrements DNS `A` (et `AAAA` si le VPS a une IPv6) vers l'adresse du VPS, **proxifiés** (nuage orange) : site, API et MCP. Les trois doivent être des sous-domaines du **même domaine** (le cookie de connexion en dépend).
+1. Crée trois enregistrements DNS `A` (et `AAAA` si le VPS a une IPv6) vers l'adresse du VPS, **proxifiés** (nuage orange) : site, API et MCP.
 2. SSL/TLS → mode de chiffrement **Full (strict)**.
 3. Certificat pour Nginx, au choix :
    - **Certificat d'origine Cloudflare** (SSL/TLS → Serveur d'origine → Créer un certificat, valable 15 ans) : enregistre le certificat et la clé sur le VPS, par exemple dans `/etc/ssl/englishbridge/origin.pem` et `origin.key` (`chmod 600` sur la clé) ;
@@ -275,7 +275,6 @@ La restauration se fait en une transaction : en cas d'erreur, la base reste tell
 | `required variable … is missing` au démarrage | une ligne de `deploy/.env` est vide |
 | Erreur 502 dans le navigateur | conteneurs arrêtés, ou ports de Nginx différents de `WEB_PORT` / `API_PORT` / `MCP_PORT` |
 | Le site s'affiche mais rien ne charge (erreur CORS dans la console) | `APP_URL` différent de l'adresse du site (schéma, sous-domaine, barre finale) ; ou `API_URL` erroné : vérifier `https://app.example.com/config.json` |
-| Déconnecté à chaque rechargement | site et API pas sous le même domaine, ou API appelée en HTTP |
 | Erreur 525 / 526 (Cloudflare) | certificat de Nginx absent, expiré ou ne couvrant pas le sous-domaine |
 | Tout le monde bloqué après quelques connexions (429) | lignes `real_ip` absentes de Nginx : l'API voit l'adresse de Cloudflare pour tous |
 | Le client IA reçoit 401 | jeton différent de `MCP_ACCESS_TOKEN`, ou en-tête `Authorization` absent |

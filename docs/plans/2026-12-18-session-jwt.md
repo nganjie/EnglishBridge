@@ -12,18 +12,18 @@
 
 ### Tâche 1 : API
 
-- [ ] Tests d'abord (contrôleur et services de comptes) : `refresh` avec le JWT, déconnexion qui invalide le jeton, aucun cookie.
-- [ ] `TokenService` réduit au JWT ; `AccountService` (`RefreshAsync(userId)`, `LogoutAsync(userId)` change le tampon) ; `AccountController` sans cookie ni `X-Requested-With` ; `UserAdminService` ; CORS sans cookies.
-- [ ] Entité `RefreshToken` supprimée, migration `RemoveRefreshTokens`.
-- [ ] Commit `feat(session-jwt): l'API n'utilise plus que le jeton JWT`.
+- [x] Tests d'abord (contrôleur et services de comptes) : `refresh` avec le JWT, déconnexion qui invalide le jeton, aucun cookie.
+- [x] `TokenService` réduit au JWT ; `AccountService` (`RefreshAsync(userId)`, `LogoutAsync(userId)` change le tampon) ; `AccountController` sans cookie ni `X-Requested-With` ; `UserAdminService` ; CORS sans cookies.
+- [x] Entité `RefreshToken` supprimée, migration `RemoveRefreshTokens`.
+- [x] Commit `feat(session-jwt): l'API n'utilise plus que le jeton JWT`.
 
 ### Tâche 2 : frontend
 
-- [ ] `AuthService` : stockage (`localStorage` / `sessionStorage`), rétablissement au démarrage, renouvellement programmé ; intercepteur : 401 → connexion ; plus de `withCredentials`.
-- [ ] Tests, puis commit `feat(session-jwt): session gardée dans le navigateur`.
+- [x] `AuthService` : stockage (`localStorage` / `sessionStorage`), rétablissement au démarrage, renouvellement programmé ; intercepteur : 401 → connexion ; plus de `withCredentials`.
+- [x] Tests, puis commit `feat(session-jwt): session gardée dans le navigateur`.
 
 ### Tâche 3 : vérification, documentation, PR
 
-- [ ] Conteneurs locaux à trois sous-domaines, parcours dans un navigateur.
-- [ ] `ARCHITECTURE.md`, `DEPLOIEMENT.md`, `FRONTEND.md`, specs `comptes` et `conteneur-frontend` (renvoi vers celle-ci) ; spec « Implémentée ».
-- [ ] PR vers `develop`.
+- [x] Parcours dans un navigateur (API + site en local) : inscription, rechargement, aucun cookie, jeton invalide → connexion. Les fichiers de déploiement ne changent que d'un commentaire.
+- [x] `ARCHITECTURE.md`, `DEPLOIEMENT.md`, `FRONTEND.md`, specs `comptes` et `conteneur-frontend` (renvoi vers celle-ci) ; spec « Implémentée ».
+- [x] PR vers `develop`.

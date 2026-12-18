@@ -23,13 +23,12 @@ public sealed class AccountServiceTests(TestDatabaseFixture database)
         var result = await host.Get<IAccountService>().RegisterAsync(new RegisterRequest(" " + email + " ", " Alex ", AccountSamples.Password, CefrLevel.B1), ct);
 
         result.Success.ShouldBeTrue();
-        var profile = result.Data!.Session.Profile;
+        var profile = result.Data!.Profile;
         profile.Email.ShouldBe(email);
         profile.DisplayName.ShouldBe("Alex");
         profile.StartingLevel.ShouldBe(CefrLevel.B1);
         profile.Roles.ShouldBe([Role.Learner]);
-        result.Data.Session.AccessToken.ShouldNotBeNullOrEmpty();
-        result.Data.RefreshToken.Persistent.ShouldBeTrue();
+        result.Data.AccessToken.ShouldNotBeNullOrEmpty();
     }
 
     [Theory]
@@ -88,7 +87,7 @@ public sealed class AccountServiceTests(TestDatabaseFixture database)
 
         var result = await host.Get<IAccountService>().RegisterAsync(new RegisterRequest(email.ToUpperInvariant(), "Owner", AccountSamples.Password), ct);
 
-        result.Data!.Session.Profile.Roles.ShouldBe([Role.Admin, Role.Learner]);
+        result.Data!.Profile.Roles.ShouldBe([Role.Admin, Role.Learner]);
     }
 
     [Fact]
@@ -101,12 +100,12 @@ public sealed class AccountServiceTests(TestDatabaseFixture database)
 
         var wrong = await accounts.LoginAsync(new LoginRequest(email, "wrong-password"), ct);
         var unknown = await accounts.LoginAsync(new LoginRequest(AccountSamples.UniqueEmail(), "wrong-password"), ct);
-        var right = await accounts.LoginAsync(new LoginRequest(email, AccountSamples.Password, RememberMe: false), ct);
+        var right = await accounts.LoginAsync(new LoginRequest(email, AccountSamples.Password), ct);
 
         wrong.ErrorCode.ShouldBe(AccountErrorCodes.InvalidCredentials);
         unknown.ErrorCode.ShouldBe(AccountErrorCodes.InvalidCredentials);
         right.Success.ShouldBeTrue();
-        right.Data!.RefreshToken.Persistent.ShouldBeFalse();
+        right.Data!.AccessToken.ShouldNotBeNullOrEmpty();
     }
 
     [Fact]
@@ -134,30 +133,34 @@ public sealed class AccountServiceTests(TestDatabaseFixture database)
         var email = AccountSamples.UniqueEmail();
         var registered = await accounts.RegisterAsync(new RegisterRequest(email, "Alex", AccountSamples.Password), ct);
         var users = host.Get<UserManager<User>>();
-        var user = (await users.FindByIdAsync(registered.Data!.Session.Profile.Id.ToString()))!;
+        var user = (await users.FindByIdAsync(registered.Data!.Profile.Id.ToString()))!;
         user.IsDisabled = true;
         await users.UpdateAsync(user);
 
         var login = await accounts.LoginAsync(new LoginRequest(email, AccountSamples.Password), ct);
-        var refresh = await accounts.RefreshAsync(registered.Data.RefreshToken.Token, ct);
+        var refresh = await accounts.RefreshAsync(user.Id, ct);
 
         login.ErrorCode.ShouldBe(AccountErrorCodes.Disabled);
         refresh.ErrorCode.ShouldBe(AccountErrorCodes.Disabled);
     }
 
     [Fact]
-    public async Task Refresh_RotatesAndLogoutRevokes()
+    public async Task Refresh_IssuesNewToken_AndLogoutChangesStamp()
     {
         await using var host = new AccountHost(database);
         var accounts = host.Get<IAccountService>();
         var registered = await accounts.RegisterAsync(new RegisterRequest(AccountSamples.UniqueEmail(), "Alex", AccountSamples.Password), ct);
+        var userId = registered.Data!.Profile.Id;
+        var users = host.Get<UserManager<User>>();
+        var stampBefore = (await users.FindByIdAsync(userId.ToString()))!.SecurityStamp;
 
-        var refreshed = await accounts.RefreshAsync(registered.Data!.RefreshToken.Token, ct);
-        await accounts.LogoutAsync(refreshed.Data!.RefreshToken.Token, ct);
-        var afterLogout = await accounts.RefreshAsync(refreshed.Data.RefreshToken.Token, ct);
+        var refreshed = await accounts.RefreshAsync(userId, ct);
+        await accounts.LogoutAsync(userId, ct);
 
-        refreshed.Data.Session.Profile.DisplayName.ShouldBe("Alex");
-        afterLogout.ErrorCode.ShouldBe(AccountErrorCodes.InvalidRefreshToken);
+        refreshed.Data!.Profile.DisplayName.ShouldBe("Alex");
+        refreshed.Data.AccessToken.ShouldNotBe(registered.Data.AccessToken);
+        (await users.FindByIdAsync(userId.ToString()))!.SecurityStamp.ShouldNotBe(stampBefore);
+        (await accounts.RefreshAsync(Guid.NewGuid(), ct)).ErrorCode.ShouldBe(AccountErrorCodes.NotFound);
     }
 
     [Fact]
@@ -167,17 +170,16 @@ public sealed class AccountServiceTests(TestDatabaseFixture database)
         var accounts = host.Get<IAccountService>();
         var email = AccountSamples.UniqueEmail();
         var registered = await accounts.RegisterAsync(new RegisterRequest(email, "Alex", AccountSamples.Password), ct);
-        var userId = registered.Data!.Session.Profile.Id;
+        var userId = registered.Data!.Profile.Id;
         var stampBefore = (await host.Get<UserManager<User>>().FindByIdAsync(userId.ToString()))!.SecurityStamp;
 
-        var wrong = await accounts.ChangePasswordAsync(userId, new ChangePasswordRequest("wrong-password", "another-good-one"), persistent: true, ct);
-        var changed = await accounts.ChangePasswordAsync(userId, new ChangePasswordRequest(AccountSamples.Password, "another-good-one"), persistent: true, ct);
+        var wrong = await accounts.ChangePasswordAsync(userId, new ChangePasswordRequest("wrong-password", "another-good-one"), ct);
+        var changed = await accounts.ChangePasswordAsync(userId, new ChangePasswordRequest(AccountSamples.Password, "another-good-one"), ct);
 
         wrong.ErrorCode.ShouldBe(AccountErrorCodes.InvalidCredentials);
         changed.Success.ShouldBeTrue();
         (await host.Get<UserManager<User>>().FindByIdAsync(userId.ToString()))!.SecurityStamp.ShouldNotBe(stampBefore);
-        (await accounts.RefreshAsync(registered.Data.RefreshToken.Token, ct)).Success.ShouldBeFalse();
-        (await accounts.RefreshAsync(changed.Data!.RefreshToken.Token, ct)).Success.ShouldBeTrue();
+        changed.Data!.AccessToken.ShouldNotBeNullOrEmpty();
         (await accounts.LoginAsync(new LoginRequest(email, "another-good-one"), ct)).Success.ShouldBeTrue();
     }
 
@@ -188,7 +190,7 @@ public sealed class AccountServiceTests(TestDatabaseFixture database)
         var accounts = host.Get<IAccountService>();
         var registered = await accounts.RegisterAsync(new RegisterRequest(AccountSamples.UniqueEmail(), "Alex", AccountSamples.Password), ct);
 
-        var updated = await accounts.UpdateProfileAsync(registered.Data!.Session.Profile.Id, new UpdateProfileRequest(" Sam ", CefrLevel.C1), ct);
+        var updated = await accounts.UpdateProfileAsync(registered.Data!.Profile.Id, new UpdateProfileRequest(" Sam ", CefrLevel.C1), ct);
 
         updated.Data!.DisplayName.ShouldBe("Sam");
         updated.Data.StartingLevel.ShouldBe(CefrLevel.C1);
@@ -200,7 +202,7 @@ public sealed class AccountServiceTests(TestDatabaseFixture database)
         await using var host = new AccountHost(database);
         var accounts = host.Get<IAccountService>();
         var registered = await accounts.RegisterAsync(new RegisterRequest(AccountSamples.UniqueEmail(), "Alex", AccountSamples.Password), ct);
-        var userId = registered.Data!.Session.Profile.Id;
+        var userId = registered.Data!.Profile.Id;
         var db = host.Get<EnglishBridgeDataContext>();
         db.AuditLog.Add(new AuditLogEntry { ActorType = ActorType.User, ActorId = userId, EntityType = "Item", EntityId = Guid.NewGuid(), Action = AuditAction.Created, OccurredAt = DateTimeOffset.UtcNow });
         await db.SaveChangesAsync(ct);
@@ -212,7 +214,6 @@ public sealed class AccountServiceTests(TestDatabaseFixture database)
         deleted.Success.ShouldBeTrue();
         (await db.Users.AnyAsync(u => u.Id == userId, ct)).ShouldBeFalse();
         (await db.AuditLog.AnyAsync(e => e.ActorId == userId, ct)).ShouldBeFalse();
-        (await db.RefreshTokens.AnyAsync(t => t.UserId == userId, ct)).ShouldBeFalse();
     }
 
     [Fact]
@@ -224,7 +225,7 @@ public sealed class AccountServiceTests(TestDatabaseFixture database)
         var accounts = host.Get<IAccountService>();
         var registered = await accounts.RegisterAsync(new RegisterRequest(email, "Owner", AccountSamples.Password), ct);
 
-        var result = await accounts.DeleteAsync(registered.Data!.Session.Profile.Id, new DeleteAccountRequest(AccountSamples.Password), ct);
+        var result = await accounts.DeleteAsync(registered.Data!.Profile.Id, new DeleteAccountRequest(AccountSamples.Password), ct);
 
         result.ErrorCode.ShouldBe(AccountErrorCodes.LastAdmin);
     }

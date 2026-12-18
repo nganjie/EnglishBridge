@@ -24,27 +24,7 @@ public sealed class AccountControllerTests(TestDatabaseFixture database) : IDisp
         return json.RootElement.Clone();
     }
 
-    private static string RefreshCookie(HttpResponseMessage response)
-    {
-        var header = response.Headers.GetValues("Set-Cookie").Single(h => h.StartsWith("eb_refresh=", StringComparison.Ordinal));
-        return header[..header.IndexOf(';', StringComparison.Ordinal)];
-    }
-
-    private static HttpRequestMessage CookieRequest(string url, string? cookie, bool requestedWith = true)
-    {
-        var request = new HttpRequestMessage(HttpMethod.Post, url);
-        if (cookie is not null)
-        {
-            request.Headers.Add("Cookie", cookie);
-        }
-
-        if (requestedWith)
-        {
-            request.Headers.Add("X-Requested-With", "XMLHttpRequest");
-        }
-
-        return request;
-    }
+    private static string AccessToken(JsonElement body) => body.GetProperty("data").GetProperty("access_token").GetString()!;
 
     private Task<HttpResponseMessage> RegisterAsync(HttpClient client, string email)
         => client.PostAsJsonAsync("/api/account/register", new { email, display_name = "Alex", password = AccountSamples.Password, starting_level = "a2" }, ct);
@@ -90,8 +70,7 @@ public sealed class AccountControllerTests(TestDatabaseFixture database) : IDisp
     {
         var (user, _) = await factory.CreateUserAsync(Role.Learner);
         var otherKey = Options.Create(AccountSamples.Jwt(Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))).Value);
-        await using var scope = factory.Services.CreateAsyncScope();
-        var forged = new TokenService(scope.ServiceProvider.GetRequiredService<EnglishBridge.Entities.EnglishBridgeDataContext>(), otherKey, TimeProvider.System)
+        var forged = new TokenService(otherKey, TimeProvider.System)
             .CreateAccessToken(user, [Role.Learner, Role.Admin]);
         using var client = ApiFactory.WithBearer(factory.CreateClient(), forged.Token);
 
@@ -117,78 +96,52 @@ public sealed class AccountControllerTests(TestDatabaseFixture database) : IDisp
     }
 
     [Fact]
-    public async Task Register_Me_Refresh_Logout()
+    public async Task Register_Me_Refresh_WithoutAnyCookie()
     {
         using var client = factory.CreateClient();
         var email = AccountSamples.UniqueEmail();
 
         using var registered = await RegisterAsync(client, email);
         registered.StatusCode.ShouldBe(HttpStatusCode.Created);
-        var session = (await BodyAsync(registered, ct)).GetProperty("data");
-        session.GetProperty("profile").GetProperty("starting_level").GetString().ShouldBe("a2");
-        var cookie = RefreshCookie(registered);
+        registered.Headers.Contains("Set-Cookie").ShouldBeFalse();
+        var body = await BodyAsync(registered, ct);
+        body.GetProperty("data").GetProperty("profile").GetProperty("starting_level").GetString().ShouldBe("a2");
 
-        using var authed = ApiFactory.WithBearer(factory.CreateClient(), session.GetProperty("access_token").GetString()!);
+        using var authed = ApiFactory.WithBearer(factory.CreateClient(), AccessToken(body));
         using var me = await authed.GetAsync("/api/account/me", ct);
         (await BodyAsync(me, ct)).GetProperty("data").GetProperty("email").GetString().ShouldBe(email);
 
-        using var refreshed = await client.SendAsync(CookieRequest("/api/account/refresh", cookie), ct);
+        using var refreshed = await authed.PostAsync("/api/account/refresh", null, ct);
         refreshed.StatusCode.ShouldBe(HttpStatusCode.OK);
-        (await BodyAsync(refreshed, ct)).GetProperty("data").GetProperty("access_token").GetString().ShouldNotBeNullOrEmpty();
-        var rotated = RefreshCookie(refreshed);
-        rotated.ShouldNotBe(cookie);
-
-        using var replay = await client.SendAsync(CookieRequest("/api/account/refresh", cookie), ct);
-        replay.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
-        (await BodyAsync(replay, ct)).GetProperty("error_code").GetString().ShouldBe("account.invalid_refresh_token");
-        (await client.SendAsync(CookieRequest("/api/account/refresh", rotated), ct)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        refreshed.Headers.Contains("Set-Cookie").ShouldBeFalse();
+        var renewed = AccessToken(await BodyAsync(refreshed, ct));
+        renewed.ShouldNotBe(AccessToken(body));
+        using var renewedClient = ApiFactory.WithBearer(factory.CreateClient(), renewed);
+        (await renewedClient.GetAsync("/api/account/me", ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
     [Fact]
-    public async Task Logout_RevokesAndClearsTheCookie()
+    public async Task Refresh_WithoutToken_Returns401()
+    {
+        using var client = factory.CreateClient();
+
+        using var response = await client.PostAsync("/api/account/refresh", null, ct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Logout_InvalidatesTheToken()
     {
         using var client = factory.CreateClient();
         using var registered = await RegisterAsync(client, AccountSamples.UniqueEmail());
-        var cookie = RefreshCookie(registered);
+        using var authed = ApiFactory.WithBearer(factory.CreateClient(), AccessToken(await BodyAsync(registered, ct)));
 
-        using var logout = await client.SendAsync(CookieRequest("/api/account/logout", cookie), ct);
+        using var logout = await authed.PostAsync("/api/account/logout", null, ct);
 
         logout.StatusCode.ShouldBe(HttpStatusCode.OK);
-        logout.Headers.GetValues("Set-Cookie").Single().ShouldContain("expires=Thu, 01 Jan 1970", Case.Insensitive);
-        (await client.SendAsync(CookieRequest("/api/account/refresh", cookie), ct)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
-    }
-
-    [Fact]
-    public async Task RefreshCookie_IsHttpOnlyStrictAndScoped()
-    {
-        using var client = factory.CreateClient();
-        var email = AccountSamples.UniqueEmail();
-        await RegisterAsync(client, email);
-
-        using var remembered = await client.PostAsJsonAsync("/api/account/login", new { email, password = AccountSamples.Password, remember_me = true }, ct);
-        using var browserSession = await client.PostAsJsonAsync("/api/account/login", new { email, password = AccountSamples.Password, remember_me = false }, ct);
-
-        var header = remembered.Headers.GetValues("Set-Cookie").Single();
-        header.ShouldContain("httponly", Case.Insensitive);
-        header.ShouldContain("secure", Case.Insensitive);
-        header.ShouldContain("samesite=strict", Case.Insensitive);
-        header.ShouldContain("path=/api/account", Case.Insensitive);
-        header.ShouldContain("expires=", Case.Insensitive);
-        browserSession.Headers.GetValues("Set-Cookie").Single().ShouldNotContain("expires=", Case.Insensitive);
-    }
-
-    [Theory]
-    [InlineData("/api/account/refresh")]
-    [InlineData("/api/account/logout")]
-    public async Task CookieRoutes_WithoutRequestedWith_Return400(string url)
-    {
-        using var client = factory.CreateClient();
-        using var registered = await RegisterAsync(client, AccountSamples.UniqueEmail());
-
-        using var response = await client.SendAsync(CookieRequest(url, RefreshCookie(registered), requestedWith: false), ct);
-
-        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
-        (await BodyAsync(response, ct)).GetProperty("error_code").GetString().ShouldBe("auth.missing_requested_with");
+        (await authed.GetAsync("/api/account/me", ct)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        (await authed.PostAsync("/api/account/refresh", null, ct)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
     }
 
     [Fact]
@@ -204,23 +157,18 @@ public sealed class AccountControllerTests(TestDatabaseFixture database) : IDisp
     }
 
     [Fact]
-    public async Task ChangePassword_KeepsRememberMe_AndRefusesOldAccessToken()
+    public async Task ChangePassword_ReturnsNewToken_AndRefusesOldOne()
     {
         using var client = factory.CreateClient();
         using var registered = await RegisterAsync(client, AccountSamples.UniqueEmail());
-        var token = (await BodyAsync(registered, ct)).GetProperty("data").GetProperty("access_token").GetString()!;
-        using var authed = ApiFactory.WithBearer(factory.CreateClient(), token);
-        using var request = new HttpRequestMessage(HttpMethod.Put, "/api/account/password")
-        {
-            Content = JsonContent.Create(new { current_password = AccountSamples.Password, new_password = "a-brand-new-secret" }),
-        };
-        request.Headers.Add("Cookie", RefreshCookie(registered));
+        using var authed = ApiFactory.WithBearer(factory.CreateClient(), AccessToken(await BodyAsync(registered, ct)));
 
-        using var changed = await authed.SendAsync(request, ct);
+        using var changed = await authed.PutAsJsonAsync("/api/account/password", new { current_password = AccountSamples.Password, new_password = "a-brand-new-secret" }, ct);
 
         changed.StatusCode.ShouldBe(HttpStatusCode.OK);
-        changed.Headers.GetValues("Set-Cookie").Single().ShouldContain("expires=", Case.Insensitive);
         (await authed.GetAsync("/api/account/me", ct)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        using var renewed = ApiFactory.WithBearer(factory.CreateClient(), AccessToken(await BodyAsync(changed, ct)));
+        (await renewed.GetAsync("/api/account/me", ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
     [Fact]

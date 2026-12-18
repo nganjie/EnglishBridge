@@ -182,7 +182,7 @@ Un apprenant futur aura sa propre progression sur un contenu partagé : toutes l
 - La connexion est toujours fournie par la variable `ConnectionStrings__Default` (ou `dotnet user-secrets` en local), jamais par un fichier versionné.
 - Sur le VPS, les conteneurs rejoignent le réseau Docker du conteneur PostgreSQL existant (réseau déclaré `external` dans le compose) pour l'atteindre par son nom.
 - **Trois conteneurs, trois sous-domaines** (site, API, MCP), mis à jour indépendamment. Le conteneur `web` (Nginx) sert le site Angular compilé : repli sur `index.html` pour les routes de l'application, écriture de `/config.json` (adresse de l'API, variable `API_URL`) au démarrage. L'API ne sert aucun fichier ; une route `/api` inconnue répond 404 en JSON.
-- **CORS** : l'API autorise l'origine du site (`Cors:Origins`, variable `APP_URL`) avec les cookies ; le frontend envoie ses requêtes vers l'API avec `withCredentials`. Site et API sont sur le même domaine : le cookie de renouvellement `SameSite=Strict` est bien envoyé.
+- **CORS** : l'API autorise l'origine du site (`Cors:Origins`, variable `APP_URL`) et l'en-tête `Authorization`. Aucun cookie : la session est le seul jeton JWT.
 - **HTTPS** : le Nginx déjà installé sur le VPS sert de frontal (un bloc par sous-domaine) derrière Cloudflare en mode « Full (strict) ». Les ports des conteneurs ne sont publiés que sur `127.0.0.1`. Exemple : `deploy/nginx.conf.example`.
 - **Adresse réelle** : Nginx rétablit l'adresse du visiteur depuis `CF-Connecting-IP` (plages Cloudflare seulement) et la transmet en `X-Forwarded-For`. L'API ne croit cet en-tête que s'il vient d'un réseau de confiance (`ReverseProxy:KnownNetworks`, par défaut boucle locale et réseaux privés) ; la limitation des connexions s'applique donc par visiteur.
 - **Cache** (Nginx du conteneur `web`) : `index.html` et `config.json` sont toujours revalidés ; scripts, styles et `media/` (noms à empreinte) sont gardés un an ; le reste un jour.
@@ -192,8 +192,8 @@ Un apprenant futur aura sa propre progression sur un contenu partagé : toutes l
 
 Inscription ouverte (spec `comptes`). Tout compte a le rôle `Learner` ; un administrateur a aussi `Admin`. ASP.NET Core Identity (sans ses cookies) gère comptes, mots de passe et verrouillage.
 
-- **Jeton d'accès** : JWT signé (HMAC-SHA256, clé `Jwt:SigningKey`), valable 2 jours, gardé en mémoire par le frontend et envoyé en `Authorization: Bearer`. Il porte l'identifiant, le nom, les rôles et le **tampon de sécurité** du compte ; l'API vérifie ce tampon à chaque requête (cache d'une minute, vidé à chaque changement) : changer de mot de passe, de rôle ou désactiver un compte invalide aussitôt ses jetons.
-- **Jeton de renouvellement** : aléatoire, stocké haché (`refresh_tokens`), à usage unique et renouvelé à chaque emploi au sein d'une lignée ; un jeton rejoué révoque toute la lignée. Il voyage dans un cookie `HttpOnly`, `Secure`, `SameSite=Strict`, limité à `/api/account` (30 jours avec « Rester connecté », sinon cookie de session). `refresh` et `logout` exigent l'en-tête `X-Requested-With`.
+- **Jeton JWT, seule session** (spec `session-jwt`) : signé (HMAC-SHA256, clé `Jwt:SigningKey`), valable 2 jours, gardé par le frontend dans `localStorage` (« Rester connecté ») ou `sessionStorage`, et envoyé en `Authorization: Bearer`. Il porte l'identifiant, le nom, les rôles et le **tampon de sécurité** du compte ; l'API vérifie ce tampon à chaque requête (cache d'une minute, vidé à chaque changement) : changer de mot de passe, de rôle ou désactiver un compte invalide aussitôt ses jetons.
+- **Renouvellement** : `POST /api/account/refresh`, appelé avec un jeton encore valide, en rend un nouveau ; le frontend le fait quand il reste moins d'un jour. `logout` change le tampon de sécurité, ce qui invalide le jeton. Pas de cookie ni de jeton de renouvellement.
 - **Politiques** : `Learner` (consultation, apprentissage, compte), `Admin` (`/api/admin/*`), `Ai` (`/api/ai/*`), posées par `[Authorize(Policy = AuthPolicies.X)]`. Sans connexion : 401 `auth.unauthenticated` ; mauvais rôle : 403 `auth.forbidden`.
 - **Premier administrateur** : e-mails de `Accounts:AdminEmails` (secrets ou environnement).
 - Connexion et inscription : 10 tentatives par minute et par adresse IP (`Accounts:AuthAttemptsPerMinute`).
@@ -221,5 +221,6 @@ Une décision structurante (choix d'une bibliothèque, changement de règle de d
 | 2026-12-17 | Serveur MCP avec le SDK officiel C#, HTTP authentifié + stdio ; routes `/api/ai/*` réservées à l'IA | serveur-mcp |
 | 2026-12-17 | Tout ajout ou modification de l'IA passe « à vérifier » ; seul le propriétaire valide ou rejette | serveur-mcp |
 | 2026-12-17 | Comptes : Identity + JWT (2 jours, en mémoire) + jeton de renouvellement en cookie `HttpOnly` à rotation ; politiques Learner / Admin / Ai | comptes |
+| 2026-12-18 | Session : le JWT seul, gardé dans le navigateur ; plus de cookie ni de jeton de renouvellement | session-jwt |
 | 2026-12-18 | FSRS-6 écrit dans le projet (portage de py-fsrs 6.3.4, vérifié contre ses valeurs de référence), sans dépendance NuGet ; file de session recalculée à chaque appel, sans table | revision-fsrs |
 | 2026-12-17 | Frontend Angular en `NgModule` (un module par fonctionnalité, chargé à la demande), pas en standalone | fondations |

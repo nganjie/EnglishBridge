@@ -8,7 +8,7 @@ import { AuthPage, safeReturnUrl } from './auth-page';
 
 const session = (mustChange = false): SessionDto => ({
   access_token: 't',
-  expires_at: new Date(Date.now() + 3_600_000).toISOString(),
+  expires_at: new Date(Date.now() + 2 * 24 * 3_600_000).toISOString(),
   profile: { id: 'u', email: 'a@b.c', display_name: 'Alex', starting_level: 'b1', roles: ['Learner'], must_change_password: mustChange },
 });
 
@@ -73,7 +73,7 @@ describe('AuthPage', () => {
     await fixture.whenStable();
 
     const request = http.expectOne('/api/account/login');
-    expect(request.request.body.remember_me).toBe(true);
+    expect(request.request.body).toEqual({ email: 'alex@example.com', password: 'wrong' });
     request.flush({ success: false, error_code: 'account.invalid_credentials' }, { status: 401, statusText: 'Unauthorized' });
     await fixture.whenStable();
 

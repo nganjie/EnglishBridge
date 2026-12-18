@@ -12,7 +12,6 @@ namespace EnglishBridge.Api.Services;
 public sealed class UserAdminService(
     EnglishBridgeDataContext db,
     UserManager<User> users,
-    ITokenService tokens,
     ISessionValidationService sessions) : IUserAdminService
 {
     private const int MaxPageSize = 100;
@@ -114,7 +113,6 @@ public sealed class UserAdminService(
             {
                 // Le tampon change : les jetons d'accès déjà émis sont refusés dès la prochaine vérification.
                 await users.UpdateSecurityStampAsync(user);
-                await tokens.RevokeAllAsync(user.Id, ct);
                 sessions.Forget(user.Id);
             }
         }
@@ -147,7 +145,6 @@ public sealed class UserAdminService(
         await users.UpdateAsync(user);
         await users.ResetAccessFailedCountAsync(user);
         await users.SetLockoutEndDateAsync(user, null);
-        await tokens.RevokeAllAsync(user.Id, ct);
         sessions.Forget(user.Id);
         return ApiResponse<TemporaryPasswordDto>.Ok(new TemporaryPasswordDto(password));
     }

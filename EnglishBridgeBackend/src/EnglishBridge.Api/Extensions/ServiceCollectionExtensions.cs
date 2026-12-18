@@ -58,9 +58,8 @@ public static class ServiceCollectionExtensions
         services.AddOpenApi();
 
         var corsOrigins = configuration.GetSection("Cors:Origins").Get<string[]>() ?? [];
-        // Origine de l'application (sous-domaine distinct en production) : les cookies sont admis,
-        // pour le cookie de renouvellement de session.
-        services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(corsOrigins).AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
+        // Origine du site (sous-domaine distinct en production). Aucun cookie : la session est le jeton JWT.
+        services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(corsOrigins).AllowAnyHeader().AllowAnyMethod()));
 
         // Services métier : une ligne par interface.
         services.AddScoped<IHealthService, HealthService>();

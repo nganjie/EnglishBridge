@@ -41,7 +41,6 @@ public sealed class EnglishBridgeDataContext(
 
     public DbSet<AuditLogEntry> AuditLog => Set<AuditLogEntry>();
 
-    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     public DbSet<ReviewCard> ReviewCards => Set<ReviewCard>();
 

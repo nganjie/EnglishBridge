@@ -16,7 +16,4 @@ public sealed class JwtOptions
 
     /// <summary>Durée du jeton d'accès (spec comptes, C7 : 2 jours).</summary>
     public TimeSpan AccessTokenLifetime { get; set; } = TimeSpan.FromDays(2);
-
-    /// <summary>Durée du jeton de renouvellement, prolongée à chaque renouvellement.</summary>
-    public TimeSpan RefreshTokenLifetime { get; set; } = TimeSpan.FromDays(30);
 }

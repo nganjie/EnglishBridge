@@ -6,7 +6,7 @@ import { ApiError } from '../api/api-error';
 import { ApiResponse } from '../api/models';
 import { ChangePasswordRequest, LoginRequest, ProfileDto, RegisterRequest, SessionDto, UpdateProfileRequest } from './account-models';
 
-/** Routes `/api/account/*`. Le jeton de renouvellement voyage dans un cookie que JavaScript ne lit pas. */
+/** Routes `/api/account/*`. La session est le seul jeton JWT, envoyé par l'intercepteur. */
 @Injectable({ providedIn: 'root' })
 export class AccountApi {
   private readonly http = inject(HttpClient);
@@ -16,7 +16,7 @@ export class AccountApi {
     return unwrap(this.http.post<ApiResponse<SessionDto>>(`${this.base}/register`, request));
   }
 
-  login(request: LoginRequest): Observable<SessionDto> {
+  login(request: Omit<LoginRequest, 'remember_me'>): Observable<SessionDto> {
     return unwrap(this.http.post<ApiResponse<SessionDto>>(`${this.base}/login`, request));
   }
 
@@ -41,7 +41,12 @@ export class AccountApi {
   }
 }
 
-/** Routes qui reposent sur le cookie ou ouvrent une session : jamais de renouvellement automatique sur leur 401. */
+/** Routes qui ouvrent une session : envoyées sans jeton. */
+export function opensSession(url: string): boolean {
+  return /\/api\/account\/(login|register)$/.test(url);
+}
+
+/** Routes de session : leur 401 est traité par `AuthService`, pas par l'intercepteur. */
 export function isSessionRoute(url: string): boolean {
   return /\/api\/account\/(login|register|refresh|logout)$/.test(url);
 }
