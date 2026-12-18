@@ -51,10 +51,10 @@
       </div>
     }
     @default {
-      <label class="question__label" for="question-answer">Ta réponse</label>
+      <label class="question__label" [for]="fieldId">Ta réponse</label>
       <input
         #field
-        id="question-answer"
+        [id]="fieldId"
         type="text"
         autocomplete="off"
         autocapitalize="off"

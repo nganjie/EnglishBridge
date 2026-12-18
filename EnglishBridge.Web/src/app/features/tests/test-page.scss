@@ -1,0 +1,89 @@
+@use 'ds';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(4);
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+.test {
+  &__loading {
+    display: flex;
+    flex-direction: column;
+    gap: ds.space(4);
+  }
+
+  &__back {
+    @include ds.button(cta);
+  }
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: ds.space(3);
+  }
+
+  &__crumb {
+    display: inline-flex;
+    flex-basis: 100%;
+    align-items: center;
+    gap: ds.space(1);
+    min-height: ds.size(touch);
+    @include ds.text(label);
+    color: ds.color(text);
+    @include ds.focus-ring;
+
+    &:hover {
+      color: ds.color(accent-strong);
+    }
+  }
+
+  &__progress {
+    display: flex;
+    flex: 1 1 12rem;
+    flex-direction: column;
+    gap: ds.space(1);
+  }
+
+  &__position {
+    @include ds.text(caption);
+    color: ds.color(text-muted);
+  }
+
+  &__bar {
+    @include ds.progress-bar;
+  }
+
+  &__finish {
+    @include ds.button(ghost);
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: ds.space(3);
+    padding: ds.space(5) ds.space(4);
+    @include ds.surface(raised, xl);
+
+    @include ds.up(md) {
+      padding: ds.space(8);
+    }
+  }
+
+  &__previous,
+  &__skip {
+    @include ds.button(ghost, lg);
+  }
+
+  &__previous {
+    margin-right: auto;
+  }
+
+  &__error {
+    @include ds.field-error;
+  }
+}

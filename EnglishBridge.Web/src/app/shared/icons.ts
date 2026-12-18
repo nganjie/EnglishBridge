@@ -60,6 +60,9 @@ import {
   LucideVolume2,
   LucideWifiOff,
   LucideX,
+  LucideFlag,
+  LucideRotateCcw,
+  LucideTrophy,
 } from '@lucide/angular';
 
 /**
@@ -68,6 +71,9 @@ import {
  * pour les icônes dynamiques (<svg [lucideIcon]="'check'">, app-icon-tile).
  */
 export const ICONS = [
+  LucideFlag,
+  LucideRotateCcw,
+  LucideTrophy,
   LucideArrowLeft,
   LucideArrowRight,
   LucideArrowRightLeft,
@@ -134,6 +140,9 @@ export const ICONS = [
  * Enregistrées par SharedModule et LayoutModule avec provideNamedIcons().
  */
 export const NAMED_ICONS = [
+  LucideFlag,
+  LucideRotateCcw,
+  LucideTrophy,
   LucideBookOpen,
   LucideSettings,
   LucideBriefcase,

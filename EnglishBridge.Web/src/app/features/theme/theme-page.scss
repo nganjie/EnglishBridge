@@ -198,6 +198,9 @@
   }
 
   &__reader {
+    display: flex;
+    flex-direction: column;
+    gap: ds.space(6);
     padding: ds.space(5);
     @include ds.surface(raised, lg);
 

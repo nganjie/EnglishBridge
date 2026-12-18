@@ -1,0 +1,49 @@
+@use 'ds';
+
+:host {
+  display: block;
+}
+
+.test {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: ds.space(2) ds.space(3);
+
+  &__badge {
+    @include ds.chip(mint);
+
+    &--validated {
+      @include ds.chip(violet);
+    }
+
+    &--tried {
+      @include ds.chip(neutral);
+    }
+
+    svg {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+
+  &__note {
+    @include ds.text(caption);
+    color: ds.color(text-muted);
+  }
+
+  &__take {
+    @include ds.button(secondary);
+    margin-left: auto;
+
+    svg {
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+  }
+
+  &__error {
+    @include ds.field-error;
+  }
+}

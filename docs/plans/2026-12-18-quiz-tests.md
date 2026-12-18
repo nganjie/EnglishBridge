@@ -23,7 +23,7 @@
 7. **QCM sans assez de mauvaises réponses.** Il devient une question « comment dit-on… ? » (anglais à taper) plutôt qu'un « que veut dire… ? » à taper : la traduction française d'un élément est trop variable pour une réponse tapée.
 8. **Routes du mini-quiz et des mini-cours.** Le mini-quiz démarre par `POST /api/study/quiz` (il crée un passage, ce n'est pas une lecture) ; les exercices d'un mini-cours se lisent par `GET /api/lessons/{id}/exercises` pour la page d'un thème. Un mini-quiz commencé puis passé est clos sans note.
 9. **Réponse tapée en français** (traduction anglais → français) : vérifiée par le même `AnswerChecker` (casse, accents et ponctuation ignorés) ; les contractions anglaises n'y jouent pas.
-10. **Un seul composant de question** (décidé à l'implémentation). `shared/ui/question/` (`app-question`) gère les trois formats et la correction, au lieu de cinq composants dans `shared/questions/` : les formats partagent la consigne, l'énoncé, le bouton et le retour, et `shared/ui/` est le dossier des briques partagées.
+10. **Un seul composant de question** (décidé à l'implémentation). `shared/ui/question/` (`app-question`) gère les trois formats et la correction, au lieu de cinq composants dans `shared/questions/` : les formats partagent la consigne, l'énoncé, le bouton et le retour, et `shared/ui/` est le dossier des briques partagées. Les exercices de vérification d'un mini-cours sont un composant partagé (`app-lesson-check`), affiché sur la page d'un thème et dans l'étape « mini-cours » de la session ; le bloc « test » de la page d'un thème est un composant à part (`app-theme-test`), pour rester dans le budget de styles.
 
 ## Contraintes globales
 
@@ -118,9 +118,9 @@
 
 **Fichiers :** `features/tests/` (`tests-module`, `test-page`, `test-result`) ; `app-routing-module.ts` (`tests/:id`) ; `features/theme/` (bouton, pastilles, exercices des mini-cours).
 
-- [ ] **Étape 1 :** page du test (progression, une question par écran, retour à la question précédente, terminer avec confirmation s'il reste des questions) ; résultat (note, réussite, erreurs avec la bonne réponse et l'explication, « Repasser le test ») ; tests.
-- [ ] **Étape 2 :** page d'un thème : « Passer le test » ou grisé avec le nombre restant, pastille « Test réussi (85 %) » ou « Thème validé » ; exercices de vérification dans l'onglet Mini-cours ; tests.
-- [ ] **Étape 3 :** commit `feat(tests): écrans du test de fin de thème`.
+- [x] **Étape 1 :** page du test (progression, une question par écran, retour à la question précédente, terminer avec confirmation s'il reste des questions) ; résultat (note, réussite, erreurs avec la bonne réponse et l'explication, « Repasser le test ») ; tests.
+- [x] **Étape 2 :** page d'un thème : « Passer le test » ou grisé avec le nombre restant, pastille « Test réussi (85 %) » ou « Thème validé » ; exercices de vérification dans l'onglet Mini-cours ; tests.
+- [x] **Étape 3 :** commit `feat(tests): écrans du test de fin de thème`.
 
 ### Tâche 9 : frontend — mini-cours et mini-quiz dans la session
 

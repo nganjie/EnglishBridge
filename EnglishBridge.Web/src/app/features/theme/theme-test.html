@@ -1,0 +1,27 @@
+@let t = status();
+@if (t.item_count > 0) {
+  <div class="test">
+    @if (t.validated) {
+      <span class="test__badge test__badge--validated"><svg lucideTrophy aria-hidden="true"></svg>Thème validé</span>
+    } @else if (t.passed) {
+      <span class="test__badge"><svg lucideCircleCheck aria-hidden="true"></svg>Test réussi ({{ t.best_score }} %)</span>
+    } @else if (t.best_score !== null) {
+      <span class="test__badge test__badge--tried">Meilleure note : {{ t.best_score }} %</span>
+    }
+    @if (t.passed && !t.validated) {
+      <span class="test__note">{{ t.acquired_percent }} % des mots acquis : le thème est validé à 80 %.</span>
+    }
+    @if (t.available) {
+      <button type="button" class="test__take" [disabled]="busy()" (click)="take.emit()">
+        <svg lucideClipboardCheck aria-hidden="true"></svg>{{ t.in_progress_id ? 'Reprendre le test' : t.best_score !== null ? 'Repasser le test' : 'Passer le test' }}
+      </button>
+    } @else {
+      <button type="button" class="test__take" disabled title="Découvre tous les mots du niveau pour ouvrir le test">
+        <svg lucideLock aria-hidden="true"></svg>Test : encore {{ t.unseen }} à découvrir
+      </button>
+    }
+  </div>
+  @if (error(); as message) {
+    <p class="test__error" role="alert">{{ message }}</p>
+  }
+}

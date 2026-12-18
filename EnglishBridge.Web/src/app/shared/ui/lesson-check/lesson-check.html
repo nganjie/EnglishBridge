@@ -1,0 +1,21 @@
+@if (exercises().length) {
+  <section class="check" aria-labelledby="check-title">
+    <h3 class="check__title" id="check-title"><svg lucideClipboardCheck aria-hidden="true"></svg>Vérifie ta compréhension</h3>
+    <ol class="check__list" role="list">
+      @for (e of exercises(); track e.exercise_id) {
+        <li class="check__item">
+          <app-question
+            [question]="e.question"
+            [result]="results().get(e.exercise_id) ?? null"
+            [busy]="checking() === e.exercise_id"
+            [autofocus]="false"
+            (submitted)="check(e, $event)"
+          />
+        </li>
+      }
+    </ol>
+    @if (error(); as message) {
+      <p class="check__error" role="alert">{{ message }}</p>
+    }
+  </section>
+}

@@ -6,6 +6,8 @@ import { ApiError, errorMessage } from '../../core/api/api-error';
 import { CEFR_LEVELS, CatalogDomainDto, CefrLevel, ItemDto, LessonDto } from '../../core/api/content-models';
 import { LearnerApi } from '../../core/api/learner-api';
 import { StudyApi } from '../../core/api/study-api';
+import { TestApi } from '../../core/api/test-api';
+import { LessonExerciseDto, ThemeTestStatusDto } from '../../core/api/test-models';
 import { MasteryState, ThemeProgressDto } from '../../core/api/study-models';
 import { DomainVisual, domainVisual } from '../../shared/domain-visual';
 
@@ -39,6 +41,7 @@ type ThemeState =
 export class ThemePage {
   private readonly api = inject(LearnerApi);
   private readonly study = inject(StudyApi);
+  private readonly tests = inject(TestApi);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly attempt = signal(0);
@@ -115,6 +118,50 @@ export class ThemePage {
     const progress = this.theme()?.progress;
     return !!progress?.is_focus && progress.focus_level === this.level();
   });
+
+  private readonly themeId = toSignal(this.route.paramMap.pipe(map((params) => params.get('id') ?? '')), { initialValue: '' });
+
+  /** Test de fin de thème du niveau affiché ; null tant qu'il n'est pas lu (ou s'il n'a pas pu l'être). */
+  protected readonly testStatus = toSignal(
+    combineLatest([toObservable(this.themeId), toObservable(this.level)]).pipe(
+      switchMap(([id, level]) =>
+        id && level ? this.tests.themeStatus(id, level).pipe(catchError(() => of(null)), startWith(null)) : of(null),
+      ),
+    ),
+    { initialValue: null as ThemeTestStatusDto | null },
+  );
+
+  /** Exercices de vérification du mini-cours affiché, lus à l'ouverture de l'onglet Mini-cours. */
+  protected readonly lessonExercises = toSignal(
+    combineLatest([toObservable(this.tab), toObservable(this.lesson)]).pipe(
+      switchMap(([tab, lesson]) =>
+        tab === 'lessons' && lesson ? this.tests.lessonExercises(lesson.id).pipe(catchError(() => of([]))) : of([]),
+      ),
+    ),
+    { initialValue: [] as LessonExerciseDto[] },
+  );
+
+  protected readonly starting = signal(false);
+  protected readonly testError = signal<string | null>(null);
+
+  /** Démarre (ou reprend) le test du niveau affiché. */
+  protected takeTest(): void {
+    const level = this.level();
+    const id = this.themeId();
+    if (!level || !id || this.starting()) {
+      return;
+    }
+
+    this.starting.set(true);
+    this.testError.set(null);
+    this.tests.startThemeTest(id, level).subscribe({
+      next: (attempt) => void this.router.navigate(['/tests', attempt.id]),
+      error: (e: unknown) => {
+        this.starting.set(false);
+        this.testError.set(errorMessage(ApiError.from(e).code));
+      },
+    });
+  }
 
   protected readonly learning = signal(false);
   protected readonly learnError = signal<string | null>(null);

@@ -5,6 +5,8 @@ import { QuestionDto, QuestionResult, answerLanguage, promptLanguage, questionIn
 /** Marque du blanc dans l'énoncé d'une phrase à compléter. */
 const BLANK = '___';
 
+let nextId = 0;
+
 /**
  * Une question de test, de mini-quiz ou d'exercice de mini-cours : consigne, énoncé, réponse
  * (choix, saisie ou mots à remettre dans l'ordre) puis, si `result` est fourni, la correction.
@@ -26,8 +28,12 @@ export class Question {
   readonly result = input<QuestionResult | null>(null);
   readonly busy = input(false);
   readonly submitLabel = input('Vérifier');
+  /** Place le curseur dans le champ (désactivé quand plusieurs questions sont affichées). */
+  readonly autofocus = input(true);
   readonly submitted = output<string>();
 
+  /** Identifiant du champ, unique sur la page (plusieurs exercices d'un mini-cours). */
+  protected readonly fieldId = `question-answer-${++nextId}`;
   protected readonly typed = new FormControl('', { nonNullable: true });
   protected readonly choice = signal<string | null>(null);
   /** Indices (dans `options`) des mots placés, dans l'ordre. */
@@ -60,7 +66,9 @@ export class Question {
         this.typed.disable({ emitEvent: false });
       } else {
         this.typed.enable({ emitEvent: false });
-        this.field()?.nativeElement.focus();
+        if (this.autofocus()) {
+          this.field()?.nativeElement.focus();
+        }
       }
     });
   }

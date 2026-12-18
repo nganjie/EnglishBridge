@@ -1,0 +1,62 @@
+@let s = state();
+@let a = attempt();
+@switch (s.status) {
+  @case ('loading') {
+    <div class="test__loading" role="status" aria-label="Chargement du test">
+      <app-skeleton variant="block" />
+    </div>
+  }
+  @case ('missing') {
+    <app-empty-state heading="Test introuvable" mood="sad">
+      <p>Ce test n'existe pas ou ne t'appartient pas.</p>
+      <a class="test__back" routerLink="/">Retour au parcours</a>
+    </app-empty-state>
+  }
+  @case ('error') {
+    @if (s.status === 'error') {
+      <app-error-state [message]="s.message" (retry)="retry()" />
+    }
+  }
+  @case ('ready') {
+    @if (a) {
+      @if (a.completed_at) {
+        <app-test-result [attempt]="a" [busy]="busy()" (retake)="retake()" />
+      } @else if (question(); as q) {
+        <header class="test__header">
+          @if (a.theme_id) {
+            <a class="test__crumb" [routerLink]="['/themes', a.theme_id]" [queryParams]="{ level: a.level }">
+              <svg lucideChevronLeft aria-hidden="true"></svg>{{ a.theme_name }}
+            </a>
+          }
+          <div class="test__progress">
+            <span class="test__position">Question {{ index() + 1 }} / {{ total() }}</span>
+            <div class="test__bar" role="progressbar" aria-label="Avancement du test" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="percent()" [style.--value]="percent()"></div>
+          </div>
+          <button type="button" class="test__finish" [disabled]="busy()" (click)="finish()">
+            <svg lucideFlag aria-hidden="true"></svg>Terminer
+          </button>
+        </header>
+
+        <article class="test__card">
+          <app-question
+            [question]="q"
+            [answer]="a.answers[index()]"
+            [busy]="busy()"
+            [submitLabel]="isLast() ? 'Valider et terminer' : 'Suivant'"
+            (submitted)="submit($event)"
+          >
+            <button questionActions type="button" class="test__previous" title="Question précédente" [disabled]="index() === 0 || busy()" (click)="go(index() - 1)">
+              <svg lucideArrowLeft aria-hidden="true"></svg>Précédente
+            </button>
+            @if (!isLast()) {
+              <button questionActions type="button" class="test__skip" [disabled]="busy()" (click)="go(index() + 1)">Passer</button>
+            }
+          </app-question>
+          @if (error(); as message) {
+            <p class="test__error" role="alert">{{ message }}</p>
+          }
+        </article>
+      }
+    }
+  }
+}
