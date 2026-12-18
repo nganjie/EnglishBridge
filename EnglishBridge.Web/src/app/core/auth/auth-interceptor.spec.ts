@@ -10,7 +10,7 @@ import { AuthService } from './auth-service';
 function session(token: string): SessionDto {
   return {
     access_token: token,
-    expires_at: new Date(Date.now() + 3_600_000).toISOString(),
+    expires_at: new Date(Date.now() + 2 * 24 * 3_600_000).toISOString(),
     profile: { id: 'u1', email: 'a@b.c', display_name: 'Alex', starting_level: 'a1', roles: ['Learner'], must_change_password: false },
   };
 }
@@ -45,7 +45,6 @@ describe('authInterceptor', () => {
     const api = firstValueFrom(client.get('/api/domains'));
     const apiRequest = http.expectOne('/api/domains');
     expect(apiRequest.request.headers.get('Authorization')).toBe('Bearer old');
-    expect(apiRequest.request.withCredentials).toBe(true);
     apiRequest.flush({});
     await api;
 
@@ -56,37 +55,29 @@ describe('authInterceptor', () => {
     await other;
   });
 
-  it('sur 401 : un seul renouvellement partagé, puis les requêtes sont rejouées', async () => {
-    const a = firstValueFrom(client.get('/api/domains'));
-    const b = firstValueFrom(client.get('/api/themes/t1/items'));
-    http.expectOne('/api/domains').flush({}, UNAUTHORIZED);
-    http.expectOne('/api/themes/t1/items').flush({}, UNAUTHORIZED);
-
-    http.expectOne('/api/account/refresh').flush({ success: true, data: session('new') });
-    const retriedA = http.expectOne('/api/domains');
-    const retriedB = http.expectOne('/api/themes/t1/items');
-    expect(retriedA.request.headers.get('Authorization')).toBe('Bearer new');
-    retriedA.flush({ ok: 'a' });
-    retriedB.flush({ ok: 'b' });
-
-    expect(await a).toEqual({ ok: 'a' });
-    expect(await b).toEqual({ ok: 'b' });
-  });
-
-  it('session perdue : renvoie vers la connexion avec la page d’origine', async () => {
+  it('sur 401 : session fermée, retour à la connexion avec la page d’origine', async () => {
     const call = firstValueFrom(client.get('/api/domains'));
     http.expectOne('/api/domains').flush({}, UNAUTHORIZED);
-    http.expectOne('/api/account/refresh').flush({ success: false, error_code: 'account.invalid_refresh_token' }, UNAUTHORIZED);
-
-    await expect(call).rejects.toBeTruthy();
-    expect(navigate).toHaveBeenCalledWith(['/connexion'], { queryParams: { returnUrl: '/themes/t1' } });
-  });
-
-  it('ne renouvelle pas sur le 401 d’une connexion refusée', async () => {
-    const call = firstValueFrom(client.post('/api/account/login', {}));
-    http.expectOne('/api/account/login').flush({ success: false }, UNAUTHORIZED);
 
     await expect(call).rejects.toBeTruthy();
     http.expectNone('/api/account/refresh');
+    expect(TestBed.inject(AuthService).isAuthenticated()).toBe(false);
+    expect(navigate).toHaveBeenCalledWith(['/connexion'], { queryParams: { returnUrl: '/themes/t1' } });
+  });
+
+  it('envoie le jeton au renouvellement, pas à la connexion', async () => {
+    const refreshed = firstValueFrom(TestBed.inject(AuthService).refresh());
+    const refresh = http.expectOne('/api/account/refresh');
+    expect(refresh.request.headers.get('Authorization')).toBe('Bearer old');
+    refresh.flush({ success: true, data: session('new') });
+    expect(await refreshed).toBe('new');
+
+    const call = firstValueFrom(client.post('/api/account/login', {}));
+    const login = http.expectOne('/api/account/login');
+    expect(login.request.headers.has('Authorization')).toBe(false);
+    login.flush({ success: false }, UNAUTHORIZED);
+
+    await expect(call).rejects.toBeTruthy();
+    expect(navigate).not.toHaveBeenCalled();
   });
 });

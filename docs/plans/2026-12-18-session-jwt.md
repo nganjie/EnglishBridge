@@ -19,8 +19,8 @@
 
 ### Tâche 2 : frontend
 
-- [ ] `AuthService` : stockage (`localStorage` / `sessionStorage`), rétablissement au démarrage, renouvellement programmé ; intercepteur : 401 → connexion ; plus de `withCredentials`.
-- [ ] Tests, puis commit `feat(session-jwt): session gardée dans le navigateur`.
+- [x] `AuthService` : stockage (`localStorage` / `sessionStorage`), rétablissement au démarrage, renouvellement programmé ; intercepteur : 401 → connexion ; plus de `withCredentials`.
+- [x] Tests, puis commit `feat(session-jwt): session gardée dans le navigateur`.
 
 ### Tâche 3 : vérification, documentation, PR
 

@@ -19,7 +19,7 @@ describe('ProfilePage', () => {
       success: true,
       data: {
         access_token: 't',
-        expires_at: new Date(Date.now() + 3_600_000).toISOString(),
+        expires_at: new Date(Date.now() + 2 * 24 * 3_600_000).toISOString(),
         profile: { id: 'u', email: 'a@b.c', display_name: 'Alex', starting_level: 'a2', roles: ['Learner'], must_change_password: false },
       },
     });
