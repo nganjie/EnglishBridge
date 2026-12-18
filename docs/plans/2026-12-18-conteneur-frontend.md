@@ -25,10 +25,10 @@
 
 ### Tâche 3 : conteneur `web` et compose
 
-- [ ] `deploy/Dockerfile.web`, `deploy/nginx.web.conf`, écriture de `config.json` au démarrage ; `Dockerfile.api` sans l'étape Node.
-- [ ] Compose (`web`, `APP_URL`, `API_URL`, `WEB_PORT`), `.env.example`, exemple Nginx à trois sous-domaines.
-- [ ] Vérification locale complète (trois conteneurs, Nginx, parcours de connexion dans un navigateur, mise à jour isolée de `web`).
-- [ ] Commit `feat(conteneur-frontend): conteneur web et trois sous-domaines`.
+- [x] `deploy/Dockerfile.web`, `deploy/nginx.web.conf`, écriture de `config.json` au démarrage ; `Dockerfile.api` sans l'étape Node.
+- [x] Compose (`web`, `APP_URL`, `API_URL`, `WEB_PORT`), `.env.example`, exemple Nginx à trois sous-domaines.
+- [x] Vérification locale complète (trois conteneurs, Nginx, parcours de connexion dans un navigateur, mise à jour isolée de `web`).
+- [x] Commit `feat(conteneur-frontend): conteneur web et trois sous-domaines`.
 
 ### Tâche 4 : documentation et PR
 
