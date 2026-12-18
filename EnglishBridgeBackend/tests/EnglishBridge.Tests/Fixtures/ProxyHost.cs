@@ -18,7 +18,7 @@ public sealed class ProxyHost : IDisposable
 
     private readonly ApiFactory baseFactory;
 
-    public ProxyHost(TestDatabaseFixture database, string? knownNetworks = null, string? corsOrigin = null)
+    public ProxyHost(TestDatabaseFixture database, string? knownNetworks = null, string? corsOrigin = null, string? environment = null)
     {
         WebRoot = Directory.CreateTempSubdirectory("englishbridge-wwwroot-").FullName;
         File.WriteAllText(Path.Combine(WebRoot, "index.html"), "<!doctype html>");
@@ -27,6 +27,11 @@ public sealed class ProxyHost : IDisposable
         Factory = baseFactory.WithWebHostBuilder(builder =>
         {
             builder.UseWebRoot(WebRoot);
+            if (environment is not null)
+            {
+                builder.UseEnvironment(environment);
+            }
+
             if (corsOrigin is not null)
             {
                 builder.UseSetting("Cors:Origins:0", corsOrigin);
