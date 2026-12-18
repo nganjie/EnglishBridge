@@ -70,6 +70,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ILessonService, LessonService>();
         services.AddScoped<IExerciseService, ExerciseService>();
         services.AddScoped<ITestService, TestService>();
+        services.AddScoped<IPlacementService, PlacementService>();
+        services.AddScoped<ILevelService, LevelService>();
         services.AddScoped<IContentImportService, ContentImportService>();
         services.AddScoped<IAuditLogService, AuditLogService>();
         services.AddScoped<IAiContentService, AiContentService>();

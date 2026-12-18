@@ -24,8 +24,37 @@ public sealed class QuestionBuilder : IQuestionBuilder
         ArgumentNullException.ThrowIfNull(exercises);
         ArgumentNullException.ThrowIfNull(random);
 
+        return Compose(Shuffle(items, random).Take(maxQuestions), exercises, distractors, maxFreeExercises, random);
+    }
+
+    public IReadOnlyList<TestQuestion> BuildLevelTest(
+        IReadOnlyList<QuestionItem> items,
+        IReadOnlyList<QuestionExercise> exercises,
+        IReadOnlyList<QuestionItem> distractors,
+        int maxQuestions,
+        int maxFreeExercises,
+        Random random)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        ArgumentNullException.ThrowIfNull(exercises);
+        ArgumentNullException.ThrowIfNull(random);
+
+        // Un élément de chaque thème d'abord (dans un ordre tiré au hasard), puis les autres au hasard.
+        var shuffled = Shuffle(items, random);
+        var firsts = shuffled.GroupBy(i => i.ThemeId).Select(g => g.First()).ToList();
+        var picked = firsts.Concat(shuffled.Except(firsts)).Take(maxQuestions);
+        return Compose(picked, exercises, distractors, maxFreeExercises, random);
+    }
+
+    private List<TestQuestion> Compose(
+        IEnumerable<QuestionItem> picked,
+        IReadOnlyList<QuestionExercise> exercises,
+        IReadOnlyList<QuestionItem> distractors,
+        int maxFreeExercises,
+        Random random)
+    {
         var used = new HashSet<Guid>();
-        var questions = OnePerItem(Shuffle(items, random).Take(maxQuestions), exercises, distractors, used, random);
+        var questions = OnePerItem(picked, exercises, distractors, used, random);
         questions.AddRange(Shuffle(exercises.Where(e => e.ItemIds.Count == 0 && !used.Contains(e.Id)), random)
             .Take(maxFreeExercises)
             .Select(e => FromExercise(e, random)));

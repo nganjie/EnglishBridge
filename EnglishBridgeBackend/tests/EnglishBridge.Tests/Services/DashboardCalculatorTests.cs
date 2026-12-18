@@ -140,6 +140,20 @@ public sealed class DashboardCalculatorTests
     }
 
     [Fact]
+    public void Standing_CountsALevelValidatedByItsTest_AsAcquired()
+    {
+        var standing = DashboardCalculator.Standing(
+            [new LevelCount(CefrLevel.A1, 10, 5, 10), new LevelCount(CefrLevel.A2, 10, 0, 1)],
+            CefrLevel.A1,
+            80,
+            new HashSet<CefrLevel> { CefrLevel.A1 });
+
+        standing.Levels[0].Status.ShouldBe(LevelStatus.Acquired);
+        standing.CurrentLevel.ShouldBe(CefrLevel.A1);
+        standing.NextLevel.ShouldBe(CefrLevel.A2);
+    }
+
+    [Fact]
     public void Standing_WithNothingAcquired_StaysOnTheStartingLevel()
     {
         var standing = DashboardCalculator.Standing([new LevelCount(CefrLevel.A1, 10, 0, 2)], CefrLevel.A1, 80);

@@ -10,28 +10,33 @@ Branche : `feature/tests-positionnement-niveau`
 - `ILevelService` : état de chaque niveau (thèmes à valider, test, validé) et **porte de la session** (niveau de départ, premier niveau non validé).
 - `IPlacementService` : série de positionnement ; appelé par `TestService.FinishAsync` à la fin d'un palier pour fixer le niveau de départ.
 
+## Écarts constatés
+
+- **Test de niveau commencé, toujours ouvert** : un test raté renvoie ses erreurs en révision, ce qui fait retomber la part d'éléments acquis et refermerait le test. Une fois un passage commencé, le test reste donc ouvert pour être repassé.
+- **Ordre des cartes en avance** (session du jour) : à égalité, la carte la plus tôt due passe d'abord (sinon l'ordre dépendait de l'identifiant et « écouter » pouvait passer avant « produire »).
+
 ## Tâches
 
 ### Tâche 1 : composition et test de niveau (backend)
 
-- [ ] `QuestionBuilder.BuildLevelTest` : au moins une question par thème, puis tirage, plafond configurable.
-- [ ] `TestsOptions` : `LevelTestQuestions = 30`, `PlacementQuestions = 10`, `PlacementMinQuestions = 4`.
-- [ ] `ILevelService` / `LevelService` : état des niveaux (P6), démarrage ou reprise du test de niveau (P7), porte de la session (P5, P9).
-- [ ] `TestService.FinishAsync` : un test de niveau renvoie ses erreurs en révision (P8).
-- [ ] `DashboardCalculator.Standing` : un niveau validé par son test compte comme acquis.
-- [ ] Tests unitaires et d'intégration.
+- [x] `QuestionBuilder.BuildLevelTest` : au moins une question par thème, puis tirage, plafond configurable.
+- [x] `TestsOptions` : `LevelTestQuestions = 30`, `PlacementQuestions = 10`, `PlacementMinQuestions = 4`.
+- [x] `ILevelService` / `LevelService` : état des niveaux (P6), démarrage ou reprise du test de niveau (P7), porte de la session (P5, P9).
+- [x] `TestService.FinishAsync` : un test de niveau renvoie ses erreurs en révision (P8).
+- [x] `DashboardCalculator.Standing` : un niveau validé par son test compte comme acquis.
+- [x] Tests unitaires et d'intégration.
 
 ### Tâche 2 : positionnement (backend)
 
-- [ ] `IPlacementService` / `PlacementService` : état, démarrer, reprendre, recommencer, palier suivant, résultat (P2 à P4) ; niveau de départ mis à jour, aucune carte créée.
-- [ ] Contrôleurs : `GET /api/tests/overview`, `GET|POST /api/placement`, `POST /api/levels/{level}/test`.
-- [ ] Tests.
+- [x] `IPlacementService` / `PlacementService` : état, démarrer, reprendre, recommencer, palier suivant, résultat (P2 à P4) ; niveau de départ mis à jour, aucune carte créée.
+- [x] Contrôleurs : `GET /api/tests/overview`, `GET|POST /api/placement`, `POST /api/levels/{level}/test`.
+- [x] Tests.
 
 ### Tâche 3 : session du jour (backend)
 
-- [ ] `NextNewItemAsync` et le compte des nouveaux éléments suivent la porte (P5, P9) ; le focus passe outre.
-- [ ] `StudySessionDto.LockedLevel` : niveau dont le test débloque la suite.
-- [ ] Tests (y compris les tests existants qui mélangent les niveaux).
+- [x] `NextNewItemAsync` et le compte des nouveaux éléments suivent la porte (P5, P9) ; le focus passe outre.
+- [x] `StudySessionDto.LockedLevel` : niveau dont le test débloque la suite.
+- [x] Tests (y compris les tests existants qui mélangent les niveaux).
 
 ### Tâche 4 : frontend
 

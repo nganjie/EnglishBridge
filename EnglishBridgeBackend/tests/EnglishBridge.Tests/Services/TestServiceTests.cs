@@ -305,6 +305,7 @@ public sealed class TestServiceTests(TestDatabaseFixture database)
             new QuestionBuilder(),
             new QuestionGrader(new AnswerChecker()),
             new FsrsScheduler(),
+            new PlacementService(database.CreateContext(), Actor(user), new QuestionBuilder(), OptionsFactory.Create(new TestsOptions()), clock),
             OptionsFactory.Create(new TestsOptions()),
             OptionsFactory.Create(new LearningOptions()),
             clock);

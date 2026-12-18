@@ -40,6 +40,7 @@ public sealed class DashboardService(
         var history = await LoadHistoryAsync(userId, zone, ct);
         var catalog = await LoadCatalogAsync(userId, now, ct);
         var startingLevel = await db.Users.Where(u => u.Id == userId).Select(u => u.StartingLevel).FirstAsync(ct);
+        var validatedLevels = await LevelGates.ValidatedLevelsAsync(db, userId, ct);
 
         var (current, record) = DashboardCalculator.Streaks(history.ActivityDays, today);
         var acquiredAt = DashboardCalculator.AcquiredAt(
@@ -73,7 +74,7 @@ public sealed class DashboardService(
             current,
             record,
             history.ActivityDays.Contains(today),
-            DashboardCalculator.Standing(catalog.LevelCounts(), startingLevel, testsOptions.Value.AcquiredShare),
+            DashboardCalculator.Standing(catalog.LevelCounts(), startingLevel, testsOptions.Value.AcquiredShare, validatedLevels),
             week,
             Period(history, periodStart, today),
             Period(history, periodStart.AddDays(-PeriodDays), periodStart.AddDays(-1)),

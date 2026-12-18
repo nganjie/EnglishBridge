@@ -9,10 +9,10 @@ public enum TestKind
     /// <summary>Test de fin de thème, à un niveau.</summary>
     ThemeEnd,
 
-    /// <summary>Test de positionnement (prévu pour la suite).</summary>
+    /// <summary>Un palier du test de positionnement (son niveau).</summary>
     Placement,
 
-    /// <summary>Test de niveau (prévu pour la suite).</summary>
+    /// <summary>Test de niveau : valide le niveau et débloque le suivant.</summary>
     Level,
 }
 

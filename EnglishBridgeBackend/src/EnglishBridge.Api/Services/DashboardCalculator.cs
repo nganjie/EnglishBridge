@@ -98,9 +98,14 @@ public static class DashboardCalculator
 
     /// <summary>
     /// Niveau actuel et place de chaque niveau (T7). On parcourt A1 → C2 : un niveau sous le niveau de départ
-    /// est acquis d'office, un niveau sans contenu est sauté, les autres passent avec assez d'éléments acquis.
+    /// est acquis d'office, un niveau sans contenu est sauté, les autres passent avec assez d'éléments acquis
+    /// ou un test de niveau réussi (<paramref name="validatedLevels"/>, spec tests-positionnement-niveau, P8).
     /// </summary>
-    public static LevelStanding Standing(IReadOnlyCollection<LevelCount> counts, CefrLevel startingLevel, int acquiredShare)
+    public static LevelStanding Standing(
+        IReadOnlyCollection<LevelCount> counts,
+        CefrLevel startingLevel,
+        int acquiredShare,
+        IReadOnlySet<CefrLevel>? validatedLevels = null)
     {
         var byLevel = counts.ToDictionary(c => c.Level);
         var levels = Enum.GetValues<CefrLevel>()
@@ -108,7 +113,7 @@ public static class DashboardCalculator
             .Select(c =>
             {
                 var percent = Percent(c.AcquiredCount, c.ItemCount);
-                var status = c.ItemCount > 0 && percent >= acquiredShare ? LevelStatus.Acquired
+                var status = c.ItemCount > 0 && (percent >= acquiredShare || validatedLevels?.Contains(c.Level) == true) ? LevelStatus.Acquired
                     : c.SeenCount > 0 ? LevelStatus.InProgress
                     : LevelStatus.Upcoming;
                 return new LevelProgressDto(c.Level, c.ItemCount, c.AcquiredCount, percent, status);
