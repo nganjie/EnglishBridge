@@ -8,6 +8,9 @@ public interface IDashboardService
 {
     Task<ApiResponse<DashboardDto>> GetDashboardAsync(string? timeZone, CancellationToken ct);
 
+    /// <summary>Tableau de bord d'un apprenant donné (rappels, spec rappels, N7 et N8).</summary>
+    Task<DashboardDto> ForUserAsync(Guid userId, string? timeZone, CancellationToken ct);
+
     Task<ApiResponse<ProgressSummaryDto>> GetSummaryAsync(string? timeZone, CancellationToken ct);
 
     Task<ApiResponse<IReadOnlyList<DomainProgressDto>>> GetDomainsAsync(CancellationToken ct);

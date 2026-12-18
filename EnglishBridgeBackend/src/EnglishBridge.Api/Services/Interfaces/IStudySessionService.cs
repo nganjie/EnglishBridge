@@ -12,6 +12,9 @@ public interface IStudySessionService
     /// <summary>Compteurs du jour et étape suivante.</summary>
     Task<ApiResponse<StudySessionDto>> GetAsync(string? timeZone, CancellationToken ct);
 
+    /// <summary>Session du jour d'un apprenant donné : compteurs pour le rappel (spec rappels, N6, N7).</summary>
+    Task<StudySessionDto> ForUserAsync(Guid userId, string? timeZone, CancellationToken ct);
+
     /// <summary>Présentation vue : crée les cartes « reconnaître » et « produire » de l'élément (sans effet la seconde fois).</summary>
     Task<ApiResponse<StudySessionDto>> MarkSeenAsync(Guid itemId, string? timeZone, CancellationToken ct);
 

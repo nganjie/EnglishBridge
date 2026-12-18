@@ -84,6 +84,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPracticeService, PracticeService>();
         services.AddScoped<IProgressService, ProgressService>();
         services.AddScoped<IDashboardService, DashboardService>();
+        services.AddOptions<PushOptions>().Bind(configuration.GetSection(PushOptions.SectionName));
+        services.AddSingleton<IPushSender, PushSender>();
+        services.AddScoped<IReminderService, ReminderService>();
+        services.AddHostedService<ReminderWorker>();
 
         services.AddEnglishBridgeAccounts(configuration);
         services.AddEnglishBridgeAuthentication(configuration);

@@ -173,6 +173,8 @@ public sealed class StudySessionService(
         return ApiResponse<CheckAnswerDto>.Ok(new CheckAnswerDto(checker.IsCorrect(request.Answer ?? string.Empty, card.English), card.English));
     }
 
+    public Task<StudySessionDto> ForUserAsync(Guid userId, string? timeZone, CancellationToken ct) => BuildAsync(userId, timeZone, ct);
+
     private async Task<StudySessionDto> BuildAsync(Guid userId, string? timeZone, CancellationToken ct)
     {
         var now = clock.GetUtcNow();
