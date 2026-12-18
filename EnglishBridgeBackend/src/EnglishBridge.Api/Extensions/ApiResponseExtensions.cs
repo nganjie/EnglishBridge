@@ -1,6 +1,7 @@
 using EnglishBridge.Models;
 using EnglishBridge.Models.Accounts;
 using EnglishBridge.Models.Content;
+using EnglishBridge.Models.Study;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EnglishBridge.Api.Extensions;
@@ -18,6 +19,9 @@ public static class ApiResponseExtensions
         var status = response.Success ? successStatus : response.ErrorCode switch
         {
             ContentErrorCodes.NotFound => StatusCodes.Status404NotFound,
+            StudyErrorCodes.CardNotFound or StudyErrorCodes.ItemNotFound => StatusCodes.Status404NotFound,
+            StudyErrorCodes.CardNotDue => StatusCodes.Status409Conflict,
+            StudyErrorCodes.InvalidRequest => StatusCodes.Status400BadRequest,
             AuthErrorCodes.InvalidToken or AuthErrorCodes.Unauthenticated
                 or AccountErrorCodes.InvalidCredentials or AccountErrorCodes.InvalidRefreshToken => StatusCodes.Status401Unauthorized,
             AccountErrorCodes.NotFound => StatusCodes.Status404NotFound,

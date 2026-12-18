@@ -90,9 +90,9 @@
 
 **Fichiers :** `Controllers/StudyController.cs`, `Controllers/ThemesController.cs` (route `progress`), `ApiResponseExtensions.cs` (codes `study.*`), `tests/Controllers/StudyControllerTests.cs`.
 
-- [ ] **Étape 1 : tests qui échouent** — parcours complet sur PostgreSQL : session → présentation → vu → carte → réponse → … → terminé ; `check` sur une carte « produire » ; `PUT` puis `DELETE /api/study/focus` ; `GET /api/themes/{id}/progress`. Refus : 401 sans connexion, 403 pour l'IA, 404 sur la carte d'un autre apprenant, 409 sur une carte non due, 400 sur une note inconnue.
-- [ ] **Étape 2 : implémenter** (politique `Learner` ; le fuseau en paramètre `tz`).
-- [ ] **Étape 3 :** commit `feat(revision): routes de la session et de la progression`.
+- [x] **Étape 1 : tests qui échouent** — parcours complet sur PostgreSQL : session → présentation → vu → carte → réponse → … → terminé ; `check` sur une carte « produire » ; `PUT` puis `DELETE /api/study/focus` ; `GET /api/themes/{id}/progress`. Refus : 401 sans connexion, 403 pour l'IA, 404 sur la carte d'un autre apprenant, 409 sur une carte non due, 400 sur une note inconnue.
+- [x] **Étape 2 : implémenter** (politique `Learner` ; le fuseau en paramètre `tz`).
+- [x] **Étape 3 :** commit `feat(revision): routes de la session et de la progression`.
 
 ### Tâche 7 : écran de session
 
