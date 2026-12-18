@@ -1,0 +1,17 @@
+<div class="ratings" role="group" aria-label="Ma note">
+  @for (o of options(); track o.rating) {
+    <button
+      type="button"
+      class="ratings__button"
+      [attr.data-rating]="o.rating"
+      [attr.data-preferred]="o.rating === preferred() || null"
+      [attr.aria-keyshortcuts]="o.key"
+      [title]="o.label + ' · touche ' + o.key"
+      [disabled]="disabled()"
+      (click)="choose(o.rating)"
+    >
+      <span class="ratings__label">{{ o.label }}</span>
+      <span class="ratings__interval">{{ o.interval }}</span>
+    </button>
+  }
+</div>

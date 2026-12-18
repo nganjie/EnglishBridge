@@ -1,0 +1,31 @@
+@let i = item();
+<article class="card" aria-labelledby="recognize-word">
+  <p class="card__kicker">Que veut dire…</p>
+  <h2 class="card__word" id="recognize-word" lang="en">{{ i.english }}</h2>
+  <app-listen-buttons [text]="i.english" [humanAudioUrl]="i.human_audio_url" />
+
+  @if (revealed()) {
+    <div class="card__answer" aria-live="polite">
+      <p class="card__meaning">{{ i.french }}</p>
+      @if (i.phonetic) {
+        <p class="card__phonetic">{{ i.phonetic }}</p>
+      }
+      @if (i.examples[0]; as example) {
+        <ul class="card__examples" role="list" aria-label="Exemple">
+          <li class="card__example">
+            <span class="card__example-text">
+              <span class="card__example-en" lang="en">{{ example.english }}</span>
+              <span class="card__example-fr">{{ example.french }}</span>
+            </span>
+            <app-listen-buttons [text]="example.english" />
+          </li>
+        </ul>
+      }
+      <app-rating-buttons class="card__ratings" [intervals]="card().intervals" [disabled]="busy()" (rate)="rate.emit($event)" />
+    </div>
+  } @else {
+    <div class="card__actions">
+      <button type="button" class="card__primary" aria-keyshortcuts="Enter" (click)="reveal()">Voir la réponse</button>
+    </div>
+  }
+</article>

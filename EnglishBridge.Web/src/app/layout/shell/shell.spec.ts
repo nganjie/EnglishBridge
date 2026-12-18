@@ -35,8 +35,8 @@ describe('Shell', () => {
     const tabs = el.querySelector('app-nav[data-variant="tabs"]')!;
 
     const labels = (nav: Element) => Array.from(nav.querySelectorAll('a')).map((a) => a.textContent?.trim());
-    expect(labels(sidebar)).toEqual(['Parcours', 'Administration']);
-    expect(labels(tabs)).toEqual(['Parcours', 'Profil', 'Administration']);
+    expect(labels(sidebar)).toEqual(['Parcours', 'Session', 'Administration']);
+    expect(labels(tabs)).toEqual(['Parcours', 'Session', 'Profil', 'Administration']);
     for (const nav of [sidebar, tabs]) {
       const links = Array.from(nav.querySelectorAll('a'));
       expect(links[0].getAttribute('aria-current')).toBe('page');

@@ -1,0 +1,53 @@
+@use 'ds';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(6);
+  width: 100%;
+  max-width: 42rem;
+  margin-inline: auto;
+  padding: ds.space(4);
+
+  @include ds.up(md) {
+    padding: ds.space(6) ds.space(4);
+  }
+}
+
+.study {
+  &__bar {
+    display: flex;
+    align-items: center;
+    gap: ds.space(3);
+  }
+
+  &__quit {
+    @include ds.icon-button(ghost);
+  }
+
+  &__progress {
+    flex: 1 1 auto;
+    @include ds.progress-bar(violet, 0.625rem);
+  }
+
+  &__count {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: ds.space(1);
+    @include ds.chip(violet);
+
+    svg {
+      width: 1rem;
+      height: 1rem;
+    }
+
+    &--new {
+      @include ds.chip(sun);
+    }
+  }
+
+  &__loading {
+    min-height: 20rem;
+  }
+}

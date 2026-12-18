@@ -160,6 +160,7 @@ export const NAMED_ICONS = [
   LucideLogOut,
   LucideTrash2,
   LucideKeyRound,
+  LucideCircleCheck,
 ];
 
 /** Registre des icônes affichées par nom (pas un service : une table de correspondance). */

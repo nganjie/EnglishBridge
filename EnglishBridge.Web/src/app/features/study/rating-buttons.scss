@@ -1,0 +1,33 @@
+@use 'ds';
+
+:host {
+  display: block;
+}
+
+.ratings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  gap: ds.space(2);
+
+  &__button {
+    @include ds.button(secondary, lg, $block: true);
+    flex-direction: column;
+    gap: 0;
+    height: auto;
+    min-height: 3.75rem;
+    padding-block: ds.space(2);
+
+    &[data-rating='again'] {
+      @include ds.button-variant(danger);
+    }
+
+    &[data-preferred] {
+      @include ds.button-variant(cta);
+    }
+  }
+
+  &__interval {
+    @include ds.text(caption);
+    opacity: 0.8;
+  }
+}

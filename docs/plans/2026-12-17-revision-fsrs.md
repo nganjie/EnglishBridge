@@ -98,9 +98,9 @@
 
 **Fichiers :** `core/api/study-models.ts`, `core/api/study-api.ts` ; `features/study/` (`study-module.ts`, `study-page`, `present-step`, `recognize-card`, `produce-card`, `session-summary`) ; `app-routing-module.ts` (`/session`, garde apprenant) ; `shared/icons.ts`.
 
-- [ ] **Étape 1 : tests qui échouent** — `StudyApi` (fuseau envoyé, routes) ; page : chargement de l'étape, présentation puis « Continuer », carte reconnaître (réponse cachée, « Voir la réponse », quatre notes avec leur intervalle), carte produire (juste → Bien par défaut ; fausse → bonne réponse et À revoir ; « J'avais bon » → Difficile), 409 → recharge l'étape, fin de session ; raccourcis Entrée et 1 à 4.
-- [ ] **Étape 2 : implémenter**, d'après la maquette (session et carte « produire ») : en-tête avec barre de progression et compteurs, une carte centrée, une seule action principale, mot anglais en police `word`, `app-listen-buttons` (pour « produire », seulement après la réponse), mascotte au bilan.
-- [ ] **Étape 3 :** commit `feat(revision): écran de session`.
+- [x] **Étape 1 : tests qui échouent** — `StudyApi` (fuseau envoyé, routes) ; page : chargement de l'étape, présentation puis « Continuer », carte reconnaître (réponse cachée, « Voir la réponse », quatre notes avec leur intervalle), carte produire (juste → Bien par défaut ; fausse → bonne réponse et À revoir ; « J'avais bon » → Difficile), 409 → recharge l'étape, fin de session ; raccourcis Entrée et 1 à 4.
+- [x] **Étape 2 : implémenter**, d'après la maquette (session et carte « produire ») : en-tête avec barre de progression et compteurs, une carte centrée, une seule action principale, mot anglais en police `word`, `app-listen-buttons` (pour « produire », seulement après la réponse), mascotte au bilan.
+- [x] **Étape 3 :** commit `feat(revision): écran de session`.
 
 ### Tâche 8 : accueil et page d'un thème
 

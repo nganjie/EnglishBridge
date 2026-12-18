@@ -1,0 +1,30 @@
+@let i = item();
+<article class="card" aria-labelledby="present-word">
+  <p class="card__kicker">Nouveau · {{ typeLabels[i.type] }} · {{ i.level | uppercase }}</p>
+  <h2 class="card__word" id="present-word" lang="en">{{ i.english }}</h2>
+  @if (i.phonetic) {
+    <p class="card__phonetic">{{ i.phonetic }}</p>
+  }
+  <app-listen-buttons [text]="i.english" [humanAudioUrl]="i.human_audio_url" />
+  <p class="card__meaning">{{ i.french }}</p>
+
+  @if (i.examples.length) {
+    <ul class="card__examples" role="list" aria-label="Exemples">
+      @for (example of i.examples; track $index) {
+        <li class="card__example">
+          <span class="card__example-text">
+            <span class="card__example-en" lang="en">{{ example.english }}</span>
+            <span class="card__example-fr">{{ example.french }}</span>
+          </span>
+          <app-listen-buttons [text]="example.english" />
+        </li>
+      }
+    </ul>
+  }
+
+  <div class="card__actions">
+    <button type="button" class="card__primary" aria-keyshortcuts="Enter" [disabled]="busy()" (click)="next()">
+      Continuer <svg lucideArrowRight aria-hidden="true"></svg>
+    </button>
+  </div>
+</article>
