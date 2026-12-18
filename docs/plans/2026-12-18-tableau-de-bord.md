@@ -20,9 +20,9 @@
 4. **Niveau actuel.** On parcourt A1 → C2 : un niveau sous le niveau de départ est considéré acquis, un niveau sans contenu est sauté, un niveau avec contenu passe s'il a au moins `AcquiredShare` % d'éléments acquis ; on s'arrête au premier qui ne passe pas. Le niveau suivant est le premier niveau au-dessus qui a du contenu.
 5. **Thème validé** au niveau N : test de fin de thème réussi à ce niveau et au moins `AcquiredShare` % des éléments de ce niveau acquis (même règle que `TestService`). Un domaine compte ses thèmes validés à au moins un niveau.
 6. **Route légère pour l'accueil.** `GET /api/progress/summary?tz=` renvoie la série, « étudié aujourd'hui » et le nombre de mots acquis, pour le bandeau de l'accueil sans calculer toute la page.
+7. **Historique des tests** sur `GET /api/tests/history` (le `GET /api/tests/{id}` existe déjà ; une liste sur `/api/tests` avec un filtre de type n'apporte rien, seuls les tests de fin de thème sont listés).
 8. **Graphiques en HTML et CSS** (décidé à l'implémentation). L'histogramme et le calendrier sont des barres et des cases en `div` dimensionnées en pourcentage, plutôt qu'un SVG : même rendu, mise en page fluide sans calcul de coordonnées, couleurs par les jetons. Toujours sans bibliothèque, avec infobulle et tableau pour les lecteurs d'écran.
 9. **Couleurs du calendrier.** Quatre rôles `heat-1` à `heat-4` (une seule teinte, violet) ajoutés aux deux thèmes ; la case vide garde `surface-muted`.
-7. **Historique des tests** sur `GET /api/tests/history` (le `GET /api/tests/{id}` existe déjà ; une liste sur `/api/tests` avec un filtre de type n'apporte rien, seuls les tests de fin de thème sont listés).
 
 ## Contraintes globales
 
@@ -73,8 +73,8 @@
 
 ### Tâche 4 : accueil
 
-- [ ] **Étape 1 :** le bandeau « Session du jour » affiche la série et les mots acquis (`/api/progress/summary`) ; tests.
-- [ ] **Étape 2 :** commit `feat(progression): série et mots acquis sur l'accueil`.
+- [x] **Étape 1 :** le bandeau « Session du jour » affiche la série et les mots acquis (`/api/progress/summary`) ; tests.
+- [x] **Étape 2 :** commit `feat(progression): série et mots acquis sur l'accueil`.
 
 ### Tâche 5 : vérification finale
 

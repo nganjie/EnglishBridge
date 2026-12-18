@@ -6,6 +6,12 @@
     <app-mascot [size]="88" [mood]="pending() ? 'happy' : 'cheer'" />
     <div class="banner__text">
       <h2 class="banner__title" id="session-banner-title">Session du jour</h2>
+      @if (progress(); as p) {
+        <p class="banner__progress">
+          <span class="banner__stat" [attr.data-active]="p.studied_today || null"><svg lucideFlame aria-hidden="true"></svg>{{ p.current_streak }} {{ p.current_streak > 1 ? 'jours' : 'jour' }} d’affilée</span>
+          <a class="banner__stat" routerLink="/progression"><svg lucideCircleCheck aria-hidden="true"></svg>{{ p.acquired_items }} {{ p.acquired_items > 1 ? 'mots acquis' : 'mot acquis' }}</a>
+        </p>
+      }
       @if (pending()) {
         <p class="banner__counts">
           <span class="banner__count"><svg lucideLayers aria-hidden="true"></svg>{{ c.due }} à réviser</span>
