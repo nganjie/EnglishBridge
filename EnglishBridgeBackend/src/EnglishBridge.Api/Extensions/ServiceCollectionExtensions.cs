@@ -73,6 +73,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IReviewService, ReviewService>();
         services.AddSingleton<IFsrsScheduler, FsrsScheduler>();
         services.AddSingleton<IAnswerChecker, AnswerChecker>();
+        services.AddSingleton<IQuestionBuilder, QuestionBuilder>();
+        services.AddSingleton<IQuestionGrader, QuestionGrader>();
         services.AddScoped<IStudySessionService, StudySessionService>();
         services.AddScoped<IProgressService, ProgressService>();
 

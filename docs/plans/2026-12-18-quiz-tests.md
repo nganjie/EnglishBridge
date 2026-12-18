@@ -20,7 +20,8 @@
 4. **Compteurs du jour.** Les réponses notées par un test (`origin = Test`) ne comptent ni dans le quota de révisions, ni dans les compteurs de la session (cartes revues, taux de réussite).
 5. **Unicité des exercices.** Un exercice est unique par thème, niveau, type et énoncé (comparaison sans casse) : l'import ignore les doublons comme pour les éléments.
 6. **Éléments liés en tableau.** `exercises.item_ids` est un tableau `uuid[]` (index GIN) plutôt qu'une table `exercise_items` : les liens figurent ainsi dans l'instantané du journal avec le reste de l'exercice, et un élément n'est jamais supprimé physiquement. Les choix et réponses sont aussi des tableaux `text[]`.
-7. **Réponse tapée en français** (traduction anglais → français) : vérifiée par le même `AnswerChecker` (casse, accents et ponctuation ignorés) ; les contractions anglaises n'y jouent pas.
+7. **QCM sans assez de mauvaises réponses.** Il devient une question « comment dit-on… ? » (anglais à taper) plutôt qu'un « que veut dire… ? » à taper : la traduction française d'un élément est trop variable pour une réponse tapée.
+8. **Réponse tapée en français** (traduction anglais → français) : vérifiée par le même `AnswerChecker` (casse, accents et ponctuation ignorés) ; les contractions anglaises n'y jouent pas.
 
 ## Contraintes globales
 
@@ -70,15 +71,15 @@
 
 **Fichiers :** `Models/Tests/TestModels.cs` ; `Api/Services/Interfaces/IQuestionBuilder.cs`, `QuestionBuilder.cs`, `IQuestionGrader.cs`, `QuestionGrader.cs`.
 
-- [ ] **Étape 1 : tests qui échouent** (aléa à graine fixe).
+- [x] **Étape 1 : tests qui échouent** (aléa à graine fixe).
   - Question de sens (QCM) : 3 distracteurs du même thème et niveau, complétés par le même niveau ailleurs ; traduction identique à la bonne écartée ; pas assez de distracteurs → question à taper.
   - Question « comment dit-on » : réponse attendue = anglais de l'élément.
   - Exercice : format déduit du type ; mots mélangés différents de l'ordre attendu (sauf phrase de deux mots identiques).
   - Test : une question par élément, plafond de 20, environ moitié QCM, exercices liés préférés à la question générée, jusqu'à 5 exercices libres.
   - Mini-quiz : 5 à 8 questions sur les éléments du jour.
   - Correction : QCM et mots ordonnés exacts après normalisation ; réponses tapées par `AnswerChecker` contre chaque réponse acceptée ; réponse vide fausse.
-- [ ] **Étape 2 : implémenter.** Une question porte : format, énoncé, aide en français, choix ou mots, source (élément ou exercice), compétence de la carte visée ; réponses et explication restent dans l'instantané.
-- [ ] **Étape 3 :** commit `feat(tests): composition et correction des questions`.
+- [x] **Étape 2 : implémenter.** Une question porte : format, énoncé, aide en français, choix ou mots, source (élément ou exercice), compétence de la carte visée ; réponses et explication restent dans l'instantané.
+- [x] **Étape 3 :** commit `feat(tests): composition et correction des questions`.
 
 ### Tâche 5 : test de fin de thème
 
