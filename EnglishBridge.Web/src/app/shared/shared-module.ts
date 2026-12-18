@@ -16,9 +16,11 @@ import { Skeleton } from './ui/skeleton/skeleton';
 import { StatCard } from './ui/stat-card/stat-card';
 import { StateChip } from './ui/state-chip/state-chip';
 import { ConfirmDialog } from './ui/confirm-dialog/confirm-dialog';
+import { LessonCheck } from './ui/lesson-check/lesson-check';
 import { LessonPreview } from './ui/lesson-preview/lesson-preview';
 import { ListenButtons } from './ui/listen-buttons/listen-buttons';
 import { Paginator } from './ui/paginator/paginator';
+import { Question } from './ui/question/question';
 import { StatusBadge } from './ui/status-badge/status-badge';
 
 const UI = [
@@ -26,11 +28,13 @@ const UI = [
   EmptyState,
   ErrorState,
   IconTile,
+  LessonCheck,
   LessonPreview,
   ListenButtons,
   PageHeader,
   Paginator,
   ProgressRing,
+  Question,
   Skeleton,
   StatCard,
   StateChip,

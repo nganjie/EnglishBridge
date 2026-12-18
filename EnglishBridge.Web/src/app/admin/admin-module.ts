@@ -4,6 +4,8 @@ import { LayoutModule } from '../layout/layout-module';
 import { SharedModule } from '../shared/shared-module';
 import { AdminRoutingModule } from './admin-routing-module';
 import { AuditLogPage } from './audit-log/audit-log-page';
+import { ExerciseForm } from './exercises/exercise-form';
+import { ExercisesPage } from './exercises/exercises-page';
 import { ImportPage } from './import/import-page';
 import { ItemForm } from './items/item-form';
 import { ItemsPage } from './items/items-page';
@@ -17,7 +19,7 @@ import { ThemeSelect } from './services/theme-select';
 
 /** Espace d'administration du contenu, chargé à la demande sur /admin. */
 @NgModule({
-  declarations: [AdminLayout, OrganisationPage, ItemsPage, ItemForm, LessonsPage, LessonForm, ImportPage, AuditLogPage, ReviewPage, ThemeSelect, UsersPage],
+  declarations: [AdminLayout, OrganisationPage, ItemsPage, ItemForm, LessonsPage, LessonForm, ExercisesPage, ExerciseForm, ImportPage, AuditLogPage, ReviewPage, ThemeSelect, UsersPage],
   imports: [SharedModule, LayoutModule, DragDropModule, AdminRoutingModule],
 })
 export class AdminModule {}

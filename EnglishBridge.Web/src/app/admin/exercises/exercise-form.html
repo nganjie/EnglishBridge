@@ -1,0 +1,117 @@
+@let t = type();
+<div class="exercise-editor">
+  <h2 class="exercise-editor__title">{{ exercise() ? 'Modifier l’exercice' : 'Nouvel exercice' }}</h2>
+
+  @if (error(); as message) {
+    <p class="alert" data-kind="danger" role="alert"><svg lucideTriangleAlert aria-hidden="true"></svg>{{ message }}</p>
+  }
+
+  <div class="exercise-editor__body">
+    <form class="exercise-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="exercise-form__row">
+        <div class="field">
+          <label class="field__label" for="exercise-theme">Thème</label>
+          <app-theme-select selectId="exercise-theme" [tree]="tree()" [allowEmpty]="false" [value]="form.controls.theme_id.value || null" (valueChange)="form.controls.theme_id.setValue($event ?? '')" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="exercise-level">Niveau</label>
+          <select id="exercise-level" formControlName="level">
+            @for (l of levels; track l) { <option [value]="l">{{ l | uppercase }}</option> }
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="exercise-type">Type</label>
+          <select id="exercise-type" formControlName="type">
+            @for (entry of types; track entry[0]) { <option [value]="entry[0]">{{ entry[1] }}</option> }
+          </select>
+        </div>
+        @if (t === 'translation') {
+          <div class="field">
+            <label class="field__label" for="exercise-direction">Sens</label>
+            <select id="exercise-direction" formControlName="direction">
+              <option value="fr_to_en">Français → anglais</option>
+              <option value="en_to_fr">Anglais → français</option>
+            </select>
+          </div>
+        }
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="exercise-prompt">Énoncé</label>
+        <textarea id="exercise-prompt" formControlName="prompt" [lang]="t === 'reorder' || (t === 'translation' && form.controls.direction.value === 'fr_to_en') ? 'fr' : 'en'"></textarea>
+        @if (t === 'fill_blank') {
+          <button type="button" class="link-button" (click)="insertBlank()"><svg lucidePlus aria-hidden="true"></svg>Insérer le blanc ___</button>
+        }
+        @if (fieldError('prompt', form.controls.prompt.invalid && form.controls.prompt.touched); as e) { <span class="field__error">{{ e }}</span> }
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="exercise-translation">Traduction de l’énoncé (facultatif)</label>
+        <input id="exercise-translation" formControlName="prompt_translation" />
+      </div>
+
+      @if (t === 'multiple_choice') {
+        <fieldset class="answers">
+          <legend class="field__label">Choix (3 à 5) — coche les bonnes réponses</legend>
+          @for (control of list('choices').controls; track control; let i = $index) {
+            <div class="answers__row">
+              <input type="checkbox" [attr.aria-label]="'Choix ' + (i + 1) + ' juste'" [checked]="isCorrect(control.value)" [disabled]="!control.value" (change)="toggleCorrect(control.value)" />
+              <input [formControl]="control" lang="en" [attr.aria-label]="'Choix ' + (i + 1)" />
+              <button type="button" class="icon-button--danger" aria-label="Retirer" title="Retirer" [disabled]="list('choices').length <= 3" (click)="remove('choices', i)"><svg lucideX aria-hidden="true"></svg></button>
+            </div>
+          }
+          @if (fieldError('choices') ?? fieldError('answers'); as e) { <span class="field__error">{{ e }}</span> }
+          @if (list('choices').length < 5) {
+            <button type="button" class="answers__add" (click)="add('choices')"><svg lucidePlus aria-hidden="true"></svg>Choix</button>
+          }
+        </fieldset>
+      } @else {
+        <fieldset class="answers">
+          <legend class="field__label">{{ t === 'reorder' ? 'Phrase attendue (puis variantes acceptées)' : 'Réponses acceptées' }}</legend>
+          @for (control of list('answers').controls; track control; let i = $index) {
+            <div class="answers__row">
+              <input [formControl]="control" [lang]="t === 'translation' && form.controls.direction.value === 'en_to_fr' ? 'fr' : 'en'" [attr.aria-label]="'Réponse ' + (i + 1)" />
+              <button type="button" class="icon-button--danger" aria-label="Retirer" title="Retirer" [disabled]="list('answers').length <= 1" (click)="remove('answers', i)"><svg lucideX aria-hidden="true"></svg></button>
+            </div>
+          }
+          @if (fieldError('answers'); as e) { <span class="field__error">{{ e }}</span> }
+          <button type="button" class="answers__add" (click)="add('answers')"><svg lucidePlus aria-hidden="true"></svg>Réponse</button>
+        </fieldset>
+      }
+
+      <div class="field">
+        <label class="field__label" for="exercise-explanation">Explication (montrée après la réponse)</label>
+        <textarea id="exercise-explanation" formControlName="explanation"></textarea>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="exercise-lesson">Mini-cours lié</label>
+        <select id="exercise-lesson" formControlName="lesson_id">
+          <option value="">Aucun</option>
+          @for (l of lessons(); track l.id) { <option [value]="l.id">{{ l.title }}</option> }
+        </select>
+      </div>
+
+      <fieldset class="links">
+        <legend class="field__label">Éléments liés</legend>
+        @for (item of items(); track item.id) {
+          <label class="links__item">
+            <input type="checkbox" [checked]="isLinked(item.id)" (change)="toggleItem(item.id)" />
+            <span lang="en">{{ item.english }}</span>
+          </label>
+        } @empty {
+          <p class="links__none">Aucun élément à ce niveau.</p>
+        }
+      </fieldset>
+
+      <div class="exercise-form__actions">
+        <button type="button" class="btn" (click)="cancelled.emit()">Annuler</button>
+        <button type="submit" class="btn--primary" [disabled]="saving()"><svg lucideCheck aria-hidden="true"></svg>Enregistrer</button>
+      </div>
+    </form>
+
+    <div class="exercise-editor__preview" aria-label="Aperçu">
+      <app-question [question]="preview()" [autofocus]="false" />
+    </div>
+  </div>
+</div>

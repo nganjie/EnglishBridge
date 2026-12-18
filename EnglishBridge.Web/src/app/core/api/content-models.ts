@@ -1,5 +1,7 @@
 // Reflet des DTO de EnglishBridge.Models/Content : snake_case et énumérations en chaînes, comme le JSON.
 
+import type { ExerciseType, TranslationDirection } from './test-models';
+
 export type CefrLevel = 'a1' | 'a2' | 'b1' | 'b2' | 'c1' | 'c2';
 export type ItemType = 'word' | 'expression' | 'chunk' | 'grammar_rule' | 'dialogue';
 export type ContentStatus = 'pending_review' | 'validated' | 'rejected';
@@ -175,6 +177,7 @@ export interface ImportCounts {
   themes: number;
   items: number;
   lessons: number;
+  exercises: number;
 }
 
 export interface ImportReport {
@@ -184,9 +187,9 @@ export interface ImportReport {
   errors: { path: string; code: string }[];
 }
 
-export type ReviewKind = 'item' | 'lesson';
+export type ReviewKind = 'item' | 'lesson' | 'exercise';
 
-/** Ligne de la file de validation : un élément (texte = anglais) ou un mini-cours (texte = titre). */
+/** Ligne de la file de validation : un élément (texte = anglais), un mini-cours (texte = titre) ou un exercice (texte = énoncé). */
 export interface ReviewEntryDto {
   kind: ReviewKind;
   id: string;
@@ -224,6 +227,7 @@ export interface ReviewTarget {
 export interface ReviewSelection {
   items: ReviewTarget[];
   lessons: ReviewTarget[];
+  exercises: ReviewTarget[];
 }
 
 export interface ReviewLineResult {
@@ -242,7 +246,57 @@ export interface ReviewReport {
 export interface ReviewCountDto {
   items: number;
   lessons: number;
+  exercises: number;
 }
+
+/** Exercice tel que l'administration le gère (réponses comprises). */
+export interface ExerciseDto {
+  id: string;
+  theme_id: string;
+  level: CefrLevel;
+  type: ExerciseType;
+  direction: TranslationDirection | null;
+  prompt: string;
+  prompt_translation: string | null;
+  choices: string[];
+  answers: string[];
+  explanation: string | null;
+  item_ids: string[];
+  lesson_id: string | null;
+  status: ContentStatus;
+  source: ContentSource;
+  version: number;
+  updated_at: string;
+}
+
+export interface SaveExerciseRequest {
+  theme_id: string;
+  level: CefrLevel;
+  type: ExerciseType;
+  direction: TranslationDirection | null;
+  prompt: string;
+  prompt_translation: string | null;
+  choices: string[];
+  answers: string[];
+  explanation: string | null;
+  item_ids: string[];
+  lesson_id: string | null;
+  version?: number;
+}
+
+export interface ExerciseQuery {
+  theme_id?: string | null;
+  level?: CefrLevel | null;
+  type?: ExerciseType | null;
+  status?: ContentStatus | null;
+}
+
+export const EXERCISE_TYPE_LABELS: Readonly<Record<ExerciseType, string>> = {
+  multiple_choice: 'QCM',
+  fill_blank: 'Phrase à compléter',
+  translation: 'Traduction',
+  reorder: 'Mots à ordonner',
+};
 
 export interface LevelCountDto {
   level: CefrLevel;

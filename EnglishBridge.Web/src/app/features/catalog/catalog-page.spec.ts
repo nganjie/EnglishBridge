@@ -34,7 +34,7 @@ const COUNTS: StudyCountsDto = { due: 4, new_remaining: 10, reviewed: 0, correct
 function flushSession(http: HttpTestingController, counts: StudyCountsDto | null): void {
   const request = http.expectOne((r) => r.url === '/api/study/session');
   if (counts) {
-    request.flush(ok({ counts, step: { kind: 'done', item: null, card: null } }));
+    request.flush(ok({ counts, step: { kind: 'done', item: null, card: null, lesson: null } }));
   } else {
     request.error(new ProgressEvent('error'), { status: 0 });
   }

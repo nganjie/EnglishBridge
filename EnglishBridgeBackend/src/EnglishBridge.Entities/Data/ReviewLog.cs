@@ -20,4 +20,6 @@ public sealed class ReviewLog : EntityBase
     public double DifficultyAfter { get; init; }
 
     public DateTimeOffset DueAfter { get; init; }
+
+    public ReviewOrigin Origin { get; init; } = ReviewOrigin.Session;
 }

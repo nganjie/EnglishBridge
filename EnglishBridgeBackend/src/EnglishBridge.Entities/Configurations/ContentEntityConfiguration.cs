@@ -27,6 +27,19 @@ internal static class ContentEntityConfiguration
         builder.Property(e => e.Version).IsRowVersion();
     }
 
+    /// <summary>Valeur stockée en jsonb ; comparée par sa forme sérialisée pour le suivi des modifications.</summary>
+    public static PropertyBuilder<T> IsJson<T>(this PropertyBuilder<T> property)
+        where T : class, new()
+        => property
+            .HasColumnType("jsonb")
+            .HasConversion(
+                value => JsonSerializer.Serialize(value, JsonOptions),
+                json => JsonSerializer.Deserialize<T>(json, JsonOptions) ?? new T(),
+                new ValueComparer<T>(
+                    (a, b) => JsonSerializer.Serialize(a, JsonOptions) == JsonSerializer.Serialize(b, JsonOptions),
+                    value => JsonSerializer.Serialize(value, JsonOptions).GetHashCode(StringComparison.Ordinal),
+                    value => JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(value, JsonOptions), JsonOptions)!));
+
     public static PropertyBuilder<List<BilingualText>> IsBilingualJson(this PropertyBuilder<List<BilingualText>> property)
         => property
             .HasColumnType("jsonb")

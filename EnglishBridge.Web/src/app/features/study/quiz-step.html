@@ -1,0 +1,44 @@
+@let p = phase();
+<article class="quiz" aria-label="Mini-quiz du jour">
+  @switch (p.kind) {
+    @case ('intro') {
+      <app-mascot mood="think" [size]="96" />
+      <h2 class="quiz__title">Mini-quiz du jour</h2>
+      <p class="quiz__text">Quelques questions sur les mots vus aujourd’hui, pour vérifier ce qui est resté.</p>
+      <div class="quiz__actions">
+        <button type="button" class="quiz__secondary" [disabled]="working() || busy()" (click)="skip.emit()">Passer</button>
+        <button type="button" class="quiz__primary" [disabled]="working() || busy()" (click)="start()">
+          Commencer <svg lucideArrowRight aria-hidden="true"></svg>
+        </button>
+      </div>
+    }
+    @case ('question') {
+      @if (p.kind === 'question' && question(); as q) {
+        <p class="quiz__position">Question {{ p.index + 1 }} / {{ p.attempt.questions.length }}</p>
+        <app-question [question]="q" [result]="p.result" [busy]="working()" (submitted)="answer($event)" />
+        @if (p.result) {
+          <div class="quiz__actions">
+            <button type="button" class="quiz__primary" [disabled]="working()" (click)="next()">
+              {{ p.index < p.attempt.questions.length - 1 ? 'Suivant' : 'Voir le bilan' }} <svg lucideArrowRight aria-hidden="true"></svg>
+            </button>
+          </div>
+        }
+      }
+    }
+    @case ('done') {
+      @if (p.kind === 'done') {
+        <app-mascot [mood]="(p.attempt.score ?? 0) >= 80 ? 'cheer' : 'happy'" [size]="96" />
+        <h2 class="quiz__title">Mini-quiz terminé</h2>
+        <app-progress-ring [value]="p.attempt.score ?? 0" [label]="(p.attempt.score ?? 0) + ' %'" tone="mint" [size]="104" />
+        <div class="quiz__actions">
+          <button type="button" class="quiz__primary" [disabled]="busy()" (click)="finished.emit()">
+            Continuer <svg lucideArrowRight aria-hidden="true"></svg>
+          </button>
+        </div>
+      }
+    }
+  }
+  @if (error(); as message) {
+    <p class="quiz__error" role="alert">{{ message }}</p>
+  }
+</article>

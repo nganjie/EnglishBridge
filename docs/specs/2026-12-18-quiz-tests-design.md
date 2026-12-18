@@ -1,7 +1,7 @@
 # Design — Exercices, mini-quiz et tests de fin de thème
 
 Date : 2026-12-18
-Statut : Validée (Q1 à Q12 le 2026-12-18)
+Statut : Implémentée (validée Q1 à Q12 le 2026-12-18)
 Dépend de : `revision-fsrs` (cartes, états des éléments, session du jour)
 Branche : `feature/quiz-tests`
 Plan : `docs/plans/2026-12-18-quiz-tests.md`

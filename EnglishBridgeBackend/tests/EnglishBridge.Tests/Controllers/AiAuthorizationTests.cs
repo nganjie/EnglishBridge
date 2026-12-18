@@ -81,6 +81,7 @@ public sealed class AiAuthorizationTests(TestDatabaseFixture database) : IDispos
     [InlineData("/api/admin/domains")]
     [InlineData("/api/admin/items")]
     [InlineData("/api/admin/audit-log")]
+    [InlineData("/api/admin/exercises")]
     public async Task Ai_OnAdminRoutes_Returns403(string url)
     {
         using var client = factory.CreateAiClient();

@@ -1,0 +1,40 @@
+@use 'ds';
+
+:host {
+  display: block;
+}
+
+.check {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(3);
+
+  &__title {
+    display: inline-flex;
+    align-items: center;
+    gap: ds.space(2);
+    @include ds.text(heading);
+
+    svg {
+      width: 1.25rem;
+      height: 1.25rem;
+      color: ds.color(accent);
+    }
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: ds.space(3);
+  }
+
+  &__item {
+    padding: ds.space(4);
+    border: 1px solid ds.color(border);
+    border-radius: ds.radius(lg);
+  }
+
+  &__error {
+    @include ds.field-error;
+  }
+}

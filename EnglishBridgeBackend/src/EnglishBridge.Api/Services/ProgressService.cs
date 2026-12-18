@@ -45,7 +45,7 @@ public sealed class ProgressService(
             themeId,
             isFocus,
             isFocus ? focus!.Level : null,
-            items.Select(id => new ItemProgressDto(id, StateOf(stabilities[id].ToList()))).ToList()));
+            items.Select(id => new ItemProgressDto(id, CardReviews.StateOf(stabilities[id].ToList(), options.Value))).ToList()));
     }
 
     public async Task<ApiResponse<LearningFocusDto>> SetFocusAsync(SetFocusRequest request, CancellationToken ct)
@@ -89,26 +89,6 @@ public sealed class ProgressService(
 
         await db.LearningFocus.Where(f => f.UserId == userId).ExecuteDeleteAsync(ct);
         return ApiResponse.Ok();
-    }
-
-    /// <summary>La plus faible stabilité des cartes de l'élément décide ; une carte jamais notée le laisse en apprentissage.</summary>
-    private MasteryState StateOf(List<double?> stabilities)
-    {
-        if (stabilities.Count == 0)
-        {
-            return MasteryState.New;
-        }
-
-        if (stabilities.Any(s => s is null))
-        {
-            return MasteryState.Learning;
-        }
-
-        var weakest = stabilities.Min()!.Value;
-        var settings = options.Value;
-        return weakest >= settings.MasteredDays ? MasteryState.Mastered
-            : weakest >= settings.AcquiredDays ? MasteryState.Acquired
-            : MasteryState.Learning;
     }
 
     private Task<bool> ActiveThemeExistsAsync(Guid themeId, CancellationToken ct)

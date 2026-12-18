@@ -24,14 +24,15 @@ public sealed record AiCatalogThemeDto(
     IReadOnlyList<ContentCountDto> Counts);
 
 /// <summary>Nombre d'éléments et de mini-cours d'un thème pour un niveau et un statut.</summary>
-public sealed record ContentCountDto(CefrLevel Level, ContentStatus Status, int Items, int Lessons);
+public sealed record ContentCountDto(CefrLevel Level, ContentStatus Status, int Items, int Lessons, int Exercises = 0);
 
 /// <summary>Tout le contenu d'un thème (tous statuts), éventuellement limité à un niveau.</summary>
 public sealed record AiThemeContentDto(
     Guid ThemeId,
     string ThemeName,
     IReadOnlyList<ItemDto> Items,
-    IReadOnlyList<LessonDto> Lessons);
+    IReadOnlyList<LessonDto> Lessons,
+    IReadOnlyList<ExerciseDto> Exercises);
 
 /// <summary>Ajout par lot dans un thème, à un seul niveau (50 éléments au plus).</summary>
 public sealed record AddItemsRequest(CefrLevel? Level, IReadOnlyList<NewItemRequest>? Items);

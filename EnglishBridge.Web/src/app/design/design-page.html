@@ -86,4 +86,9 @@
     <app-error-state />
   </div>
   <app-skeleton [lines]="3" />
+  <div class="design__grid">
+    @for (q of questions; track q.question.index) {
+      <app-question [question]="q.question" [answer]="q.answer" [result]="q.result" [autofocus]="false" />
+    }
+  </div>
 </section>

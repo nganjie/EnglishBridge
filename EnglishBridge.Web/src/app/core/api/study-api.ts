@@ -21,6 +21,11 @@ export class StudyApi {
   }
 
   /** Présentation vue : crée les cartes de l'élément et renvoie l'étape suivante. */
+  /** Marque un mini-cours comme vu et renvoie la session. */
+  lessonSeen(lessonId: string): Observable<StudySessionDto> {
+    return this.unwrap(this.http.post<ApiResponse<StudySessionDto>>(`${this.base}/lessons/${lessonId}/seen`, null, { params: zone() }));
+  }
+
   seen(itemId: string): Observable<StudySessionDto> {
     return this.unwrap(this.http.post<ApiResponse<StudySessionDto>>(`${this.base}/items/${itemId}/seen`, null, { params: zone() }));
   }

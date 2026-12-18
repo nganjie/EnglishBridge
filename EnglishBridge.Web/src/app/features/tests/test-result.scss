@@ -1,0 +1,112 @@
+@use 'ds';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(5);
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: ds.space(3);
+  padding: ds.space(6) ds.space(4);
+  text-align: center;
+  @include ds.surface(raised, xl);
+
+  &__title {
+    @include ds.text(title);
+  }
+
+  &__summary {
+    @include ds.text(body-strong);
+  }
+
+  &__hint {
+    @include ds.text(caption);
+    color: ds.color(text-muted);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: ds.space(2);
+    padding-top: ds.space(2);
+  }
+
+  &__back {
+    @include ds.button(ghost, lg);
+  }
+
+  &__retake {
+    @include ds.button(cta, lg);
+  }
+}
+
+.mistakes {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(3);
+
+  &__title {
+    @include ds.text(heading);
+  }
+
+  &__list {
+    @include ds.surface(raised, lg);
+    overflow: hidden;
+  }
+}
+
+.mistake {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(1);
+  padding: ds.space(4);
+
+  & + & {
+    border-top: 1px solid ds.color(border);
+  }
+
+  &__instruction {
+    @include ds.text(overline);
+    color: ds.color(text-muted);
+  }
+
+  &__prompt {
+    @include ds.text(body-strong);
+    overflow-wrap: anywhere;
+  }
+
+  &__given {
+    @include ds.text(body);
+    color: ds.color(on-danger-soft);
+    text-decoration: line-through;
+  }
+
+  &__none {
+    @include ds.text(caption);
+    color: ds.color(text-subtle);
+  }
+
+  &__expected {
+    display: inline-flex;
+    align-items: center;
+    gap: ds.space(1.5);
+    @include ds.text(body-strong);
+    color: ds.color(on-success-soft);
+
+    svg {
+      flex: none;
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+
+  &__explanation {
+    @include ds.text(caption);
+    color: ds.color(text-muted);
+  }
+}

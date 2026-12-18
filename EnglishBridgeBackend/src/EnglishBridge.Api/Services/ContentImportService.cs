@@ -25,7 +25,8 @@ public sealed class ContentImportService(EnglishBridgeDataContext db, ICurrentUs
         var plan = await ImportPlan.LoadAsync(db, ct);
         var (status, source) = ContentAuthorship.For(currentUser);
         var skipped = new List<ImportSkipped>();
-        int domains = 0, themes = 0, items = 0, lessons = 0;
+        int domains = 0, themes = 0, items = 0, lessons = 0, exercises = 0;
+        var unresolved = new List<ImportError>();
 
         for (var d = 0; d < document.Domains!.Count; d++)
         {
@@ -61,7 +62,7 @@ public sealed class ContentImportService(EnglishBridgeDataContext db, ICurrentUs
                         continue;
                     }
 
-                    db.Items.Add(new Item
+                    var item = new Item
                     {
                         ThemeId = theme.Id,
                         Level = input.Level!.Value,
@@ -75,7 +76,9 @@ public sealed class ContentImportService(EnglishBridgeDataContext db, ICurrentUs
                         PronunciationCheckNeeded = input.PronunciationCheckNeeded,
                         Status = status,
                         Source = source,
-                    });
+                    };
+                    db.Items.Add(item);
+                    plan.RecordItem(theme.Id, item.English, item.Id);
                     items++;
                 }
 
@@ -89,7 +92,7 @@ public sealed class ContentImportService(EnglishBridgeDataContext db, ICurrentUs
                         continue;
                     }
 
-                    db.Lessons.Add(new Lesson
+                    var lesson = new Lesson
                     {
                         ThemeId = theme.Id,
                         Level = input.Level.Value,
@@ -102,13 +105,77 @@ public sealed class ContentImportService(EnglishBridgeDataContext db, ICurrentUs
                         Pitfalls = RequestValidation.Clean(input.Pitfalls),
                         Status = status,
                         Source = source,
-                    });
+                    };
+                    db.Lessons.Add(lesson);
+                    plan.RecordLesson(theme.Id, lesson.Level, lesson.Title, lesson.Id);
                     lessons++;
+                }
+
+                var exerciseInputs = themeInput.Exercises ?? [];
+                for (var x = 0; x < exerciseInputs.Count; x++)
+                {
+                    var input = exerciseInputs[x];
+                    var exercisePath = $"{path}.exercises[{x}]";
+                    if (!plan.TryClaimExercise(theme.Id, input.Level!.Value, input.Type!.Value, input.Prompt!))
+                    {
+                        skipped.Add(new ImportSkipped(exercisePath, ContentErrorCodes.NameTaken, input.Prompt!.Trim()));
+                        continue;
+                    }
+
+                    var itemIds = new List<Guid>();
+                    var itemTexts = input.Items ?? [];
+                    for (var k = 0; k < itemTexts.Count; k++)
+                    {
+                        if (plan.FindItem(theme.Id, itemTexts[k]) is { } itemId)
+                        {
+                            itemIds.Add(itemId);
+                        }
+                        else
+                        {
+                            unresolved.Add(new ImportError($"{exercisePath}.items[{k}]", FieldErrorCodes.Invalid));
+                        }
+                    }
+
+                    Guid? lessonId = null;
+                    if (!string.IsNullOrWhiteSpace(input.Lesson))
+                    {
+                        lessonId = plan.FindLesson(theme.Id, input.Level.Value, input.Lesson);
+                        if (lessonId is null)
+                        {
+                            unresolved.Add(new ImportError($"{exercisePath}.lesson", FieldErrorCodes.Invalid));
+                        }
+                    }
+
+                    db.Exercises.Add(new Exercise
+                    {
+                        ThemeId = theme.Id,
+                        Level = input.Level.Value,
+                        Type = input.Type.Value,
+                        Direction = input.Type == ExerciseType.Translation ? input.Direction : null,
+                        Prompt = input.Prompt!.Trim(),
+                        PromptTranslation = RequestValidation.CleanOptional(input.PromptTranslation),
+                        Choices = Trimmed(input.Choices),
+                        Answers = Trimmed(input.Answers),
+                        Explanation = RequestValidation.CleanOptional(input.Explanation),
+                        ItemIds = [.. itemIds.Distinct()],
+                        LessonId = lessonId,
+                        Status = status,
+                        Source = source,
+                    });
+                    exercises++;
                 }
             }
         }
 
-        var report = new ImportReport(dryRun, new ImportCounts(domains, themes, items, lessons), skipped, []);
+        if (unresolved.Count > 0)
+        {
+            db.ChangeTracker.Clear();
+            return ApiResponse<ImportReport>.Fail(
+                ContentErrorCodes.ImportInvalid,
+                data: new ImportReport(dryRun, new ImportCounts(0, 0, 0, 0), [], unresolved));
+        }
+
+        var report = new ImportReport(dryRun, new ImportCounts(domains, themes, items, lessons, exercises), skipped, []);
         if (dryRun)
         {
             db.ChangeTracker.Clear();
@@ -194,11 +261,32 @@ public sealed class ContentImportService(EnglishBridgeDataContext db, ICurrentUs
                         lesson?.Pitfalls);
                     AddAll(errors, $"{themePath}.lessons[{l}]", LessonService.Validate(request, versionRequired: false));
                 }
+
+                for (var x = 0; x < (theme.Exercises?.Count ?? 0); x++)
+                {
+                    var exercise = theme.Exercises![x];
+                    var request = new SaveExerciseRequest(
+                        Guid.Empty,
+                        exercise?.Level,
+                        exercise?.Type,
+                        exercise?.Direction,
+                        exercise?.Prompt,
+                        exercise?.PromptTranslation,
+                        exercise?.Choices,
+                        exercise?.Answers,
+                        exercise?.Explanation,
+                        null,
+                        null);
+                    AddAll(errors, $"{themePath}.exercises[{x}]", ExerciseService.Validate(request, versionRequired: false));
+                }
             }
         }
 
         return errors;
     }
+
+    private static List<string> Trimmed(IReadOnlyList<string>? values)
+        => values?.Where(v => !string.IsNullOrWhiteSpace(v)).Select(v => v.Trim()).ToList() ?? [];
 
     private static void AddAll(List<ImportError> errors, string path, RequestValidation validation)
         => errors.AddRange(validation.Errors.Select(e => new ImportError($"{path}.{e.Key}", e.Value)));
@@ -213,19 +301,26 @@ public sealed class ContentImportService(EnglishBridgeDataContext db, ICurrentUs
         private readonly Dictionary<(Guid DomainId, string Name), Theme> themes;
         private readonly HashSet<(Guid ThemeId, string Normalized, ItemType Type)> items;
         private readonly HashSet<(Guid ThemeId, CefrLevel Level, string Title)> lessons;
+        private readonly HashSet<(Guid ThemeId, CefrLevel Level, ExerciseType Type, string Prompt)> exercises;
+        private readonly Dictionary<(Guid ThemeId, string Normalized), Guid> itemIds;
+        private readonly Dictionary<(Guid ThemeId, CefrLevel Level, string Title), Guid> lessonIds;
         private readonly Dictionary<Guid, int> nextThemePosition;
         private int nextDomainPosition;
 
         private ImportPlan(
             List<Domain> existingDomains,
             List<Theme> existingThemes,
-            IEnumerable<(Guid, string, ItemType)> existingItems,
-            IEnumerable<(Guid, CefrLevel, string)> existingLessons)
+            List<(Guid ThemeId, string Normalized, ItemType Type, Guid Id)> existingItems,
+            List<(Guid ThemeId, CefrLevel Level, string Title, Guid Id)> existingLessons,
+            IEnumerable<(Guid, CefrLevel, ExerciseType, string)> existingExercises)
         {
             domains = existingDomains.ToDictionary(d => Key(d.Name));
             themes = existingThemes.ToDictionary(t => (t.DomainId, Key(t.Name)));
-            items = [.. existingItems];
-            lessons = [.. existingLessons];
+            items = [.. existingItems.Select(i => (i.ThemeId, i.Normalized, i.Type))];
+            lessons = [.. existingLessons.Select(l => (l.ThemeId, l.Level, l.Title))];
+            exercises = [.. existingExercises];
+            itemIds = existingItems.GroupBy(i => (i.ThemeId, i.Normalized)).ToDictionary(g => g.Key, g => g.First().Id);
+            lessonIds = existingLessons.ToDictionary(l => (l.ThemeId, l.Level, l.Title), l => l.Id);
             nextDomainPosition = existingDomains.Count == 0 ? 0 : existingDomains.Max(d => d.Position) + 1;
             nextThemePosition = existingThemes.GroupBy(t => t.DomainId).ToDictionary(g => g.Key, g => g.Max(t => t.Position) + 1);
         }
@@ -234,14 +329,16 @@ public sealed class ContentImportService(EnglishBridgeDataContext db, ICurrentUs
         {
             var existingDomains = await db.Domains.ToListAsync(ct);
             var existingThemes = await db.Themes.ToListAsync(ct);
-            var existingItems = await db.Items.Select(i => new { i.ThemeId, i.NormalizedEnglish, i.Type }).ToListAsync(ct);
-            var existingLessons = await db.Lessons.Select(l => new { l.ThemeId, l.Level, l.Title }).ToListAsync(ct);
+            var existingItems = await db.Items.Select(i => new { i.ThemeId, i.NormalizedEnglish, i.Type, i.Id }).ToListAsync(ct);
+            var existingLessons = await db.Lessons.Select(l => new { l.ThemeId, l.Level, l.Title, l.Id }).ToListAsync(ct);
+            var existingExercises = await db.Exercises.Select(e => new { e.ThemeId, e.Level, e.Type, e.Prompt }).ToListAsync(ct);
 
             return new ImportPlan(
                 existingDomains,
                 existingThemes,
-                existingItems.Select(i => (i.ThemeId, i.NormalizedEnglish, i.Type)),
-                existingLessons.Select(l => (l.ThemeId, l.Level, Key(l.Title))));
+                [.. existingItems.Select(i => (i.ThemeId, i.NormalizedEnglish, i.Type, i.Id))],
+                [.. existingLessons.Select(l => (l.ThemeId, l.Level, Key(l.Title), l.Id))],
+                existingExercises.Select(e => (e.ThemeId, e.Level, e.Type, Key(e.Prompt))));
         }
 
         public Domain? FindDomain(string name) => domains.GetValueOrDefault(Key(name));
@@ -270,6 +367,21 @@ public sealed class ContentImportService(EnglishBridgeDataContext db, ICurrentUs
 
         public bool TryClaimLesson(Guid themeId, CefrLevel level, string title)
             => lessons.Add((themeId, level, Key(title)));
+
+        public bool TryClaimExercise(Guid themeId, CefrLevel level, ExerciseType type, string prompt)
+            => exercises.Add((themeId, level, type, Key(prompt)));
+
+        public void RecordItem(Guid themeId, string english, Guid id)
+            => itemIds.TryAdd((themeId, TextNormalization.Normalize(english)), id);
+
+        public void RecordLesson(Guid themeId, CefrLevel level, string title, Guid id)
+            => lessonIds.TryAdd((themeId, level, Key(title)), id);
+
+        public Guid? FindItem(Guid themeId, string english)
+            => itemIds.TryGetValue((themeId, TextNormalization.Normalize(english)), out var id) ? id : null;
+
+        public Guid? FindLesson(Guid themeId, CefrLevel level, string title)
+            => lessonIds.TryGetValue((themeId, level, Key(title)), out var id) ? id : null;
 
         private static string Key(string name) => name.Trim().ToUpperInvariant();
     }

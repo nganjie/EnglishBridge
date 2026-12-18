@@ -1,0 +1,87 @@
+@let q = question();
+@let r = result();
+<form class="question" (ngSubmit)="submit()">
+  <p class="question__instruction">{{ instruction() }}</p>
+  @if (promptParts(); as parts) {
+    <p class="question__prompt" [attr.lang]="promptLang()">
+      {{ parts.before }}<span class="question__blank" role="img" aria-label="mot manquant"></span>{{ parts.after }}
+    </p>
+  } @else {
+    <p class="question__prompt" [attr.lang]="promptLang()">{{ q.prompt }}</p>
+  }
+  @if (q.hint) {
+    <p class="question__hint">{{ q.hint }}</p>
+  }
+
+  @switch (q.format) {
+    @case ('choice') {
+      <ul class="question__options" aria-label="Réponses possibles">
+        @for (option of q.options; track $index) {
+          @let state = optionState(option);
+          <li>
+            <button
+              type="button"
+              class="question__option"
+              [attr.data-state]="state"
+              [attr.aria-pressed]="choice() === option"
+              [disabled]="locked()"
+              [attr.lang]="answerLang()"
+              (click)="pick(option)"
+            >
+              <kbd class="question__key">{{ $index + 1 }}</kbd>{{ option }}
+            </button>
+          </li>
+        }
+      </ul>
+    }
+    @case ('reorder') {
+      <div class="question__line" [attr.lang]="answerLang()" aria-label="Ta phrase" role="group">
+        @for (index of placed(); track $index) {
+          <button type="button" class="question__word" title="Retirer ce mot" [disabled]="locked()" (click)="unplace($index)">
+            {{ q.options[index] }}
+          </button>
+        } @empty {
+          <span class="question__placeholder">Touche les mots dans l’ordre</span>
+        }
+      </div>
+      <div class="question__bank" [attr.lang]="answerLang()" aria-label="Mots disponibles" role="group">
+        @for (w of bank(); track w.index) {
+          <button type="button" class="question__word" [disabled]="locked()" (click)="place(w.index)">{{ w.word }}</button>
+        }
+      </div>
+    }
+    @default {
+      <label class="question__label" [for]="fieldId">Ta réponse</label>
+      <input
+        #field
+        [id]="fieldId"
+        type="text"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder="Ta réponse"
+        [attr.lang]="answerLang()"
+        [formControl]="typed"
+      />
+    }
+  }
+
+  @if (r) {
+    <div class="question__feedback" aria-live="polite">
+      @if (r.correct) {
+        <p class="question__verdict question__verdict--right"><svg lucideCircleCheck aria-hidden="true"></svg>Bonne réponse</p>
+      } @else {
+        <p class="question__verdict question__verdict--wrong"><svg lucideCircleX aria-hidden="true"></svg>La bonne réponse était :</p>
+        <p class="question__expected" [attr.lang]="answerLang()">{{ r.expected }}</p>
+      }
+      @if (r.explanation) {
+        <p class="question__explanation">{{ r.explanation }}</p>
+      }
+    </div>
+  } @else {
+    <div class="question__actions">
+      <ng-content select="[questionActions]" />
+      <button type="submit" class="question__submit" [disabled]="locked() || !ready()">{{ submitLabel() }}</button>
+    </div>
+  }
+</form>

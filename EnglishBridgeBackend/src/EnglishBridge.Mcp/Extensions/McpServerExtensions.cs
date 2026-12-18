@@ -15,7 +15,7 @@ public static class McpServerExtensions
     public const string Instructions = """
         EnglishBridge is a personal platform to learn English (CEFR A1 to C2) for a French-speaking learner.
         Content is organised in domains → themes; each theme holds items (words, expressions, chunks, grammar rules)
-        and short bilingual lessons, per CEFR level.
+        short bilingual lessons and exercises (used in quizzes and end-of-theme tests), per CEFR level.
         Workflow: call get_catalog, then get_theme_content (or search_items) before adding anything; add items in
         batches of one level; never re-add rejected content. Everything you add or modify waits for the owner's
         review and becomes visible to the learner only once validated.
@@ -55,6 +55,7 @@ public static class McpServerExtensions
             .WithTools<OrganisationTools>(JsonDefaults.Options)
             .WithTools<ItemTools>(JsonDefaults.Options)
             .WithTools<LessonTools>(JsonDefaults.Options)
+            .WithTools<ExerciseTools>(JsonDefaults.Options)
             .WithTools<ImportTools>(JsonDefaults.Options);
     }
 

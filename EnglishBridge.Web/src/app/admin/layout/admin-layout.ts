@@ -20,6 +20,7 @@ export class AdminLayout implements OnInit {
         { path: 'organisation', label: 'Organisation', icon: 'folder-tree' },
         { path: 'items', label: 'Éléments', icon: 'list' },
         { path: 'lessons', label: 'Mini-cours', icon: 'book-open' },
+        { path: 'exercises', label: 'Exercices', icon: 'clipboard-check' },
         { path: 'import', label: 'Import', icon: 'upload' },
       ],
     },

@@ -8,6 +8,8 @@ import {
   AuditLogQuery,
   CefrLevel,
   DomainTreeDto,
+  ExerciseDto,
+  ExerciseQuery,
   ImportReport,
   ItemDto,
   ItemQuery,
@@ -18,6 +20,7 @@ import {
   ReviewQuery,
   ReviewReport,
   ReviewSelection,
+  SaveExerciseRequest,
   SaveItemRequest,
   SaveLessonRequest,
   ThemeDto,
@@ -108,6 +111,26 @@ export class AdminContentService {
 
   deleteLesson(id: string): Observable<void> {
     return this.done(this.http.delete<ApiResponse>(`${this.base}/lessons/${id}`));
+  }
+
+  listExercises(query: ExerciseQuery): Observable<ExerciseDto[]> {
+    return this.unwrap(this.http.get<ApiResponse<ExerciseDto[]>>(`${this.base}/exercises`, { params: toParams(query) }));
+  }
+
+  getExercise(id: string): Observable<ExerciseDto> {
+    return this.unwrap(this.http.get<ApiResponse<ExerciseDto>>(`${this.base}/exercises/${id}`));
+  }
+
+  createExercise(request: SaveExerciseRequest): Observable<ExerciseDto> {
+    return this.unwrap(this.http.post<ApiResponse<ExerciseDto>>(`${this.base}/exercises`, request));
+  }
+
+  updateExercise(id: string, request: SaveExerciseRequest): Observable<ExerciseDto> {
+    return this.unwrap(this.http.put<ApiResponse<ExerciseDto>>(`${this.base}/exercises/${id}`, request));
+  }
+
+  deleteExercise(id: string): Observable<void> {
+    return this.done(this.http.delete<ApiResponse>(`${this.base}/exercises/${id}`));
   }
 
   /** En cas d'erreurs de validation, l'{@link ApiError} porte le rapport dans `data`. */

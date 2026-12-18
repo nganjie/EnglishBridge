@@ -20,6 +20,7 @@ const routes: Routes = [
     children: [
       { path: '', loadChildren: () => import('./features/catalog/catalog-module').then((m) => m.CatalogModule) },
       { path: 'themes/:id', loadChildren: () => import('./features/theme/theme-module').then((m) => m.ThemeModule) },
+      { path: 'tests', loadChildren: () => import('./features/tests/tests-module').then((m) => m.TestsModule) },
       { path: 'session', loadChildren: () => import('./features/study/study-module').then((m) => m.StudyModule) },
       { path: 'profil', loadChildren: () => import('./features/profile/profile-module').then((m) => m.ProfileModule) },
     ],

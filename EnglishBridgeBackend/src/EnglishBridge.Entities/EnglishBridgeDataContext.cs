@@ -49,6 +49,12 @@ public sealed class EnglishBridgeDataContext(
 
     public DbSet<LearningFocus> LearningFocus => Set<LearningFocus>();
 
+    public DbSet<Exercise> Exercises => Set<Exercise>();
+
+    public DbSet<TestResult> TestResults => Set<TestResult>();
+
+    public DbSet<LessonView> LessonViews => Set<LessonView>();
+
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         var deleted = PrepareAudit();

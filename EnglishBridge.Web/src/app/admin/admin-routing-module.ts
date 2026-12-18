@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { AuditLogPage } from './audit-log/audit-log-page';
+import { ExercisesPage } from './exercises/exercises-page';
 import { ImportPage } from './import/import-page';
 import { ItemsPage } from './items/items-page';
 import { AdminLayout } from './layout/admin-layout';
@@ -19,6 +20,7 @@ const routes: Routes = [
       { path: 'organisation', component: OrganisationPage, title: 'Organisation · EnglishBridge' },
       { path: 'items', component: ItemsPage, title: 'Éléments · EnglishBridge' },
       { path: 'lessons', component: LessonsPage, title: 'Mini-cours · EnglishBridge' },
+      { path: 'exercises', component: ExercisesPage, title: 'Exercices · EnglishBridge' },
       { path: 'import', component: ImportPage, title: 'Import · EnglishBridge' },
       { path: 'audit-log', component: AuditLogPage, title: 'Journal · EnglishBridge' },
       { path: 'users', component: UsersPage, title: 'Comptes · EnglishBridge' },

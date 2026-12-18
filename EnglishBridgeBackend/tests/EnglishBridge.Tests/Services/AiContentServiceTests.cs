@@ -24,6 +24,7 @@ public sealed class AiContentServiceTests(TestDatabaseFixture database)
         await ContentSamples.AddItemAsync(database, theme.Id, "cat", ct);
         await ContentSamples.AddItemAsync(database, theme.Id, "dog", ct, ContentStatus.PendingReview);
         await ContentSamples.AddItemAsync(database, theme.Id, "cow", ct, ContentStatus.PendingReview);
+        await ContentSamples.AddExerciseAsync(database, theme.Id, ct, ContentStatus.PendingReview);
         await using var context = database.CreateContext(TestActor.Ai);
 
         var result = await Service(context).GetCatalogAsync(ct);
@@ -32,7 +33,7 @@ public sealed class AiContentServiceTests(TestDatabaseFixture database)
         var found = result.Data!.SelectMany(d => d.Themes).Single(t => t.Id == theme.Id);
         found.IsActive.ShouldBeFalse();
         found.Counts.ShouldContain(new ContentCountDto(CefrLevel.A1, ContentStatus.Validated, 1, 0));
-        found.Counts.ShouldContain(new ContentCountDto(CefrLevel.A1, ContentStatus.PendingReview, 2, 0));
+        found.Counts.ShouldContain(new ContentCountDto(CefrLevel.A1, ContentStatus.PendingReview, 2, 0, 1));
     }
 
     [Fact]
@@ -41,6 +42,7 @@ public sealed class AiContentServiceTests(TestDatabaseFixture database)
         var theme = await ContentSamples.CreateThemeAsync(database, ct);
         await ContentSamples.AddItemAsync(database, theme.Id, "cat", ct);
         await ContentSamples.AddItemAsync(database, theme.Id, "dog", ct, ContentStatus.Rejected);
+        await ContentSamples.AddExerciseAsync(database, theme.Id, ct, ContentStatus.PendingReview);
         await using var context = database.CreateContext(TestActor.Ai);
 
         var all = await Service(context).GetThemeContentAsync(theme.Id, null, ct);
@@ -48,7 +50,9 @@ public sealed class AiContentServiceTests(TestDatabaseFixture database)
 
         all.Data!.Items.Select(i => i.English).ShouldBe(["cat", "dog"], ignoreOrder: true);
         all.Data.ThemeName.ShouldBe(theme.Name);
+        all.Data.Exercises.ShouldHaveSingleItem();
         b2.Data!.Items.ShouldBeEmpty();
+        b2.Data.Exercises.ShouldBeEmpty();
     }
 
     [Fact]

@@ -1,0 +1,48 @@
+@let a = attempt();
+<section class="result" aria-labelledby="result-title">
+  <app-mascot [mood]="a.passed ? 'cheer' : 'think'" [size]="112" />
+  <h1 class="result__title" id="result-title">{{ a.passed ? 'Test réussi' : 'Pas encore' }}</h1>
+  <app-progress-ring [value]="score()" [label]="score() + ' %'" [tone]="a.passed ? 'mint' : 'coral'" [size]="120" />
+  <p class="result__summary">
+    {{ correct() }} bonne{{ correct() > 1 ? 's' : '' }} réponse{{ correct() > 1 ? 's' : '' }} sur {{ a.questions.length }}
+    @if (a.theme_name) {
+      · {{ a.theme_name }} {{ a.level | uppercase }}
+    }
+  </p>
+  @if (!a.passed) {
+    <p class="result__hint">Il faut 80 % pour réussir. Les mots ratés reviennent dans tes révisions.</p>
+  }
+  <div class="result__actions">
+    @if (a.theme_id) {
+      <a class="result__back" [routerLink]="['/themes', a.theme_id]" [queryParams]="{ level: a.level }">Retour au thème</a>
+      <button type="button" class="result__retake" [disabled]="busy()" (click)="retake.emit()">
+        <svg lucideRotateCcw aria-hidden="true"></svg>Repasser le test
+      </button>
+    } @else {
+      <a class="result__back" routerLink="/">Retour au parcours</a>
+    }
+  </div>
+</section>
+
+@if (mistakes().length) {
+  <section class="mistakes" aria-labelledby="mistakes-title">
+    <h2 class="mistakes__title" id="mistakes-title">À revoir ({{ mistakes().length }})</h2>
+    <ol class="mistakes__list" role="list">
+      @for (m of mistakes(); track m.result.index) {
+        <li class="mistake">
+          <p class="mistake__instruction">{{ m.instruction }}</p>
+          <p class="mistake__prompt" [attr.lang]="m.promptLang">{{ m.question.prompt }}</p>
+          @if (m.result.answer) {
+            <p class="mistake__given" [attr.lang]="m.answerLang">{{ m.result.answer }}</p>
+          } @else {
+            <p class="mistake__none">Sans réponse</p>
+          }
+          <p class="mistake__expected" [attr.lang]="m.answerLang"><svg lucideCircleCheck aria-hidden="true"></svg>{{ m.result.expected }}</p>
+          @if (m.result.explanation) {
+            <p class="mistake__explanation">{{ m.result.explanation }}</p>
+          }
+        </li>
+      }
+    </ol>
+  </section>
+}

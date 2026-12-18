@@ -165,4 +165,52 @@ public sealed class ContentImportServiceTests(TestDatabaseFixture database)
         result.ErrorCode.ShouldBe(ContentErrorCodes.ImportInvalid);
         result.Data!.Errors.ShouldContain(e => e.Path.EndsWith("human_audio_url", StringComparison.Ordinal) && e.Code == FieldErrorCodes.Invalid);
     }
+
+    private static ImportExercise Exercise(string prompt, IReadOnlyList<string>? items = null, string? lesson = null)
+        => new(CefrLevel.A1, ExerciseType.FillBlank, null, prompt, null, null, ["mother"], "Mother = mère.", items, lesson);
+
+    [Fact]
+    public async Task Import_Exercises_LinkItemsAndLessonByText_AndSkipDuplicates()
+    {
+        var domainName = ContentSamples.UniqueName("Exercises");
+        var theme = new ImportTheme("Famille", null, [Word("mother")], [Lesson("Possessives")], [
+            Exercise("This is my ___.", ["Mother"], "possessives"),
+            Exercise("THIS IS MY ___."),
+        ]);
+        await using var context = database.CreateContext(TestActor.Admin);
+        var service = new ContentImportService(context, TestActor.Admin);
+
+        var result = await service.ImportAsync(new([new ImportDomain(domainName, [theme])]), dryRun: false, ct);
+        var replay = await service.ImportAsync(new([new ImportDomain(domainName, [theme with { Items = [], Lessons = [] }])]), dryRun: false, ct);
+
+        result.Data!.Created.ShouldBe(new ImportCounts(1, 1, 1, 1, 1));
+        result.Data.Skipped.ShouldHaveSingleItem().Path.ShouldEndWith("exercises[1]");
+        replay.Data!.Created.Exercises.ShouldBe(0);
+        await using var check = database.CreateContext();
+        var exercise = await check.Exercises.SingleAsync(e => e.Theme!.Domain!.Name == domainName, ct);
+        var item = await check.Items.SingleAsync(i => i.Theme!.Domain!.Name == domainName, ct);
+        var lesson = await check.Lessons.SingleAsync(l => l.Theme!.Domain!.Name == domainName, ct);
+        exercise.ItemIds.ShouldBe([item.Id]);
+        exercise.LessonId.ShouldBe(lesson.Id);
+    }
+
+    [Fact]
+    public async Task Import_Exercises_InvalidShapeOrUnknownLink_IsRefused()
+    {
+        var domainName = ContentSamples.UniqueName("BadExercises");
+        await using var context = database.CreateContext(TestActor.Admin);
+        var service = new ContentImportService(context, TestActor.Admin);
+
+        var shape = await service.ImportAsync(
+            new([new ImportDomain(domainName, [new ImportTheme("T", null, null, null, [Exercise("No blank here.")])])]), dryRun: false, ct);
+        var link = await service.ImportAsync(
+            new([new ImportDomain(domainName, [new ImportTheme("T", null, null, null, [Exercise("My ___.", ["ghost"])])])]), dryRun: false, ct);
+
+        shape.ErrorCode.ShouldBe(ContentErrorCodes.ImportInvalid);
+        shape.Data!.Errors.ShouldHaveSingleItem().Path.ShouldBe("domains[0].themes[0].exercises[0].prompt");
+        link.ErrorCode.ShouldBe(ContentErrorCodes.ImportInvalid);
+        link.Data!.Errors.ShouldHaveSingleItem().Path.ShouldBe("domains[0].themes[0].exercises[0].items[0]");
+        await using var check = database.CreateContext();
+        (await check.Domains.AnyAsync(d => d.Name == domainName, ct)).ShouldBeFalse();
+    }
 }

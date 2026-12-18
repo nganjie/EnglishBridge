@@ -87,10 +87,32 @@ public sealed class ReviewServiceTests(TestDatabaseFixture database)
         var before = (await new ReviewService(context).CountAsync(ct)).Data!;
         await ContentSamples.AddItemAsync(database, theme.Id, "one", ct, ContentStatus.PendingReview);
         await AddLessonAsync(theme.Id, ContentStatus.PendingReview);
+        await ContentSamples.AddExerciseAsync(database, theme.Id, ct, ContentStatus.PendingReview);
 
         var after = (await new ReviewService(context).CountAsync(ct)).Data!;
 
-        after.ShouldBe(new ReviewCountDto(before.Items + 1, before.Lessons + 1));
+        after.ShouldBe(new ReviewCountDto(before.Items + 1, before.Lessons + 1, before.Exercises + 1));
+    }
+
+    [Fact]
+    public async Task Exercises_AreListedFilteredAndValidated()
+    {
+        var theme = await ContentSamples.CreateThemeAsync(database, ct);
+        await ContentSamples.AddItemAsync(database, theme.Id, "aunt", ct, ContentStatus.PendingReview);
+        var exercise = await ContentSamples.AddExerciseAsync(database, theme.Id, ct, ContentStatus.PendingReview);
+        await using var context = database.CreateContext(TestActor.Admin);
+        var service = new ReviewService(context);
+
+        var all = (await service.ListAsync(new ReviewQuery(ThemeId: theme.Id), ct)).Data!;
+        var only = (await service.ListAsync(new ReviewQuery(Kind: ReviewKind.Exercise, ThemeId: theme.Id), ct)).Data!;
+        var byItemType = (await service.ListAsync(new ReviewQuery(Kind: ReviewKind.Exercise, ThemeId: theme.Id, Type: ItemType.Word), ct)).Data!;
+        var report = (await service.ValidateAsync(new ReviewSelection(null, null, [new ReviewTarget(exercise.Id, exercise.Version)]), ct)).Data!;
+
+        all.Meta.Total.ShouldBe(2);
+        only.Data.ShouldHaveSingleItem().Text.ShouldBe(exercise.Prompt);
+        byItemType.Meta.Total.ShouldBe(0);
+        report.Results.ShouldHaveSingleItem().Kind.ShouldBe(ReviewKind.Exercise);
+        report.Succeeded.ShouldBe(1);
     }
 
     [Fact]

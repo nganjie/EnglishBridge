@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { Observable, catchError, filter, of, switchMap, tap } from 'rxjs';
+import { catchError, filter, of, switchMap, tap } from 'rxjs';
 import { ApiError, errorMessage } from '../../core/api/api-error';
 import {
   CEFR_LEVELS,
   CefrLevel,
   DomainTreeDto,
+  ExerciseDto,
   ITEM_TYPE_LABELS,
   ItemDto,
   ItemType,
@@ -53,6 +54,7 @@ export class ReviewPage implements OnInit {
   protected readonly selected = signal<ReadonlySet<string>>(new Set());
   protected readonly editingItem = signal<ItemDto | null>(null);
   protected readonly editingLesson = signal<LessonDto | null>(null);
+  protected readonly editingExercise = signal<ExerciseDto | null>(null);
 
   protected readonly rows = computed(() => this.page()?.data ?? []);
   protected readonly allSelected = computed(() => this.rows().length > 0 && this.rows().every((r) => this.selected().has(key(r))));
@@ -142,17 +144,20 @@ export class ReviewPage implements OnInit {
   }
 
   protected edit(entry: ReviewEntryDto): void {
-    const request: Observable<ItemDto | LessonDto> =
-      entry.kind === 'item' ? this.content.getItem(entry.id) : this.content.getLesson(entry.id);
-    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (dto) => (entry.kind === 'item' ? this.editingItem.set(dto as ItemDto) : this.editingLesson.set(dto as LessonDto)),
-      error: (e: unknown) => this.fail(e),
-    });
+    const done = { error: (e: unknown) => this.fail(e) };
+    if (entry.kind === 'item') {
+      this.content.getItem(entry.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ ...done, next: (dto) => this.editingItem.set(dto) });
+    } else if (entry.kind === 'lesson') {
+      this.content.getLesson(entry.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ ...done, next: (dto) => this.editingLesson.set(dto) });
+    } else {
+      this.content.getExercise(entry.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ ...done, next: (dto) => this.editingExercise.set(dto) });
+    }
   }
 
   protected closeEditor(saved: boolean): void {
     this.editingItem.set(null);
     this.editingLesson.set(null);
+    this.editingExercise.set(null);
     if (saved) {
       this.reload();
     }
@@ -186,6 +191,7 @@ export class ReviewPage implements OnInit {
     const selection: ReviewSelection = {
       items: entries.filter((e) => e.kind === 'item').map(({ id, version }) => ({ id, version })),
       lessons: entries.filter((e) => e.kind === 'lesson').map(({ id, version }) => ({ id, version })),
+      exercises: entries.filter((e) => e.kind === 'exercise').map(({ id, version }) => ({ id, version })),
     };
     this.decidedTexts.set(new Map(entries.map((e) => [e.id, e.text])));
     this.busy.set(true);

@@ -12,6 +12,9 @@ public static class StudyErrorCodes
     /// <summary>Élément inconnu ou non validé.</summary>
     public const string ItemNotFound = "study.item_not_found";
 
+    /// <summary>Mini-cours inconnu ou non validé.</summary>
+    public const string LessonNotFound = "study.lesson_not_found";
+
     /// <summary>Note absente, ou vérification demandée sur une carte qui n'est pas « produire ».</summary>
     public const string InvalidRequest = "study.invalid_request";
 }

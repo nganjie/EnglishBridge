@@ -1,0 +1,11 @@
+@let l = lesson();
+<article class="lesson" aria-label="Mini-cours">
+  <p class="lesson__kicker"><svg lucideBookOpen aria-hidden="true"></svg>Mini-cours · {{ l.lesson.level | uppercase }}</p>
+  <app-lesson-preview [lesson]="l.lesson" />
+  <app-lesson-check [exercises]="l.exercises" />
+  <div class="lesson__actions">
+    <button type="button" class="lesson__continue" [disabled]="busy()" (click)="continue.emit()">
+      Continuer <svg lucideArrowRight aria-hidden="true"></svg>
+    </button>
+  </div>
+</article>

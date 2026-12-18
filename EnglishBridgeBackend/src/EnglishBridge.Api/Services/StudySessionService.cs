@@ -21,7 +21,9 @@ public sealed class StudySessionService(
     ICurrentUserService user,
     IFsrsScheduler fsrs,
     IAnswerChecker checker,
+    IQuestionBuilder questionBuilder,
     IOptions<LearningOptions> options,
+    IOptions<TestsOptions> testsOptions,
     TimeProvider clock) : IStudySessionService
 {
     /// <summary>La carte « produire » d'un élément nouveau arrive après d'autres étapes.</summary>
@@ -69,6 +71,35 @@ public sealed class StudySessionService(
         return ApiResponse<StudySessionDto>.Ok(await BuildAsync(userId, timeZone, ct));
     }
 
+    public async Task<ApiResponse<StudySessionDto>> MarkLessonSeenAsync(Guid lessonId, string? timeZone, CancellationToken ct)
+    {
+        if (user.ActorId is not { } userId)
+        {
+            return ApiResponse<StudySessionDto>.Fail(AuthErrorCodes.Unauthenticated);
+        }
+
+        if (!await VisibleLessons().AnyAsync(l => l.Id == lessonId, ct))
+        {
+            return ApiResponse<StudySessionDto>.Fail(StudyErrorCodes.LessonNotFound);
+        }
+
+        if (!await db.LessonViews.AnyAsync(v => v.UserId == userId && v.LessonId == lessonId, ct))
+        {
+            var view = new LessonView { UserId = userId, LessonId = lessonId, SeenAt = clock.GetUtcNow() };
+            db.LessonViews.Add(view);
+            try
+            {
+                await db.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateException e) when (e.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+            {
+                db.Entry(view).State = EntityState.Detached;
+            }
+        }
+
+        return ApiResponse<StudySessionDto>.Ok(await BuildAsync(userId, timeZone, ct));
+    }
+
     public async Task<ApiResponse<StudySessionDto>> AnswerAsync(Guid cardId, AnswerCardRequest request, string? timeZone, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -95,31 +126,7 @@ public sealed class StudySessionService(
             return ApiResponse<StudySessionDto>.Fail(StudyErrorCodes.CardNotDue);
         }
 
-        var before = card.State;
-        var next = fsrs.Review(ToFsrs(card), rating, now);
-        card.State = next.State;
-        card.Step = next.Step;
-        card.Stability = next.Stability;
-        card.Difficulty = next.Difficulty;
-        card.Due = next.Due;
-        card.LastReview = next.LastReview;
-        card.Reps++;
-        if (before == CardState.Review && rating == ReviewRating.Again)
-        {
-            card.Lapses++;
-        }
-
-        db.ReviewLogs.Add(new ReviewLog
-        {
-            CardId = card.Id,
-            Rating = rating,
-            ReviewedAt = now,
-            DurationMs = request.DurationMs is > 0 ? request.DurationMs : null,
-            StateBefore = before,
-            StabilityAfter = next.Stability!.Value,
-            DifficultyAfter = next.Difficulty!.Value,
-            DueAfter = next.Due,
-        });
+        db.ReviewLogs.Add(fsrs.Apply(card, rating, now, ReviewOrigin.Session, request.DurationMs));
 
         try
         {
@@ -167,7 +174,7 @@ public sealed class StudySessionService(
         var today = await (
                 from log in db.ReviewLogs
                 join card in db.ReviewCards on log.CardId equals card.Id
-                where card.UserId == userId && log.ReviewedAt >= dayStart
+                where card.UserId == userId && log.ReviewedAt >= dayStart && log.Origin == ReviewOrigin.Session
                 select new { log.Rating, log.StateBefore })
             .ToListAsync(ct);
         var newSeen = await db.ReviewCards.CountAsync(c => c.UserId == userId && c.Skill == Skill.Recognize && c.CreatedAt >= dayStart, ct);
@@ -197,6 +204,18 @@ public sealed class StudySessionService(
 
         if (newQuota > 0 && await NextNewItemAsync(userId, ct) is { } item)
         {
+            // Q11 : les mini-cours du thème et du niveau, pas encore vus, passent avant l'élément.
+            var lesson = await VisibleLessons()
+                .Where(l => l.ThemeId == item.ThemeId && l.Level == item.Level && !db.LessonViews.Any(v => v.UserId == userId && v.LessonId == l.Id))
+                .OrderBy(l => l.CreatedAt).ThenBy(l => l.Id)
+                .Select(LessonService.ToDto)
+                .FirstOrDefaultAsync(ct);
+            if (lesson is not null)
+            {
+                var exercises = await DailyQuiz.LessonExercisesAsync(db, questionBuilder, lesson.Id, ct);
+                return new StudySessionDto(counts, new StudyStepDto(StudyStepKind.Lesson, Lesson: new StudyLessonDto(lesson, exercises)));
+            }
+
             return new StudySessionDto(counts, new StudyStepDto(StudyStepKind.Present, ToDto(item)));
         }
 
@@ -204,7 +223,13 @@ public sealed class StudySessionService(
             .Where(c => c.State != CardState.Review && c.Due <= now + EarlyWindow)
             .OrderBy(c => c.LastReview.HasValue).ThenBy(c => c.LastReview).ThenBy(c => c.Id)
             .FirstOrDefaultAsync(ct);
-        return new StudySessionDto(counts, early is null ? new StudyStepDto(StudyStepKind.Done) : CardStep(early, now));
+        if (early is not null)
+        {
+            return new StudySessionDto(counts, CardStep(early, now));
+        }
+
+        var quiz = await DailyQuiz.IsDueAsync(db, userId, dayStart, testsOptions.Value.QuizMinItems, ct);
+        return new StudySessionDto(counts, new StudyStepDto(quiz ? StudyStepKind.Quiz : StudyStepKind.Done));
     }
 
     /// <summary>
@@ -241,6 +266,9 @@ public sealed class StudySessionService(
     private IQueryable<Item> VisibleItems()
         => db.Items.Where(i => i.Status == ContentStatus.Validated && i.Theme!.IsActive && i.Theme.Domain!.IsActive);
 
+    private IQueryable<Lesson> VisibleLessons()
+        => db.Lessons.AsNoTracking().Where(l => l.Status == ContentStatus.Validated && l.Theme!.IsActive && l.Theme.Domain!.IsActive);
+
     private IQueryable<Item> UnseenItems(Guid userId)
         => VisibleItems().Where(i => !db.ReviewCards.Any(c => c.UserId == userId && c.ItemId == i.Id));
 
@@ -250,7 +278,7 @@ public sealed class StudySessionService(
 
     private StudyStepDto CardStep(ReviewCard card, DateTimeOffset now)
     {
-        var intervals = fsrs.PreviewIntervals(ToFsrs(card), now)
+        var intervals = fsrs.PreviewIntervals(CardReviews.ToFsrs(card), now)
             .OrderBy(p => p.Key)
             .Select(p => new RatingIntervalDto(p.Key, (long)Math.Round(p.Value.TotalSeconds)))
             .ToList();
@@ -274,9 +302,6 @@ public sealed class StudySessionService(
             CreatedAt = now,
         };
     }
-
-    private static FsrsCard ToFsrs(ReviewCard card)
-        => new(card.State, card.Step, card.Stability, card.Difficulty, card.Due, card.LastReview);
 
     private static StudyItemDto ToDto(Item item)
         => new(item.Id, item.ThemeId, item.Theme!.Name, item.Level, item.Type, item.English, item.French, item.Phonetic, item.HumanAudioUrl, item.Examples);

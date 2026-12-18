@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 import { ApiError, errorMessage } from '../../core/api/api-error';
 import { StudyApi } from '../../core/api/study-api';
+import { TestApi } from '../../core/api/test-api';
 import { ReviewRating, StudySessionDto } from '../../core/api/study-models';
 
 type StudyState =
@@ -20,6 +21,7 @@ type StudyState =
 })
 export class StudyPage {
   private readonly api = inject(StudyApi);
+  private readonly tests = inject(TestApi);
   private readonly destroyRef = inject(DestroyRef);
   /** Début de l'étape affichée, pour la durée de réponse. */
   private stepStartedAt = performance.now();
@@ -54,6 +56,18 @@ export class StudyPage {
 
   protected seen(itemId: string): void {
     this.run(this.api.seen(itemId));
+  }
+
+  protected lessonSeen(lessonId: string): void {
+    this.run(this.api.lessonSeen(lessonId));
+  }
+
+  protected skipQuiz(): void {
+    this.run(this.tests.skipQuiz());
+  }
+
+  protected quizDone(): void {
+    this.run(this.api.session());
   }
 
   protected rate(rating: ReviewRating): void {

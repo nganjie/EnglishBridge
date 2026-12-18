@@ -67,6 +67,9 @@
         @if (learnError(); as message) {
           <p class="theme__error" role="alert">{{ message }}</p>
         }
+        @if (testStatus(); as t) {
+          <app-theme-test [status]="t" [busy]="starting()" [error]="testError()" (take)="takeTest()" />
+        }
 
         <div class="theme__panel" id="panel" role="tabpanel" [attr.aria-labelledby]="tab() === 'items' ? 'tab-items' : 'tab-lessons'">
           @if (tab() === 'items') {
@@ -92,6 +95,7 @@
                 </ol>
                 <div class="lessons__reader">
                   <app-lesson-preview [lesson]="current" />
+                  <app-lesson-check [exercises]="lessonExercises()" />
                 </div>
               </div>
             } @else {
