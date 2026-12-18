@@ -84,7 +84,7 @@ dotnet run --project EnglishBridgeBackend/src/EnglishBridge.Mcp --launch-profile
 claude mcp add --transport http englishbridge http://localhost:5280/mcp --header "Authorization: Bearer <jeton-acces-mcp>"
 ```
 
-Un client qui lance lui-même le serveur peut utiliser le mode stdio (commande `dotnet run --project EnglishBridgeBackend/src/EnglishBridge.Mcp -- --stdio`) : le jeton d'accès n'y est pas demandé, puisque seul ce client y a accès. Les connecteurs web (claude.ai, ChatGPT) demandent OAuth et HTTPS : ils viendront avec la mise en ligne.
+Un client qui lance lui-même le serveur peut utiliser le mode stdio (commande `dotnet run --project EnglishBridgeBackend/src/EnglishBridge.Mcp -- --stdio`) : le jeton d'accès n'y est pas demandé, puisque seul ce client y a accès. Les connecteurs web (claude.ai, ChatGPT) demandent OAuth : ils viendront avec une fonctionnalité dédiée.
 
 ## Tests
 
@@ -98,10 +98,15 @@ cd EnglishBridge.Web && npx ng test --watch=false
 
 Les tests backend créent une base temporaire `englishbridge_test_<id>` sur l'instance locale, puis la suppriment.
 
+## Mise en ligne
+
+Le déploiement sur le VPS (Docker, Nginx de l'hôte, PostgreSQL existant, sauvegardes hebdomadaires) se fait à la main : voir [`docs/DEPLOIEMENT.md`](docs/DEPLOIEMENT.md).
+
 ## Structure
 
 | Dossier | Contenu |
 | --- | --- |
 | `EnglishBridgeBackend/` | Solution .NET : `Models`, `Entities`, `Api`, `Mcp` et les tests ([architecture](docs/ARCHITECTURE.md)) |
 | `EnglishBridge.Web/` | Application Angular ([conventions](docs/FRONTEND.md)) |
+| `deploy/` | Images Docker, compose de production, exemple Nginx, scripts de base et de sauvegarde |
 | `docs/` | Conventions, specs et plans |

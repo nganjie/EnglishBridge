@@ -57,5 +57,5 @@
 
 ### Tâche 4 : procédure et documentation
 
-- [ ] **Étape 1 :** `docs/DEPLOIEMENT.md` (première installation, mise à jour, retour arrière, journaux, sauvegarde et restauration) ; `ARCHITECTURE.md` (Nginx du VPS comme frontal, ligne VPS) ; `README.md` (lien).
-- [ ] **Étape 2 :** spec « Implémentée », plan coché ; PR vers `develop`.
+- [x] **Étape 1 :** `docs/DEPLOIEMENT.md` (première installation, mise à jour, retour arrière, journaux, sauvegarde et restauration) ; `ARCHITECTURE.md` (Nginx du VPS comme frontal, ligne VPS) ; `README.md` (lien).
+- [x] **Étape 2 :** spec « Implémentée », plan coché ; PR vers `develop`.
