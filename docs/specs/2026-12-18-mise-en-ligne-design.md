@@ -1,10 +1,10 @@
 # Design — Mise en ligne sur le VPS
 
 Date : 2026-12-18
-Statut : Brouillon (décisions L1 à L12 à valider)
+Statut : Validée (L1 à L12, 2026-12-18 ; L11 modifiée : sauvegarde hebdomadaire)
 Dépend de : `fondations` (conventions Docker et PostgreSQL), `comptes` (l'API peut être exposée), `serveur-mcp`
 Branche : `feature/mise-en-ligne`
-Plan : à écrire après validation
+Plan : [`docs/plans/2026-12-18-mise-en-ligne.md`](../plans/2026-12-18-mise-en-ligne.md)
 
 ## Objectif
 
@@ -23,7 +23,7 @@ Le **déploiement est manuel** : le propriétaire le lance lui-même sur le VPS.
 - Derrière Nginx et Cloudflare, l'API voit l'adresse du proxy, pas celle du visiteur : la limitation des tentatives de connexion (C6) bloquerait tout le monde à la fois.
 - Le serveur MCP écoute sur `localhost:5280` et appelle l'API sur `localhost:5224` : en conteneurs, il faut des adresses configurables.
 
-## Décisions (à valider)
+## Décisions (validées)
 
 | # | Question | Proposition |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ Le **déploiement est manuel** : le propriétaire le lance lui-même sur le VPS.
 | L8 | Adresse réelle du visiteur | Nginx rétablit l'adresse du visiteur depuis `CF-Connecting-IP` (module `real_ip`, plages Cloudflare) et la transmet en `X-Forwarded-For`. L'API lit les en-têtes de relais (`ForwardedHeaders`) **seulement s'ils viennent du proxy local** (réseaux de confiance réglables). La limitation des tentatives porte alors sur chaque visiteur. |
 | L9 | Secrets et configuration | Un fichier `deploy/.env` sur le VPS, jamais versionné (droits `600`), créé à partir de `deploy/.env.example` (noms des variables, aucune valeur) : chaîne de connexion, `Jwt:SigningKey`, `Accounts:AdminEmails`, `Ai:Token` (partagé API ↔ MCP), `Mcp:AccessToken`, ports. La procédure indique comment générer chaque clé (`openssl rand`). |
 | L10 | Serveur MCP en ligne | Accessible aux IA dès cette mise en ligne, sur son sous-domaine, en HTTPS, avec le jeton d'accès Bearer déjà en place (M3). Il appelle l'API par le réseau interne du compose (`http://api:8080/`), pas par Internet. **OAuth 2.1** (exigé par les connecteurs web de claude.ai et de ChatGPT) reste hors périmètre : une fonctionnalité dédiée. Claude Code, Claude Desktop, Cursor et MCP Inspector fonctionnent avec le jeton Bearer. |
-| L11 | Sauvegardes | Un script `deploy/backup.sh` fait un `pg_dump` compressé de la base `englishbridge` (par le conteneur PostgreSQL existant), garde les 14 derniers, et s'installe en tâche `cron` quotidienne. Restauration décrite dans la procédure. Installer la tâche reste au choix du propriétaire. |
+| L11 | Sauvegardes | Un script `deploy/backup.sh` fait un `pg_dump` compressé de la base `englishbridge` (par le conteneur PostgreSQL existant), garde les 8 dernières (environ deux mois), et s'installe en tâche `cron` **hebdomadaire**. Restauration décrite dans la procédure. Installer la tâche reste au choix du propriétaire. |
 | L12 | Procédure | `docs/DEPLOIEMENT.md` : première installation pas à pas (DNS, base, `.env`, Nginx, premier lancement, compte admin), **mise à jour** (`git pull` puis `docker compose up -d --build`), retour à la version précédente, lecture des journaux, sauvegarde et restauration. Toutes les commandes sont copiables. |
 
 ## Périmètre
@@ -63,7 +63,7 @@ Le **déploiement est manuel** : le propriétaire le lance lui-même sur le VPS.
 | `.env.example` | Noms des variables, sans valeurs |
 | `nginx.conf.example` | Deux blocs `server` (application et MCP), adresse réelle Cloudflare, en-têtes de relais, taille de requête pour l'import JSON |
 | `create-database.sql` | Base et utilisateur dédiés |
-| `backup.sh` | Sauvegarde quotidienne, 14 conservées |
+| `backup.sh` | Sauvegarde hebdomadaire, 8 conservées |
 
 `.dockerignore` à la racine : pas de `bin/`, `obj/`, `node_modules/`, `.env`.
 
