@@ -1,7 +1,7 @@
 # Design — Rappels par notification
 
 Date : 2026-12-18
-Statut : Validée (N1 à N10 validées le 2026-12-18)
+Statut : Implémentée (N1 à N10 validées le 2026-12-18)
 Branche : `feature/rappels`
 Plan : `docs/plans/2026-12-18-rappels.md`
 

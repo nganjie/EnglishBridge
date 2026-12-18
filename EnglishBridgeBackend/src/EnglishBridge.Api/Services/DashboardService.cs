@@ -34,6 +34,11 @@ public sealed class DashboardService(
             return ApiResponse<DashboardDto>.Fail(AuthErrorCodes.Unauthenticated);
         }
 
+        return ApiResponse<DashboardDto>.Ok(await ForUserAsync(userId, timeZone, ct));
+    }
+
+    public async Task<DashboardDto> ForUserAsync(Guid userId, string? timeZone, CancellationToken ct)
+    {
         var zone = DashboardCalculator.Zone(timeZone);
         var now = clock.GetUtcNow();
         var today = DashboardCalculator.LocalDay(now, zone);
@@ -70,7 +75,7 @@ public sealed class DashboardService(
             .CountBy(d => d)
             .ToDictionary();
 
-        return ApiResponse<DashboardDto>.Ok(new DashboardDto(
+        return new DashboardDto(
             current,
             record,
             history.ActivityDays.Contains(today),
@@ -81,7 +86,7 @@ public sealed class DashboardService(
             quizzes.Count == 0 ? null : (int)Math.Round(quizzes.Average()),
             Days(periodStart, today, history.Answers.Where(a => a.Origin == ReviewOrigin.Session).CountBy(a => a.Day).ToDictionary()),
             Days(activityStart, today, activityCounts),
-            catalog.Words()));
+            catalog.Words());
     }
 
     public async Task<ApiResponse<ProgressSummaryDto>> GetSummaryAsync(string? timeZone, CancellationToken ct)

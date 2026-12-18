@@ -64,6 +64,8 @@ import {
   LucideFlag,
   LucideRotateCcw,
   LucideTrophy,
+  LucideBell,
+  LucideSend,
 } from '@lucide/angular';
 
 /**
@@ -72,6 +74,8 @@ import {
  * pour les icônes dynamiques (<svg [lucideIcon]="'check'">, app-icon-tile).
  */
 export const ICONS = [
+  LucideBell,
+  LucideSend,
   LucideClock,
   LucideFlag,
   LucideRotateCcw,
@@ -142,6 +146,7 @@ export const ICONS = [
  * Enregistrées par SharedModule et LayoutModule avec provideNamedIcons().
  */
 export const NAMED_ICONS = [
+  LucideBell,
   LucideChartColumn,
   LucideClock,
   LucideFlag,

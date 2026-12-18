@@ -39,6 +39,8 @@
         <button class="panel__submit" type="submit" [disabled]="profileForm.pristine" [attr.aria-busy]="busy() === 'profile'">Enregistrer</button>
       </form>
 
+      <app-reminder-settings />
+
       <form class="panel" [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
         <h2 class="panel__title">Mot de passe</h2>
         @if (passwordFeedback(); as feedback) {

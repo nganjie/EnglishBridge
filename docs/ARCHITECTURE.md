@@ -130,7 +130,8 @@ EnglishBridge.Api/
 └── Extensions/
     ├── ServiceCollectionExtensions.cs    enregistrement de tous les services, DbContext, JSON, authentification
     ├── ApplicationBuilderExtensions.cs   pipeline HTTP (erreurs, CORS, authentification, routes)
-    └── GlobalExceptionHandler.cs         exception non gérée → ApiResponse 500
+    ├── GlobalExceptionHandler.cs         exception non gérée → ApiResponse 500
+    └── ReminderWorker.cs                 tâche de fond : appelle IReminderService chaque minute (aucune règle métier)
 ```
 
 Il n'y a **que deux dossiers de code métier** : `Controllers` et `Services`. Pas de dossier par thème technique (`Auth`, `Infrastructure`, `Persistence`…) : l'authentification, par exemple, se compose d'un `AuthController` et d'un `AuthService`, comme toute autre fonctionnalité. Le seul autre dossier, `Extensions`, contient le câblage de démarrage pour que `Program.cs` reste court ; il n'y a jamais de logique métier.

@@ -26,6 +26,8 @@ public static class ApiResponseExtensions
             TestErrorCodes.NotFound => StatusCodes.Status404NotFound,
             TestErrorCodes.NotAvailable or TestErrorCodes.AlreadyFinished => StatusCodes.Status409Conflict,
             TestErrorCodes.InvalidRequest => StatusCodes.Status400BadRequest,
+            ReminderErrorCodes.InvalidRequest => StatusCodes.Status400BadRequest,
+            ReminderErrorCodes.Unavailable or ReminderErrorCodes.NoDevice => StatusCodes.Status409Conflict,
             AuthErrorCodes.InvalidToken or AuthErrorCodes.Unauthenticated
                 or AccountErrorCodes.InvalidCredentials => StatusCodes.Status401Unauthorized,
             AccountErrorCodes.NotFound => StatusCodes.Status404NotFound,

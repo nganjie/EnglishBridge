@@ -54,6 +54,10 @@ public sealed class EnglishBridgeDataContext(
 
     public DbSet<LessonView> LessonViews => Set<LessonView>();
 
+    public DbSet<ReminderSettings> ReminderSettings => Set<ReminderSettings>();
+
+    public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
+
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         var deleted = PrepareAudit();

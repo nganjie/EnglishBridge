@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../core/auth/auth-service';
+import { provideFakeSwPush } from '../../core/push/push-testing';
 import { ProfileModule } from './profile-module';
 import { ProfilePage } from './profile-page';
 
@@ -11,7 +12,7 @@ describe('ProfilePage', () => {
   async function render() {
     await TestBed.configureTestingModule({
       imports: [ProfileModule],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), provideFakeSwPush()],
     }).compileComponents();
     const http = TestBed.inject(HttpTestingController);
     const login = firstValueFrom(TestBed.inject(AuthService).login({ email: 'a@b.c', password: 'x', remember_me: true }));
@@ -25,6 +26,8 @@ describe('ProfilePage', () => {
     });
     await login;
     const fixture = TestBed.createComponent(ProfilePage);
+    await fixture.whenStable();
+    http.expectOne('/api/reminders').flush({ success: true, data: { available: false, public_key: null, enabled: false, time: '19:00', days: [1, 2, 3, 4, 5, 6, 7], time_zone: 'UTC', weekly_report: false, devices: [] } });
     await fixture.whenStable();
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     return { fixture, el: fixture.nativeElement as HTMLElement, http, navigate };
