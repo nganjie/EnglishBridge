@@ -1,9 +1,10 @@
 # Exemple de configuration du Nginx de l'hôte pour EnglishBridge (à copier dans
 # /etc/nginx/sites-available/, adapter, puis activer). Remplacer :
-#   app.example.com   sous-domaine de l'application
+#   app.example.com   sous-domaine du site
+#   api.example.com   sous-domaine de l'API
 #   mcp.example.com   sous-domaine du serveur MCP
 #   chemins des certificats (certificat d'origine Cloudflare ou Let's Encrypt)
-#   5224 / 5280       si API_PORT / MCP_PORT ont été changés dans deploy/.env
+#   5200 / 5224 / 5280  si WEB_PORT / API_PORT / MCP_PORT ont été changés dans deploy/.env
 # Cloudflare : enregistrements proxifiés (nuage orange), chiffrement SSL/TLS « Full (strict) ».
 
 # --- Adresse réelle des visiteurs (une seule fois par serveur, dans le bloc http) ----------------
@@ -38,16 +39,33 @@ real_ip_header CF-Connecting-IP;
 server {
     listen 80;
     listen [::]:80;
-    server_name app.example.com mcp.example.com;
+    server_name app.example.com api.example.com mcp.example.com;
     return 301 https://$host$request_uri;
 }
 
-# --- Application (frontend + API) ---------------------------------------------------------------
+# --- Site (frontend) ----------------------------------------------------------------------------
 server {
     # Forme valable pour toutes les versions ; Nginx ≥ 1.25.1 préfère « listen 443 ssl; » + « http2 on; ».
     listen 443 ssl http2;
     listen [::]:443 ssl http2;
     server_name app.example.com;
+
+    ssl_certificate     /etc/ssl/englishbridge/origin.pem;
+    ssl_certificate_key /etc/ssl/englishbridge/origin.key;
+
+    location / {
+        proxy_pass http://127.0.0.1:5200;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+    }
+}
+
+# --- API -----------------------------------------------------------------------------------------
+server {
+    # Forme valable pour toutes les versions ; Nginx ≥ 1.25.1 préfère « listen 443 ssl; » + « http2 on; ».
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name api.example.com;
 
     ssl_certificate     /etc/ssl/englishbridge/origin.pem;
     ssl_certificate_key /etc/ssl/englishbridge/origin.key;

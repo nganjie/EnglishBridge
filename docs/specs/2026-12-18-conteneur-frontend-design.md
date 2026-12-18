@@ -1,7 +1,7 @@
 # Design — Conteneur frontend séparé
 
 Date : 2026-12-18
-Statut : Validée (décision du propriétaire, 2026-12-18 : trois sous-domaines, application, API et MCP)
+Statut : Implémentée (décision du propriétaire, 2026-12-18 : trois sous-domaines, application, API et MCP)
 Dépend de : `mise-en-ligne`
 Branche : `feature/conteneur-frontend`
 Plan : [`docs/plans/2026-12-18-conteneur-frontend.md`](../plans/2026-12-18-conteneur-frontend.md)

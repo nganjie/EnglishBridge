@@ -58,7 +58,9 @@ public static class ServiceCollectionExtensions
         services.AddOpenApi();
 
         var corsOrigins = configuration.GetSection("Cors:Origins").Get<string[]>() ?? [];
-        services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(corsOrigins).AllowAnyHeader().AllowAnyMethod()));
+        // Origine de l'application (sous-domaine distinct en production) : les cookies sont admis,
+        // pour le cookie de renouvellement de session.
+        services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(corsOrigins).AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
 
         // Services métier : une ligne par interface.
         services.AddScoped<IHealthService, HealthService>();

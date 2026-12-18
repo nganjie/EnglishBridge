@@ -1,15 +1,6 @@
-# Image de l'API : frontend Angular compilé, puis API publiée, servis par un seul processus.
+# Image de l'API (le site a son propre conteneur : deploy/Dockerfile.web).
 # Construite depuis la racine du dépôt : docker compose -f deploy/docker-compose.yml build api
 
-# 1. Frontend
-FROM node:22-bookworm-slim AS web
-WORKDIR /src/EnglishBridge.Web
-COPY EnglishBridge.Web/package.json EnglishBridge.Web/package-lock.json ./
-RUN npm ci --no-audit --no-fund
-COPY EnglishBridge.Web/ ./
-RUN npx ng build --configuration production --output-path /out/web
-
-# 2. API
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS api
 WORKDIR /src
 COPY global.json .editorconfig ./
@@ -24,11 +15,9 @@ COPY EnglishBridgeBackend/src/EnglishBridge.Api/ EnglishBridgeBackend/src/Englis
 RUN dotnet publish EnglishBridgeBackend/src/EnglishBridge.Api/EnglishBridge.Api.csproj \
       -c Release --no-restore -o /out/api /p:UseAppHost=false
 
-# 3. Exécution
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 COPY --from=api /out/api ./
-COPY --from=web /out/web/browser ./wwwroot/
 ENV ASPNETCORE_ENVIRONMENT=Production \
     ASPNETCORE_HTTP_PORTS= \
     Urls=http://+:8080

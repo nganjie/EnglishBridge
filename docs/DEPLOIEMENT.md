@@ -1,12 +1,14 @@
 # Déploiement sur le VPS
 
-Procédure manuelle de mise en ligne d'EnglishBridge (spec [`mise-en-ligne`](specs/2026-12-18-mise-en-ligne-design.md)). Le dépôt fournit tout ce qu'il faut ; chaque déploiement se lance à la main, sur le VPS.
+Procédure manuelle de mise en ligne d'EnglishBridge (specs [`mise-en-ligne`](specs/2026-12-18-mise-en-ligne-design.md) et [`conteneur-frontend`](specs/2026-12-18-conteneur-frontend-design.md)). Le dépôt fournit tout ce qu'il faut ; chaque déploiement se lance à la main, sur le VPS.
 
 ## Vue d'ensemble
 
 ```
-Visiteur ──HTTPS──▶ Cloudflare ──HTTPS──▶ Nginx (hôte) ──HTTP──▶ 127.0.0.1:5224  conteneur api  (frontend + API)
-                    (Full strict)                     └─HTTP──▶ 127.0.0.1:5280  conteneur mcp  (serveur MCP)
+                                          app.example.com ──▶ 127.0.0.1:5200  conteneur web  (site)
+Visiteur ──HTTPS──▶ Cloudflare ──HTTPS──▶ Nginx (hôte)
+                    (Full strict)         api.example.com ──▶ 127.0.0.1:5224  conteneur api  (API)
+                                          mcp.example.com ──▶ 127.0.0.1:5280  conteneur mcp  (serveur MCP)
                                                                      │
                                                réseau Docker repetitionlink-prod-network
                                                                      │
@@ -15,19 +17,19 @@ Visiteur ──HTTPS──▶ Cloudflare ──HTTPS──▶ Nginx (hôte) ─�
 
 | Élément | Où | Géré par |
 | --- | --- | --- |
-| Conteneurs `api` et `mcp` | `deploy/docker-compose.yml` | ce dépôt |
+| Conteneurs `web`, `api` et `mcp` | `deploy/docker-compose.yml` | ce dépôt |
 | PostgreSQL | conteneur existant | hors du dépôt (base dédiée créée par `deploy/create-database.sql`) |
 | Nginx, certificats | hôte | toi (exemple : `deploy/nginx.conf.example`) |
 | Secrets | `deploy/.env` sur le VPS (jamais dans Git) | toi (modèle : `deploy/.env.example`) |
 | Sauvegardes | `deploy/backup.sh` + cron hebdomadaire | toi |
 
-Dans ce document, `app.example.com` et `mcp.example.com` désignent tes deux sous-domaines, et `<conteneur-postgres>` le nom de ton conteneur PostgreSQL (`docker ps` le donne).
+Dans ce document, `app.example.com` (site), `api.example.com` (API) et `mcp.example.com` (MCP) désignent tes trois sous-domaines, et `<conteneur-postgres>` le nom de ton conteneur PostgreSQL (`docker ps` le donne).
 
 ## Première installation
 
 ### 1. Cloudflare
 
-1. Crée deux enregistrements DNS `A` (et `AAAA` si le VPS a une IPv6) vers l'adresse du VPS, **proxifiés** (nuage orange) : un pour l'application, un pour le MCP.
+1. Crée trois enregistrements DNS `A` (et `AAAA` si le VPS a une IPv6) vers l'adresse du VPS, **proxifiés** (nuage orange) : site, API et MCP. Les trois doivent être des sous-domaines du **même domaine** (le cookie de connexion en dépend).
 2. SSL/TLS → mode de chiffrement **Full (strict)**.
 3. Certificat pour Nginx, au choix :
    - **Certificat d'origine Cloudflare** (SSL/TLS → Serveur d'origine → Créer un certificat, valable 15 ans) : enregistre le certificat et la clé sur le VPS, par exemple dans `/etc/ssl/englishbridge/origin.pem` et `origin.key` (`chmod 600` sur la clé) ;
@@ -77,13 +79,15 @@ openssl rand -hex 32
 
 (une fois pour `AI_TOKEN`, une autre fois pour `MCP_ACCESS_TOKEN`).
 
+`APP_URL` et `API_URL` sont les adresses publiques du site et de l'API, en HTTPS et sans barre finale (par exemple `https://app.example.com` et `https://api.example.com`).
+
 La chaîne de connexion a cette forme, avec le nom du conteneur PostgreSQL comme hôte :
 
 ```
 DATABASE_CONNECTION_STRING=Host=<conteneur-postgres>;Port=5432;Database=englishbridge;Username=englishbridge;Password=<mot-de-passe>
 ```
 
-Si les ports 5224 ou 5280 sont déjà pris sur l'hôte, change `API_PORT` ou `MCP_PORT` (et reporte-les dans Nginx).
+Si les ports 5200, 5224 ou 5280 sont déjà pris sur l'hôte, change `WEB_PORT`, `API_PORT` ou `MCP_PORT` (et reporte-les dans Nginx).
 
 ### 5. Construire et démarrer
 
@@ -91,7 +95,7 @@ Si les ports 5224 ou 5280 sont déjà pris sur l'hôte, change `API_PORT` ou `MC
 docker compose -f deploy/docker-compose.yml up -d --build
 ```
 
-La première construction prend quelques minutes. Vérifie que les deux conteneurs passent à `healthy` (environ une minute) :
+La première construction prend quelques minutes. Vérifie que les trois conteneurs passent à `healthy` (environ une minute) :
 
 ```bash
 docker compose -f deploy/docker-compose.yml ps
@@ -105,7 +109,7 @@ La réponse attendue contient `"status":"healthy","database":true`.
 
 ### 6. Nginx
 
-1. Copie l'exemple et remplace les sous-domaines, les chemins de certificats et, si besoin, les ports :
+1. Copie l'exemple (un bloc par sous-domaine) et remplace les sous-domaines, les chemins de certificats et, si besoin, les ports :
 
    ```bash
    sudo cp deploy/nginx.conf.example /etc/nginx/sites-available/englishbridge
@@ -177,13 +181,25 @@ cd ~/englishbridge
 git pull
 ```
 
+Puis, selon ce qui a changé, reconstruis seulement le conteneur concerné (les autres continuent de tourner) :
+
 ```bash
-docker compose -f deploy/docker-compose.yml up -d --build
+docker compose -f deploy/docker-compose.yml up -d --build web
 ```
 
-Les migrations de la base s'appliquent au démarrage. Un `index.html` n'étant jamais mis en cache, les visiteurs voient la nouvelle version au rechargement suivant.
+```bash
+docker compose -f deploy/docker-compose.yml up -d --build api
+```
 
-Avant une mise à jour importante, une sauvegarde manuelle ne coûte rien (étape 9).
+```bash
+docker compose -f deploy/docker-compose.yml up -d --build mcp
+```
+
+Ou tout à la fois : `docker compose -f deploy/docker-compose.yml up -d --build`. Si une modification touche le site et l'API, mets à jour **l'API d'abord**, puis le site.
+
+Les migrations de la base s'appliquent au démarrage de l'API. `index.html` n'étant jamais mis en cache, les visiteurs voient le nouveau site au rechargement suivant.
+
+Avant une mise à jour importante de l'API, une sauvegarde manuelle ne coûte rien (étape 9).
 
 ## Revenir à la version précédente
 
@@ -200,8 +216,10 @@ Avant une mise à jour importante, une sauvegarde manuelle ne coûte rien (étap
    ```
 
    ```bash
-   docker compose -f deploy/docker-compose.yml up -d --build
+   docker compose -f deploy/docker-compose.yml up -d --build web
    ```
+
+   (ou `api`, selon le conteneur à ramener en arrière).
 
 3. Pour revenir ensuite à la version courante : `git checkout develop`, puis la mise à jour habituelle.
 
@@ -219,6 +237,10 @@ docker compose -f deploy/docker-compose.yml logs -f --tail 100 api
 
 ```bash
 docker compose -f deploy/docker-compose.yml logs -f --tail 100 mcp
+```
+
+```bash
+docker compose -f deploy/docker-compose.yml logs -f --tail 100 web
 ```
 
 Redémarrer un service : `docker compose -f deploy/docker-compose.yml restart api`. Tout arrêter : `docker compose -f deploy/docker-compose.yml down` (la base n'est pas touchée).
@@ -251,7 +273,9 @@ La restauration se fait en une transaction : en cas d'erreur, la base reste tell
 | --- | --- |
 | `api` reste `unhealthy` ou redémarre en boucle | `logs api` : chaîne de connexion, mot de passe, réseau `DATABASE_NETWORK` |
 | `required variable … is missing` au démarrage | une ligne de `deploy/.env` est vide |
-| Erreur 502 dans le navigateur | conteneurs arrêtés, ou ports de Nginx différents de `API_PORT` / `MCP_PORT` |
+| Erreur 502 dans le navigateur | conteneurs arrêtés, ou ports de Nginx différents de `WEB_PORT` / `API_PORT` / `MCP_PORT` |
+| Le site s'affiche mais rien ne charge (erreur CORS dans la console) | `APP_URL` différent de l'adresse du site (schéma, sous-domaine, barre finale) ; ou `API_URL` erroné : vérifier `https://app.example.com/config.json` |
+| Déconnecté à chaque rechargement | site et API pas sous le même domaine, ou API appelée en HTTP |
 | Erreur 525 / 526 (Cloudflare) | certificat de Nginx absent, expiré ou ne couvrant pas le sous-domaine |
 | Tout le monde bloqué après quelques connexions (429) | lignes `real_ip` absentes de Nginx : l'API voit l'adresse de Cloudflare pour tous |
 | Le client IA reçoit 401 | jeton différent de `MCP_ACCESS_TOKEN`, ou en-tête `Authorization` absent |

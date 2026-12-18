@@ -7,7 +7,8 @@ import { isSessionRoute } from './account-api';
 import { AuthService } from './auth-service';
 
 /**
- * Requêtes vers l'API : ajoute le jeton d'accès et `X-Requested-With` (exigé par les routes à cookie).
+ * Requêtes vers l'API : ajoute le jeton d'accès et `X-Requested-With` (exigé par les routes à cookie), et
+ * envoie les cookies (`withCredentials`), l'API pouvant être sur un autre sous-domaine que l'application.
  * Sur un 401, renouvelle le jeton une fois (renouvellement partagé) et rejoue la requête ;
  * si la session est perdue, renvoie vers la connexion avec la page d'origine.
  */
@@ -46,5 +47,5 @@ function withHeaders(request: HttpRequest<unknown>, token: string | null): HttpR
     setHeaders['Authorization'] = `Bearer ${token}`;
   }
 
-  return request.clone({ setHeaders });
+  return request.clone({ setHeaders, withCredentials: true });
 }

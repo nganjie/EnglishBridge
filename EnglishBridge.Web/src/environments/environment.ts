@@ -1,5 +1,6 @@
-// En développement, /api est relayé vers l'API locale par proxy.conf.json ;
-// en production, l'API sert elle-même le frontend : la même URL relative fonctionne.
-export const environment = {
+// En développement, /api est relayé vers l'API locale par proxy.conf.json. En production, l'API est
+// sur son propre sous-domaine : son adresse est lue dans /config.json avant le démarrage
+// (core/runtime-config.ts), d'où un objet modifiable.
+export const environment: { apiBaseUrl: string } = {
   apiBaseUrl: '/api',
 };

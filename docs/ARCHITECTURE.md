@@ -176,15 +176,16 @@ Un apprenant futur aura sa propre progression sur un contenu partagé : toutes l
 | Environnement | PostgreSQL | Application |
 | --- | --- | --- |
 | Poste de développement | Instance déjà installée sur la machine | `dotnet run` (API), `ng serve` (frontend, avec proxy `/api`) |
-| VPS | Conteneur PostgreSQL indépendant, déjà en place, géré hors de ce dépôt | `deploy/docker-compose.yml` : conteneurs `api` et `mcp` uniquement |
+| VPS | Conteneur PostgreSQL indépendant, déjà en place, géré hors de ce dépôt | `deploy/docker-compose.yml` : conteneurs `web` (site), `api` et `mcp` |
 | CI GitHub Actions | Service PostgreSQL éphémère du runner (propre à la CI) | Compilation et tests |
 
 - La connexion est toujours fournie par la variable `ConnectionStrings__Default` (ou `dotnet user-secrets` en local), jamais par un fichier versionné.
 - Sur le VPS, les conteneurs rejoignent le réseau Docker du conteneur PostgreSQL existant (réseau déclaré `external` dans le compose) pour l'atteindre par son nom.
-- **Le projet n'ajoute pas de Nginx.** L'API sert elle-même le frontend Angular compilé (fichiers statiques de `wwwroot`, repli sur `index.html` pour les routes de l'application, 404 JSON pour une route `/api` inconnue) : une seule origine, donc pas de CORS en production. Le serveur MCP est un second conteneur.
-- **HTTPS** : le Nginx déjà installé sur le VPS sert de frontal (deux sous-domaines, application et MCP) derrière Cloudflare en mode « Full (strict) ». Les ports des conteneurs ne sont publiés que sur `127.0.0.1`. Exemple : `deploy/nginx.conf.example`.
+- **Trois conteneurs, trois sous-domaines** (site, API, MCP), mis à jour indépendamment. Le conteneur `web` (Nginx) sert le site Angular compilé : repli sur `index.html` pour les routes de l'application, écriture de `/config.json` (adresse de l'API, variable `API_URL`) au démarrage. L'API ne sert aucun fichier ; une route `/api` inconnue répond 404 en JSON.
+- **CORS** : l'API autorise l'origine du site (`Cors:Origins`, variable `APP_URL`) avec les cookies ; le frontend envoie ses requêtes vers l'API avec `withCredentials`. Site et API sont sur le même domaine : le cookie de renouvellement `SameSite=Strict` est bien envoyé.
+- **HTTPS** : le Nginx déjà installé sur le VPS sert de frontal (un bloc par sous-domaine) derrière Cloudflare en mode « Full (strict) ». Les ports des conteneurs ne sont publiés que sur `127.0.0.1`. Exemple : `deploy/nginx.conf.example`.
 - **Adresse réelle** : Nginx rétablit l'adresse du visiteur depuis `CF-Connecting-IP` (plages Cloudflare seulement) et la transmet en `X-Forwarded-For`. L'API ne croit cet en-tête que s'il vient d'un réseau de confiance (`ReverseProxy:KnownNetworks`, par défaut boucle locale et réseaux privés) ; la limitation des connexions s'applique donc par visiteur.
-- **Cache** : `index.html` est toujours revalidé ; scripts, styles et `media/` (noms à empreinte) sont gardés un an ; le reste un jour.
+- **Cache** (Nginx du conteneur `web`) : `index.html` et `config.json` sont toujours revalidés ; scripts, styles et `media/` (noms à empreinte) sont gardés un an ; le reste un jour.
 - **Sauvegardes** : `deploy/backup.sh`, hebdomadaire (cron), 8 conservées. Procédure complète : [`DEPLOIEMENT.md`](DEPLOIEMENT.md).
 
 ## Rôles
@@ -216,6 +217,7 @@ Une décision structurante (choix d'une bibliothèque, changement de règle de d
 | 2026-12-17 | Pas de Nginx ; l'API sert le frontend compilé ; PostgreSQL hors de tout Docker Compose | fondations |
 | 2026-12-17 | PostgreSQL 16 partout (local, VPS, CI) | fondations |
 | 2026-12-18 | Le Nginx existant du VPS sert de frontal HTTPS ; le projet n'en ajoute pas ; déploiement manuel par `docker compose` | mise-en-ligne |
+| 2026-12-18 | Site dans son propre conteneur (Nginx) ; trois sous-domaines (site, API, MCP) ; l'API ne sert plus le site | conteneur-frontend |
 | 2026-12-17 | Serveur MCP avec le SDK officiel C#, HTTP authentifié + stdio ; routes `/api/ai/*` réservées à l'IA | serveur-mcp |
 | 2026-12-17 | Tout ajout ou modification de l'IA passe « à vérifier » ; seul le propriétaire valide ou rejette | serveur-mcp |
 | 2026-12-17 | Comptes : Identity + JWT (2 jours, en mémoire) + jeton de renouvellement en cookie `HttpOnly` à rotation ; politiques Learner / Admin / Ai | comptes |

@@ -12,6 +12,8 @@
 .idea/
 docs/
 deploy/
+!deploy/nginx.web.conf
+!deploy/web-config.sh
 **/.env
 **/*.local.json
 EnglishBridgeBackend/tests/
