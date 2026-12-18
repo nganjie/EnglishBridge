@@ -1,0 +1,1704 @@
+{
+ "generator": "py-fsrs 6.3.4, enable_fuzzing=False",
+ "start": "2026-01-05T08:00:00Z",
+ "sequences": {
+  "good_all_the_way": [
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-05T08:00:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 330,
+     "Good": 600,
+     "Easy": 691200
+    },
+    "after": {
+     "state": "Learning",
+     "step": 1,
+     "stability": 2.3065,
+     "difficulty": 2.118103970459016,
+     "due": "2026-01-05T08:10:00Z",
+     "last_review": "2026-01-05T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-05T08:10:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 600,
+     "Good": 172800,
+     "Easy": 345600
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 2.3065,
+     "difficulty": 2.111214235785395,
+     "due": "2026-01-07T08:10:00Z",
+     "last_review": "2026-01-05T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-07T08:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 691200,
+     "Good": 950400,
+     "Easy": 1641600
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 10.971048263078135,
+     "difficulty": 2.1043313908464483,
+     "due": "2026-01-18T08:10:00Z",
+     "last_review": "2026-01-07T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-18T08:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 2764800,
+     "Good": 3974400,
+     "Easy": 6652800
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 46.316858440073425,
+     "difficulty": 2.0974554287524403,
+     "due": "2026-03-05T08:10:00Z",
+     "last_review": "2026-01-18T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-03-05T08:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 10022400,
+     "Good": 14083200,
+     "Easy": 22896000
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 162.99981577472244,
+     "difficulty": 2.0905863426205262,
+     "due": "2026-08-15T08:10:00Z",
+     "last_review": "2026-03-05T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-08-15T08:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 31449600,
+     "Good": 43027200,
+     "Easy": 68256000
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 497.8765551245907,
+     "difficulty": 2.083724125574744,
+     "due": "2027-12-26T08:10:00Z",
+     "last_review": "2026-08-15T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2027-12-26T08:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 87177600,
+     "Good": 116467200,
+     "Easy": 180576000
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 1347.918623024373,
+     "difficulty": 2.0768687707460076,
+     "due": "2031-09-04T08:10:00Z",
+     "last_review": "2027-12-26T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2031-09-04T08:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 217814400,
+     "Good": 285033600,
+     "Easy": 432086400
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 3298.6456099035986,
+     "difficulty": 2.0700202712721,
+     "due": "2040-09-15T08:10:00Z",
+     "last_review": "2031-09-04T08:10:00Z"
+    }
+   }
+  ],
+  "easy_first": [
+   {
+    "rating": "Easy",
+    "reviewed_at": "2026-01-05T08:00:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 330,
+     "Good": 600,
+     "Easy": 691200
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 8.2956,
+     "difficulty": 1.0,
+     "due": "2026-01-13T08:00:00Z",
+     "last_review": "2026-01-05T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-13T08:00:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 2332800,
+     "Good": 3369600,
+     "Easy": 5702400
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 38.90514998232684,
+     "difficulty": 1.0,
+     "due": "2026-02-21T08:00:00Z",
+     "last_review": "2026-01-13T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-02-21T08:00:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 9331200,
+     "Good": 13219200,
+     "Easy": 21859200
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 153.00006571733257,
+     "difficulty": 1.0,
+     "due": "2026-07-24T08:00:00Z",
+     "last_review": "2026-02-21T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-07-24T08:00:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 31708800,
+     "Good": 44064000,
+     "Easy": 70934400
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 509.55021966881696,
+     "difficulty": 1.0,
+     "due": "2027-12-16T08:00:00Z",
+     "last_review": "2026-07-24T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2027-12-16T08:00:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 94521600,
+     "Good": 128044800,
+     "Easy": 201398400
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 1481.9441697466843,
+     "difficulty": 1.0,
+     "due": "2032-01-06T08:00:00Z",
+     "last_review": "2027-12-16T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2032-01-06T08:00:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 250992000,
+     "Good": 332467200,
+     "Easy": 510883200
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 3847.7642784554973,
+     "difficulty": 1.0,
+     "due": "2042-07-20T08:00:00Z",
+     "last_review": "2032-01-06T08:00:00Z"
+    }
+   }
+  ],
+  "hard_in_learning": [
+   {
+    "rating": "Hard",
+    "reviewed_at": "2026-01-05T08:00:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 330,
+     "Good": 600,
+     "Easy": 691200
+    },
+    "after": {
+     "state": "Learning",
+     "step": 0,
+     "stability": 1.2931,
+     "difficulty": 5.112170705601056,
+     "due": "2026-01-05T08:05:30Z",
+     "last_review": "2026-01-05T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Hard",
+    "reviewed_at": "2026-01-05T08:05:30Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 330,
+     "Good": 600,
+     "Easy": 172800
+    },
+    "after": {
+     "state": "Learning",
+     "step": 0,
+     "stability": 1.2931,
+     "difficulty": 6.7404595108297,
+     "due": "2026-01-05T08:11:00Z",
+     "last_review": "2026-01-05T08:05:30Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-05T08:11:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 330,
+     "Good": 600,
+     "Easy": 172800
+    },
+    "after": {
+     "state": "Learning",
+     "step": 1,
+     "stability": 1.3358997622047517,
+     "difficulty": 6.728947420615708,
+     "due": "2026-01-05T08:21:00Z",
+     "last_review": "2026-01-05T08:11:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-05T08:21:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 600,
+     "Good": 86400,
+     "Easy": 172800
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 1.3771622371865915,
+     "difficulty": 6.717446842491931,
+     "due": "2026-01-06T08:21:00Z",
+     "last_review": "2026-01-05T08:21:00Z"
+    }
+   },
+   {
+    "rating": "Hard",
+    "reviewed_at": "2026-01-06T08:21:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 259200,
+     "Good": 345600,
+     "Easy": 518400
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 2.806616926013447,
+     "difficulty": 7.806116616365843,
+     "due": "2026-01-09T08:21:00Z",
+     "last_review": "2026-01-06T08:21:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-09T08:21:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 432000,
+     "Good": 604800,
+     "Easy": 950400
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 7.0700175450612335,
+     "difficulty": 7.793538869046316,
+     "due": "2026-01-16T08:21:00Z",
+     "last_review": "2026-01-09T08:21:00Z"
+    }
+   }
+  ],
+  "again_in_learning": [
+   {
+    "rating": "Again",
+    "reviewed_at": "2026-01-05T08:00:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 330,
+     "Good": 600,
+     "Easy": 691200
+    },
+    "after": {
+     "state": "Learning",
+     "step": 0,
+     "stability": 0.212,
+     "difficulty": 6.4133,
+     "due": "2026-01-05T08:01:00Z",
+     "last_review": "2026-01-05T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Again",
+    "reviewed_at": "2026-01-05T08:01:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 330,
+     "Good": 600,
+     "Easy": 86400
+    },
+    "after": {
+     "state": "Learning",
+     "step": 0,
+     "stability": 0.08335671711031604,
+     "difficulty": 8.806304468856837,
+     "due": "2026-01-05T08:02:00Z",
+     "last_review": "2026-01-05T08:01:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-05T08:02:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 330,
+     "Good": 600,
+     "Easy": 86400
+    },
+    "after": {
+     "state": "Learning",
+     "step": 1,
+     "stability": 0.10314065007785231,
+     "difficulty": 8.792726533684817,
+     "due": "2026-01-05T08:12:00Z",
+     "last_review": "2026-01-05T08:02:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-05T08:12:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 600,
+     "Good": 86400,
+     "Easy": 86400
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 0.12584423732556518,
+     "difficulty": 8.77916217644797,
+     "due": "2026-01-06T08:12:00Z",
+     "last_review": "2026-01-05T08:12:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-06T08:12:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 86400,
+     "Good": 86400,
+     "Easy": 86400
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 0.7789614697751799,
+     "difficulty": 8.76561138356836,
+     "due": "2026-01-07T08:12:00Z",
+     "last_review": "2026-01-06T08:12:00Z"
+    }
+   }
+  ],
+  "lapse_and_relearn": [
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-05T08:00:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 330,
+     "Good": 600,
+     "Easy": 691200
+    },
+    "after": {
+     "state": "Learning",
+     "step": 1,
+     "stability": 2.3065,
+     "difficulty": 2.118103970459016,
+     "due": "2026-01-05T08:10:00Z",
+     "last_review": "2026-01-05T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-05T08:10:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 600,
+     "Good": 172800,
+     "Easy": 345600
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 2.3065,
+     "difficulty": 2.111214235785395,
+     "due": "2026-01-07T08:10:00Z",
+     "last_review": "2026-01-05T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-07T08:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 691200,
+     "Good": 950400,
+     "Easy": 1641600
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 10.971048263078135,
+     "difficulty": 2.1043313908464483,
+     "due": "2026-01-18T08:10:00Z",
+     "last_review": "2026-01-07T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-18T08:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 2764800,
+     "Good": 3974400,
+     "Easy": 6652800
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 46.316858440073425,
+     "difficulty": 2.0974554287524403,
+     "due": "2026-03-05T08:10:00Z",
+     "last_review": "2026-01-18T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Again",
+    "reviewed_at": "2026-03-05T08:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 10022400,
+     "Good": 14083200,
+     "Easy": 22896000
+    },
+    "after": {
+     "state": "Relearning",
+     "step": 0,
+     "stability": 2.9338452901880046,
+     "difficulty": 7.387715706030851,
+     "due": "2026-03-05T08:20:00Z",
+     "last_review": "2026-03-05T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Hard",
+    "reviewed_at": "2026-03-05T08:20:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 900,
+     "Good": 259200,
+     "Easy": 432000
+    },
+    "after": {
+     "state": "Relearning",
+     "step": 0,
+     "stability": 2.9338452901880046,
+     "difficulty": 8.251072322512018,
+     "due": "2026-03-05T08:35:00Z",
+     "last_review": "2026-03-05T08:20:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-03-05T08:35:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 900,
+     "Good": 259200,
+     "Easy": 432000
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 2.9338452901880046,
+     "difficulty": 8.238049619486343,
+     "due": "2026-03-08T08:35:00Z",
+     "last_review": "2026-03-05T08:35:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-03-08T08:35:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 432000,
+     "Good": 604800,
+     "Easy": 864000
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 6.6413379663257,
+     "difficulty": 8.225039939163695,
+     "due": "2026-03-15T08:35:00Z",
+     "last_review": "2026-03-08T08:35:00Z"
+    }
+   },
+   {
+    "rating": "Easy",
+    "reviewed_at": "2026-03-15T08:35:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 950400,
+     "Good": 1209600,
+     "Easy": 1814400
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 20.7233318611082,
+     "difficulty": 7.617159369267875,
+     "due": "2026-04-05T08:35:00Z",
+     "last_review": "2026-03-15T08:35:00Z"
+    }
+   }
+  ],
+  "late_reviews": [
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-05T08:00:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 330,
+     "Good": 600,
+     "Easy": 691200
+    },
+    "after": {
+     "state": "Learning",
+     "step": 1,
+     "stability": 2.3065,
+     "difficulty": 2.118103970459016,
+     "due": "2026-01-05T08:10:00Z",
+     "last_review": "2026-01-05T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-05T08:10:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 600,
+     "Good": 172800,
+     "Easy": 345600
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 2.3065,
+     "difficulty": 2.111214235785395,
+     "due": "2026-01-07T08:10:00Z",
+     "last_review": "2026-01-05T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-27T08:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 1814400,
+     "Good": 2937600,
+     "Easy": 5270400
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 33.894780170586905,
+     "difficulty": 2.1043313908464483,
+     "due": "2026-03-02T08:10:00Z",
+     "last_review": "2026-01-27T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-05-31T08:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 13219200,
+     "Good": 20044800,
+     "Easy": 34905600
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 231.5407418165038,
+     "difficulty": 2.0974554287524403,
+     "due": "2027-01-18T08:10:00Z",
+     "last_review": "2026-05-31T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Again",
+    "reviewed_at": "2027-08-06T08:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 55209600,
+     "Good": 78537600,
+     "Easy": 129600000
+    },
+    "after": {
+     "state": "Relearning",
+     "step": 0,
+     "stability": 5.771762772966317,
+     "difficulty": 7.387715706030851,
+     "due": "2027-08-06T08:20:00Z",
+     "last_review": "2027-08-06T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2027-08-06T08:20:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 900,
+     "Good": 518400,
+     "Easy": 777600
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 5.771762772966317,
+     "difficulty": 7.375556359621658,
+     "due": "2027-08-12T08:20:00Z",
+     "last_review": "2027-08-06T08:20:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2027-08-12T08:20:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 950400,
+     "Good": 1209600,
+     "Easy": 1900800
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 14.423400121623338,
+     "difficulty": 7.363409172558875,
+     "due": "2027-08-26T08:20:00Z",
+     "last_review": "2027-08-12T08:20:00Z"
+    }
+   }
+  ],
+  "early_reviews": [
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-05T08:00:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 330,
+     "Good": 600,
+     "Easy": 691200
+    },
+    "after": {
+     "state": "Learning",
+     "step": 1,
+     "stability": 2.3065,
+     "difficulty": 2.118103970459016,
+     "due": "2026-01-05T08:10:00Z",
+     "last_review": "2026-01-05T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-05T08:10:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 600,
+     "Good": 172800,
+     "Easy": 345600
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 2.3065,
+     "difficulty": 2.111214235785395,
+     "due": "2026-01-07T08:10:00Z",
+     "last_review": "2026-01-05T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-05T09:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 172800,
+     "Good": 172800,
+     "Easy": 345600
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 2.3065,
+     "difficulty": 2.1043313908464483,
+     "due": "2026-01-07T09:10:00Z",
+     "last_review": "2026-01-05T09:10:00Z"
+    }
+   },
+   {
+    "rating": "Easy",
+    "reviewed_at": "2026-01-07T09:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 691200,
+     "Good": 950400,
+     "Easy": 1641600
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 18.54689812381933,
+     "difficulty": 1.0,
+     "due": "2026-01-26T09:10:00Z",
+     "last_review": "2026-01-07T09:10:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-08T09:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 1814400,
+     "Good": 1987200,
+     "Easy": 2332800
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 23.230510105654776,
+     "difficulty": 1.0,
+     "due": "2026-01-31T09:10:00Z",
+     "last_review": "2026-01-08T09:10:00Z"
+    }
+   },
+   {
+    "rating": "Hard",
+    "reviewed_at": "2026-01-31T09:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 5788800,
+     "Good": 8380800,
+     "Easy": 13910400
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 67.48288632014876,
+     "difficulty": 4.010608969296839,
+     "due": "2026-04-08T09:10:00Z",
+     "last_review": "2026-01-31T09:10:00Z"
+    }
+   }
+  ],
+  "same_day_in_review": [
+   {
+    "rating": "Easy",
+    "reviewed_at": "2026-01-05T08:00:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 330,
+     "Good": 600,
+     "Easy": 691200
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 8.2956,
+     "difficulty": 1.0,
+     "due": "2026-01-13T08:00:00Z",
+     "last_review": "2026-01-05T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-05T08:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 691200,
+     "Good": 691200,
+     "Easy": 1123200
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 8.2956,
+     "difficulty": 1.0,
+     "due": "2026-01-13T08:10:00Z",
+     "last_review": "2026-01-05T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Again",
+    "reviewed_at": "2026-01-05T08:20:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 691200,
+     "Good": 691200,
+     "Easy": 1123200
+    },
+    "after": {
+     "state": "Relearning",
+     "step": 0,
+     "stability": 2.5625081682260777,
+     "difficulty": 7.0269895692968385,
+     "due": "2026-01-05T08:30:00Z",
+     "last_review": "2026-01-05T08:20:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-05T08:30:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 900,
+     "Good": 259200,
+     "Easy": 345600
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 2.5625081682260777,
+     "difficulty": 7.0151909490243805,
+     "due": "2026-01-08T08:30:00Z",
+     "last_review": "2026-01-05T08:30:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-08T08:30:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 518400,
+     "Good": 691200,
+     "Easy": 1036800
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 7.815584756907923,
+     "difficulty": 7.003404127372194,
+     "due": "2026-01-16T08:30:00Z",
+     "last_review": "2026-01-08T08:30:00Z"
+    }
+   }
+  ],
+  "easy_streak_to_max": [
+   {
+    "rating": "Easy",
+    "reviewed_at": "2026-01-05T08:00:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 330,
+     "Good": 600,
+     "Easy": 691200
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 8.2956,
+     "difficulty": 1.0,
+     "due": "2026-01-13T08:00:00Z",
+     "last_review": "2026-01-05T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Easy",
+    "reviewed_at": "2026-01-13T08:00:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 2332800,
+     "Good": 3369600,
+     "Easy": 5702400
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 65.62422616189994,
+     "difficulty": 1.0,
+     "due": "2026-03-20T08:00:00Z",
+     "last_review": "2026-01-13T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Easy",
+    "reviewed_at": "2026-03-20T08:00:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 14860800,
+     "Good": 20908800,
+     "Easy": 34300800
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 396.7750233497581,
+     "difficulty": 1.0,
+     "due": "2027-04-21T08:00:00Z",
+     "last_review": "2026-03-20T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Easy",
+    "reviewed_at": "2027-04-21T08:00:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 75254400,
+     "Good": 102470400,
+     "Easy": 162000000
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 1874.9169554074524,
+     "difficulty": 1.0,
+     "due": "2032-06-08T08:00:00Z",
+     "last_review": "2027-04-21T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Easy",
+    "reviewed_at": "2032-06-08T08:00:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 311558400,
+     "Good": 410659200,
+     "Easy": 627696000
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 7265.432894791257,
+     "difficulty": 1.0,
+     "due": "2052-04-29T08:00:00Z",
+     "last_review": "2032-06-08T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Easy",
+    "reviewed_at": "2052-04-29T08:00:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 1090108800,
+     "Good": 1396656000,
+     "Easy": 2067811200
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 23932.922499822544,
+     "difficulty": 1.0,
+     "due": "2117-11-08T08:00:00Z",
+     "last_review": "2052-04-29T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Easy",
+    "reviewed_at": "2117-11-08T08:00:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 3153600000,
+     "Good": 3153600000,
+     "Easy": 3153600000
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 68949.18220077343,
+     "difficulty": 1.0,
+     "due": "2217-10-15T08:00:00Z",
+     "last_review": "2117-11-08T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Easy",
+    "reviewed_at": "2217-10-15T08:00:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 3153600000,
+     "Good": 3153600000,
+     "Easy": 3153600000
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 135806.9865065576,
+     "difficulty": 1.0,
+     "due": "2317-09-21T08:00:00Z",
+     "last_review": "2217-10-15T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Easy",
+    "reviewed_at": "2317-09-21T08:00:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 3153600000,
+     "Good": 3153600000,
+     "Easy": 3153600000
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 201827.87661845866,
+     "difficulty": 1.0,
+     "due": "2417-08-27T08:00:00Z",
+     "last_review": "2317-09-21T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Easy",
+    "reviewed_at": "2417-08-27T08:00:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 3153600000,
+     "Good": 3153600000,
+     "Easy": 3153600000
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 266005.83566347085,
+     "difficulty": 1.0,
+     "due": "2517-08-03T08:00:00Z",
+     "last_review": "2417-08-27T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Easy",
+    "reviewed_at": "2517-08-03T08:00:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 3153600000,
+     "Good": 3153600000,
+     "Easy": 3153600000
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 328509.618840721,
+     "difficulty": 1.0,
+     "due": "2617-07-10T08:00:00Z",
+     "last_review": "2517-08-03T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Easy",
+    "reviewed_at": "2617-07-10T08:00:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 3153600000,
+     "Good": 3153600000,
+     "Easy": 3153600000
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 389582.5477718447,
+     "difficulty": 1.0,
+     "due": "2717-06-16T08:00:00Z",
+     "last_review": "2617-07-10T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Easy",
+    "reviewed_at": "2717-06-16T08:00:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 3153600000,
+     "Good": 3153600000,
+     "Easy": 3153600000
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 449429.93181150936,
+     "difficulty": 1.0,
+     "due": "2817-05-22T08:00:00Z",
+     "last_review": "2717-06-16T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Easy",
+    "reviewed_at": "2817-05-22T08:00:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 3153600000,
+     "Good": 3153600000,
+     "Easy": 3153600000
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 508214.6884867676,
+     "difficulty": 1.0,
+     "due": "2917-04-28T08:00:00Z",
+     "last_review": "2817-05-22T08:00:00Z"
+    }
+   }
+  ],
+  "hard_streak": [
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-05T08:00:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 330,
+     "Good": 600,
+     "Easy": 691200
+    },
+    "after": {
+     "state": "Learning",
+     "step": 1,
+     "stability": 2.3065,
+     "difficulty": 2.118103970459016,
+     "due": "2026-01-05T08:10:00Z",
+     "last_review": "2026-01-05T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-05T08:10:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 600,
+     "Good": 172800,
+     "Easy": 345600
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 2.3065,
+     "difficulty": 2.111214235785395,
+     "due": "2026-01-07T08:10:00Z",
+     "last_review": "2026-01-05T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Hard",
+    "reviewed_at": "2026-01-07T08:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 691200,
+     "Good": 950400,
+     "Easy": 1641600
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 7.517359325415191,
+     "difficulty": 4.748284761594571,
+     "due": "2026-01-15T08:10:00Z",
+     "last_review": "2026-01-07T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Hard",
+    "reviewed_at": "2026-01-15T08:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 1641600,
+     "Good": 2246400,
+     "Easy": 3715200
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 18.88969435993583,
+     "difficulty": 6.498895064113205,
+     "due": "2026-02-03T08:10:00Z",
+     "last_review": "2026-01-15T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Hard",
+    "reviewed_at": "2026-02-03T08:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 3110400,
+     "Good": 4060800,
+     "Easy": 6220800
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 35.844517283758535,
+     "difficulty": 7.661031761365171,
+     "due": "2026-03-11T08:10:00Z",
+     "last_review": "2026-02-03T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Hard",
+    "reviewed_at": "2026-03-11T08:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 4924800,
+     "Good": 6134400,
+     "Easy": 8899200
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 57.2721019074237,
+     "difficulty": 8.432512256571117,
+     "due": "2026-05-07T08:10:00Z",
+     "last_review": "2026-03-11T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Hard",
+    "reviewed_at": "2026-05-07T08:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 6998400,
+     "Good": 8380800,
+     "Easy": 11491200
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 81.4635198217034,
+     "difficulty": 8.944656960279902,
+     "due": "2026-07-27T08:10:00Z",
+     "last_review": "2026-05-07T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Hard",
+    "reviewed_at": "2026-07-27T08:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 9244800,
+     "Good": 10800000,
+     "Easy": 13996800
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 107.42149797000803,
+     "difficulty": 9.284642480544985,
+     "due": "2026-11-11T08:10:00Z",
+     "last_review": "2026-07-27T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Hard",
+    "reviewed_at": "2026-11-11T08:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 11664000,
+     "Good": 13219200,
+     "Easy": 16588800
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 134.73688547249975,
+     "difficulty": 9.510340712222192,
+     "due": "2027-03-26T08:10:00Z",
+     "last_review": "2026-11-11T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Hard",
+    "reviewed_at": "2027-03-26T08:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 14169600,
+     "Good": 15811200,
+     "Easy": 19353600
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 163.50879011773105,
+     "difficulty": 9.660169715947118,
+     "due": "2027-09-06T08:10:00Z",
+     "last_review": "2027-03-26T08:10:00Z"
+    }
+   }
+  ],
+  "mixed": [
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-05T08:00:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 330,
+     "Good": 600,
+     "Easy": 691200
+    },
+    "after": {
+     "state": "Learning",
+     "step": 1,
+     "stability": 2.3065,
+     "difficulty": 2.118103970459016,
+     "due": "2026-01-05T08:10:00Z",
+     "last_review": "2026-01-05T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Again",
+    "reviewed_at": "2026-01-05T08:10:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 600,
+     "Good": 172800,
+     "Easy": 345600
+    },
+    "after": {
+     "state": "Learning",
+     "step": 0,
+     "stability": 0.7750839828558984,
+     "difficulty": 7.394502741279718,
+     "due": "2026-01-05T08:11:00Z",
+     "last_review": "2026-01-05T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-05T08:11:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 330,
+     "Good": 600,
+     "Easy": 86400
+    },
+    "after": {
+     "state": "Learning",
+     "step": 1,
+     "stability": 0.8281648000472626,
+     "difficulty": 7.382336607835277,
+     "due": "2026-01-05T08:21:00Z",
+     "last_review": "2026-01-05T08:11:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-05T08:21:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 600,
+     "Good": 86400,
+     "Easy": 172800
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 0.8810323149596583,
+     "difficulty": 7.37018264052428,
+     "due": "2026-01-06T08:21:00Z",
+     "last_review": "2026-01-05T08:21:00Z"
+    }
+   },
+   {
+    "rating": "Easy",
+    "reviewed_at": "2026-01-06T08:21:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 172800,
+     "Good": 259200,
+     "Easy": 345600
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 4.484237414236922,
+     "difficulty": 6.476648597773284,
+     "due": "2026-01-10T08:21:00Z",
+     "last_review": "2026-01-06T08:21:00Z"
+    }
+   },
+   {
+    "rating": "Hard",
+    "reviewed_at": "2026-01-10T08:21:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 777600,
+     "Good": 1036800,
+     "Easy": 1641600
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 9.196223744056287,
+     "difficulty": 7.646263520323401,
+     "due": "2026-01-19T08:21:00Z",
+     "last_review": "2026-01-10T08:21:00Z"
+    }
+   },
+   {
+    "rating": "Again",
+    "reviewed_at": "2026-01-19T08:21:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 1382400,
+     "Good": 1814400,
+     "Easy": 2592000
+    },
+    "after": {
+     "state": "Relearning",
+     "step": 0,
+     "stability": 1.2957189343569602,
+     "difficulty": 9.211571193835201,
+     "due": "2026-01-19T08:31:00Z",
+     "last_review": "2026-01-19T08:21:00Z"
+    }
+   },
+   {
+    "rating": "Again",
+    "reviewed_at": "2026-01-19T08:31:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 900,
+     "Good": 86400,
+     "Easy": 172800
+    },
+    "after": {
+     "state": "Relearning",
+     "step": 0,
+     "stability": 0.4522569349615032,
+     "difficulty": 9.72607718202635,
+     "due": "2026-01-19T08:41:00Z",
+     "last_review": "2026-01-19T08:31:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-19T08:41:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 900,
+     "Good": 86400,
+     "Easy": 86400
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 0.5006659317098766,
+     "difficulty": 9.71157947414116,
+     "due": "2026-01-20T08:41:00Z",
+     "last_review": "2026-01-19T08:41:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-20T08:41:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 86400,
+     "Good": 86400,
+     "Easy": 172800
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 1.1145307747736073,
+     "difficulty": 9.697096263963857,
+     "due": "2026-01-21T08:41:00Z",
+     "last_review": "2026-01-20T08:41:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-21T08:41:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 172800,
+     "Good": 172800,
+     "Easy": 172800
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 1.8248947479225615,
+     "difficulty": 9.682627536996732,
+     "due": "2026-01-23T08:41:00Z",
+     "last_review": "2026-01-21T08:41:00Z"
+    }
+   }
+  ],
+  "relearn_late": [
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-05T08:00:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 330,
+     "Good": 600,
+     "Easy": 691200
+    },
+    "after": {
+     "state": "Learning",
+     "step": 1,
+     "stability": 2.3065,
+     "difficulty": 2.118103970459016,
+     "due": "2026-01-05T08:10:00Z",
+     "last_review": "2026-01-05T08:00:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-05T08:10:00Z",
+    "intervals": {
+     "Again": 60,
+     "Hard": 600,
+     "Good": 172800,
+     "Easy": 345600
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 2.3065,
+     "difficulty": 2.111214235785395,
+     "due": "2026-01-07T08:10:00Z",
+     "last_review": "2026-01-05T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-07T08:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 691200,
+     "Good": 950400,
+     "Easy": 1641600
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 10.971048263078135,
+     "difficulty": 2.1043313908464483,
+     "due": "2026-01-18T08:10:00Z",
+     "last_review": "2026-01-07T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Again",
+    "reviewed_at": "2026-01-18T08:10:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 2764800,
+     "Good": 3974400,
+     "Easy": 6652800
+    },
+    "after": {
+     "state": "Relearning",
+     "step": 0,
+     "stability": 1.53901253028147,
+     "difficulty": 7.389975788014609,
+     "due": "2026-01-18T08:20:00Z",
+     "last_review": "2026-01-18T08:10:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-23T08:20:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 900,
+     "Good": 604800,
+     "Easy": 1036800
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 7.281087917190497,
+     "difficulty": 7.377814181523433,
+     "due": "2026-01-30T08:20:00Z",
+     "last_review": "2026-01-23T08:20:00Z"
+    }
+   },
+   {
+    "rating": "Good",
+    "reviewed_at": "2026-01-30T08:20:00Z",
+    "intervals": {
+     "Again": 600,
+     "Hard": 1123200,
+     "Good": 1468800,
+     "Easy": 2246400
+    },
+    "after": {
+     "state": "Review",
+     "step": null,
+     "stability": 17.204200305042107,
+     "difficulty": 7.365664736638748,
+     "due": "2026-02-16T08:20:00Z",
+     "last_review": "2026-01-30T08:20:00Z"
+    }
+   }
+  ]
+ }
+}

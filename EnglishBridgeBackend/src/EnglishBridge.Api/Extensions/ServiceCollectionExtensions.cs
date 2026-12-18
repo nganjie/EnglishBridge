@@ -24,6 +24,11 @@ public static class ServiceCollectionExtensions
             .ValidateOnStart();
 
         services.AddOptions<AiOptions>().Bind(configuration.GetSection(AiOptions.SectionName));
+        services.AddOptions<LearningOptions>()
+            .Bind(configuration.GetSection(LearningOptions.SectionName))
+            .Validate(o => o.NewItemsPerDay > 0 && o.MaxReviewsPerDay > 0, "Learning : les quotas doivent être positifs.")
+            .Validate(o => o.AcquiredDays > 0 && o.MasteredDays > o.AcquiredDays, "Learning : MasteredDays doit dépasser AcquiredDays.")
+            .ValidateOnStart();
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddScoped<IAuditActorAccessor>(sp => sp.GetRequiredService<ICurrentUserService>());

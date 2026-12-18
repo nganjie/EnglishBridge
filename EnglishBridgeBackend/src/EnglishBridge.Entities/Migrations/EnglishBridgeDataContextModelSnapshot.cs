@@ -240,6 +240,35 @@ namespace EnglishBridge.Entities.Migrations
                     b.ToTable("items", (string)null);
                 });
 
+            modelBuilder.Entity("EnglishBridge.Entities.Data.LearningFocus", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Level")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("level");
+
+                    b.Property<Guid>("ThemeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("theme_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("UserId")
+                        .HasName("pk_learning_focus");
+
+                    b.HasIndex("ThemeId")
+                        .HasDatabaseName("ix_learning_focus_theme_id");
+
+                    b.ToTable("learning_focus", (string)null);
+                });
+
             modelBuilder.Entity("EnglishBridge.Entities.Data.Lesson", b =>
                 {
                     b.Property<Guid>("Id")
@@ -393,6 +422,133 @@ namespace EnglishBridge.Entities.Migrations
                         .HasDatabaseName("ix_refresh_tokens_user_id");
 
                     b.ToTable("refresh_tokens", (string)null);
+                });
+
+            modelBuilder.Entity("EnglishBridge.Entities.Data.ReviewCard", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<double?>("Difficulty")
+                        .HasColumnType("double precision")
+                        .HasColumnName("difficulty");
+
+                    b.Property<DateTimeOffset>("Due")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("due");
+
+                    b.Property<Guid>("ItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("item_id");
+
+                    b.Property<int>("Lapses")
+                        .HasColumnType("integer")
+                        .HasColumnName("lapses");
+
+                    b.Property<DateTimeOffset?>("LastReview")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_review");
+
+                    b.Property<int>("Reps")
+                        .HasColumnType("integer")
+                        .HasColumnName("reps");
+
+                    b.Property<string>("Skill")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("skill");
+
+                    b.Property<double?>("Stability")
+                        .HasColumnType("double precision")
+                        .HasColumnName("stability");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("state");
+
+                    b.Property<int?>("Step")
+                        .HasColumnType("integer")
+                        .HasColumnName("step");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_review_cards");
+
+                    b.HasIndex("ItemId")
+                        .HasDatabaseName("ix_review_cards_item_id");
+
+                    b.HasIndex("UserId", "Due")
+                        .HasDatabaseName("ix_review_cards_user_id_due");
+
+                    b.HasIndex("UserId", "ItemId", "Skill")
+                        .IsUnique()
+                        .HasDatabaseName("ix_review_cards_user_id_item_id_skill");
+
+                    b.ToTable("review_cards", (string)null);
+                });
+
+            modelBuilder.Entity("EnglishBridge.Entities.Data.ReviewLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CardId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("card_id");
+
+                    b.Property<double>("DifficultyAfter")
+                        .HasColumnType("double precision")
+                        .HasColumnName("difficulty_after");
+
+                    b.Property<DateTimeOffset>("DueAfter")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("due_after");
+
+                    b.Property<int?>("DurationMs")
+                        .HasColumnType("integer")
+                        .HasColumnName("duration_ms");
+
+                    b.Property<string>("Rating")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("rating");
+
+                    b.Property<DateTimeOffset>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at");
+
+                    b.Property<double>("StabilityAfter")
+                        .HasColumnType("double precision")
+                        .HasColumnName("stability_after");
+
+                    b.Property<string>("StateBefore")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("state_before");
+
+                    b.HasKey("Id")
+                        .HasName("pk_review_logs");
+
+                    b.HasIndex("CardId", "ReviewedAt")
+                        .HasDatabaseName("ix_review_logs_card_id_reviewed_at");
+
+                    b.ToTable("review_logs", (string)null);
                 });
 
             modelBuilder.Entity("EnglishBridge.Entities.Data.Role", b =>
@@ -759,6 +915,23 @@ namespace EnglishBridge.Entities.Migrations
                     b.Navigation("Theme");
                 });
 
+            modelBuilder.Entity("EnglishBridge.Entities.Data.LearningFocus", b =>
+                {
+                    b.HasOne("EnglishBridge.Entities.Data.Theme", null)
+                        .WithMany()
+                        .HasForeignKey("ThemeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_learning_focus_themes_theme_id");
+
+                    b.HasOne("EnglishBridge.Entities.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_learning_focus_asp_net_users_user_id");
+                });
+
             modelBuilder.Entity("EnglishBridge.Entities.Data.Lesson", b =>
                 {
                     b.HasOne("EnglishBridge.Entities.Data.Theme", "Theme")
@@ -779,6 +952,35 @@ namespace EnglishBridge.Entities.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_refresh_tokens_asp_net_users_user_id");
+                });
+
+            modelBuilder.Entity("EnglishBridge.Entities.Data.ReviewCard", b =>
+                {
+                    b.HasOne("EnglishBridge.Entities.Data.Item", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_review_cards_items_item_id");
+
+                    b.HasOne("EnglishBridge.Entities.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_review_cards_asp_net_users_user_id");
+
+                    b.Navigation("Item");
+                });
+
+            modelBuilder.Entity("EnglishBridge.Entities.Data.ReviewLog", b =>
+                {
+                    b.HasOne("EnglishBridge.Entities.Data.ReviewCard", null)
+                        .WithMany()
+                        .HasForeignKey("CardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_review_logs_review_cards_card_id");
                 });
 
             modelBuilder.Entity("EnglishBridge.Entities.Data.Theme", b =>

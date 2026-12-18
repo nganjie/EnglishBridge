@@ -35,14 +35,14 @@
 
 **Fichiers :** `Models/Study/Skill.cs`, `CardState.cs`, `ReviewRating.cs` ; `Entities/Data/ReviewCard.cs`, `ReviewLog.cs`, `LearningFocus.cs` ; `Entities/Configurations/StudyConfiguration.cs` ; migration `AddStudy` ; `Api/Extensions/LearningOptions.cs`.
 
-- [ ] **Étape 1 :** entités et configuration EF.
+- [x] **Étape 1 :** entités et configuration EF.
   - `review_cards` : unicité (`user_id`, `item_id`, `skill`), index (`user_id`, `due`), clés étrangères vers `users` (suppression en cascade : supprimer son compte efface sa progression) et `items`.
   - `review_logs` : clé étrangère vers `review_cards` en cascade, aucune modification après écriture.
   - `learning_focus` : clé primaire `user_id`, `theme_id`, `level`.
   - Énumérations stockées en texte snake_case, comme le reste de la base.
-- [ ] **Étape 2 :** migration ; test : elle s'applique et crée les trois tables et leurs index.
-- [ ] **Étape 3 :** `LearningOptions` (section `Learning`) : `NewItemsPerDay` = 10, `MaxReviewsPerDay` = 100, `AcquiredDays` = 7, `MasteredDays` = 30, validées au démarrage (valeurs positives, `MasteredDays` > `AcquiredDays`).
-- [ ] **Étape 4 :** commit `feat(revision): cartes, journal des réponses et thème en cours en base`.
+- [x] **Étape 2 :** migration ; test : elle s'applique et crée les trois tables et leurs index.
+- [x] **Étape 3 :** `LearningOptions` (section `Learning`) : `NewItemsPerDay` = 10, `MaxReviewsPerDay` = 100, `AcquiredDays` = 7, `MasteredDays` = 30, validées au démarrage (valeurs positives, `MasteredDays` > `AcquiredDays`).
+- [x] **Étape 4 :** commit `feat(revision): cartes, journal des réponses et thème en cours en base`.
 
 ### Tâche 2 : planificateur FSRS
 
