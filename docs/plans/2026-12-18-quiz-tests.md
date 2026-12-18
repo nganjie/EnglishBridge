@@ -126,8 +126,8 @@
 
 **Fichiers :** `features/study/` (`lesson-step`, `quiz-step`, `study-page`).
 
-- [ ] **Étape 1 :** étape mini-cours (contenu bilingue, exercices corrigés tout de suite, « Continuer ») ; étape mini-quiz (« Commencer » ou « Passer », une question à la fois avec correction, bilan) ; tests.
-- [ ] **Étape 2 :** commit `feat(tests): mini-cours et mini-quiz dans l'écran de session`.
+- [x] **Étape 1 :** étape mini-cours (contenu bilingue, exercices corrigés tout de suite, « Continuer ») ; étape mini-quiz (« Commencer » ou « Passer », une question à la fois avec correction, bilan) ; tests.
+- [x] **Étape 2 :** commit `feat(tests): mini-cours et mini-quiz dans l'écran de session`.
 
 ### Tâche 10 : frontend — administration des exercices
 

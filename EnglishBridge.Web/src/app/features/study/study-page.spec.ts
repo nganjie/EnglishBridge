@@ -187,6 +187,107 @@ describe('StudyPage', () => {
 
     expect(text('h2')).toBe("Rien à réviser aujourd'hui");
   });
+
+  it('présente un mini-cours avec ses exercices, puis le marque comme vu', async () => {
+    const lesson: StudyStepDto = {
+      kind: 'lesson',
+      item: null,
+      card: null,
+      lesson: {
+        lesson: {
+          id: 'l1',
+          theme_id: 't1',
+          level: 'a1',
+          title: 'Le verbe to be',
+          summary_en: 'Use am, is, are.',
+          summary_fr: 'Am, is, are.',
+          explanation_en: 'Explanation.',
+          explanation_fr: 'Explication.',
+          examples: [],
+          pitfalls: [],
+          status: 'validated',
+          source: 'manual',
+          version: 1,
+          updated_at: '2026-12-18T00:00:00Z',
+        },
+        exercises: [
+          {
+            exercise_id: 'e1',
+            question: { index: 0, format: 'choice', source: 'exercise', prompt: 'She ___ a teacher.', hint: null, options: ['am', 'is', 'are'], exercise_type: 'multiple_choice', direction: null },
+          },
+        ],
+      },
+    };
+    await open(session(lesson));
+
+    expect(root.querySelector('app-lesson-preview')?.textContent).toContain('Le verbe to be');
+    root.querySelectorAll<HTMLButtonElement>('.question__option')[1].click();
+    await harness.fixture.whenStable();
+    root.querySelector<HTMLButtonElement>('.question__submit')!.click();
+    http.expectOne('/api/exercises/e1/check').flush(ok({ correct: true, expected: 'is', explanation: null }));
+    await harness.fixture.whenStable();
+    expect(text('.question__verdict')).toContain('Bonne réponse');
+
+    root.querySelector<HTMLButtonElement>('.lesson__continue')!.click();
+    const seen = http.expectOne((r) => r.url === '/api/study/lessons/l1/seen' && r.params.has('tz'));
+    expect(seen.request.method).toBe('POST');
+    await respond(seen, session(present()));
+    expect(text('.card__word')).toBe("I'm hungry");
+  });
+
+  it('mini-quiz : une question à la fois corrigée aussitôt, puis le bilan', async () => {
+    await open(session({ kind: 'quiz', item: null, card: null, lesson: null }));
+    expect(text('.quiz__title')).toBe('Mini-quiz du jour');
+
+    button('Commencer').click();
+    http.expectOne((r) => r.url === '/api/study/quiz' && r.params.has('tz')).flush(
+      ok({
+        id: 'q1',
+        kind: 'session_quiz',
+        theme_id: null,
+        theme_name: null,
+        level: null,
+        questions: [{ index: 0, format: 'typed', source: 'item_produce', prompt: "J'ai faim", hint: null, options: [], exercise_type: null, direction: null }],
+        answers: [null],
+        started_at: '2026-12-18T10:00:00Z',
+        completed_at: null,
+        score: null,
+        passed: false,
+        results: null,
+      }),
+    );
+    await harness.fixture.whenStable();
+
+    const input = root.querySelector('input')!;
+    input.value = "I'm hungry";
+    input.dispatchEvent(new Event('input'));
+    await harness.fixture.whenStable();
+    root.querySelector<HTMLButtonElement>('.question__submit')!.click();
+    http.expectOne('/api/tests/q1/answers/0').flush(ok({ index: 0, result: { index: 0, answer: "I'm hungry", correct: true, expected: "I'm hungry", explanation: null } }));
+    await harness.fixture.whenStable();
+    expect(text('.question__verdict')).toContain('Bonne réponse');
+
+    button('Voir le bilan').click();
+    http.expectOne('/api/tests/q1/finish').flush(ok({ id: 'q1', score: 100, completed_at: '2026-12-18T10:01:00Z', questions: [], answers: [], passed: true }));
+    await harness.fixture.whenStable();
+    expect(text('.quiz__title')).toBe('Mini-quiz terminé');
+
+    button('Continuer').click();
+    await respond(
+      http.expectOne((r) => r.url === '/api/study/session'),
+      session({ kind: 'done', item: null, card: null, lesson: null }, { reviewed: 4, correct: 3 }),
+    );
+    expect(root.querySelector('app-session-summary')).not.toBeNull();
+  });
+
+  it('mini-quiz : « Passer » le clôt et renvoie la session', async () => {
+    await open(session({ kind: 'quiz', item: null, card: null, lesson: null }));
+    button('Passer').click();
+    const skip = http.expectOne((r) => r.url === '/api/study/quiz/skip' && r.params.has('tz'));
+    expect(skip.request.method).toBe('POST');
+    await respond(skip, session({ kind: 'done', item: null, card: null, lesson: null }, { reviewed: 4 }));
+    expect(root.querySelector('app-quiz-step')).toBeNull();
+  });
 });
 
 describe('formatInterval', () => {

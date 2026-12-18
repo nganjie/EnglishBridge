@@ -1,0 +1,40 @@
+@use 'ds';
+
+:host {
+  display: block;
+}
+
+.lesson {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(5);
+  padding: ds.space(5) ds.space(4);
+  @include ds.surface(raised, xl);
+
+  @include ds.up(md) {
+    padding: ds.space(8);
+  }
+
+  &__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: ds.space(1.5);
+    @include ds.text(overline);
+    color: ds.color(on-accent-soft);
+    text-transform: uppercase;
+
+    svg {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  &__continue {
+    @include ds.button(cta, lg);
+  }
+}
