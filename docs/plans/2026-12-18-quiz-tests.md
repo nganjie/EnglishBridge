@@ -51,12 +51,12 @@
 
 **Fichiers :** `Models/Content/ExerciseModels.cs` ; `Api/Services/Interfaces/IExerciseService.cs`, `Api/Services/ExerciseService.cs` ; `Api/Controllers/AdminExercisesController.cs` ; `AiController` (routes `ai/exercises`).
 
-- [ ] **Étape 1 : tests qui échouent.**
+- [x] **Étape 1 : tests qui échouent.**
   - Validation par type : QCM (3 à 5 choix distincts, au moins une réponse, toutes parmi les choix), phrase à compléter (`___` exactement une fois), traduction (sens obligatoire), mots à ordonner (au moins deux mots) ; énoncé et réponses obligatoires ; longueurs.
   - Thème existant ; éléments liés du même thème ; mini-cours lié du même thème et niveau.
   - Statut selon l'auteur (IA → « à vérifier ») ; une correction de l'IA repasse « à vérifier » ; version obligatoire en modification ; doublon → `content.name_taken` ; suppression logique et journal.
-- [ ] **Étape 2 : implémenter** (même forme que `LessonService`), routes `api/admin/exercises` et `api/ai/exercises`.
-- [ ] **Étape 3 :** commit `feat(tests): gestion des exercices`.
+- [x] **Étape 2 : implémenter** (même forme que `LessonService`), routes `api/admin/exercises` et `api/ai/exercises`.
+- [x] **Étape 3 :** commit `feat(tests): gestion des exercices`.
 
 ### Tâche 3 : exercices dans la file, l'import, le contenu de l'IA et le MCP
 

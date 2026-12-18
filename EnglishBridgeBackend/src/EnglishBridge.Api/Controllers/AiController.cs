@@ -21,6 +21,7 @@ public sealed class AiController(
     IThemeService themeService,
     IItemService itemService,
     ILessonService lessonService,
+    IExerciseService exerciseService,
     IContentImportService importService) : ControllerBase
 {
     public const int SearchLimit = 20;
@@ -102,6 +103,28 @@ public sealed class AiController(
     [HttpDelete("lessons/{id:guid}")]
     public async Task<IActionResult> DeleteLesson(Guid id, CancellationToken ct)
         => (await lessonService.DeleteAsync(id, ct)).ToActionResult();
+
+    // Exercices
+
+    [HttpGet("exercises")]
+    public async Task<IActionResult> ListExercises(
+        [FromQuery(Name = "theme_id")] Guid? themeId,
+        [FromQuery(Name = "level")] CefrLevel? level,
+        [FromQuery(Name = "type")] ExerciseType? type,
+        CancellationToken ct)
+        => (await exerciseService.ListAsync(new ExerciseQuery(themeId, level, type), ct)).ToActionResult();
+
+    [HttpPost("exercises")]
+    public async Task<IActionResult> CreateExercise(SaveExerciseRequest request, CancellationToken ct)
+        => (await exerciseService.CreateAsync(request, ct)).ToActionResult(StatusCodes.Status201Created);
+
+    [HttpPut("exercises/{id:guid}")]
+    public async Task<IActionResult> UpdateExercise(Guid id, SaveExerciseRequest request, CancellationToken ct)
+        => (await exerciseService.UpdateAsync(id, request, ct)).ToActionResult();
+
+    [HttpDelete("exercises/{id:guid}")]
+    public async Task<IActionResult> DeleteExercise(Guid id, CancellationToken ct)
+        => (await exerciseService.DeleteAsync(id, ct)).ToActionResult();
 
     // Import
 
