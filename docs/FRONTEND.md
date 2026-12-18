@@ -30,7 +30,7 @@ EnglishBridge.Web/src/
 └── environments/
 ```
 
-**Adresse de l'API** : les services construisent leurs URL à partir de `environment.apiBaseUrl` (`/api` par défaut, relayé par `proxy.conf.json` en développement). En production, l'API est sur son propre sous-domaine : `main.ts` lit `/config.json` (écrit par le conteneur `web`) avant de démarrer l'application (`core/runtime-config.ts`).
+**Adresse de l'API** : les services construisent leurs URL à partir de `environment.apiBaseUrl` (`/api` par défaut, relayé par `proxy.conf.json` en développement). En production, l'API est sur son propre sous-domaine : la configuration `production` remplace `environment.ts` par `environment.prod.ts`, qui contient son adresse (spec `environnement-prod`).
 
 Dans une fonctionnalité :
 
