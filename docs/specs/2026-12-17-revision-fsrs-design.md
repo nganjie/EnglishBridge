@@ -4,7 +4,7 @@ Date : 2026-12-17
 Statut : Validée (R1 à R10 validées le 2026-12-17)
 Dépend de : `comptes` (la progression appartient à l'apprenant connecté)
 Branche : `feature/revision-fsrs`
-Plan : `docs/plans/2026-12-17-revision-fsrs.md` (après validation)
+Plan : `docs/plans/2026-12-17-revision-fsrs.md`
 
 ## Objectif
 
