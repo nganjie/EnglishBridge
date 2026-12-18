@@ -6,7 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { SPEECH_PLATFORM } from '../../core/audio/speech-platform';
 import { FakeSpeechPlatform } from '../../core/audio/speech-testing';
 import { StudyCountsDto, StudyItemDto, StudySessionDto, StudyStepDto } from '../../core/api/study-models';
-import { formatInterval } from './format-interval';
+import { formatInterval } from '../../shared/ui/review-card/format-interval';
 import { StudyModule } from './study-module';
 import { StudyPage } from './study-page';
 
@@ -39,7 +39,7 @@ function session(step: StudyStepDto, counts: Partial<StudyCountsDto> = {}): Stud
 }
 
 const present = (): StudyStepDto => ({ kind: 'present', item: ITEM, card: null, lesson: null });
-const card = (skill: 'recognize' | 'produce', reps = 0): StudyStepDto => ({
+const card = (skill: 'recognize' | 'produce' | 'listen', reps = 0): StudyStepDto => ({
   kind: 'card',
   item: ITEM,
   card: { id: `c-${skill}`, skill, state: 'learning', reps, intervals: [...INTERVALS] },
@@ -50,15 +50,17 @@ describe('StudyPage', () => {
   let http: HttpTestingController;
   let harness: RouterTestingHarness;
   let root: HTMLElement;
+  let platform: FakeSpeechPlatform;
 
   beforeEach(async () => {
+    platform = new FakeSpeechPlatform();
     TestBed.configureTestingModule({
       imports: [StudyModule],
       providers: [
         provideRouter([{ path: 'session', component: StudyPage }]),
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: SPEECH_PLATFORM, useValue: new FakeSpeechPlatform() },
+        { provide: SPEECH_PLATFORM, useValue: platform },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -156,6 +158,35 @@ describe('StudyPage', () => {
 
     button("J'avais bon").click();
     expect(http.expectOne((r) => r.url === '/api/study/cards/c-produce/answer').request.body.rating).toBe('hard');
+  });
+
+  it('carte écouter : lit l’audio sans montrer le texte, puis corrige la réponse tapée', async () => {
+    await open(session(card('listen')));
+
+    expect(platform.spoken.map((u) => u.text)).toEqual(["I'm hungry"]);
+    expect(root.textContent).not.toContain("I'm hungry");
+    expect(root.textContent).not.toContain("J'ai faim");
+    expect(root.querySelector('.listen__button')?.getAttribute('aria-label')).toBe('Écouter');
+
+    const input = root.querySelector<HTMLInputElement>('#produce-answer')!;
+    input.value = 'im hungry';
+    input.dispatchEvent(new Event('input'));
+    button('Vérifier').click();
+    http.expectOne('/api/study/cards/c-listen/check').flush(ok({ correct: true, expected: "I'm hungry" }));
+    await harness.fixture.whenStable();
+
+    expect(text('.card__word')).toBe("I'm hungry");
+    expect(text('.card__meaning')).toBe("J'ai faim");
+    await key('Enter');
+    expect(http.expectOne((r) => r.url === '/api/study/cards/c-listen/answer').request.body.rating).toBe('good');
+  });
+
+  it('carte écouter sans aucune voix sur l’appareil : posée comme une carte produire', async () => {
+    platform.setVoices([]);
+    await open(session(card('listen')));
+
+    expect(text('.card__prompt')).toBe("J'ai faim");
+    expect(platform.spoken).toHaveLength(0);
   });
 
   it('« Je ne sais pas » montre la réponse sans la vérifier', async () => {

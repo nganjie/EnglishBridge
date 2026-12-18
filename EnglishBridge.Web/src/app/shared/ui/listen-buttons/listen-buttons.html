@@ -4,7 +4,7 @@
     class="listen__button"
     [attr.aria-pressed]="playingNormal()"
     [disabled]="!canPlayNormal()"
-    [attr.aria-label]="(playingNormal() ? 'Arrêter : ' : 'Écouter : ') + text()"
+    [attr.aria-label]="label(playingNormal() ? 'Arrêter' : 'Écouter')"
     [attr.title]="unavailable() && !humanAudioUrl() ? null : playingNormal() ? 'Arrêter' : 'Écouter'"
     (click)="play(false)"
   >
@@ -19,7 +19,7 @@
     class="listen__button"
     [attr.aria-pressed]="playingSlow()"
     [disabled]="!canPlaySlow()"
-    [attr.aria-label]="(playingSlow() ? 'Arrêter : ' : 'Écouter lentement : ') + text()"
+    [attr.aria-label]="label(playingSlow() ? 'Arrêter' : 'Écouter lentement')"
     [attr.title]="unavailable() ? null : playingSlow() ? 'Arrêter' : 'Écouter lentement'"
     (click)="play(true)"
   >

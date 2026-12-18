@@ -114,12 +114,15 @@ export class ThemePage {
     return !!theme?.progress && this.items().some((i) => this.states().get(i.id) === 'new');
   });
 
+  /** « Réviser ce niveau » dès qu'un élément du niveau affiché a déjà été vu (spec revision-a-la-demande, A1). */
+  protected readonly canPractice = computed(() => this.items().some((i) => (this.states().get(i.id) ?? 'new') !== 'new'));
+
   protected readonly isFocus = computed(() => {
     const progress = this.theme()?.progress;
     return !!progress?.is_focus && progress.focus_level === this.level();
   });
 
-  private readonly themeId = toSignal(this.route.paramMap.pipe(map((params) => params.get('id') ?? '')), { initialValue: '' });
+  protected readonly themeId = toSignal(this.route.paramMap.pipe(map((params) => params.get('id') ?? '')), { initialValue: '' });
 
   /** Test de fin de thème du niveau affiché ; null tant qu'il n'est pas lu (ou s'il n'a pas pu l'être). */
   protected readonly testStatus = toSignal(

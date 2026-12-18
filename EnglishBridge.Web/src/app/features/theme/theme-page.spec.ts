@@ -224,7 +224,9 @@ describe('ThemePage', () => {
       focus_level: 'a2',
       items: [{ item_id: 'i1', state: 'learning' }],
     });
-    expect(all.querySelector('.theme__learn')).toBeNull();
+    expect(all.querySelector('button.theme__learn')).toBeNull();
+    // Un mot déjà vu : on peut réviser ce niveau (spec revision-a-la-demande, A1).
+    expect(all.querySelector('a.theme__learn')?.getAttribute('href')).toBe('/reviser?scope=theme&theme=t1&level=a2');
   });
 
   it('reste consultable si la progression ne se charge pas', async () => {

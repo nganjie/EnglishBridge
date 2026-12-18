@@ -1,0 +1,54 @@
+@let s = state();
+@switch (s.status) {
+  @case ('loading') {
+    <div class="practice__loading" role="status" aria-label="Chargement">
+      <app-skeleton variant="block" />
+    </div>
+  }
+  @case ('error') {
+    @if (s.status === 'error') {
+      <app-error-state [message]="s.message" (retry)="retry()" />
+    }
+  }
+  @case ('choosing') {
+    @if (s.status === 'choosing') {
+      <app-practice-choices [options]="s.options" />
+    }
+  }
+  @case ('running') {
+    @if (current(); as entry) {
+      <header class="practice__bar">
+        <a class="practice__quit" routerLink="/reviser" aria-label="Quitter la révision" title="Quitter la révision"><svg lucideX aria-hidden="true"></svg></a>
+        <div class="practice__progress" role="progressbar" aria-label="Avancement de la révision" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="progress()" [style.--value]="progress()"></div>
+        <span class="practice__count">{{ position() }}</span>
+      </header>
+      <h1 class="practice__title">{{ title() }}</h1>
+      @if (entry.card.skill === 'recognize') {
+        <app-recognize-card [item]="entry.item" [card]="entry.card" [busy]="busy()" (rate)="rate($event)" />
+      } @else {
+        <app-produce-card [item]="entry.item" [card]="entry.card" [busy]="busy()" (rate)="rate($event)" />
+      }
+    }
+  }
+  @case ('done') {
+    @if (s.status === 'done') {
+      @if (s.empty) {
+        <app-empty-state heading="Rien à réviser ici pour l'instant" mood="think">
+          <a class="practice__action" routerLink="/reviser">Autres révisions</a>
+        </app-empty-state>
+      } @else {
+        <app-empty-state [heading]="title()" mood="cheer">
+          <p>Révision terminée.</p>
+        </app-empty-state>
+        <ul class="practice__stats" role="list" aria-label="Bilan de la révision">
+          <li><app-stat-card icon="layers" tone="violet" label="Cartes revues" [value]="reviewed()" /></li>
+          <li><app-stat-card icon="circle-check" tone="mint" label="Réussite" [value]="successRate() + ' %'" /></li>
+        </ul>
+        <div class="practice__actions">
+          <button type="button" class="practice__action" (click)="retry()"><svg lucideRotateCcw aria-hidden="true"></svg>Recommencer</button>
+          <a class="practice__secondary" routerLink="/reviser">Autres révisions</a>
+        </div>
+      }
+    }
+  }
+}

@@ -21,6 +21,9 @@ import { LessonPreview } from './ui/lesson-preview/lesson-preview';
 import { ListenButtons } from './ui/listen-buttons/listen-buttons';
 import { Paginator } from './ui/paginator/paginator';
 import { Question } from './ui/question/question';
+import { ProduceCard } from './ui/review-card/produce-card';
+import { RatingButtons } from './ui/review-card/rating-buttons';
+import { RecognizeCard } from './ui/review-card/recognize-card';
 import { StatusBadge } from './ui/status-badge/status-badge';
 
 const UI = [
@@ -33,8 +36,11 @@ const UI = [
   ListenButtons,
   PageHeader,
   Paginator,
+  ProduceCard,
   ProgressRing,
   Question,
+  RatingButtons,
+  RecognizeCard,
   Skeleton,
   StatCard,
   StateChip,

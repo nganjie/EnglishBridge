@@ -17,12 +17,12 @@ Branche : `feature/revision-a-la-demande`
 
 ### Tâche 3 : frontend
 
-- [ ] Carte « écouter » (lecture automatique, réécoute, réponse tapée, repli « produire » sans audio) dans la session du jour.
-- [ ] `PracticeModule` (`/reviser`) : choix, séance, bilan ; entrée de menu ; bouton « Réviser ce niveau » sur la page d'un thème.
-- [ ] Tests, captures 360 et 1280 px.
+- [x] Carte « écouter » (lecture automatique, réécoute, réponse tapée, repli « produire » sans audio) dans la session du jour.
+- [x] `PracticeModule` (`/reviser`) : choix, séance, bilan ; entrée de menu ; bouton « Réviser ce niveau » sur la page d'un thème.
+- [x] Tests, captures 360 et 1280 px.
 
 ### Tâche 4 : vérification, documentation, PR
 
-- [ ] Suites complètes, parcours dans un navigateur.
-- [ ] `GLOSSARY.md`, `FRONTEND.md` si besoin ; spec « Implémentée ».
-- [ ] PR vers `develop`.
+- [x] Suites complètes, parcours dans un navigateur.
+- [x] `GLOSSARY.md`, `FRONTEND.md` si besoin ; spec « Implémentée ».
+- [x] PR vers `develop`.
