@@ -1,39 +1,31 @@
 # Design — Conteneur frontend séparé
 
 Date : 2026-12-18
-Statut : Brouillon (décisions F1 à F4 à valider)
+Statut : Validée (décision du propriétaire, 2026-12-18 : trois sous-domaines, application, API et MCP)
 Dépend de : `mise-en-ligne`
 Branche : `feature/conteneur-frontend`
-Plan : à écrire après validation
+Plan : [`docs/plans/2026-12-18-conteneur-frontend.md`](../plans/2026-12-18-conteneur-frontend.md)
 
 ## Objectif
 
-Mettre à jour le frontend et l'API **indépendamment** sur le VPS, avec une mise en place **la plus simple possible**. Demandé par le propriétaire le 2026-12-18.
+Mettre à jour le frontend et l'API **indépendamment**, avec une mise en place simple : un conteneur et un sous-domaine chacun.
 
-## État actuel
-
-Le frontend est compilé dans l'image de l'API, qui le sert. Changer un écran oblige à reconstruire et redémarrer l'API.
-
-## Décisions (à valider)
+## Décisions
 
 | # | Décision |
 | --- | --- |
-| F1 | **Conteneur `web`** : image `nginx:alpine` avec le site Angular compilé (`deploy/Dockerfile.web`, configuration `deploy/nginx.web.conf`). Il sert le site et transmet `/api/` au conteneur `api`. |
-| F2 | **Rien ne change dans le Nginx du VPS** : le sous-domaine de l'application pointe toujours vers un seul port (`127.0.0.1:5224`), qui est maintenant celui du conteneur `web`. L'API n'est plus publiée sur l'hôte. |
-| F3 | **L'API ne sert plus le site** : son image perd l'étape Node (plus légère, plus rapide à construire). Elle garde le 404 JSON pour une route `/api` inconnue et la lecture de l'adresse réelle du visiteur. |
-| F4 | **Mises à jour** : `docker compose -f deploy/docker-compose.yml up -d --build web` pour le frontend seul, `… api` pour l'API seule. Si une modification touche les deux : API d'abord. |
+| F1 | **Trois conteneurs, trois sous-domaines** : `web` (application), `api`, `mcp`. Le Nginx du VPS a un bloc simple par sous-domaine, chacun vers un port local (`WEB_PORT` 5200, `API_PORT` 5224, `MCP_PORT` 5280). |
+| F2 | **Conteneur `web`** : image `nginx:alpine` avec le site Angular compilé (`deploy/Dockerfile.web`, `deploy/nginx.web.conf`) : repli sur `index.html` pour les routes de l'application, `index.html` jamais en cache, fichiers à empreinte gardés un an. |
+| F3 | **Adresse de l'API réglable sans recompiler** : au démarrage, le conteneur `web` écrit `/config.json` à partir de la variable `API_URL` ; l'application le lit avant de démarrer (sans ce fichier, en développement, elle garde `/api`). |
+| F4 | **L'API ne sert plus le site** et autorise l'origine de l'application (CORS, avec les cookies) : variable `APP_URL`. Le cookie de renouvellement reste `Secure`, `HttpOnly`, `SameSite=Strict` : application et API sont sur le même domaine, le cookie est donc bien envoyé. Les requêtes du frontend vers l'API partent avec les cookies (`withCredentials`). |
+| F5 | **Mises à jour** : `docker compose -f deploy/docker-compose.yml up -d --build web` (frontend seul), `… api` (API seule). Si une modification touche les deux : l'API d'abord. |
 
-## Ce qui reste comme aujourd'hui
+## Ce qui ne change pas
 
-- Même adresse pour le site et l'API : pas de CORS, cookie de connexion et code Angular inchangés.
-- Règles de cache (`index.html` jamais en cache, fichiers à empreinte un an) et affichage des routes comme `/progression`, désormais faits par le Nginx du conteneur `web`.
-- Développement local (`ng serve`), serveur MCP, base, sauvegardes.
+Développement local (`ng serve` avec son proxy `/api`), serveur MCP, base, sauvegardes, lecture de l'adresse réelle du visiteur, 404 JSON pour une route `/api` inconnue.
 
 ## Tests attendus
 
-- API : route `/api` inconnue → 404 JSON ; adresse réelle du visiteur toujours lue.
-- Local : trois conteneurs `healthy` ; `/`, `/progression`, un script à empreinte et `/api/health` répondent par le port 5224 ; reconstruire `web` ne redémarre pas `api`.
-
-## Limite
-
-Pendant le redémarrage du conteneur `web` (une ou deux secondes), le site ne répond pas ; l'API et le serveur MCP continuent de tourner.
+- API : 404 JSON ; adresse réelle ; CORS autorise l'origine configurée avec les cookies et refuse les autres ; plus de fichier servi.
+- Frontend : configuration lue avant le démarrage ; cookies envoyés aux requêtes vers l'API.
+- Local : trois conteneurs `healthy` derrière un Nginx à trois sous-domaines ; inscription, connexion et renouvellement de session depuis l'application ; reconstruire `web` ne redémarre pas `api`.
