@@ -15,6 +15,8 @@ Branche : `feature/tests-positionnement-niveau`
 - **Test de niveau commencé, toujours ouvert** : un test raté renvoie ses erreurs en révision, ce qui fait retomber la part d'éléments acquis et refermerait le test. Une fois un passage commencé, le test reste donc ouvert pour être repassé.
 - **Ordre des cartes en avance** (session du jour) : à égalité, la carte la plus tôt due passe d'abord (sinon l'ordre dépendait de l'identifiant et « écouter » pouvait passer avant « produire »).
 
+- **Entrée « Tests »** dans le menu latéral seulement : la barre d'onglets du mobile est déjà pleine ; sur mobile, la page s'ouvre depuis le profil et le bilan de session.
+
 ## Tâches
 
 ### Tâche 1 : composition et test de niveau (backend)
@@ -40,15 +42,15 @@ Branche : `feature/tests-positionnement-niveau`
 
 ### Tâche 4 : frontend
 
-- [ ] API (`TestApi` : aperçu, positionnement, test de niveau).
-- [ ] Page « Tests » (`/tests`) et entrée de menu ; passage du positionnement (enchaînement des paliers, résultat).
-- [ ] Écran proposé après l'inscription (P1) ; lien « Refaire le test de positionnement » au profil.
-- [ ] Test de niveau sur l'écran existant (« Repasser le test »).
-- [ ] Session : message « Passe le test A2 pour continuer ».
-- [ ] Tests, captures 360 et 1280 px.
+- [x] API (`TestApi` : aperçu, positionnement, test de niveau).
+- [x] Page « Tests » (`/tests`) et entrée de menu ; passage du positionnement (enchaînement des paliers, résultat).
+- [x] Écran proposé après l'inscription (P1) ; lien « Refaire le test de positionnement » au profil.
+- [x] Test de niveau sur l'écran existant (« Repasser le test »).
+- [x] Session : message « Passe le test A2 pour continuer ».
+- [x] Tests, captures 360 et 1280 px.
 
 ### Tâche 5 : vérification, documentation, PR
 
-- [ ] Suites complètes.
-- [ ] `GLOSSARY.md`, `FRONTEND.md` ; spec « Implémentée ».
-- [ ] PR vers `develop`.
+- [x] Suites complètes.
+- [x] `GLOSSARY.md`, `FRONTEND.md` ; spec « Implémentée ».
+- [x] PR vers `develop`.

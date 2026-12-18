@@ -1,0 +1,87 @@
+@use 'ds';
+
+:host {
+  display: block;
+  @include ds.page-container;
+}
+
+.placement {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: ds.space(3);
+  max-width: 36rem;
+  margin-inline: auto;
+  padding-block: ds.space(6);
+  text-align: center;
+
+  &__kicker {
+    @include ds.text(overline);
+    color: ds.color(text-muted);
+  }
+
+  &__title {
+    @include ds.text(display);
+  }
+
+  &__lead {
+    @include ds.text(body);
+    color: ds.color(text-muted);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: ds.space(3);
+    margin-top: ds.space(2);
+  }
+
+  &__go {
+    @include ds.button(cta, lg);
+  }
+
+  &__again,
+  &__skip {
+    @include ds.button(secondary, lg);
+  }
+
+  &__error {
+    @include ds.text(caption);
+    color: ds.color(danger);
+  }
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: ds.space(2);
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: ds.space(2);
+  padding: ds.space(2) ds.space(3);
+  @include ds.surface(raised, md);
+
+  &__level {
+    @include ds.text(body-strong);
+  }
+
+  &__score {
+    @include ds.text(body);
+    color: ds.color(text-muted);
+  }
+
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    color: ds.color(danger);
+  }
+
+  &--passed svg {
+    color: ds.color(success);
+  }
+}

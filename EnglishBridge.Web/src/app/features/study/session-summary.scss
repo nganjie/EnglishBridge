@@ -15,6 +15,34 @@
     width: 100%;
   }
 
+  &__locked {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: ds.space(3);
+    width: 100%;
+    padding: ds.space(4);
+    color: inherit;
+    text-decoration: none;
+    @include ds.surface(raised, lg);
+
+    &:focus-visible {
+      @include ds.focus-ring;
+    }
+  }
+
+  &__locked-text {
+    display: flex;
+    flex-direction: column;
+    @include ds.text(caption);
+    color: ds.color(text-muted);
+
+    strong {
+      @include ds.text(body-strong);
+      color: ds.color(text);
+    }
+  }
+
   &__action {
     @include ds.button(cta, lg);
   }

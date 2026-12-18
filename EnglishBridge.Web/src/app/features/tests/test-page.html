@@ -27,6 +27,10 @@
             <a class="test__crumb" [routerLink]="['/themes', a.theme_id]" [queryParams]="{ level: a.level }">
               <svg lucideChevronLeft aria-hidden="true"></svg>{{ a.theme_name }}
             </a>
+          } @else if (a.kind === 'placement' || a.kind === 'level') {
+            <a class="test__crumb" routerLink="/tests">
+              <svg lucideChevronLeft aria-hidden="true"></svg>{{ title() }}
+            </a>
           }
           <div class="test__progress">
             <span class="test__position">Question {{ index() + 1 }} / {{ total() }}</span>

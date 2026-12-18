@@ -1,4 +1,13 @@
 @let c = counts();
+@if (lockedLevel(); as level) {
+  <a class="summary__locked" routerLink="/tests">
+    <app-icon-tile icon="clipboard-check" tone="sun" />
+    <span class="summary__locked-text">
+      <strong>Passe le test {{ level | uppercase }} pour continuer</strong>
+      <span>Tu as vu tout le niveau : les nouveautés du suivant arrivent une fois le niveau validé.</span>
+    </span>
+  </a>
+}
 @if (idle()) {
   <app-empty-state heading="Rien à réviser aujourd'hui" mood="happy">
     <p>Choisis un thème dans le parcours pour apprendre de nouveaux mots.</p>

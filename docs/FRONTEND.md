@@ -22,7 +22,7 @@ EnglishBridge.Web/src/
 │   │   ├── theme/     contenu d'un thème par niveau
 │   │   ├── study/     session du jour
 │   │   ├── practice/  page « Réviser » (/reviser) : révision à la demande
-│   │   ├── tests/
+│   │   ├── tests/     page « Tests » (/tests), positionnement (/tests/positionnement), passage d'un test (/tests/:id)
 │   │   └── dashboard/
 │   ├── admin/         AdminModule, route /admin, chargé à la demande, gardé par rôle ; sa propre structure
 │   └── design/        vitrine /design du système de design (développement seulement)

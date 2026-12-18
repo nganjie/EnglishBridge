@@ -1,7 +1,7 @@
 # Design — Tests de positionnement et de niveau
 
 Date : 2026-12-18
-Statut : Validée (P1 à P10 validées le 2026-12-18)
+Statut : Implémentée (P1 à P10 validées le 2026-12-18)
 Branche : `feature/tests-positionnement-niveau`
 Plan : `docs/plans/2026-12-18-tests-positionnement-niveau.md`
 

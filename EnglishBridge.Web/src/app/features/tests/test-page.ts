@@ -62,7 +62,12 @@ export class TestPage {
   protected readonly isLast = computed(() => this.index() === this.total() - 1);
   protected readonly title = computed(() => {
     const a = this.attempt();
-    return a?.theme_name ? `Test · ${a.theme_name}` : 'Test';
+    if (a?.theme_name) {
+      return `Test · ${a.theme_name}`;
+    }
+
+    const level = a?.level ? a.level.toUpperCase() : '';
+    return a?.kind === 'placement' ? `Positionnement · ${level}` : a?.kind === 'level' ? `Test de niveau ${level}` : 'Test';
   });
 
   /** Enregistre la réponse puis passe à la question suivante ; après la dernière, propose de terminer. */
@@ -130,25 +135,56 @@ export class TestPage {
         }),
       )
       .subscribe((done) => {
+        if (done.kind === 'placement') {
+          this.nextPlacementStep();
+          return;
+        }
+
         this.busy.set(false);
         this.attempt.set(done);
       });
   }
 
-  /** Nouveau passage du même thème et niveau. */
+  /** Nouveau passage du même thème et niveau, ou du même test de niveau. */
   protected retake(): void {
     const attempt = this.attempt();
-    if (!attempt?.theme_id || !attempt.level || this.busy()) {
+    if (!attempt?.level || this.busy()) {
+      return;
+    }
+
+    const next$ = attempt.theme_id
+      ? this.api.startThemeTest(attempt.theme_id, attempt.level)
+      : attempt.kind === 'level'
+        ? this.api.startLevelTest(attempt.level)
+        : null;
+    if (!next$) {
       return;
     }
 
     this.busy.set(true);
-    this.api.startThemeTest(attempt.theme_id, attempt.level).subscribe({
+    next$.subscribe({
       next: (next) => {
         this.busy.set(false);
         void this.router.navigate(['/tests', next.id]);
       },
       error: (e: unknown) => this.fail(e),
+    });
+  }
+
+  /**
+   * Positionnement : un palier terminé enchaîne sur le suivant, sans afficher ses erreurs (spec
+   * tests-positionnement-niveau, P4) ; la série finie, le résultat s'affiche sur la page du positionnement.
+   */
+  private nextPlacementStep(): void {
+    this.api.startPlacement().subscribe({
+      next: (placement) => {
+        this.busy.set(false);
+        void this.router.navigate(placement.attempt_id ? ['/tests', placement.attempt_id] : ['/tests/positionnement']);
+      },
+      error: () => {
+        this.busy.set(false);
+        void this.router.navigate(['/tests/positionnement']);
+      },
     });
   }
 

@@ -68,7 +68,12 @@ export class AuthPage {
 
     this.submitting.set(true);
     request.subscribe({
-      next: (profile) => void this.router.navigateByUrl(profile.must_change_password ? '/nouveau-mot-de-passe' : this.returnUrl),
+      next: (profile) => {
+        // Après l'inscription sans page demandée, le test de positionnement est proposé (spec tests-positionnement-niveau, P1).
+        const welcome = this.mode === 'register' && this.returnUrl === '/';
+        const target = profile.must_change_password ? '/nouveau-mot-de-passe' : welcome ? '/tests/positionnement?bienvenue=1' : this.returnUrl;
+        void this.router.navigateByUrl(target);
+      },
       error: (error: unknown) => {
         this.submitting.set(false);
         this.serverError.set(errorMessage(ApiError.from(error).code));

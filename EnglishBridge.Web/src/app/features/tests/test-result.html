@@ -7,9 +7,11 @@
     {{ correct() }} bonne{{ correct() > 1 ? 's' : '' }} réponse{{ correct() > 1 ? 's' : '' }} sur {{ a.questions.length }}
     @if (a.theme_name) {
       · {{ a.theme_name }} {{ a.level | uppercase }}
+    } @else if (a.kind === 'level') {
+      · Niveau {{ a.level | uppercase }}
     }
   </p>
-  @if (!a.passed) {
+  @if (!a.passed && a.kind !== 'placement') {
     <p class="result__hint">Il faut 80 % pour réussir. Les mots ratés reviennent dans tes révisions.</p>
   }
   <div class="result__actions">
@@ -18,6 +20,13 @@
       <button type="button" class="result__retake" [disabled]="busy()" (click)="retake.emit()">
         <svg lucideRotateCcw aria-hidden="true"></svg>Repasser le test
       </button>
+    } @else if (a.kind === 'level') {
+      <a class="result__back" routerLink="/tests">Retour aux tests</a>
+      <button type="button" class="result__retake" [disabled]="busy()" (click)="retake.emit()">
+        <svg lucideRotateCcw aria-hidden="true"></svg>Repasser le test
+      </button>
+    } @else if (a.kind === 'placement') {
+      <a class="result__back" routerLink="/tests/positionnement">Voir le positionnement</a>
     } @else {
       <a class="result__back" routerLink="/">Retour au parcours</a>
     }

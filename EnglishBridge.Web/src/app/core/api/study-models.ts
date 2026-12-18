@@ -72,6 +72,8 @@ export interface StudyLessonDto {
 export interface StudySessionDto {
   counts: StudyCountsDto;
   step: StudyStepDto;
+  /** Niveau dont le test débloque la suite (spec tests-positionnement-niveau, P9). */
+  locked_level?: CefrLevel | null;
 }
 
 export interface CheckAnswerDto {

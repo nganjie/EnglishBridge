@@ -39,6 +39,9 @@ Le cahier des charges parle français, le code parle anglais. Ce tableau fixe la
 | Session quotidienne | `StudySession…` (`StudySessionService`, `StudySessionDto`) | — | Pas de table : la file du jour est recalculée à chaque appel. `Session` est évité en C# (collision de nom) |
 | Carte « écouter » | `Skill.Listen` | `review_cards` | L'audio se lance seul, sans texte ; on tape ce qu'on entend. Affichée comme « produire » si aucun audio n'est possible |
 | Révision à la demande | `Practice…` (`PracticeService`, `PracticeScope`) | `review_logs` (`Origin` = `Practice`) | Page « Réviser » : un thème, un niveau ou les erreurs récentes (dernière réponse « à revoir » depuis 14 jours) ; cartes déjà vues, 20 au plus, hors plafond du jour |
+| Test de positionnement | `TestKind.Placement`, `PlacementService` | `test_results` | Par paliers de 10 questions à partir de l'A1 (un passage par palier) ; s'arrête au premier palier raté, qui devient le niveau de départ. Ne crée aucune carte |
+| Test de niveau | `TestKind.Level`, `LevelService` | `test_results` | Ouvert quand tous les thèmes du niveau sont validés ; 30 questions, 80 % pour **valider le niveau** |
+| Porte des niveaux | `LevelGate` | — | La session ne présente rien de nouveau sous le niveau de départ, ni au-delà du premier niveau non validé (le thème choisi passe outre) |
 | Tableau de bord | `Dashboard…` (`DashboardService`, `DashboardDto`) | — | Page « Progression » ; pas de table, calculé à la demande depuis les réponses, cartes et passages |
 | Série de jours | `CurrentStreak`, `RecordStreak` | — | Jours consécutifs avec au moins une réponse ou un test terminé ; reste intacte tant qu'aujourd'hui n'est pas fait |
 | Niveau actuel | `LevelStanding.CurrentLevel` | — | Plus haut niveau atteint avec au moins `Tests:AcquiredShare` % d'éléments acquis, jamais sous le niveau de départ |
