@@ -14,6 +14,7 @@ docs/
 ├── TESTING.md           stratégie et conventions de tests
 ├── GIT_WORKFLOW.md      branches, commits, pull requests, versions
 ├── GLOSSARY.md          vocabulaire métier français ↔ noms dans le code
+├── DEPLOIEMENT.md       mise en ligne sur le VPS : installation, mise à jour, sauvegardes
 ├── produit/             cahier des charges et dossier technique (le « quoi » et le « avec quoi »)
 ├── specs/               une spec (design) par fonctionnalité
 └── plans/               un plan d'implémentation par fonctionnalité

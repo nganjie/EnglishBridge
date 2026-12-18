@@ -49,7 +49,7 @@ EnglishBridge/
 │       └── EnglishBridge.Tests/
 ├── EnglishBridge.Web/               application Angular (voir FRONTEND.md)
 ├── content/                         contenu du cours en JSON, versionné, prêt à importer
-├── deploy/                          docker-compose de production (api, mcp), sans base de données
+├── deploy/                          images, compose de production (api, mcp), exemple Nginx, scripts de base et de sauvegarde
 ├── docs/
 ├── .github/workflows/               CI
 └── CLAUDE.md                        résumé des règles pour les sessions de travail avec Claude
@@ -181,8 +181,11 @@ Un apprenant futur aura sa propre progression sur un contenu partagé : toutes l
 
 - La connexion est toujours fournie par la variable `ConnectionStrings__Default` (ou `dotnet user-secrets` en local), jamais par un fichier versionné.
 - Sur le VPS, les conteneurs rejoignent le réseau Docker du conteneur PostgreSQL existant (réseau déclaré `external` dans le compose) pour l'atteindre par son nom.
-- **Pas de Nginx.** L'API sert elle-même le frontend Angular compilé (`UseStaticFiles` + `MapFallbackToFile("index.html")`) : une seule origine, donc pas de CORS en production, et un conteneur de moins. Le serveur MCP est un second conteneur.
-- La terminaison HTTPS (obligatoire pour la PWA, le micro et les notifications) sera décidée dans la spec `mise-en-ligne`, selon ce qui existe déjà sur le VPS.
+- **Le projet n'ajoute pas de Nginx.** L'API sert elle-même le frontend Angular compilé (fichiers statiques de `wwwroot`, repli sur `index.html` pour les routes de l'application, 404 JSON pour une route `/api` inconnue) : une seule origine, donc pas de CORS en production. Le serveur MCP est un second conteneur.
+- **HTTPS** : le Nginx déjà installé sur le VPS sert de frontal (deux sous-domaines, application et MCP) derrière Cloudflare en mode « Full (strict) ». Les ports des conteneurs ne sont publiés que sur `127.0.0.1`. Exemple : `deploy/nginx.conf.example`.
+- **Adresse réelle** : Nginx rétablit l'adresse du visiteur depuis `CF-Connecting-IP` (plages Cloudflare seulement) et la transmet en `X-Forwarded-For`. L'API ne croit cet en-tête que s'il vient d'un réseau de confiance (`ReverseProxy:KnownNetworks`, par défaut boucle locale et réseaux privés) ; la limitation des connexions s'applique donc par visiteur.
+- **Cache** : `index.html` est toujours revalidé ; scripts, styles et `media/` (noms à empreinte) sont gardés un an ; le reste un jour.
+- **Sauvegardes** : `deploy/backup.sh`, hebdomadaire (cron), 8 conservées. Procédure complète : [`DEPLOIEMENT.md`](DEPLOIEMENT.md).
 
 ## Rôles
 
@@ -199,7 +202,7 @@ Inscription ouverte (spec `comptes`). Tout compte a le rôle `Learner` ; un admi
 - Le client MCP présente un jeton d'accès (`Mcp:AccessToken`) au serveur MCP en HTTP ; sans lui, le serveur refuse de démarrer.
 - Le serveur MCP présente à l'API un jeton IA partagé (`Ai:Token` côté API, `Api:Token` côté MCP). Le schéma JWT confie une requête qui porte exactement ce jeton au schéma `Ai` (`AiAuthenticationHandler`) : elle a l'acteur `Ai` et le rôle `Ai`. Un jeton faux est refusé (401).
 - L'IA n'utilise que `/api/ai/*` (politique `Ai`) ; administration, consultation et comptes lui répondent 403.
-- Jetons révocables et OAuth (pour les connecteurs web) viendront avec `mise-en-ligne`.
+- En production, le serveur MCP est joignable en HTTPS sur son propre sous-domaine, avec ce jeton. Jetons révocables et OAuth (exigé par les connecteurs web de claude.ai et ChatGPT) viendront avec une fonctionnalité dédiée.
 
 ## Décisions d'architecture (ADR)
 
@@ -212,6 +215,7 @@ Une décision structurante (choix d'une bibliothèque, changement de règle de d
 | 2026-12-16 | Tests d'intégration sur un vrai PostgreSQL (base de test temporaire sur l'instance existante), pas EF InMemory | fondations |
 | 2026-12-17 | Pas de Nginx ; l'API sert le frontend compilé ; PostgreSQL hors de tout Docker Compose | fondations |
 | 2026-12-17 | PostgreSQL 16 partout (local, VPS, CI) | fondations |
+| 2026-12-18 | Le Nginx existant du VPS sert de frontal HTTPS ; le projet n'en ajoute pas ; déploiement manuel par `docker compose` | mise-en-ligne |
 | 2026-12-17 | Serveur MCP avec le SDK officiel C#, HTTP authentifié + stdio ; routes `/api/ai/*` réservées à l'IA | serveur-mcp |
 | 2026-12-17 | Tout ajout ou modification de l'IA passe « à vérifier » ; seul le propriétaire valide ou rejette | serveur-mcp |
 | 2026-12-17 | Comptes : Identity + JWT (2 jours, en mémoire) + jeton de renouvellement en cookie `HttpOnly` à rotation ; politiques Learner / Admin / Ai | comptes |

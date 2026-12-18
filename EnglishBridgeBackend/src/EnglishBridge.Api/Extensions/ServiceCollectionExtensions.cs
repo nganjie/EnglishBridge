@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.Extensions.Options;
 
@@ -137,6 +138,8 @@ public static class ServiceCollectionExtensions
             .AddPolicy(AuthPolicies.Admin, p => p.RequireRole(Role.Admin))
             .AddPolicy(AuthPolicies.Ai, p => p.RequireRole(AuthPolicies.Ai));
 
+        services.AddEnglishBridgeReverseProxy(configuration);
+
         var attemptsPerMinute = configuration.GetSection(AccountOptions.SectionName).Get<AccountOptions>()?.AuthAttemptsPerMinute ?? 10;
         services.AddRateLimiter(o =>
         {
@@ -148,6 +151,29 @@ public static class ServiceCollectionExtensions
                 context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
                 return new ValueTask(context.HttpContext.Response.WriteAsJsonAsync(ApiResponse.Fail(AuthErrorCodes.TooManyRequests), ct));
             };
+        });
+
+        return services;
+    }
+
+    /// <summary>
+    /// Proxy frontal : l'adresse du visiteur et le schéma sont lus dans <c>X-Forwarded-For</c> et
+    /// <c>X-Forwarded-Proto</c>, seulement si l'appel vient d'un réseau de confiance (<see cref="ReverseProxyOptions"/>).
+    /// </summary>
+    public static IServiceCollection AddEnglishBridgeReverseProxy(this IServiceCollection services, IConfiguration configuration)
+    {
+        var configured = configuration.GetSection(ReverseProxyOptions.SectionName).Get<ReverseProxyOptions>()?.KnownNetworks;
+        IEnumerable<string> networks = configured is { Count: > 0 } ? configured : ReverseProxyOptions.DefaultKnownNetworks;
+
+        services.Configure<ForwardedHeadersOptions>(o =>
+        {
+            o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            o.KnownProxies.Clear();
+            o.KnownIPNetworks.Clear();
+            foreach (var network in networks)
+            {
+                o.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
+            }
         });
 
         return services;

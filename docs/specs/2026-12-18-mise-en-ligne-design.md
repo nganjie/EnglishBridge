@@ -1,7 +1,7 @@
 # Design — Mise en ligne sur le VPS
 
 Date : 2026-12-18
-Statut : Validée (L1 à L12, 2026-12-18 ; L11 modifiée : sauvegarde hebdomadaire)
+Statut : Implémentée (validée le 2026-12-18, L1 à L12 ; L11 modifiée : sauvegarde hebdomadaire)
 Dépend de : `fondations` (conventions Docker et PostgreSQL), `comptes` (l'API peut être exposée), `serveur-mcp`
 Branche : `feature/mise-en-ligne`
 Plan : [`docs/plans/2026-12-18-mise-en-ligne.md`](../plans/2026-12-18-mise-en-ligne.md)

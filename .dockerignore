@@ -1,0 +1,17 @@
+# Contexte de construction des images (deploy/Dockerfile.*) : seulement les sources.
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/.angular/
+**/TestResults/
+.git/
+.github/
+.vs/
+.vscode/
+.idea/
+docs/
+deploy/
+**/.env
+**/*.local.json
+EnglishBridgeBackend/tests/

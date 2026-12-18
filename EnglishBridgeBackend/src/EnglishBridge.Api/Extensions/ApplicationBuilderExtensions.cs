@@ -2,12 +2,17 @@ namespace EnglishBridge.Api.Extensions;
 
 public static class ApplicationBuilderExtensions
 {
-    /// <summary>Pipeline HTTP : erreurs, CORS, authentification, limitation de débit, OpenAPI (en développement) et contrôleurs.</summary>
+    /// <summary>
+    /// Pipeline HTTP : en-têtes du proxy frontal, erreurs, frontend compilé, CORS, authentification,
+    /// limitation de débit, OpenAPI (en développement), contrôleurs, puis repli sur l'application.
+    /// </summary>
     public static WebApplication UseEnglishBridge(this WebApplication app)
     {
         ArgumentNullException.ThrowIfNull(app);
 
+        app.UseForwardedHeaders();
         app.UseExceptionHandler();
+        app.UseFrontendFiles();
         app.UseCors();
         app.UseAuthentication();
         app.UseAuthorization();
@@ -19,6 +24,7 @@ public static class ApplicationBuilderExtensions
         }
 
         app.MapControllers();
+        app.MapFrontendFallback();
         return app;
     }
 }
