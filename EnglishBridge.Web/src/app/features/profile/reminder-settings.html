@@ -1,0 +1,68 @@
+<section class="panel" aria-labelledby="reminders-title">
+  <h2 class="panel__title" id="reminders-title">Rappels</h2>
+
+  @if (loadError()) {
+    <p class="alert" data-kind="danger" role="alert">Les réglages des rappels n’ont pas pu être chargés.</p>
+  } @else if (settings(); as s) {
+    @if (blocker(); as reason) {
+      <p class="alert" data-kind="info" role="status">{{ reason }}</p>
+    }
+    @if (feedback(); as f) {
+      <p class="alert" [attr.data-kind]="f.kind" role="status">{{ f.message }}</p>
+    }
+
+    <label class="setting">
+      <app-icon-tile icon="bell" tone="violet" />
+      <span class="setting__text">
+        <strong>Rappel quotidien</strong>
+        <span>Une notification à l’heure choisie, si ta session n’est pas faite.</span>
+      </span>
+      <input type="checkbox" role="switch" [checked]="s.enabled" [disabled]="!s.available || busy()" (change)="setEnabled($any($event.target).checked)" />
+    </label>
+
+    <div class="schedule">
+      <div class="schedule__field">
+        <label for="reminder-time">Heure</label>
+        <select id="reminder-time" [disabled]="!s.available || busy()" (change)="setTime($any($event.target).value)">
+          @for (time of times; track time) {
+            <option [value]="time" [selected]="time === s.time">{{ time }}</option>
+          }
+        </select>
+      </div>
+      <div class="schedule__field">
+        <span id="reminder-days">Jours</span>
+        <div class="schedule__days" role="group" aria-labelledby="reminder-days">
+          @for (d of days; track d.day) {
+            <button type="button" [attr.aria-pressed]="isDayOn(d.day)" [attr.aria-label]="d.name" [title]="d.name" [disabled]="!s.available || busy()" (click)="toggleDay(d.day)">{{ d.short }}</button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <label class="setting">
+      <app-icon-tile icon="chart-column" tone="sky" />
+      <span class="setting__text">
+        <strong>Bilan de la semaine</strong>
+        <span>Le lundi, à l’heure du rappel.</span>
+      </span>
+      <input type="checkbox" role="switch" [checked]="s.weekly_report" [disabled]="!s.available || busy()" (change)="setWeeklyReport($any($event.target).checked)" />
+    </label>
+
+    @if (s.available && !blocker()) {
+      <div class="device">
+        <span class="device__text">
+          <strong>Cet appareil</strong>
+          <span>{{ deviceOn() ? 'Reçoit les rappels.' : 'Ne reçoit pas encore les rappels.' }}</span>
+        </span>
+        @if (deviceOn()) {
+          <button class="device__action" type="button" [attr.aria-busy]="busy()" (click)="disableDevice()">Désactiver</button>
+        } @else {
+          <button class="device__action" type="button" [attr.aria-busy]="busy()" (click)="enableDevice()">Activer sur cet appareil</button>
+        }
+        @if (s.devices.length > 0) {
+          <button class="device__test" type="button" [attr.aria-busy]="busy()" (click)="sendTest()"><svg lucideSend aria-hidden="true"></svg>Envoyer un essai</button>
+        }
+      </div>
+    }
+  }
+</section>
