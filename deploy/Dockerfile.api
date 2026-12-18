@@ -1,0 +1,40 @@
+# Image de l'API : frontend Angular compilé, puis API publiée, servis par un seul processus.
+# Construite depuis la racine du dépôt : docker compose -f deploy/docker-compose.yml build api
+
+# 1. Frontend
+FROM node:22-bookworm-slim AS web
+WORKDIR /src/EnglishBridge.Web
+COPY EnglishBridge.Web/package.json EnglishBridge.Web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY EnglishBridge.Web/ ./
+RUN npx ng build --configuration production --output-path /out/web
+
+# 2. API
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS api
+WORKDIR /src
+COPY global.json .editorconfig ./
+COPY EnglishBridgeBackend/Directory.Build.props EnglishBridgeBackend/Directory.Packages.props EnglishBridgeBackend/
+COPY EnglishBridgeBackend/src/EnglishBridge.Models/EnglishBridge.Models.csproj EnglishBridgeBackend/src/EnglishBridge.Models/
+COPY EnglishBridgeBackend/src/EnglishBridge.Entities/EnglishBridge.Entities.csproj EnglishBridgeBackend/src/EnglishBridge.Entities/
+COPY EnglishBridgeBackend/src/EnglishBridge.Api/EnglishBridge.Api.csproj EnglishBridgeBackend/src/EnglishBridge.Api/
+RUN dotnet restore EnglishBridgeBackend/src/EnglishBridge.Api/EnglishBridge.Api.csproj
+COPY EnglishBridgeBackend/src/EnglishBridge.Models/ EnglishBridgeBackend/src/EnglishBridge.Models/
+COPY EnglishBridgeBackend/src/EnglishBridge.Entities/ EnglishBridgeBackend/src/EnglishBridge.Entities/
+COPY EnglishBridgeBackend/src/EnglishBridge.Api/ EnglishBridgeBackend/src/EnglishBridge.Api/
+RUN dotnet publish EnglishBridgeBackend/src/EnglishBridge.Api/EnglishBridge.Api.csproj \
+      -c Release --no-restore -o /out/api /p:UseAppHost=false
+
+# 3. Exécution
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+WORKDIR /app
+COPY --from=api /out/api ./
+COPY --from=web /out/web/browser ./wwwroot/
+ENV ASPNETCORE_ENVIRONMENT=Production \
+    ASPNETCORE_HTTP_PORTS= \
+    Urls=http://+:8080
+EXPOSE 8080
+USER app
+# L'image n'a ni curl ni wget : requête HTTP minimale par bash.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+  CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /api/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -q ' 200 '"]
+ENTRYPOINT ["dotnet", "EnglishBridge.Api.dll"]
