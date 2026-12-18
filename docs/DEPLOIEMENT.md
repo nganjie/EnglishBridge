@@ -47,10 +47,18 @@ cd ~/englishbridge
 
 ### 3. Créer la base
 
-Choisis un mot de passe pour l'utilisateur `englishbridge` (par exemple `openssl rand -hex 24`), puis :
+Il te faut le superutilisateur de ton conteneur PostgreSQL et une base où il peut se connecter : ce sont les valeurs `POSTGRES_USER` et `POSTGRES_DB` de son compose (l'utilisateur `postgres` n'existe pas si `POSTGRES_USER` a été changé). Ci-dessous : `<superutilisateur>` et `<base-existante>`.
+
+Génère le mot de passe de l'utilisateur `englishbridge` (lettres et chiffres seulement : pas de `!`, que bash interprète, ni de caractère gênant dans la chaîne de connexion) et note-le pour `deploy/.env` :
 
 ```bash
-docker exec -i <conteneur-postgres> psql -U postgres -v ON_ERROR_STOP=1 -v password="'<mot-de-passe>'" < deploy/create-database.sql
+EB_DB_PASSWORD=$(openssl rand -hex 24); echo "$EB_DB_PASSWORD"
+```
+
+Puis crée la base :
+
+```bash
+docker exec -i <conteneur-postgres> psql -U <superutilisateur> -d <base-existante> -v ON_ERROR_STOP=1 -v password="'$EB_DB_PASSWORD'" < deploy/create-database.sql
 ```
 
 Le script crée l'utilisateur `englishbridge` (ni superutilisateur, ni création de base ou de rôle) et sa base `englishbridge`, fermée aux autres utilisateurs. Les tables sont créées par l'API à son premier démarrage.
@@ -256,7 +264,7 @@ Redémarrer un service : `docker compose -f deploy/docker-compose.yml restart ap
 2. Restaure (remplace le fichier par la sauvegarde choisie) :
 
    ```bash
-   sudo sh -c 'docker exec -i <conteneur-postgres> pg_restore -U postgres -d englishbridge --clean --if-exists --no-owner --role=englishbridge --single-transaction < /var/backups/englishbridge/englishbridge-AAAAMMJJ-HHMMSS.dump'
+   sudo sh -c 'docker exec -i <conteneur-postgres> pg_restore -U englishbridge -d englishbridge --clean --if-exists --no-owner --single-transaction < /var/backups/englishbridge/englishbridge-AAAAMMJJ-HHMMSS.dump'
    ```
 
 3. Redémarre :

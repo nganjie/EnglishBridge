@@ -6,7 +6,7 @@
 #
 # Variables (valeurs par défaut entre parenthèses) :
 #   PG_CONTAINER  nom du conteneur PostgreSQL (obligatoire)
-#   PG_USER       utilisateur pour pg_dump dans le conteneur (postgres)
+#   PG_USER       utilisateur pour pg_dump dans le conteneur (englishbridge, propriétaire de la base)
 #   DB_NAME       base à sauvegarder (englishbridge)
 #   BACKUP_DIR    dossier des sauvegardes sur l'hôte (/var/backups/englishbridge)
 #   KEEP          nombre de sauvegardes conservées (8)
@@ -14,7 +14,7 @@
 set -euo pipefail
 
 : "${PG_CONTAINER:?Définir PG_CONTAINER (nom du conteneur PostgreSQL)}"
-PG_USER="${PG_USER:-postgres}"
+PG_USER="${PG_USER:-englishbridge}"
 DB_NAME="${DB_NAME:-englishbridge}"
 BACKUP_DIR="${BACKUP_DIR:-/var/backups/englishbridge}"
 KEEP="${KEEP:-8}"
