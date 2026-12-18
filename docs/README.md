@@ -68,4 +68,4 @@ Les fonctionnalités de la version 1, dans l'ordre de réalisation. Chaque ligne
 | 12 | `environnement-prod` | Adresse de l'API de production fixée à la compilation | [spec](specs/2026-12-18-environnement-prod-design.md) | [plan](plans/2026-12-18-environnement-prod.md) |
 | 13 | `cors-production` | Origine du site de production autorisée par l'API | [spec](specs/2026-12-18-cors-production-design.md) | [plan](plans/2026-12-18-cors-production.md) |
 | 14 | `revision-a-la-demande` | Réviser un thème, un niveau ou ses erreurs ; carte « écouter » | [spec](specs/2026-12-18-revision-a-la-demande-design.md) | [plan](plans/2026-12-18-revision-a-la-demande.md) |
-| 15 | `tests-positionnement-niveau` | Test de positionnement au début, test de niveau pour valider et débloquer le suivant | [spec](specs/2026-12-18-tests-positionnement-niveau-design.md) | — |
+| 15 | `tests-positionnement-niveau` | Test de positionnement au début, test de niveau pour valider et débloquer le suivant | [spec](specs/2026-12-18-tests-positionnement-niveau-design.md) | [plan](plans/2026-12-18-tests-positionnement-niveau.md) |

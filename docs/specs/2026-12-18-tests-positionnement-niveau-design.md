@@ -1,7 +1,7 @@
 # Design — Tests de positionnement et de niveau
 
 Date : 2026-12-18
-Statut : Brouillon (décisions P1 à P10 à valider)
+Statut : Validée (P1 à P10 validées le 2026-12-18)
 Branche : `feature/tests-positionnement-niveau`
 Plan : `docs/plans/2026-12-18-tests-positionnement-niveau.md`
 
@@ -19,7 +19,7 @@ Deux tests prévus au cahier des charges (« Tests et évaluation ») :
 - La session du jour présente les nouveaux éléments en partant du niveau le plus bas qui a du contenu (`StudySessionService.NextNewItemAsync`) : un apprenant B1 reçoit d'abord tout l'A1.
 - Rien ne « valide » un niveau : le niveau actuel du tableau de bord se déduit seulement de la part d'éléments acquis.
 
-## Décisions (à valider)
+## Décisions (validées le 2026-12-18)
 
 | # | Question | Proposition |
 | --- | --- | --- |
