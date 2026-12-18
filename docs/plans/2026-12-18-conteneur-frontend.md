@@ -12,10 +12,10 @@
 
 ### Tâche 1 : API sans le site, CORS avec cookies
 
-- [ ] Retirer fichiers statiques, repli sur `index.html` et règles de cache de l'API ; garder le 404 JSON `/api`.
-- [ ] CORS : origines de `Cors:Origins`, avec les cookies (`AllowCredentials`).
-- [ ] Tests : 404 JSON, plus de fichier servi, CORS (origine autorisée / refusée), en-têtes de relais.
-- [ ] Commit `feat(conteneur-frontend): l'API ne sert plus le site et autorise l'application`.
+- [x] Retirer fichiers statiques, repli sur `index.html` et règles de cache de l'API ; garder le 404 JSON `/api`.
+- [x] CORS : origines de `Cors:Origins`, avec les cookies (`AllowCredentials`).
+- [x] Tests : 404 JSON, plus de fichier servi, CORS (origine autorisée / refusée), en-têtes de relais.
+- [x] Commit `feat(conteneur-frontend): l'API ne sert plus le site et autorise l'application`.
 
 ### Tâche 2 : frontend configurable
 

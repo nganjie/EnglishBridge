@@ -18,7 +18,7 @@ public sealed class ForwardedHeadersTests(TestDatabaseFixture database)
     [InlineData("10.0.0.5")]
     public async Task FromTrustedProxy_UsesForwardedAddressAndScheme(string proxy)
     {
-        using var host = new FrontendHost(database);
+        using var host = new ProxyHost(database);
 
         var seen = await GetRemoteAsync(host, proxy);
 
@@ -29,7 +29,7 @@ public sealed class ForwardedHeadersTests(TestDatabaseFixture database)
     [Fact]
     public async Task FromUnknownAddress_IgnoresForwardedHeaders()
     {
-        using var host = new FrontendHost(database);
+        using var host = new ProxyHost(database);
 
         var seen = await GetRemoteAsync(host, "203.0.113.9");
 
@@ -40,17 +40,17 @@ public sealed class ForwardedHeadersTests(TestDatabaseFixture database)
     [Fact]
     public async Task ConfiguredNetworks_ReplaceDefaults()
     {
-        using var host = new FrontendHost(database, knownNetworks: "203.0.113.0/24");
+        using var host = new ProxyHost(database, knownNetworks: "203.0.113.0/24");
 
         (await GetRemoteAsync(host, "203.0.113.9")).Address.ShouldBe(Visitor);
         (await GetRemoteAsync(host, "172.18.0.1")).Address.ShouldBe("172.18.0.1");
     }
 
-    private static async Task<RemoteSeen> GetRemoteAsync(FrontendHost host, string from)
+    private static async Task<RemoteSeen> GetRemoteAsync(ProxyHost host, string from)
     {
         using var client = host.Factory.CreateClient();
         using var request = new HttpRequestMessage(HttpMethod.Get, new Uri("/api/test/remote", UriKind.Relative));
-        request.Headers.Add(FrontendHost.RemoteHeader, from);
+        request.Headers.Add(ProxyHost.RemoteHeader, from);
         request.Headers.Add("X-Forwarded-For", Visitor);
         request.Headers.Add("X-Forwarded-Proto", "https");
         using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
