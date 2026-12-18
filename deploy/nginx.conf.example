@@ -1,0 +1,90 @@
+# Exemple de configuration du Nginx de l'hôte pour EnglishBridge (à copier dans
+# /etc/nginx/sites-available/, adapter, puis activer). Remplacer :
+#   app.example.com   sous-domaine de l'application
+#   mcp.example.com   sous-domaine du serveur MCP
+#   chemins des certificats (certificat d'origine Cloudflare ou Let's Encrypt)
+#   5224 / 5280       si API_PORT / MCP_PORT ont été changés dans deploy/.env
+# Cloudflare : enregistrements proxifiés (nuage orange), chiffrement SSL/TLS « Full (strict) ».
+
+# --- Adresse réelle des visiteurs (une seule fois par serveur, dans le bloc http) ----------------
+# Nginx remplace l'adresse de Cloudflare par celle du visiteur (en-tête CF-Connecting-IP),
+# seulement pour les plages de Cloudflare. Liste à jour : https://www.cloudflare.com/ips/
+# Si ces lignes existent déjà pour une autre application du VPS, ne pas les dupliquer.
+set_real_ip_from 173.245.48.0/20;
+set_real_ip_from 103.21.244.0/22;
+set_real_ip_from 103.22.200.0/22;
+set_real_ip_from 103.31.4.0/22;
+set_real_ip_from 141.101.64.0/18;
+set_real_ip_from 108.162.192.0/18;
+set_real_ip_from 190.93.240.0/20;
+set_real_ip_from 188.114.96.0/20;
+set_real_ip_from 197.234.240.0/22;
+set_real_ip_from 198.41.128.0/17;
+set_real_ip_from 162.158.0.0/15;
+set_real_ip_from 104.16.0.0/13;
+set_real_ip_from 104.24.0.0/14;
+set_real_ip_from 172.64.0.0/13;
+set_real_ip_from 131.0.72.0/22;
+set_real_ip_from 2400:cb00::/32;
+set_real_ip_from 2606:4700::/32;
+set_real_ip_from 2803:f800::/32;
+set_real_ip_from 2405:b500::/32;
+set_real_ip_from 2405:8100::/32;
+set_real_ip_from 2a06:98c0::/29;
+set_real_ip_from 2c0f:f248::/32;
+real_ip_header CF-Connecting-IP;
+
+# --- HTTP -> HTTPS ------------------------------------------------------------------------------
+server {
+    listen 80;
+    listen [::]:80;
+    server_name app.example.com mcp.example.com;
+    return 301 https://$host$request_uri;
+}
+
+# --- Application (frontend + API) ---------------------------------------------------------------
+server {
+    # Forme valable pour toutes les versions ; Nginx ≥ 1.25.1 préfère « listen 443 ssl; » + « http2 on; ».
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name app.example.com;
+
+    ssl_certificate     /etc/ssl/englishbridge/origin.pem;
+    ssl_certificate_key /etc/ssl/englishbridge/origin.key;
+
+    # Import de contenu JSON par l'administration.
+    client_max_body_size 10m;
+
+    location / {
+        proxy_pass http://127.0.0.1:5224;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        # Une seule adresse : celle du visiteur, déjà rétablie par real_ip.
+        proxy_set_header X-Forwarded-For   $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+}
+
+# --- Serveur MCP (accès des IA, jeton obligatoire) ----------------------------------------------
+server {
+    # Forme valable pour toutes les versions ; Nginx ≥ 1.25.1 préfère « listen 443 ssl; » + « http2 on; ».
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name mcp.example.com;
+
+    ssl_certificate     /etc/ssl/englishbridge/origin.pem;
+    ssl_certificate_key /etc/ssl/englishbridge/origin.key;
+
+    location / {
+        proxy_pass http://127.0.0.1:5280;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Forwarded-For   $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        # Réponses en flux (Server-Sent Events) : pas de mise en tampon, connexions longues.
+        proxy_set_header Connection "";
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 1h;
+    }
+}
