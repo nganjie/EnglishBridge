@@ -5,12 +5,15 @@ export interface NavItem {
   icon: string;
   link: string;
   exact: boolean;
+  /** Absente de la barre d'onglets du mobile, trop étroite (accessible depuis le profil). */
+  sidebarOnly?: boolean;
 }
 
 export const LEARNER_NAV: NavItem[] = [
   { label: 'Parcours', icon: 'book-open', link: '/', exact: true },
   { label: 'Session', icon: 'layers', link: '/session', exact: false },
   { label: 'Réviser', icon: 'rotate-ccw', link: '/reviser', exact: false },
+  { label: 'Tests', icon: 'clipboard-check', link: '/tests', exact: false, sidebarOnly: true },
   { label: 'Progression', icon: 'chart-column', link: '/progression', exact: false },
 ];
 

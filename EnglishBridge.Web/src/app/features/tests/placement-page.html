@@ -1,0 +1,71 @@
+@let s = state();
+@switch (s.status) {
+  @case ('loading') {
+    <div role="status" aria-label="Chargement du positionnement">
+      <app-skeleton variant="block" />
+    </div>
+  }
+  @case ('error') {
+    @if (s.status === 'error') {
+      <app-error-state [message]="s.message" (retry)="retry()" />
+    }
+  }
+  @case ('ready') {
+    @if (s.status === 'ready') {
+      @let p = s.placement;
+      <section class="placement" aria-labelledby="placement-title">
+        @if (p.status === 'done' && p.result) {
+          <app-mascot mood="cheer" [size]="112" />
+          <p class="placement__kicker">Ton niveau de départ</p>
+          <h1 class="placement__title" id="placement-title">{{ p.result | uppercase }} · {{ levelLabels[p.result] }}</h1>
+          <ol class="steps" role="list" aria-label="Score par niveau">
+            @for (step of p.steps; track step.attempt_id) {
+              <li class="step" [class.step--passed]="step.passed">
+                <span class="step__level">{{ step.level | uppercase }}</span>
+                <span class="step__score">{{ step.score === null ? '—' : step.score + ' %' }}</span>
+                @if (step.passed) {
+                  <svg lucideCircleCheck aria-hidden="true"></svg>
+                } @else {
+                  <svg lucideX aria-hidden="true"></svg>
+                }
+              </li>
+            }
+          </ol>
+          <div class="placement__actions">
+            <a class="placement__go" routerLink="/session">Commencer la session</a>
+            <button type="button" class="placement__again" [disabled]="busy()" (click)="start(true)">
+              <svg lucideRotateCcw aria-hidden="true"></svg>Refaire le test
+            </button>
+          </div>
+        } @else {
+          <app-mascot [mood]="welcome ? 'happy' : 'think'" [size]="112" />
+          <h1 class="placement__title" id="placement-title">{{ welcome ? 'Bienvenue !' : 'Test de positionnement' }}</h1>
+          <p class="placement__lead">
+            Dix questions par niveau, à partir de l'A1. Le test s'arrête au premier niveau qui te résiste : tu commenceras là,
+            sans refaire ce que tu sais déjà.
+          </p>
+          @if (p.available || p.status === 'in_progress') {
+            <div class="placement__actions">
+              <button type="button" class="placement__go" [disabled]="busy()" (click)="start()">
+                {{ p.status === 'in_progress' ? 'Reprendre le test' : 'Faire le test' }}
+              </button>
+              @if (welcome) {
+                <a class="placement__skip" routerLink="/">Commencer au niveau choisi</a>
+              } @else if (p.status === 'in_progress') {
+                <button type="button" class="placement__again" [disabled]="busy()" (click)="start(true)">
+                  <svg lucideRotateCcw aria-hidden="true"></svg>Recommencer
+                </button>
+              }
+            </div>
+          } @else {
+            <p class="placement__lead">Il n'y a pas encore assez de contenu pour ce test.</p>
+            <a class="placement__skip" routerLink="/">Aller au parcours</a>
+          }
+        }
+        @if (error(); as message) {
+          <p class="placement__error" role="alert">{{ message }}</p>
+        }
+      </section>
+    }
+  }
+}

@@ -23,7 +23,8 @@ public enum StudyStepKind
 }
 
 /// <summary>Compteurs du jour (dans le fuseau de l'apprenant) et étape suivante.</summary>
-public sealed record StudySessionDto(StudyCountsDto Counts, StudyStepDto Step);
+/// <param name="LockedLevel">Niveau dont le test débloque la suite : plus rien de nouveau en dessous, du contenu au-dessus (spec tests-positionnement-niveau, P9).</param>
+public sealed record StudySessionDto(StudyCountsDto Counts, StudyStepDto Step, CefrLevel? LockedLevel = null);
 
 /// <param name="Due">Cartes dues maintenant, dans la limite du quota de révisions restant.</param>
 /// <param name="NewRemaining">Éléments nouveaux encore proposés aujourd'hui.</param>

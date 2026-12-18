@@ -17,6 +17,7 @@ public sealed class TestService(
     IQuestionBuilder builder,
     IQuestionGrader grader,
     IFsrsScheduler fsrs,
+    IPlacementService placement,
     IOptions<TestsOptions> testsOptions,
     IOptions<LearningOptions> learningOptions,
     TimeProvider clock) : ITestService
@@ -186,12 +187,17 @@ public sealed class TestService(
         attempt.Passed = attempt.Score >= testsOptions.Value.PassScore;
         attempt.CompletedAt = now;
 
-        if (attempt.Kind == TestKind.ThemeEnd)
+        // Test de thème ou de niveau : les erreurs repartent en révision (Q9, P8). Le positionnement ne touche à aucune carte (P5).
+        if (attempt.Kind is TestKind.ThemeEnd or TestKind.Level)
         {
             await SendBackToRevisionAsync(userId, attempt, results, now, ct);
         }
 
         await db.SaveChangesAsync(ct);
+        if (attempt.Kind == TestKind.Placement)
+        {
+            await placement.SettleAsync(userId, ct);
+        }
         return ApiResponse<TestAttemptDto>.Ok(await ToDtoAsync(attempt, ct));
     }
 

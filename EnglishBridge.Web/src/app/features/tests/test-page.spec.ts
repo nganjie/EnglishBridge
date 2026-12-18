@@ -139,6 +139,38 @@ describe('TestPage', () => {
     expect(root.querySelector('.result__title')?.textContent).toContain('Test réussi');
   });
 
+  it('positionnement : un palier terminé enchaîne sur le suivant sans montrer ses erreurs', async () => {
+    const step = { ...ATTEMPT, kind: 'placement' as const, theme_id: null, theme_name: null, answers: ['aunt', 'uncle', null] };
+    const root = await open(step);
+    expect(root.querySelector('.test__crumb')?.textContent).toContain('Positionnement · A1');
+    await type(root, 'cousin');
+    http.expectOne('/api/tests/x1/answers/2').flush(ok({ index: 2, result: null }));
+    await harness.fixture.whenStable();
+    http.expectOne('/api/tests/x1/finish').flush(ok({ ...step, completed_at: '2026-12-18T10:05:00Z', score: 100, passed: true, results: [] }));
+    await harness.fixture.whenStable();
+
+    const next = http.expectOne('/api/placement');
+    expect(next.request.body).toEqual({ restart: false });
+    next.flush(ok({ available: true, status: 'in_progress', attempt_id: 'x2', steps: [], result: null }));
+    await harness.fixture.whenStable();
+    http.expectOne('/api/tests/x2').flush(ok({ ...step, id: 'x2', level: 'a2', answers: [null, null, null] }));
+    await harness.fixture.whenStable();
+    expect(root.querySelector('.result__title')).toBeNull();
+    expect(harness.routeNativeElement!.querySelector('.test__crumb')?.textContent).toContain('Positionnement · A2');
+  });
+
+  it('test de niveau : « Repasser le test » relance le test du niveau', async () => {
+    const level = { ...ATTEMPT, kind: 'level' as const, theme_id: null, theme_name: null, completed_at: '2026-12-18T10:05:00Z', score: 60, results: [] };
+    const root = await open(level);
+    expect(root.querySelector('.result__summary')?.textContent).toContain('Niveau A1');
+    expect(root.querySelector('.result__back')?.getAttribute('href')).toBe('/tests');
+
+    root.querySelector<HTMLButtonElement>('.result__retake')!.click();
+    http.expectOne('/api/levels/a1/test').flush(ok({ ...level, id: 'x2', completed_at: null }));
+    await harness.fixture.whenStable();
+    http.expectOne('/api/tests/x2').flush(ok({ ...level, id: 'x2', completed_at: null }));
+  });
+
   it('affiche « introuvable » pour un test d’un autre apprenant', async () => {
     await harness.navigateByUrl('/tests/x1');
     http.expectOne('/api/tests/x1').flush({ success: false, error_code: 'test.not_found' }, { status: 404, statusText: 'Not Found' });

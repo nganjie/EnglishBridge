@@ -6,7 +6,15 @@ import { ApiError } from './api-error';
 import { CefrLevel } from './content-models';
 import { ApiResponse } from './models';
 import { StudySessionDto } from './study-models';
-import { AnswerQuestionDto, LessonExerciseDto, QuestionResult, TestAttemptDto, ThemeTestStatusDto } from './test-models';
+import {
+  AnswerQuestionDto,
+  LessonExerciseDto,
+  PlacementDto,
+  QuestionResult,
+  TestAttemptDto,
+  TestsOverviewDto,
+  ThemeTestStatusDto,
+} from './test-models';
 
 /**
  * Tests de fin de thème, mini-quiz du jour et exercices des mini-cours, pour l'apprenant connecté.
@@ -38,6 +46,25 @@ export class TestApi {
 
   finish(id: string): Observable<TestAttemptDto> {
     return this.unwrap(this.http.post<ApiResponse<TestAttemptDto>>(`${this.base}/tests/${id}/finish`, null));
+  }
+
+  /** Page « Tests » : positionnement et état de chaque niveau. */
+  overview(): Observable<TestsOverviewDto> {
+    return this.unwrap(this.http.get<ApiResponse<TestsOverviewDto>>(`${this.base}/tests/overview`));
+  }
+
+  placement(): Observable<PlacementDto> {
+    return this.unwrap(this.http.get<ApiResponse<PlacementDto>>(`${this.base}/placement`));
+  }
+
+  /** Reprend le palier en cours ou commence le suivant ; avec `restart`, recommence une série à zéro. */
+  startPlacement(restart = false): Observable<PlacementDto> {
+    return this.unwrap(this.http.post<ApiResponse<PlacementDto>>(`${this.base}/placement`, { restart }));
+  }
+
+  /** Démarre le test de niveau, ou reprend le passage en cours. */
+  startLevelTest(level: CefrLevel): Observable<TestAttemptDto> {
+    return this.unwrap(this.http.post<ApiResponse<TestAttemptDto>>(`${this.base}/levels/${level}/test`, null));
   }
 
   startQuiz(): Observable<TestAttemptDto> {

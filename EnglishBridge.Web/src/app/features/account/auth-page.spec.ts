@@ -65,6 +65,18 @@ describe('AuthPage', () => {
     expect(navigate).toHaveBeenCalledWith('/themes/t1');
   });
 
+  it('inscription sans page demandée : propose le test de positionnement', async () => {
+    const { fixture, el, http, navigate } = await render('register');
+    type(el, '#displayName', 'Alex');
+    type(el, '#email', 'alex@example.com');
+    type(el, '#password', 'long-enough');
+    el.querySelector<HTMLButtonElement>('button[type=submit]')!.click();
+    await fixture.whenStable();
+
+    http.expectOne('/api/account/register').flush({ success: true, data: session() });
+    expect(navigate).toHaveBeenCalledWith('/tests/positionnement?bienvenue=1');
+  });
+
   it('connexion refusée : message clair, sans redirection', async () => {
     const { fixture, el, http, navigate } = await render('login');
     type(el, '#email', 'alex@example.com');

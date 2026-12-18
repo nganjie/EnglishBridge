@@ -192,7 +192,8 @@ public sealed class StudySessionService(
         var visible = VisibleCards(userId).AsNoTracking();
         var dueLearning = await visible.CountAsync(c => c.State != CardState.Review && c.Due <= now, ct);
         var dueReviews = Math.Min(reviewQuota, await visible.CountAsync(c => c.State == CardState.Review && c.Due <= now, ct));
-        var newRemaining = newQuota == 0 ? 0 : Math.Min(newQuota, await UnseenItems(userId).CountAsync(ct));
+        var gate = await LevelGates.GateAsync(db, userId, ct);
+        var newRemaining = newQuota == 0 ? 0 : Math.Min(newQuota, await (await NewCandidatesAsync(userId, gate, ct)).CountAsync(ct));
         var counts = new StudyCountsDto(
             dueLearning + dueReviews,
             newRemaining,
@@ -210,7 +211,8 @@ public sealed class StudySessionService(
             return new StudySessionDto(counts, CardStep(due, now));
         }
 
-        if (newQuota > 0 && await NextNewItemAsync(userId, ct) is { } item)
+        var item = newQuota > 0 ? await NextNewItemAsync(userId, gate, ct) : null;
+        if (item is not null)
         {
             // Q11 : les mini-cours du thème et du niveau, pas encore vus, passent avant l'élément.
             var lesson = await VisibleLessons()
@@ -227,24 +229,29 @@ public sealed class StudySessionService(
             return new StudySessionDto(counts, new StudyStepDto(StudyStepKind.Present, ToDto(item)));
         }
 
+        // P9 : plus rien de nouveau ici, mais du contenu attend au-dessus du premier niveau non validé.
+        var locked = newQuota > 0 && gate.Frontier is { } frontier && await UnseenItems(userId).AnyAsync(i => i.Level > frontier, ct)
+            ? gate.Frontier
+            : null;
+
         var early = await withItem
             .Where(c => c.State != CardState.Review && c.Due <= now + EarlyWindow)
-            .OrderBy(c => c.LastReview.HasValue).ThenBy(c => c.LastReview).ThenBy(c => c.Id)
+            .OrderBy(c => c.LastReview.HasValue).ThenBy(c => c.LastReview).ThenBy(c => c.Due).ThenBy(c => c.Id)
             .FirstOrDefaultAsync(ct);
         if (early is not null)
         {
-            return new StudySessionDto(counts, CardStep(early, now));
+            return new StudySessionDto(counts, CardStep(early, now), locked);
         }
 
         var quiz = await DailyQuiz.IsDueAsync(db, userId, dayStart, testsOptions.Value.QuizMinItems, ct);
-        return new StudySessionDto(counts, new StudyStepDto(quiz ? StudyStepKind.Quiz : StudyStepKind.Done));
+        return new StudySessionDto(counts, new StudyStepDto(quiz ? StudyStepKind.Quiz : StudyStepKind.Done), locked);
     }
 
     /// <summary>
     /// Le thème choisi tant qu'il lui reste des éléments jamais vus (puis le choix est oublié) ; sinon le premier
     /// thème, dans l'ordre des domaines puis des thèmes, au niveau le plus bas où il reste du contenu (R4).
     /// </summary>
-    private async Task<Item?> NextNewItemAsync(Guid userId, CancellationToken ct)
+    private async Task<Item?> NextNewItemAsync(Guid userId, LevelGate gate, CancellationToken ct)
     {
         var unseen = UnseenItems(userId).AsNoTracking().Include(i => i.Theme);
         var focus = await db.LearningFocus.FirstOrDefaultAsync(f => f.UserId == userId, ct);
@@ -262,12 +269,30 @@ public sealed class StudySessionService(
             await db.SaveChangesAsync(ct);
         }
 
-        return await unseen
+        return await AllowedBy(unseen, gate)
             .OrderBy(i => i.Level)
             .ThenBy(i => i.Theme!.Domain!.Position)
             .ThenBy(i => i.Theme!.Position)
             .ThenBy(i => i.Id)
             .FirstOrDefaultAsync(ct);
+    }
+
+    /// <summary>Éléments que la porte des niveaux laisse présenter (P5, P9).</summary>
+    private static IQueryable<Item> AllowedBy(IQueryable<Item> items, LevelGate gate)
+    {
+        var start = gate.Start;
+        var allowed = items.Where(i => i.Level >= start);
+        return gate.Frontier is { } frontier ? allowed.Where(i => i.Level <= frontier) : allowed;
+    }
+
+    /// <summary>Éléments nouveaux présentables : ceux que la porte laisse passer, plus ceux du thème choisi (le focus passe outre).</summary>
+    private async Task<IQueryable<Item>> NewCandidatesAsync(Guid userId, LevelGate gate, CancellationToken ct)
+    {
+        var focus = await db.LearningFocus.AsNoTracking().FirstOrDefaultAsync(f => f.UserId == userId, ct);
+        var allowed = AllowedBy(UnseenItems(userId), gate);
+        return focus is null
+            ? allowed
+            : allowed.Union(UnseenItems(userId).Where(i => i.ThemeId == focus.ThemeId && i.Level == focus.Level));
     }
 
     /// <summary>Éléments validés dont le thème et le domaine sont actifs.</summary>

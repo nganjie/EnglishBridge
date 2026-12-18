@@ -23,4 +23,13 @@ public sealed class TestsOptions
     public int QuizMinQuestions { get; set; } = 5;
 
     public int QuizMaxQuestions { get; set; } = 8;
+
+    /// <summary>Questions d'un test de niveau sur les éléments (spec tests-positionnement-niveau, P7).</summary>
+    public int LevelTestQuestions { get; set; } = 30;
+
+    /// <summary>Questions par palier du positionnement (P2).</summary>
+    public int PlacementQuestions { get; set; } = 10;
+
+    /// <summary>Éléments validés qu'il faut à un niveau pour en faire un palier ; sinon il est sauté.</summary>
+    public int PlacementMinItems { get; set; } = 4;
 }

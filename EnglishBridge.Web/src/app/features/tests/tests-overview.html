@@ -1,0 +1,64 @@
+@let s = state();
+<app-page-header heading="Tests" />
+
+@switch (s.status) {
+  @case ('loading') {
+    <div role="status" aria-label="Chargement des tests">
+      <app-skeleton variant="block" />
+    </div>
+  }
+  @case ('error') {
+    @if (s.status === 'error') {
+      <app-error-state [message]="s.message" (retry)="retry()" />
+    }
+  }
+  @case ('ready') {
+    @if (s.status === 'ready') {
+      @let p = s.overview.placement;
+      <section class="section" aria-labelledby="tests-placement">
+        <h2 class="section__title" id="tests-placement">Positionnement</h2>
+        @if (p.available || p.status !== 'none') {
+          <a class="placement" routerLink="/tests/positionnement">
+            <app-icon-tile icon="flag" tone="violet" />
+            <span class="placement__text">
+              <span class="placement__title">{{ placementTitle(p) }}</span>
+              <span class="placement__hint">{{ placementHint(p) }}</span>
+            </span>
+            <svg lucideChevronRight aria-hidden="true"></svg>
+          </a>
+        } @else {
+          <p class="placement" aria-disabled="true">
+            <app-icon-tile icon="flag" tone="violet" />
+            <span class="placement__text">
+              <span class="placement__title">Pas encore assez de contenu</span>
+              <span class="placement__hint">Le test arrivera avec les premiers thèmes</span>
+            </span>
+          </p>
+        }
+      </section>
+
+      <section class="section" aria-labelledby="tests-levels">
+        <h2 class="section__title" id="tests-levels">Tests de niveau</h2>
+        <ul class="levels" role="list">
+          @for (level of s.overview.levels; track level.level) {
+            <li class="level" [class.level--done]="level.passed || level.below_start">
+              <span class="level__code">{{ level.level | uppercase }}</span>
+              <span class="level__text">
+                <span class="level__name">{{ levelLabels[level.level] }}</span>
+                <span class="level__status">{{ levelStatus(level) }}</span>
+              </span>
+              @if (levelAction(level); as action) {
+                <button type="button" class="level__start" [disabled]="busy()" (click)="startLevel(level)">{{ action }}</button>
+              } @else if (level.passed) {
+                <svg lucideCircleCheck aria-hidden="true"></svg>
+              }
+            </li>
+          }
+        </ul>
+        @if (error(); as message) {
+          <p class="section__error" role="alert">{{ message }}</p>
+        }
+      </section>
+    }
+  }
+}

@@ -174,6 +174,7 @@ public sealed class DashboardServiceTests(TestDatabaseFixture database)
             new QuestionBuilder(),
             new QuestionGrader(new AnswerChecker()),
             new FsrsScheduler(),
+            new PlacementService(database.CreateContext(), new TestActor(ActorType.User, user.Id), new QuestionBuilder(), OptionsFactory.Create(new TestsOptions()), clock),
             OptionsFactory.Create(new TestsOptions()),
             OptionsFactory.Create(new LearningOptions()),
             clock);

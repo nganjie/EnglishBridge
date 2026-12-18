@@ -18,6 +18,18 @@ public interface IQuestionBuilder
         int maxFreeExercises,
         Random random);
 
+    /// <summary>
+    /// Test de niveau ou palier de positionnement : au moins une question par thème des éléments donnés,
+    /// puis des éléments tirés au hasard, <paramref name="maxQuestions"/> au plus (spec tests-positionnement-niveau, P3, P7).
+    /// </summary>
+    IReadOnlyList<TestQuestion> BuildLevelTest(
+        IReadOnlyList<QuestionItem> items,
+        IReadOnlyList<QuestionExercise> exercises,
+        IReadOnlyList<QuestionItem> distractors,
+        int maxQuestions,
+        int maxFreeExercises,
+        Random random);
+
     /// <summary>Mini-quiz : entre <paramref name="minQuestions"/> et <paramref name="maxQuestions"/> questions sur les éléments du jour.</summary>
     IReadOnlyList<TestQuestion> BuildQuiz(
         IReadOnlyList<QuestionItem> items,

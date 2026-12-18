@@ -78,6 +78,48 @@ export interface ThemeTestStatusDto {
   history: TestHistoryDto[];
 }
 
+/** Test de niveau d'un niveau (spec tests-positionnement-niveau, P6 à P8). */
+export interface LevelTestStatusDto {
+  level: CefrLevel;
+  /** Thèmes qui ont du contenu à ce niveau. */
+  theme_count: number;
+  validated_themes: number;
+  /** Sous le niveau de départ : acquis d'office, sans test. */
+  below_start: boolean;
+  available: boolean;
+  best_score: number | null;
+  passed: boolean;
+  in_progress_id: string | null;
+}
+
+export type PlacementStatus = 'none' | 'in_progress' | 'done';
+
+export interface PlacementStepDto {
+  attempt_id: string;
+  level: CefrLevel;
+  score: number | null;
+  passed: boolean;
+  completed: boolean;
+}
+
+/** Dernière série de positionnement (P2, P4). */
+export interface PlacementDto {
+  /** Assez de contenu pour un premier palier. */
+  available: boolean;
+  status: PlacementStatus;
+  /** Palier en cours, à reprendre. */
+  attempt_id: string | null;
+  steps: PlacementStepDto[];
+  /** Niveau retenu, une fois la série terminée. */
+  result: CefrLevel | null;
+}
+
+export interface TestsOverviewDto {
+  starting_level: CefrLevel;
+  placement: PlacementDto;
+  levels: LevelTestStatusDto[];
+}
+
 export interface LessonExerciseDto {
   exercise_id: string;
   question: QuestionDto;
