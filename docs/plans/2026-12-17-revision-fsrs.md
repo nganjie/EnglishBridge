@@ -57,9 +57,9 @@
 
 **Fichiers :** `Api/Services/Interfaces/IAnswerChecker.cs`, `Api/Services/AnswerChecker.cs`.
 
-- [ ] **Étape 1 : tests qui échouent** (table de cas) — casse, espaces multiples, ponctuation finale, apostrophes typographiques, contractions dans les deux sens (*I'm* / *I am*, *don't* / *do not*, *it's* / *it is*), article initial facultatif pour un mot (*an apple* / *apple*), variantes à barre oblique dans le contenu (*color / colour*), mauvaise réponse refusée, réponse vide refusée.
-- [ ] **Étape 2 : implémenter** (normalisation, puis comparaison avec chaque forme acceptée de l'élément).
-- [ ] **Étape 3 :** commit `feat(revision): vérification tolérante des réponses`.
+- [x] **Étape 1 : tests qui échouent** (table de cas) — casse, espaces multiples, ponctuation finale, apostrophes typographiques, contractions dans les deux sens (*I'm* / *I am*, *don't* / *do not*, *it's* / *it is*), article initial facultatif pour un mot (*an apple* / *apple*), variantes à barre oblique dans le contenu (*color / colour*), mauvaise réponse refusée, réponse vide refusée.
+- [x] **Étape 2 : implémenter** (normalisation, puis comparaison avec chaque forme acceptée de l'élément).
+- [x] **Étape 3 :** commit `feat(revision): vérification tolérante des réponses`.
 
 ### Tâche 4 : session du jour
 
