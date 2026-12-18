@@ -1,6 +1,6 @@
 namespace EnglishBridge.Models.Study;
 
-/// <summary>Angle sous lequel un élément est révisé. Seuls Recognize et Produce existent en V1.</summary>
+/// <summary>Angle sous lequel un élément est révisé. Speak viendra avec la prononciation.</summary>
 public enum Skill
 {
     /// <summary>Anglais → sens.</summary>
@@ -9,9 +9,9 @@ public enum Skill
     /// <summary>Français → anglais tapé.</summary>
     Produce,
 
-    /// <summary>Audio → sens (V2).</summary>
+    /// <summary>Audio → anglais tapé (spec revision-a-la-demande, A5).</summary>
     Listen,
 
-    /// <summary>Prononciation (V2).</summary>
+    /// <summary>Prononciation (à venir).</summary>
     Speak,
 }

@@ -29,7 +29,8 @@ public sealed class ProgressServiceTests(TestDatabaseFixture database)
         await CardsAsync(user, unrated, null, 12);
         await CardsAsync(user, learning, 6.9, 40);
         await CardsAsync(user, acquired, 7, 29.9);
-        await CardsAsync(user, mastered, 30, 31);
+        // Une carte « écouter » jamais notée ne fait pas redescendre l'élément (spec revision-a-la-demande, A7).
+        await CardsAsync(user, mastered, 30, 31, listen: true);
         await CardsAsync(other, fresh, 50, 50);
 
         var progress = (await Service(user).GetThemeAsync(theme.Id, Ct)).Data!;
@@ -75,10 +76,16 @@ public sealed class ProgressServiceTests(TestDatabaseFixture database)
         return await AccountSamples.CreateUserAsync(context, Ct);
     }
 
-    private async Task CardsAsync(User user, Item item, double? recognize, double? produce)
+    private async Task CardsAsync(User user, Item item, double? recognize, double? produce, bool listen = false)
     {
         await using var context = database.CreateContext();
-        foreach (var (skill, stability) in new[] { (Skill.Recognize, recognize), (Skill.Produce, produce) })
+        var cards = new List<(Skill, double?)> { (Skill.Recognize, recognize), (Skill.Produce, produce) };
+        if (listen)
+        {
+            cards.Add((Skill.Listen, null));
+        }
+
+        foreach (var (skill, stability) in cards)
         {
             context.ReviewCards.Add(new ReviewCard
             {

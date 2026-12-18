@@ -34,7 +34,7 @@ public sealed class ProgressService(
             .Select(i => i.Id)
             .ToListAsync(ct);
         var cards = await db.ReviewCards.AsNoTracking()
-            .Where(c => c.UserId == userId && items.Contains(c.ItemId))
+            .Where(c => c.UserId == userId && items.Contains(c.ItemId) && (c.Skill == Skill.Recognize || c.Skill == Skill.Produce))
             .Select(c => new { c.ItemId, c.Stability })
             .ToListAsync(ct);
         var stabilities = cards.ToLookup(c => c.ItemId, c => c.Stability);

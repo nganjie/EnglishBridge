@@ -29,6 +29,7 @@ public sealed class DashboardServiceTests(TestDatabaseFixture database)
         var due = await ContentSamples.AddItemAsync(database, theme.Id, "uncle", Ct);
         await ContentSamples.AddItemAsync(database, theme.Id, "cousin", Ct);
         var acquiredCard = await CardAsync(user, acquired, Skill.Recognize, stability: 8, due: Now.AddDays(8));
+        await CardAsync(user, acquired, Skill.Listen, stability: 0.5, due: Now.AddDays(8));
         var dueCard = await CardAsync(user, due, Skill.Recognize, stability: 2, due: Now.AddDays(-1));
         await LogAsync(acquiredCard, Now.AddDays(-2), ReviewRating.Good, 3);
         await LogAsync(acquiredCard, Now.AddDays(-1), ReviewRating.Again, 1, durationMs: 120_000);

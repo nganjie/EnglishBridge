@@ -43,7 +43,7 @@ public sealed class DashboardService(
 
         var (current, record) = DashboardCalculator.Streaks(history.ActivityDays, today);
         var acquiredAt = DashboardCalculator.AcquiredAt(
-            history.Answers.Select(a => new CardAnswer(a.CardId, a.ItemId, a.At, a.StabilityAfter)),
+            history.Answers.Where(a => CardReviews.CountsForMastery(a.Skill)).Select(a => new CardAnswer(a.CardId, a.ItemId, a.At, a.StabilityAfter)),
             learningOptions.Value.AcquiredDays);
         var weak = await WeakItemsAsync(history, catalog, today, ct);
 
@@ -242,10 +242,10 @@ public sealed class DashboardService(
         var answers = (await db.ReviewLogs.AsNoTracking()
                 .Join(db.ReviewCards.Where(c => c.UserId == userId), l => l.CardId, c => c.Id, (l, c) => new
                 {
-                    l.CardId, c.ItemId, l.ReviewedAt, l.Rating, l.DurationMs, l.Origin, l.StabilityAfter,
+                    l.CardId, c.ItemId, c.Skill, l.ReviewedAt, l.Rating, l.DurationMs, l.Origin, l.StabilityAfter,
                 })
                 .ToListAsync(ct))
-            .Select(a => new Answer(a.CardId, a.ItemId, a.ReviewedAt, DashboardCalculator.LocalDay(a.ReviewedAt, zone), a.Rating, a.DurationMs, a.Origin, a.StabilityAfter))
+            .Select(a => new Answer(a.CardId, a.ItemId, a.Skill, a.ReviewedAt, DashboardCalculator.LocalDay(a.ReviewedAt, zone), a.Rating, a.DurationMs, a.Origin, a.StabilityAfter))
             .ToList();
         var attempts = (await db.TestResults.AsNoTracking()
                 .Where(r => r.UserId == userId && r.CompletedAt != null && r.Score != null)
@@ -266,17 +266,17 @@ public sealed class DashboardService(
             .ToListAsync(ct);
         var cards = await db.ReviewCards.AsNoTracking()
             .Where(c => c.UserId == userId)
-            .Select(c => new { c.ItemId, c.Stability, c.Due, c.Lapses })
+            .Select(c => new { c.ItemId, c.Skill, c.Stability, c.Due, c.Lapses })
             .ToListAsync(ct);
         var byItem = cards.ToLookup(c => c.ItemId);
         var settings = learningOptions.Value;
-        var states = items.ToDictionary(i => i.Id, i => CardReviews.StateOf(byItem[i.Id].Select(c => c.Stability).ToList(), settings));
+        var states = items.ToDictionary(i => i.Id, i => CardReviews.StateOf(byItem[i.Id].Where(c => CardReviews.CountsForMastery(c.Skill)).Select(c => c.Stability).ToList(), settings));
         var due = items.Where(i => byItem[i.Id].Any(c => c.Due <= now)).Select(i => i.Id).ToHashSet();
         var lapses = byItem.ToDictionary(g => g.Key, g => g.Sum(c => c.Lapses));
         return new Catalog(items, states, due, lapses);
     }
 
-    private sealed record Answer(Guid CardId, Guid ItemId, DateTimeOffset At, DateOnly Day, ReviewRating Rating, int? DurationMs, ReviewOrigin Origin, double StabilityAfter);
+    private sealed record Answer(Guid CardId, Guid ItemId, Skill Skill, DateTimeOffset At, DateOnly Day, ReviewRating Rating, int? DurationMs, ReviewOrigin Origin, double StabilityAfter);
 
     private sealed record Attempt(TestKind Kind, DateTimeOffset Start, DateTimeOffset End, DateOnly Day, int Score);
 

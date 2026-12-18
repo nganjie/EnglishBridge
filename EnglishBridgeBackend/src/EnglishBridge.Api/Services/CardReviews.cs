@@ -39,6 +39,12 @@ internal static class CardReviews
         };
     }
 
+    /// <summary>
+    /// Compétences qui décident de l'état d'un élément : « écouter » n'en fait pas partie, pour ne pas faire
+    /// redescendre un élément déjà acquis (spec revision-a-la-demande, A7).
+    /// </summary>
+    public static bool CountsForMastery(Skill skill) => skill is Skill.Recognize or Skill.Produce;
+
     public static FsrsCard ToFsrs(ReviewCard card)
         => new(card.State, card.Step, card.Stability, card.Difficulty, card.Due, card.LastReview);
 

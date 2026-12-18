@@ -1,9 +1,10 @@
 # Design — Révision à la demande et carte « écouter »
 
 Date : 2026-12-18
-Statut : Brouillon (décisions A1 à A8 à valider)
+Statut : Validée (A1 à A8 validées le 2026-12-18)
 Dépend de : `revision-fsrs`, `consultation-audio`
 Branche : `feature/revision-a-la-demande`
+Plan : `docs/plans/2026-12-18-revision-a-la-demande.md`
 
 ## Objectif
 
