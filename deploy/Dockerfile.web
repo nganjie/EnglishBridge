@@ -6,14 +6,12 @@ WORKDIR /src/EnglishBridge.Web
 COPY EnglishBridge.Web/package.json EnglishBridge.Web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY EnglishBridge.Web/ ./
+# Configuration production : adresse de l'API prise dans src/environments/environment.prod.ts.
 RUN npx ng build --configuration production --output-path /out/web
 
 FROM nginx:alpine AS final
 COPY deploy/nginx.web.conf /etc/nginx/conf.d/default.conf
-# Au démarrage, écrit /config.json (adresse de l'API) à partir de la variable API_URL.
-COPY deploy/web-config.sh /docker-entrypoint.d/40-englishbridge-config.sh
 COPY --from=web /out/web/browser /usr/share/nginx/html
-RUN chmod +x /docker-entrypoint.d/40-englishbridge-config.sh
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1

@@ -181,11 +181,11 @@ Un apprenant futur aura sa propre progression sur un contenu partagé : toutes l
 
 - La connexion est toujours fournie par la variable `ConnectionStrings__Default` (ou `dotnet user-secrets` en local), jamais par un fichier versionné.
 - Sur le VPS, les conteneurs rejoignent le réseau Docker du conteneur PostgreSQL existant (réseau déclaré `external` dans le compose) pour l'atteindre par son nom.
-- **Trois conteneurs, trois sous-domaines** (site, API, MCP), mis à jour indépendamment. Le conteneur `web` (Nginx) sert le site Angular compilé : repli sur `index.html` pour les routes de l'application, écriture de `/config.json` (adresse de l'API, variable `API_URL`) au démarrage. L'API ne sert aucun fichier ; une route `/api` inconnue répond 404 en JSON.
+- **Trois conteneurs, trois sous-domaines** (site, API, MCP), mis à jour indépendamment. Le conteneur `web` (Nginx) sert le site Angular compilé : repli sur `index.html` pour les routes de l'application. L'adresse de l'API de production est fixée à la compilation (`environment.prod.ts`). L'API ne sert aucun fichier ; une route `/api` inconnue répond 404 en JSON.
 - **CORS** : l'API autorise l'origine du site (`Cors:Origins`, variable `APP_URL`) et l'en-tête `Authorization`. Aucun cookie : la session est le seul jeton JWT.
 - **HTTPS** : le Nginx déjà installé sur le VPS sert de frontal (un bloc par sous-domaine) derrière Cloudflare en mode « Full (strict) ». Les ports des conteneurs ne sont publiés que sur `127.0.0.1`. Exemple : `deploy/nginx.conf.example`.
 - **Adresse réelle** : Nginx rétablit l'adresse du visiteur depuis `CF-Connecting-IP` (plages Cloudflare seulement) et la transmet en `X-Forwarded-For`. L'API ne croit cet en-tête que s'il vient d'un réseau de confiance (`ReverseProxy:KnownNetworks`, par défaut boucle locale et réseaux privés) ; la limitation des connexions s'applique donc par visiteur.
-- **Cache** (Nginx du conteneur `web`) : `index.html` et `config.json` sont toujours revalidés ; scripts, styles et `media/` (noms à empreinte) sont gardés un an ; le reste un jour.
+- **Cache** (Nginx du conteneur `web`) : `index.html` est toujours revalidé ; scripts, styles et `media/` (noms à empreinte) sont gardés un an ; le reste un jour.
 - **Sauvegardes** : `deploy/backup.sh`, hebdomadaire (cron), 8 conservées. Procédure complète : [`DEPLOIEMENT.md`](DEPLOIEMENT.md).
 
 ## Rôles

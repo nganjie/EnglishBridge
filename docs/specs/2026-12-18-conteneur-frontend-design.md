@@ -1,7 +1,7 @@
 # Design — Conteneur frontend séparé
 
 Date : 2026-12-18
-Statut : Implémentée (décision du propriétaire, 2026-12-18 : trois sous-domaines, application, API et MCP ; la partie cookie de F4 est remplacée par la spec `session-jwt`)
+Statut : Implémentée (décision du propriétaire, 2026-12-18 : trois sous-domaines, application, API et MCP ; la partie cookie de F4 est remplacée par la spec `session-jwt`, F3 par la spec `environnement-prod`)
 Dépend de : `mise-en-ligne`
 Branche : `feature/conteneur-frontend`
 Plan : [`docs/plans/2026-12-18-conteneur-frontend.md`](../plans/2026-12-18-conteneur-frontend.md)

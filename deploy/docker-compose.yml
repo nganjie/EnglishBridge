@@ -14,8 +14,7 @@ services:
       dockerfile: deploy/Dockerfile.web
     image: englishbridge-web:latest
     restart: unless-stopped
-    environment:
-      API_URL: ${API_URL:?à définir dans deploy/.env}
+    # L'adresse de l'API est fixée à la compilation (EnglishBridge.Web/src/environments/environment.prod.ts).
     ports:
       - "127.0.0.1:${WEB_PORT:-5200}:8080"
 
