@@ -1,0 +1,83 @@
+@use 'ds';
+@use '../admin-kit' as kit;
+
+@include kit.buttons;
+@include kit.fields;
+@include kit.alerts;
+@include kit.form(exercise-form);
+
+.exercise-editor {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(4);
+
+  &__title {
+    @include ds.text(title);
+  }
+
+  &__body {
+    display: grid;
+    gap: ds.space(6);
+
+    @include ds.up(lg) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  &__preview {
+    padding: ds.space(5);
+    @include ds.surface(raised, lg);
+
+    @include ds.up(lg) {
+      position: sticky;
+      top: ds.space(4);
+      align-self: start;
+    }
+  }
+}
+
+.answers {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(2);
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: ds.space(2);
+
+    > input:not([type='checkbox']) {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+  }
+
+  &__add {
+    @include ds.button(ghost, sm);
+    align-self: flex-start;
+  }
+}
+
+.links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: ds.space(1) ds.space(3);
+  max-height: 14rem;
+  overflow-y: auto;
+
+  > legend {
+    grid-column: 1 / -1;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: ds.space(2);
+    min-height: ds.size(touch);
+  }
+
+  &__none {
+    @include ds.text(caption);
+    color: ds.color(text-muted);
+  }
+}

@@ -12,6 +12,7 @@
       <option value="">Tout</option>
       <option value="item">Éléments</option>
       <option value="lesson">Mini-cours</option>
+      <option value="exercise">Exercices</option>
     </select>
   </div>
   <div class="field--wide">
@@ -53,7 +54,16 @@
   </div>
 }
 
-@if (editingLesson(); as lesson) {
+@if (editingExercise(); as exercise) {
+  <app-exercise-form
+    [exercise]="exercise"
+    [tree]="tree()"
+    [themeId]="exercise.theme_id"
+    [level]="exercise.level"
+    (saved)="closeEditor(true)"
+    (cancelled)="closeEditor(false)"
+  />
+} @else if (editingLesson(); as lesson) {
   <app-lesson-form
     [lesson]="lesson"
     [tree]="tree()"
@@ -115,6 +125,8 @@
               <td>
                 @if (entry.kind === 'lesson') {
                   <span class="kind"><svg lucideBookOpen aria-hidden="true"></svg>Mini-cours</span>
+                } @else if (entry.kind === 'exercise') {
+                  <span class="kind"><svg lucideClipboardCheck aria-hidden="true"></svg>Exercice</span>
                 } @else {
                   {{ typeLabels[entry.type!] }}
                 }

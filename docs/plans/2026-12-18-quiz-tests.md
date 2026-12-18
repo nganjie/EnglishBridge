@@ -133,8 +133,8 @@
 
 **Fichiers :** `admin/exercises/` (`exercises-page`, `exercise-form`) ; `admin-routing-module.ts`, menu ; `admin/review/` (exercices dans la file) ; `admin-content-service.ts`.
 
-- [ ] **Étape 1 :** page « Exercices » (filtres thème, niveau, type, statut ; formulaire adapté au type, éléments liés, mini-cours lié ; aperçu) ; file « À valider » avec les exercices ; tests.
-- [ ] **Étape 2 :** commit `feat(tests): administration des exercices`.
+- [x] **Étape 1 :** page « Exercices » (filtres thème, niveau, type, statut ; formulaire adapté au type, éléments liés, mini-cours lié ; aperçu) ; file « À valider » avec les exercices ; tests.
+- [x] **Étape 2 :** commit `feat(tests): administration des exercices`.
 
 ### Tâche 11 : vérification et livraison
 

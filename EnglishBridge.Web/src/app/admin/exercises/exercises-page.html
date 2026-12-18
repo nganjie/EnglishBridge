@@ -1,0 +1,80 @@
+<app-page-header heading="Exercices">
+  <button type="button" class="btn--primary" [disabled]="!themeId()" (click)="editing.set('new')">
+    <svg lucidePlus aria-hidden="true"></svg>Nouvel exercice
+  </button>
+</app-page-header>
+
+<div class="filters">
+  <div class="field--wide">
+    <label class="field__label" for="exercises-theme">Thème</label>
+    <app-theme-select selectId="exercises-theme" [tree]="tree()" [allowEmpty]="false" [value]="themeId()" (valueChange)="selectTheme($event)" />
+  </div>
+  <div class="field">
+    <label class="field__label" for="exercises-level">Niveau</label>
+    <select id="exercises-level" #levelSelect (change)="setFilter('level', levelSelect.value)">
+      <option value="">Tous</option>
+      @for (l of levels; track l) { <option [value]="l">{{ l | uppercase }}</option> }
+    </select>
+  </div>
+  <div class="field">
+    <label class="field__label" for="exercises-type">Type</label>
+    <select id="exercises-type" #typeSelect (change)="setFilter('type', typeSelect.value)">
+      <option value="">Tous</option>
+      @for (entry of types; track entry[0]) { <option [value]="entry[0]">{{ entry[1] }}</option> }
+    </select>
+  </div>
+  <div class="field">
+    <label class="field__label" for="exercises-status">Statut</label>
+    <select id="exercises-status" #statusSelect (change)="setFilter('status', statusSelect.value)">
+      <option value="">Tous</option>
+      <option value="pending_review">À vérifier</option>
+      <option value="validated">Validé</option>
+      <option value="rejected">Rejeté</option>
+    </select>
+  </div>
+</div>
+
+@if (error(); as message) {
+  <p class="alert" data-kind="danger" role="alert"><svg lucideTriangleAlert aria-hidden="true"></svg>{{ message }}</p>
+}
+
+@if (editing()) {
+  <app-exercise-form
+    [exercise]="editedExercise()"
+    [tree]="tree()"
+    [themeId]="themeId()!"
+    [level]="level()"
+    (saved)="onSaved()"
+    (cancelled)="editing.set(null)"
+  />
+} @else {
+  <div class="table-scroll">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Énoncé</th>
+          <th scope="col">Type</th>
+          <th scope="col">Niveau</th>
+          <th scope="col">Statut</th>
+          <th scope="col" class="table__actions"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (exercise of exercises(); track exercise.id) {
+          <tr>
+            <td>{{ exercise.prompt }}</td>
+            <td>{{ typeLabels[exercise.type] }}</td>
+            <td>{{ exercise.level | uppercase }}</td>
+            <td><app-status-badge [status]="exercise.status" /></td>
+            <td class="table__actions">
+              <button type="button" class="icon-button" aria-label="Modifier" title="Modifier" (click)="editing.set(exercise)"><svg lucidePencil aria-hidden="true"></svg></button>
+              <button type="button" class="icon-button--danger" aria-label="Supprimer" title="Supprimer" (click)="delete(exercise)"><svg lucideTrash2 aria-hidden="true"></svg></button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="table__muted">Aucun exercice pour ces filtres.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

@@ -10,7 +10,7 @@ export class ReviewCounter {
 
   refresh(): void {
     this.content.countReview().subscribe({
-      next: (count) => this.pending.set(count.items + count.lessons),
+      next: (count) => this.pending.set(count.items + count.lessons + count.exercises),
       error: () => this.pending.set(null),
     });
   }

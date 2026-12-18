@@ -85,12 +85,12 @@ describe('ReviewPage', () => {
 
     button('Valider la sélection').click();
     const request = http.expectOne('/api/admin/review/validate');
-    expect(request.request.body).toEqual({ items: [{ id: 'i1', version: 7 }], lessons: [{ id: 'l1', version: 7 }] });
+    expect(request.request.body).toEqual({ items: [{ id: 'i1', version: 7 }], lessons: [{ id: 'l1', version: 7 }], exercises: [] });
     request.flush(ok({ succeeded: 2, failed: 0, results: [] }));
     await fixture.whenStable();
 
     http.expectOne((r) => r.url === '/api/admin/review').flush(ok(page()));
-    http.expectOne('/api/admin/review/count').flush(ok({ items: 0, lessons: 0 }));
+    http.expectOne('/api/admin/review/count').flush(ok({ items: 0, lessons: 0, exercises: 0 }));
     await fixture.whenStable();
     expect(element.textContent).toContain('Rien à valider.');
   });
@@ -102,7 +102,7 @@ describe('ReviewPage', () => {
     );
     await fixture.whenStable();
     http.expectOne((r) => r.url === '/api/admin/review').flush(ok(page(entry('i1', 'item', 'mother'))));
-    http.expectOne('/api/admin/review/count').flush(ok({ items: 1, lessons: 0 }));
+    http.expectOne('/api/admin/review/count').flush(ok({ items: 1, lessons: 0, exercises: 0 }));
     await fixture.whenStable();
 
     const report = element.querySelector('.report')!;

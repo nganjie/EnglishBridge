@@ -68,13 +68,13 @@ describe('AdminContentService', () => {
     list.flush({ success: true, error_code: null, error: null, message: null, data: { meta: { offset: 0, limit: 50, total: 0 }, data: [] } });
 
     const count = firstValueFrom(service.countReview());
-    http.expectOne('/api/admin/review/count').flush({ success: true, error_code: null, error: null, message: null, data: { items: 2, lessons: 1 } });
-    expect(await count).toEqual({ items: 2, lessons: 1 });
+    http.expectOne('/api/admin/review/count').flush({ success: true, error_code: null, error: null, message: null, data: { items: 2, lessons: 1, exercises: 3 } });
+    expect(await count).toEqual({ items: 2, lessons: 1, exercises: 3 });
 
-    service.reject({ items: [{ id: 'i1', version: 3 }], lessons: [] }).subscribe();
+    service.reject({ items: [{ id: 'i1', version: 3 }], lessons: [], exercises: [] }).subscribe();
     const reject = http.expectOne('/api/admin/review/reject');
     expect(reject.request.method).toBe('POST');
-    expect(reject.request.body).toEqual({ items: [{ id: 'i1', version: 3 }], lessons: [] });
+    expect(reject.request.body).toEqual({ items: [{ id: 'i1', version: 3 }], lessons: [], exercises: [] });
     reject.flush({ success: true, error_code: null, error: null, message: null, data: { succeeded: 1, failed: 0, results: [] } });
   });
 });
