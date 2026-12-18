@@ -19,6 +19,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="Fsrs\fsrs-reference.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\EnglishBridge.Api\EnglishBridge.Api.csproj" />
     <ProjectReference Include="..\..\src\EnglishBridge.Mcp\EnglishBridge.Mcp.csproj" />
   </ItemGroup>

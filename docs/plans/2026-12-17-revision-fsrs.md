@@ -48,10 +48,10 @@
 
 **Fichiers :** `tests/EnglishBridge.Tests/Fsrs/generate_reference.py`, `requirements.txt` (`fsrs==6.3.4`), `fsrs-reference.json` ; `Api/Services/Interfaces/IFsrsScheduler.cs`, `Api/Services/FsrsScheduler.cs`.
 
-- [ ] **Étape 1 : valeurs de référence.** Script Python qui rejoue avec py-fsrs 6.3.4 (`enable_fuzzing=False`, autres réglages par défaut) une douzaine de séquences fixées (notes et délais entre réponses : apprentissage, oubli, réapprentissage, révisions en avance et en retard, intervalle maximal) et écrit pour chaque réponse l'état, l'étape, la stabilité, la difficulté et l'échéance, plus les intervalles prévus pour chaque note. Le JSON produit est versionné ; le script et sa commande sont décrits en tête de fichier.
-- [ ] **Étape 2 : tests qui échouent** — chaque séquence de référence rejouée par `FsrsScheduler` : état et étape identiques, stabilité et difficulté à 1e-6 près, échéance à la seconde ; `PreviewIntervals` identique aux intervalles de référence.
-- [ ] **Étape 3 : implémenter** le portage (21 paramètres par défaut, rétention 0,9, étapes 1 min / 10 min, réapprentissage 10 min, intervalle maximal 36 500 jours, sans aléa). Pur : reçoit l'état de la carte et l'heure, renvoie le nouvel état et la ligne de journal.
-- [ ] **Étape 4 :** commit `feat(revision): planificateur FSRS conforme à py-fsrs 6.3.4`.
+- [x] **Étape 1 : valeurs de référence.** Script Python qui rejoue avec py-fsrs 6.3.4 (`enable_fuzzing=False`, autres réglages par défaut) une douzaine de séquences fixées (notes et délais entre réponses : apprentissage, oubli, réapprentissage, révisions en avance et en retard, intervalle maximal) et écrit pour chaque réponse l'état, l'étape, la stabilité, la difficulté et l'échéance, plus les intervalles prévus pour chaque note. Le JSON produit est versionné ; le script et sa commande sont décrits en tête de fichier.
+- [x] **Étape 2 : tests qui échouent** — chaque séquence de référence rejouée par `FsrsScheduler` : état et étape identiques, stabilité et difficulté à 1e-6 près, échéance à la seconde ; `PreviewIntervals` identique aux intervalles de référence.
+- [x] **Étape 3 : implémenter** le portage (21 paramètres par défaut, rétention 0,9, étapes 1 min / 10 min, réapprentissage 10 min, intervalle maximal 36 500 jours, sans aléa). Pur : reçoit l'état de la carte et l'heure, renvoie le nouvel état et la ligne de journal.
+- [x] **Étape 4 :** commit `feat(revision): planificateur FSRS conforme à py-fsrs 6.3.4`.
 
 ### Tâche 3 : vérification des réponses
 

@@ -62,6 +62,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAuditLogService, AuditLogService>();
         services.AddScoped<IAiContentService, AiContentService>();
         services.AddScoped<IReviewService, ReviewService>();
+        services.AddSingleton<IFsrsScheduler, FsrsScheduler>();
 
         services.AddEnglishBridgeAccounts(configuration);
         services.AddEnglishBridgeAuthentication(configuration);
