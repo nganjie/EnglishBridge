@@ -95,31 +95,7 @@ public sealed class StudySessionService(
             return ApiResponse<StudySessionDto>.Fail(StudyErrorCodes.CardNotDue);
         }
 
-        var before = card.State;
-        var next = fsrs.Review(ToFsrs(card), rating, now);
-        card.State = next.State;
-        card.Step = next.Step;
-        card.Stability = next.Stability;
-        card.Difficulty = next.Difficulty;
-        card.Due = next.Due;
-        card.LastReview = next.LastReview;
-        card.Reps++;
-        if (before == CardState.Review && rating == ReviewRating.Again)
-        {
-            card.Lapses++;
-        }
-
-        db.ReviewLogs.Add(new ReviewLog
-        {
-            CardId = card.Id,
-            Rating = rating,
-            ReviewedAt = now,
-            DurationMs = request.DurationMs is > 0 ? request.DurationMs : null,
-            StateBefore = before,
-            StabilityAfter = next.Stability!.Value,
-            DifficultyAfter = next.Difficulty!.Value,
-            DueAfter = next.Due,
-        });
+        db.ReviewLogs.Add(fsrs.Apply(card, rating, now, ReviewOrigin.Session, request.DurationMs));
 
         try
         {
@@ -167,7 +143,7 @@ public sealed class StudySessionService(
         var today = await (
                 from log in db.ReviewLogs
                 join card in db.ReviewCards on log.CardId equals card.Id
-                where card.UserId == userId && log.ReviewedAt >= dayStart
+                where card.UserId == userId && log.ReviewedAt >= dayStart && log.Origin == ReviewOrigin.Session
                 select new { log.Rating, log.StateBefore })
             .ToListAsync(ct);
         var newSeen = await db.ReviewCards.CountAsync(c => c.UserId == userId && c.Skill == Skill.Recognize && c.CreatedAt >= dayStart, ct);
@@ -250,7 +226,7 @@ public sealed class StudySessionService(
 
     private StudyStepDto CardStep(ReviewCard card, DateTimeOffset now)
     {
-        var intervals = fsrs.PreviewIntervals(ToFsrs(card), now)
+        var intervals = fsrs.PreviewIntervals(CardReviews.ToFsrs(card), now)
             .OrderBy(p => p.Key)
             .Select(p => new RatingIntervalDto(p.Key, (long)Math.Round(p.Value.TotalSeconds)))
             .ToList();
@@ -274,9 +250,6 @@ public sealed class StudySessionService(
             CreatedAt = now,
         };
     }
-
-    private static FsrsCard ToFsrs(ReviewCard card)
-        => new(card.State, card.Step, card.Stability, card.Difficulty, card.Due, card.LastReview);
 
     private static StudyItemDto ToDto(Item item)
         => new(item.Id, item.ThemeId, item.Theme!.Name, item.Level, item.Type, item.English, item.French, item.Phonetic, item.HumanAudioUrl, item.Examples);

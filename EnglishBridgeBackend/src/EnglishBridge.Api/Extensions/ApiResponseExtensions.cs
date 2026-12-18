@@ -2,6 +2,7 @@ using EnglishBridge.Models;
 using EnglishBridge.Models.Accounts;
 using EnglishBridge.Models.Content;
 using EnglishBridge.Models.Study;
+using EnglishBridge.Models.Tests;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EnglishBridge.Api.Extensions;
@@ -22,6 +23,9 @@ public static class ApiResponseExtensions
             StudyErrorCodes.CardNotFound or StudyErrorCodes.ItemNotFound => StatusCodes.Status404NotFound,
             StudyErrorCodes.CardNotDue => StatusCodes.Status409Conflict,
             StudyErrorCodes.InvalidRequest => StatusCodes.Status400BadRequest,
+            TestErrorCodes.NotFound => StatusCodes.Status404NotFound,
+            TestErrorCodes.NotAvailable or TestErrorCodes.AlreadyFinished => StatusCodes.Status409Conflict,
+            TestErrorCodes.InvalidRequest => StatusCodes.Status400BadRequest,
             AuthErrorCodes.InvalidToken or AuthErrorCodes.Unauthenticated
                 or AccountErrorCodes.InvalidCredentials or AccountErrorCodes.InvalidRefreshToken => StatusCodes.Status401Unauthorized,
             AccountErrorCodes.NotFound => StatusCodes.Status404NotFound,

@@ -85,13 +85,13 @@
 
 **Fichiers :** `Api/Services/Interfaces/ITestService.cs`, `TestService.cs` ; `Api/Controllers/TestsController.cs` ; `ThemesController` (route `themes/{id}/test`) ; `StudySessionService` (quota hors tests).
 
-- [ ] **Étape 1 : tests qui échouent.**
+- [x] **Étape 1 : tests qui échouent.**
   - État : indisponible tant qu'un élément validé du niveau n'a pas de carte (nombre restant) ; meilleure note ; réussi ; thème validé (réussi et 80 % des éléments acquis ou maîtrisés) ; historique.
   - Démarrer : crée le passage ou reprend celui en cours ; questions sans réponses.
   - Répondre : enregistre ; index hors limites → 400 ; passage terminé → 409 `test.already_finished` ; passage d'un autre → 404.
   - Terminer : note, réussite, correction ; questions sans réponse fausses ; cartes des éléments ratés notées « À revoir » (journal `origin = Test`), non comptées dans le quota ni les compteurs du jour ; bonne réponse sans effet.
-- [ ] **Étape 2 : implémenter**, routes du tableau C de la spec.
-- [ ] **Étape 3 :** commit `feat(tests): test de fin de thème`.
+- [x] **Étape 2 : implémenter**, routes du tableau C de la spec.
+- [x] **Étape 3 :** commit `feat(tests): test de fin de thème`.
 
 ### Tâche 6 : mini-cours et mini-quiz dans la session
 
