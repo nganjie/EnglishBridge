@@ -172,6 +172,103 @@ public sealed class TestService(
         return ApiResponse<TestAttemptDto>.Ok(await ToDtoAsync(attempt, ct));
     }
 
+    public async Task<ApiResponse<TestAttemptDto>> StartQuizAsync(string? timeZone, CancellationToken ct)
+    {
+        if (user.ActorId is not { } userId)
+        {
+            return ApiResponse<TestAttemptDto>.Fail(AuthErrorCodes.Unauthenticated);
+        }
+
+        var dayStart = StudyDay.Start(clock.GetUtcNow(), timeZone);
+        var today = await DailyQuiz.TodayQuizzes(db, userId, dayStart).OrderByDescending(r => r.StartedAt).ToListAsync(ct);
+        if (today.FirstOrDefault(r => r.CompletedAt is null) is { } current)
+        {
+            return ApiResponse<TestAttemptDto>.Ok(await ToDtoAsync(current, ct));
+        }
+
+        var settings = testsOptions.Value;
+        var itemIds = await DailyQuiz.TodayItemIds(db, userId, dayStart).ToListAsync(ct);
+        if (today.Count > 0 || itemIds.Count < settings.QuizMinItems)
+        {
+            return ApiResponse<TestAttemptDto>.Fail(TestErrorCodes.NotAvailable);
+        }
+
+        var items = await VisibleItems().Where(i => itemIds.Contains(i.Id))
+            .Select(i => new QuestionItem(i.Id, i.ThemeId, i.Level, i.English, i.French))
+            .ToListAsync(ct);
+        var levels = items.Select(i => i.Level).Distinct().ToList();
+        var exercises = await ValidatedExercises()
+            .Where(e => e.ItemIds.Any(id => itemIds.Contains(id)))
+            .Select(ToQuestionExercise)
+            .ToListAsync(ct);
+        var distractors = await VisibleItems()
+            .Where(i => levels.Contains(i.Level))
+            .OrderBy(i => i.Id)
+            .Take(DistractorPool)
+            .Select(i => new QuestionItem(i.Id, i.ThemeId, i.Level, i.English, i.French))
+            .ToListAsync(ct);
+        var questions = builder.BuildQuiz(items, exercises, distractors.Concat(items).DistinctBy(i => i.Id).ToList(), settings.QuizMinQuestions, settings.QuizMaxQuestions, Random.Shared);
+
+        var attempt = NewAttempt(userId, TestKind.SessionQuiz, questions);
+        db.TestResults.Add(attempt);
+        await db.SaveChangesAsync(ct);
+        return ApiResponse<TestAttemptDto>.Ok(await ToDtoAsync(attempt, ct));
+    }
+
+    public async Task<ApiResponse> SkipQuizAsync(string? timeZone, CancellationToken ct)
+    {
+        if (user.ActorId is not { } userId)
+        {
+            return ApiResponse.Fail(AuthErrorCodes.Unauthenticated);
+        }
+
+        var now = clock.GetUtcNow();
+        var dayStart = StudyDay.Start(now, timeZone);
+        var today = await DailyQuiz.TodayQuizzes(db, userId, dayStart).ToListAsync(ct);
+        if (today.Any(r => r.CompletedAt is not null))
+        {
+            return ApiResponse.Ok();
+        }
+
+        // Un mini-quiz commencé puis passé est clos tel quel ; sinon un passage vide marque le jour.
+        var attempt = today.FirstOrDefault();
+        if (attempt is null)
+        {
+            attempt = NewAttempt(userId, TestKind.SessionQuiz, []);
+            db.TestResults.Add(attempt);
+        }
+
+        attempt.CompletedAt = now;
+        await db.SaveChangesAsync(ct);
+        return ApiResponse.Ok();
+    }
+
+    public async Task<ApiResponse<IReadOnlyList<LessonExerciseDto>>> GetLessonExercisesAsync(Guid lessonId, CancellationToken ct)
+    {
+        if (!await VisibleLessonAsync(lessonId, ct))
+        {
+            return ApiResponse<IReadOnlyList<LessonExerciseDto>>.Fail(ContentErrorCodes.NotFound);
+        }
+
+        return ApiResponse<IReadOnlyList<LessonExerciseDto>>.Ok(await DailyQuiz.LessonExercisesAsync(db, builder, lessonId, ct));
+    }
+
+    public async Task<ApiResponse<CheckExerciseDto>> CheckExerciseAsync(Guid exerciseId, CheckExerciseRequest request, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var exercise = await ValidatedExercises()
+            .Where(e => e.Id == exerciseId && e.Theme!.IsActive && e.Theme.Domain!.IsActive)
+            .Select(ToQuestionExercise)
+            .FirstOrDefaultAsync(ct);
+        if (exercise is null)
+        {
+            return ApiResponse<CheckExerciseDto>.Fail(ContentErrorCodes.NotFound);
+        }
+
+        var question = builder.FromExercise(exercise, Random.Shared);
+        return ApiResponse<CheckExerciseDto>.Ok(new CheckExerciseDto(grader.IsCorrect(question, request.Answer), question.Answers[0], question.Explanation));
+    }
+
     /// <summary>Q9 : la carte qui correspond à chaque question ratée est notée « À revoir » (QCM → reconnaître, sinon produire).</summary>
     private async Task SendBackToRevisionAsync(Guid userId, TestResult attempt, List<QuestionResultDto> results, DateTimeOffset now, CancellationToken ct)
     {
@@ -296,6 +393,9 @@ public sealed class TestService(
 
     private IQueryable<Item> ThemeItems(Guid themeId, CefrLevel level)
         => VisibleItems().Where(i => i.ThemeId == themeId && i.Level == level);
+
+    private Task<bool> VisibleLessonAsync(Guid lessonId, CancellationToken ct)
+        => db.Lessons.AnyAsync(l => l.Id == lessonId && l.Status == ContentStatus.Validated && l.Theme!.IsActive && l.Theme.Domain!.IsActive, ct);
 
     private Task<bool> ActiveThemeExistsAsync(Guid themeId, CancellationToken ct)
         => db.Themes.AnyAsync(t => t.Id == themeId && t.IsActive && t.Domain!.IsActive, ct);

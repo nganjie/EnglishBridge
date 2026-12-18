@@ -131,7 +131,14 @@ public sealed class TestServiceTests(TestDatabaseFixture database)
         cards.Where(c => logs.Any(l => l.CardId == c.Id)).ShouldAllBe(c => c.State == CardState.Relearning && c.Lapses == 1);
 
         var session = new StudySessionService(
-            database.CreateContext(), Actor(user), new FsrsScheduler(), new AnswerChecker(), OptionsFactory.Create(new LearningOptions()), clock);
+            database.CreateContext(),
+            Actor(user),
+            new FsrsScheduler(),
+            new AnswerChecker(),
+            new QuestionBuilder(),
+            OptionsFactory.Create(new LearningOptions()),
+            OptionsFactory.Create(new TestsOptions()),
+            clock);
         (await session.GetAsync(null, Ct)).Data!.Counts.Reviewed.ShouldBe(0);
     }
 
@@ -152,6 +159,63 @@ public sealed class TestServiceTests(TestDatabaseFixture database)
         second.Id.ShouldNotBe(first.Id);
         (status.BestScore, status.Passed).ShouldBe(((int?)100, true));
         status.History.Select(h => h.Score).ShouldBe([100, 0]);
+    }
+
+    [Fact]
+    public async Task Quiz_OnTodaysItems_CorrectedImmediately_ThenNotProposedAgain()
+    {
+        var (user, _, items) = await SetupAsync();
+        var outsider = await LearnerAsync();
+        await SeeAsync(user, items.Take(3), createdToday: true);
+
+        (await Service(outsider).StartQuizAsync(null, Ct)).ErrorCode.ShouldBe(TestErrorCodes.NotAvailable);
+        var quiz = (await Service(user).StartQuizAsync(null, Ct)).Data!;
+        var again = (await Service(user).StartQuizAsync(null, Ct)).Data!;
+        await using (var context = database.CreateContext())
+        {
+            var snapshot = await context.TestResults.AsNoTracking().SingleAsync(r => r.Id == quiz.Id, Ct);
+            snapshot.Questions.SelectMany(q => q.ItemIds).Distinct().ShouldBe(items.Take(3).Select(i => i.Id), ignoreOrder: true);
+            var answer = (await Service(user).AnswerAsync(quiz.Id, 0, new AnswerQuestionRequest(snapshot.Questions[0].Answers[0]), Ct)).Data!;
+            answer.Result!.Correct.ShouldBeTrue();
+        }
+
+        var finished = (await Service(user).FinishAsync(quiz.Id, Ct)).Data!;
+
+        (quiz.Kind, quiz.Questions.Count, again.Id).ShouldBe((TestKind.SessionQuiz, 5, quiz.Id));
+        finished.Score.ShouldBe(20);
+        (await Service(user).StartQuizAsync(null, Ct)).ErrorCode.ShouldBe(TestErrorCodes.NotAvailable);
+        await using var check = database.CreateContext();
+        (await check.ReviewLogs.CountAsync(l => check.ReviewCards.Any(c => c.Id == l.CardId && c.UserId == user.Id), Ct)).ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Quiz_Skipped_IsNotProposedAgainToday()
+    {
+        var (user, _, items) = await SetupAsync();
+        await SeeAsync(user, items.Take(3), createdToday: true);
+
+        (await Service(user).SkipQuizAsync(null, Ct)).Success.ShouldBeTrue();
+
+        (await Service(user).StartQuizAsync(null, Ct)).ErrorCode.ShouldBe(TestErrorCodes.NotAvailable);
+    }
+
+    [Fact]
+    public async Task LessonExercises_OnlyValidated_AndCheckedWithoutSaving()
+    {
+        var (user, theme, _) = await SetupAsync();
+        var lesson = await ContentSamples.AddLessonAsync(database, theme.Id, CefrLevel.A1, Ct);
+        var draftLesson = await ContentSamples.AddLessonAsync(database, theme.Id, CefrLevel.A1, Ct, ContentStatus.PendingReview);
+        var exercise = await ContentSamples.AddExerciseAsync(database, theme.Id, Ct, lessonId: lesson.Id, prompt: "She is my ___.", answers: ["aunt"]);
+        var draft = await ContentSamples.AddExerciseAsync(database, theme.Id, Ct, ContentStatus.PendingReview, lessonId: lesson.Id);
+
+        var list = (await Service(user).GetLessonExercisesAsync(lesson.Id, Ct)).Data!;
+        var right = (await Service(user).CheckExerciseAsync(exercise.Id, new CheckExerciseRequest("Aunt"), Ct)).Data!;
+        var wrong = (await Service(user).CheckExerciseAsync(exercise.Id, new CheckExerciseRequest("uncle"), Ct)).Data!;
+
+        list.ShouldHaveSingleItem().Question.Prompt.ShouldBe("She is my ___.");
+        (right.Correct, wrong.Correct, wrong.Expected, wrong.Explanation).ShouldBe((true, false, "aunt", "Explication."));
+        (await Service(user).CheckExerciseAsync(draft.Id, new CheckExerciseRequest("aunt"), Ct)).ErrorCode.ShouldBe(ContentErrorCodes.NotFound);
+        (await Service(user).GetLessonExercisesAsync(draftLesson.Id, Ct)).ErrorCode.ShouldBe(ContentErrorCodes.NotFound);
     }
 
     private async Task AnswerAllAsync(User user, Guid attemptId, Func<int, bool> correct, Func<int, bool>? skip = null)
@@ -188,7 +252,7 @@ public sealed class TestServiceTests(TestDatabaseFixture database)
     }
 
     /// <summary>Élément vu : ses deux cartes, en Review avec la stabilité donnée.</summary>
-    private async Task SeeAsync(User user, IEnumerable<Item> items, double stability = 3)
+    private async Task SeeAsync(User user, IEnumerable<Item> items, double stability = 3, bool createdToday = false)
     {
         await using var context = database.CreateContext();
         foreach (var item in items)
@@ -206,7 +270,7 @@ public sealed class TestServiceTests(TestDatabaseFixture database)
                     Due = clock.GetUtcNow().AddDays(stability),
                     LastReview = clock.GetUtcNow().AddDays(-1),
                     Reps = 3,
-                    CreatedAt = clock.GetUtcNow().AddDays(-10),
+                    CreatedAt = createdToday ? clock.GetUtcNow() : clock.GetUtcNow().AddDays(-10),
                 });
             }
         }

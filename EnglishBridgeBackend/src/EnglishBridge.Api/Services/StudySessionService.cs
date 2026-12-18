@@ -21,7 +21,9 @@ public sealed class StudySessionService(
     ICurrentUserService user,
     IFsrsScheduler fsrs,
     IAnswerChecker checker,
+    IQuestionBuilder questionBuilder,
     IOptions<LearningOptions> options,
+    IOptions<TestsOptions> testsOptions,
     TimeProvider clock) : IStudySessionService
 {
     /// <summary>La carte « produire » d'un élément nouveau arrive après d'autres étapes.</summary>
@@ -63,6 +65,35 @@ public sealed class StudySessionService(
                 {
                     db.Entry(card).State = EntityState.Detached;
                 }
+            }
+        }
+
+        return ApiResponse<StudySessionDto>.Ok(await BuildAsync(userId, timeZone, ct));
+    }
+
+    public async Task<ApiResponse<StudySessionDto>> MarkLessonSeenAsync(Guid lessonId, string? timeZone, CancellationToken ct)
+    {
+        if (user.ActorId is not { } userId)
+        {
+            return ApiResponse<StudySessionDto>.Fail(AuthErrorCodes.Unauthenticated);
+        }
+
+        if (!await VisibleLessons().AnyAsync(l => l.Id == lessonId, ct))
+        {
+            return ApiResponse<StudySessionDto>.Fail(StudyErrorCodes.LessonNotFound);
+        }
+
+        if (!await db.LessonViews.AnyAsync(v => v.UserId == userId && v.LessonId == lessonId, ct))
+        {
+            var view = new LessonView { UserId = userId, LessonId = lessonId, SeenAt = clock.GetUtcNow() };
+            db.LessonViews.Add(view);
+            try
+            {
+                await db.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateException e) when (e.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+            {
+                db.Entry(view).State = EntityState.Detached;
             }
         }
 
@@ -173,6 +204,18 @@ public sealed class StudySessionService(
 
         if (newQuota > 0 && await NextNewItemAsync(userId, ct) is { } item)
         {
+            // Q11 : les mini-cours du thème et du niveau, pas encore vus, passent avant l'élément.
+            var lesson = await VisibleLessons()
+                .Where(l => l.ThemeId == item.ThemeId && l.Level == item.Level && !db.LessonViews.Any(v => v.UserId == userId && v.LessonId == l.Id))
+                .OrderBy(l => l.CreatedAt).ThenBy(l => l.Id)
+                .Select(LessonService.ToDto)
+                .FirstOrDefaultAsync(ct);
+            if (lesson is not null)
+            {
+                var exercises = await DailyQuiz.LessonExercisesAsync(db, questionBuilder, lesson.Id, ct);
+                return new StudySessionDto(counts, new StudyStepDto(StudyStepKind.Lesson, Lesson: new StudyLessonDto(lesson, exercises)));
+            }
+
             return new StudySessionDto(counts, new StudyStepDto(StudyStepKind.Present, ToDto(item)));
         }
 
@@ -180,7 +223,13 @@ public sealed class StudySessionService(
             .Where(c => c.State != CardState.Review && c.Due <= now + EarlyWindow)
             .OrderBy(c => c.LastReview.HasValue).ThenBy(c => c.LastReview).ThenBy(c => c.Id)
             .FirstOrDefaultAsync(ct);
-        return new StudySessionDto(counts, early is null ? new StudyStepDto(StudyStepKind.Done) : CardStep(early, now));
+        if (early is not null)
+        {
+            return new StudySessionDto(counts, CardStep(early, now));
+        }
+
+        var quiz = await DailyQuiz.IsDueAsync(db, userId, dayStart, testsOptions.Value.QuizMinItems, ct);
+        return new StudySessionDto(counts, new StudyStepDto(quiz ? StudyStepKind.Quiz : StudyStepKind.Done));
     }
 
     /// <summary>
@@ -216,6 +265,9 @@ public sealed class StudySessionService(
     /// <summary>Éléments validés dont le thème et le domaine sont actifs.</summary>
     private IQueryable<Item> VisibleItems()
         => db.Items.Where(i => i.Status == ContentStatus.Validated && i.Theme!.IsActive && i.Theme.Domain!.IsActive);
+
+    private IQueryable<Lesson> VisibleLessons()
+        => db.Lessons.AsNoTracking().Where(l => l.Status == ContentStatus.Validated && l.Theme!.IsActive && l.Theme.Domain!.IsActive);
 
     private IQueryable<Item> UnseenItems(Guid userId)
         => VisibleItems().Where(i => !db.ReviewCards.Any(c => c.UserId == userId && c.ItemId == i.Id));

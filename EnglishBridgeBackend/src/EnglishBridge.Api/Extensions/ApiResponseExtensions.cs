@@ -20,7 +20,7 @@ public static class ApiResponseExtensions
         var status = response.Success ? successStatus : response.ErrorCode switch
         {
             ContentErrorCodes.NotFound => StatusCodes.Status404NotFound,
-            StudyErrorCodes.CardNotFound or StudyErrorCodes.ItemNotFound => StatusCodes.Status404NotFound,
+            StudyErrorCodes.CardNotFound or StudyErrorCodes.ItemNotFound or StudyErrorCodes.LessonNotFound => StatusCodes.Status404NotFound,
             StudyErrorCodes.CardNotDue => StatusCodes.Status409Conflict,
             StudyErrorCodes.InvalidRequest => StatusCodes.Status400BadRequest,
             TestErrorCodes.NotFound => StatusCodes.Status404NotFound,

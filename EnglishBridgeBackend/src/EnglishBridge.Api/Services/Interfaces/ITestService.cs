@@ -1,5 +1,6 @@
 using EnglishBridge.Models;
 using EnglishBridge.Models.Content;
+using EnglishBridge.Models.Study;
 using EnglishBridge.Models.Tests;
 
 namespace EnglishBridge.Api.Services.Interfaces;
@@ -18,4 +19,16 @@ public interface ITestService
 
     /// <summary>Note, correction ; à un test, les éléments ratés repartent en révision (Q9).</summary>
     Task<ApiResponse<TestAttemptDto>> FinishAsync(Guid attemptId, CancellationToken ct);
+
+    /// <summary>Mini-quiz du jour : reprend celui en cours, ou le compose sur les éléments vus ou révisés aujourd'hui.</summary>
+    Task<ApiResponse<TestAttemptDto>> StartQuizAsync(string? timeZone, CancellationToken ct);
+
+    /// <summary>Mini-quiz passé : il n'est plus proposé aujourd'hui.</summary>
+    Task<ApiResponse> SkipQuizAsync(string? timeZone, CancellationToken ct);
+
+    /// <summary>Exercices de vérification validés d'un mini-cours validé.</summary>
+    Task<ApiResponse<IReadOnlyList<LessonExerciseDto>>> GetLessonExercisesAsync(Guid lessonId, CancellationToken ct);
+
+    /// <summary>Corrige une réponse à un exercice validé, sans rien enregistrer.</summary>
+    Task<ApiResponse<CheckExerciseDto>> CheckExerciseAsync(Guid exerciseId, CheckExerciseRequest request, CancellationToken ct);
 }

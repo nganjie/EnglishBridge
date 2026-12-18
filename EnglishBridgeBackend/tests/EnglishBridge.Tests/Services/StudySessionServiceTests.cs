@@ -24,6 +24,9 @@ public sealed class StudySessionServiceTests(TestDatabaseFixture database) : ICl
     // sur le contenu créé par les autres tests de la classe.
     private int newItemsPerDay = 1;
 
+    // Mini-quiz hors de portée par défaut : les tests de la file se terminent sur « terminé ».
+    private int quizMinItems = 1000;
+
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     [Fact]
@@ -285,6 +288,56 @@ public sealed class StudySessionServiceTests(TestDatabaseFixture database) : ICl
         (await check.LearningFocus.AnyAsync(f => f.UserId == user.Id, Ct)).ShouldBeFalse();
     }
 
+    [Fact]
+    public async Task Lesson_IsPresentedOnceBeforeTheFirstNewItemOfItsLevel()
+    {
+        var (user, theme) = await LearnerWithFocusAsync(1);
+        var lesson = await ContentSamples.AddLessonAsync(database, theme.Id, CefrLevel.A1, Ct);
+        await ContentSamples.AddLessonAsync(database, theme.Id, CefrLevel.A1, Ct, ContentStatus.PendingReview);
+        await ContentSamples.AddLessonAsync(database, theme.Id, CefrLevel.A2, Ct);
+        var exercise = await ContentSamples.AddExerciseAsync(database, theme.Id, Ct, lessonId: lesson.Id);
+        await ContentSamples.AddExerciseAsync(database, theme.Id, Ct, ContentStatus.PendingReview, lessonId: lesson.Id);
+
+        var session = await GetAsync(user);
+        session.Step.Kind.ShouldBe(StudyStepKind.Lesson);
+        session.Step.Lesson!.Lesson.Id.ShouldBe(lesson.Id);
+        session.Step.Lesson.Exercises.ShouldHaveSingleItem().ExerciseId.ShouldBe(exercise.Id);
+
+        var service = Service(user);
+        session = (await service.MarkLessonSeenAsync(lesson.Id, null, Ct)).Data!;
+        (await service.MarkLessonSeenAsync(lesson.Id, null, Ct)).Success.ShouldBeTrue();
+        session.Step.Kind.ShouldBe(StudyStepKind.Present);
+        (await service.MarkLessonSeenAsync(Guid.NewGuid(), null, Ct)).ErrorCode.ShouldBe(StudyErrorCodes.LessonNotFound);
+    }
+
+    [Fact]
+    public async Task Quiz_ProposedAtTheEnd_OnceEnoughItemsWereStudiedToday()
+    {
+        quizMinItems = 2;
+        newItemsPerDay = 2;
+        var (user, theme) = await LearnerWithFocusAsync(2);
+
+        // Deux éléments vus et leurs cartes notées : la session se termine sur le mini-quiz.
+        var session = await GetAsync(user);
+        while (session.Step.Kind != StudyStepKind.Quiz && session.Step.Kind != StudyStepKind.Done)
+        {
+            session = session.Step.Kind == StudyStepKind.Present
+                ? await SeenAsync(user, session.Step.Item!.Id)
+                : await AnswerAsync(user, session.Step.Card!, ReviewRating.Easy);
+        }
+
+        session.Step.Kind.ShouldBe(StudyStepKind.Quiz);
+        await using (var context = database.CreateContext())
+        {
+            context.TestResults.Add(new Entities.Data.TestResult { UserId = user.Id, Kind = EnglishBridge.Models.Tests.TestKind.SessionQuiz, StartedAt = clock.GetUtcNow(), CompletedAt = clock.GetUtcNow() });
+            await context.SaveChangesAsync(Ct);
+        }
+
+        (await GetAsync(user)).Step.Kind.ShouldBe(StudyStepKind.Done);
+        clock.Advance(TimeSpan.FromDays(1));
+        (await GetAsync(user)).Step.Kind.ShouldNotBe(StudyStepKind.Quiz);
+    }
+
     private static Item Level(Item item, CefrLevel level)
     {
         item.Level = level;
@@ -347,7 +400,15 @@ public sealed class StudySessionServiceTests(TestDatabaseFixture database) : ICl
         => Microsoft.Extensions.Options.Options.Create(new LearningOptions { NewItemsPerDay = newItemsPerDay, MaxReviewsPerDay = maxReviewsPerDay });
 
     private StudySessionService Service(User user, int? newItems = null, int maxReviewsPerDay = 100)
-        => new(database.CreateContext(), Actor(user), new FsrsScheduler(), new AnswerChecker(), Options(newItems ?? newItemsPerDay, maxReviewsPerDay), clock);
+        => new(
+            database.CreateContext(),
+            Actor(user),
+            new FsrsScheduler(),
+            new AnswerChecker(),
+            new QuestionBuilder(),
+            Options(newItems ?? newItemsPerDay, maxReviewsPerDay),
+            Microsoft.Extensions.Options.Options.Create(new TestsOptions { QuizMinItems = quizMinItems }),
+            clock);
 
     private async Task<StudySessionDto> GetAsync(User user) => (await Service(user).GetAsync(null, Ct)).Data!;
 

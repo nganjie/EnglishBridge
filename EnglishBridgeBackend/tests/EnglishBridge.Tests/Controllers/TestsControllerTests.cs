@@ -56,6 +56,25 @@ public sealed class TestsControllerTests(TestDatabaseFixture database) : IDispos
     }
 
     [Fact]
+    public async Task QuizAndLessonRoutes()
+    {
+        var (_, token) = await factory.CreateUserAsync(Role.Learner);
+        using var client = ApiFactory.WithBearer(factory.CreateClient(), token);
+
+        using var quiz = await client.PostAsync("/api/study/quiz?tz=Europe/Paris", null, ct);
+        var skipped = await ReadAsync(await client.PostAsync("/api/study/quiz/skip?tz=Europe/Paris", null, ct));
+        using var lesson = await client.PostAsync($"/api/study/lessons/{Guid.NewGuid()}/seen", null, ct);
+        using var exercises = await client.GetAsync($"/api/lessons/{Guid.NewGuid()}/exercises", ct);
+        using var check = await client.PostAsJsonAsync($"/api/exercises/{Guid.NewGuid()}/check", new { answer = "x" }, ct);
+
+        quiz.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        skipped.GetProperty("step").GetProperty("kind").GetString().ShouldNotBeNull();
+        lesson.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        exercises.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        check.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task Ai_CannotTakeTests()
     {
         using var ai = factory.CreateAiClient();

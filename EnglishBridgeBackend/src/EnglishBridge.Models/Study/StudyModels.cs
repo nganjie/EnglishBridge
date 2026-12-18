@@ -1,4 +1,5 @@
 using EnglishBridge.Models.Content;
+using EnglishBridge.Models.Tests;
 
 namespace EnglishBridge.Models.Study;
 
@@ -13,6 +14,12 @@ public enum StudyStepKind
 
     /// <summary>Plus rien à faire aujourd'hui.</summary>
     Done,
+
+    /// <summary>Mini-cours présenté avant le premier élément nouveau de son thème et niveau (spec quiz-tests, Q11).</summary>
+    Lesson,
+
+    /// <summary>Mini-quiz du jour proposé en fin de session (spec quiz-tests, Q4).</summary>
+    Quiz,
 }
 
 /// <summary>Compteurs du jour (dans le fuseau de l'apprenant) et étape suivante.</summary>
@@ -25,8 +32,21 @@ public sealed record StudySessionDto(StudyCountsDto Counts, StudyStepDto Step);
 /// <param name="NewSeen">Éléments nouveaux présentés aujourd'hui.</param>
 public sealed record StudyCountsDto(int Due, int NewRemaining, int Reviewed, int Correct, int NewSeen);
 
-/// <summary>Une présentation porte <see cref="Item"/> ; une carte porte <see cref="Item"/> et <see cref="Card"/>.</summary>
-public sealed record StudyStepDto(StudyStepKind Kind, StudyItemDto? Item = null, StudyCardDto? Card = null);
+/// <summary>
+/// Une présentation porte <see cref="Item"/> ; une carte porte <see cref="Item"/> et <see cref="Card"/> ;
+/// un mini-cours porte <see cref="Lesson"/>.
+/// </summary>
+public sealed record StudyStepDto(StudyStepKind Kind, StudyItemDto? Item = null, StudyCardDto? Card = null, StudyLessonDto? Lesson = null);
+
+/// <summary>Mini-cours et ses exercices de vérification validés.</summary>
+public sealed record StudyLessonDto(LessonDto Lesson, IReadOnlyList<LessonExerciseDto> Exercises);
+
+/// <summary>Exercice de vérification d'un mini-cours, corrigé par <c>POST /api/exercises/{id}/check</c>.</summary>
+public sealed record LessonExerciseDto(Guid ExerciseId, QuestionDto Question);
+
+public sealed record CheckExerciseRequest(string? Answer);
+
+public sealed record CheckExerciseDto(bool Correct, string Expected, string? Explanation);
 
 public sealed record StudyItemDto(
     Guid Id,

@@ -21,7 +21,8 @@
 5. **Unicité des exercices.** Un exercice est unique par thème, niveau, type et énoncé (comparaison sans casse) : l'import ignore les doublons comme pour les éléments.
 6. **Éléments liés en tableau.** `exercises.item_ids` est un tableau `uuid[]` (index GIN) plutôt qu'une table `exercise_items` : les liens figurent ainsi dans l'instantané du journal avec le reste de l'exercice, et un élément n'est jamais supprimé physiquement. Les choix et réponses sont aussi des tableaux `text[]`.
 7. **QCM sans assez de mauvaises réponses.** Il devient une question « comment dit-on… ? » (anglais à taper) plutôt qu'un « que veut dire… ? » à taper : la traduction française d'un élément est trop variable pour une réponse tapée.
-8. **Réponse tapée en français** (traduction anglais → français) : vérifiée par le même `AnswerChecker` (casse, accents et ponctuation ignorés) ; les contractions anglaises n'y jouent pas.
+8. **Routes du mini-quiz et des mini-cours.** Le mini-quiz démarre par `POST /api/study/quiz` (il crée un passage, ce n'est pas une lecture) ; les exercices d'un mini-cours se lisent par `GET /api/lessons/{id}/exercises` pour la page d'un thème. Un mini-quiz commencé puis passé est clos sans note.
+9. **Réponse tapée en français** (traduction anglais → français) : vérifiée par le même `AnswerChecker` (casse, accents et ponctuation ignorés) ; les contractions anglaises n'y jouent pas.
 
 ## Contraintes globales
 
@@ -97,12 +98,12 @@
 
 **Fichiers :** `StudyModels` (étapes `Lesson`, `Quiz`) ; `StudySessionService` ; `TestService` (quiz) ; `StudyController` ; `ExercisesController` (`exercises/{id}/check`).
 
-- [ ] **Étape 1 : tests qui échouent.**
+- [x] **Étape 1 : tests qui échouent.**
   - Avant le premier élément nouveau d'un thème et niveau, ses mini-cours validés non vus sont présentés, un par un, avec leurs exercices validés ; « vu » ne le présente plus ; un mini-cours non validé n'est jamais présenté.
   - Fin de session : étape `quiz` si au moins 3 éléments vus ou révisés aujourd'hui et aucun quiz ce jour ; sinon « terminé ». Démarrer le quiz, répondre (correction immédiate), terminer ; passer.
   - `exercises/{id}/check` : correction sans rien enregistrer ; exercice non validé → 404.
-- [ ] **Étape 2 : implémenter.**
-- [ ] **Étape 3 :** commit `feat(tests): mini-cours et mini-quiz dans la session`.
+- [x] **Étape 2 : implémenter.**
+- [x] **Étape 3 :** commit `feat(tests): mini-cours et mini-quiz dans la session`.
 
 ### Tâche 7 : frontend — modèles et composants de question
 

@@ -15,6 +15,9 @@ public interface IStudySessionService
     /// <summary>Présentation vue : crée les cartes « reconnaître » et « produire » de l'élément (sans effet la seconde fois).</summary>
     Task<ApiResponse<StudySessionDto>> MarkSeenAsync(Guid itemId, string? timeZone, CancellationToken ct);
 
+    /// <summary>Mini-cours présenté : il ne l'est plus automatiquement (sans effet la seconde fois).</summary>
+    Task<ApiResponse<StudySessionDto>> MarkLessonSeenAsync(Guid lessonId, string? timeZone, CancellationToken ct);
+
     /// <summary>Note une carte avec FSRS et écrit le journal ; <c>study.card_not_due</c> si elle n'est pas due ou déjà notée.</summary>
     Task<ApiResponse<StudySessionDto>> AnswerAsync(Guid cardId, AnswerCardRequest request, string? timeZone, CancellationToken ct);
 
