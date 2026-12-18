@@ -61,4 +61,4 @@ Les fonctionnalités de la version 1, dans l'ordre de réalisation. Chaque ligne
 | 6 | `revision-fsrs` | Session quotidienne, cartes « reconnaître » et « produire » | [spec](specs/2026-12-17-revision-fsrs-design.md) | [plan](plans/2026-12-17-revision-fsrs.md) |
 | 7 | `quiz-tests` | Mini-quiz de session, tests de fin de thème | [spec](specs/2026-12-18-quiz-tests-design.md) | [plan](plans/2026-12-18-quiz-tests.md) |
 | 8 | `tableau-de-bord` | Progression, série de jours, historique des tests | [spec](specs/2026-12-18-tableau-de-bord-design.md) | [plan](plans/2026-12-18-tableau-de-bord.md) |
-| 9 | `mise-en-ligne` | Déploiement Docker sur le VPS, HTTPS, sauvegardes | — | — |
+| 9 | `mise-en-ligne` | Déploiement Docker sur le VPS, HTTPS, sauvegardes | [spec](specs/2026-12-18-mise-en-ligne-design.md) | — |
