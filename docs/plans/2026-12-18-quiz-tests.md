@@ -19,7 +19,8 @@
 3. **Étape `quiz` en fin de session seulement.** Elle apparaît quand il n'y a plus de carte due ni d'élément nouveau (à la place de « terminé »), pas au milieu.
 4. **Compteurs du jour.** Les réponses notées par un test (`origin = Test`) ne comptent ni dans le quota de révisions, ni dans les compteurs de la session (cartes revues, taux de réussite).
 5. **Unicité des exercices.** Un exercice est unique par thème, niveau, type et énoncé (comparaison sans casse) : l'import ignore les doublons comme pour les éléments.
-6. **Réponse tapée en français** (traduction anglais → français) : vérifiée par le même `AnswerChecker` (casse, accents et ponctuation ignorés) ; les contractions anglaises n'y jouent pas.
+6. **Éléments liés en tableau.** `exercises.item_ids` est un tableau `uuid[]` (index GIN) plutôt qu'une table `exercise_items` : les liens figurent ainsi dans l'instantané du journal avec le reste de l'exercice, et un élément n'est jamais supprimé physiquement. Les choix et réponses sont aussi des tableaux `text[]`.
+7. **Réponse tapée en français** (traduction anglais → français) : vérifiée par le même `AnswerChecker` (casse, accents et ponctuation ignorés) ; les contractions anglaises n'y jouent pas.
 
 ## Contraintes globales
 
@@ -35,17 +36,16 @@
 
 ### Tâche 1 : données
 
-**Fichiers :** `Models/Content/ExerciseType.cs`, `TranslationDirection.cs` ; `Models/Tests/TestKind.cs`, `QuestionFormat.cs` ; `Models/Study/ReviewOrigin.cs` ; `Entities/Data/Exercise.cs`, `ExerciseItem.cs`, `TestResult.cs`, `LessonView.cs` ; `Entities/Configurations/ExerciseConfiguration.cs`, `TestConfiguration.cs` ; `ReviewLog.Origin` ; migration `AddQuizTests` ; `Api/Extensions/TestsOptions.cs`.
+**Fichiers :** `Models/Content/ExerciseType.cs`, `TranslationDirection.cs` ; `Models/Tests/TestKind.cs`, `QuestionFormat.cs` ; `Models/Study/ReviewOrigin.cs` ; `Entities/Data/Exercise.cs`, `TestResult.cs`, `LessonView.cs` ; `Entities/Configurations/ExerciseConfiguration.cs`, `TestConfiguration.cs` ; `ReviewLog.Origin` ; migration `AddQuizTests` ; `Api/Extensions/TestsOptions.cs`.
 
-- [ ] **Étape 1 :** entités et configuration EF.
+- [x] **Étape 1 :** entités et configuration EF.
   - `exercises` (contenu) : `theme_id`, `level`, `type`, `direction`, `prompt`, `prompt_translation`, `choices` et `answers` en jsonb, `explanation`, `lesson_id` ; index unique (`theme_id`, `level`, `type`, `prompt`) hors supprimés.
-  - `exercise_items` : clé (`exercise_id`, `item_id`), cascade depuis l'exercice, suppression d'élément restreinte.
   - `test_results` : `user_id` (cascade), `kind`, `theme_id`, `level`, `questions` et `answers` en jsonb, `score` (nullable), `passed`, `started_at`, `completed_at` ; index (`user_id`, `kind`, `theme_id`, `level`).
   - `lesson_views` : clé (`user_id`, `lesson_id`), `seen_at`.
   - `review_logs.origin` (`Session` par défaut).
-- [ ] **Étape 2 :** migration ; test de schéma (tables, index, valeur par défaut de `origin`).
-- [ ] **Étape 3 :** `TestsOptions` (section `Tests`) : `PassScore` = 80, `AcquiredShare` = 80, `MaxQuestions` = 20, `MaxFreeExercises` = 5, `QuizMinItems` = 3, `QuizMinQuestions` = 5, `QuizMaxQuestions` = 8 ; validées au démarrage.
-- [ ] **Étape 4 :** commit `feat(tests): exercices, passages et mini-cours vus en base`.
+- [x] **Étape 2 :** migration ; test de schéma (tables, index, valeur par défaut de `origin`).
+- [x] **Étape 3 :** `TestsOptions` (section `Tests`) : `PassScore` = 80, `AcquiredShare` = 80, `MaxQuestions` = 20, `MaxFreeExercises` = 5, `QuizMinItems` = 3, `QuizMinQuestions` = 5, `QuizMaxQuestions` = 8 ; validées au démarrage.
+- [x] **Étape 4 :** commit `feat(tests): exercices, passages et mini-cours vus en base`.
 
 ### Tâche 2 : exercices (service, administration, IA)
 

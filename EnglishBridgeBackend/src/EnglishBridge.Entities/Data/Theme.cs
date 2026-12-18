@@ -18,4 +18,6 @@ public sealed class Theme : ContentEntity
     public List<Item> Items { get; } = [];
 
     public List<Lesson> Lessons { get; } = [];
+
+    public List<Exercise> Exercises { get; } = [];
 }

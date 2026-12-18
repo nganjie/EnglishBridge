@@ -29,6 +29,14 @@ public static class ServiceCollectionExtensions
             .Validate(o => o.NewItemsPerDay > 0 && o.MaxReviewsPerDay > 0, "Learning : les quotas doivent être positifs.")
             .Validate(o => o.AcquiredDays > 0 && o.MasteredDays > o.AcquiredDays, "Learning : MasteredDays doit dépasser AcquiredDays.")
             .ValidateOnStart();
+
+        services.AddOptions<TestsOptions>()
+            .Bind(configuration.GetSection(TestsOptions.SectionName))
+            .Validate(o => o.PassScore is > 0 and <= 100 && o.AcquiredShare is >= 0 and <= 100, "Tests : les pourcentages vont de 0 à 100.")
+            .Validate(o => o.MaxQuestions > 0 && o.MaxFreeExercises >= 0 && o.QuizMinItems > 0, "Tests : les nombres de questions doivent être positifs.")
+            .Validate(o => o.QuizMinQuestions > 0 && o.QuizMaxQuestions >= o.QuizMinQuestions, "Tests : QuizMaxQuestions doit atteindre QuizMinQuestions.")
+            .ValidateOnStart();
+
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddScoped<IAuditActorAccessor>(sp => sp.GetRequiredService<ICurrentUserService>());
