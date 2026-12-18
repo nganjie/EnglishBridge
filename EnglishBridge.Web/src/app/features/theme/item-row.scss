@@ -52,6 +52,10 @@
     color: ds.color(text-subtle);
   }
 
+  &__state {
+    align-self: center;
+  }
+
   &__french {
     flex-basis: 100%;
     @include ds.text(caption);

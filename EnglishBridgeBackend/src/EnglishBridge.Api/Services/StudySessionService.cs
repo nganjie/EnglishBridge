@@ -1,0 +1,283 @@
+using EnglishBridge.Api.Extensions;
+using EnglishBridge.Api.Services.Interfaces;
+using EnglishBridge.Entities;
+using EnglishBridge.Entities.Data;
+using EnglishBridge.Models;
+using EnglishBridge.Models.Content;
+using EnglishBridge.Models.Study;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Npgsql;
+
+namespace EnglishBridge.Api.Services;
+
+/// <summary>
+/// Ordre d'une session : cartes dues (les plus en retard d'abord, révisions dans la limite du quota du jour),
+/// puis un élément nouveau, puis une carte en apprentissage due dans les <see cref="EarlyWindow"/> qui viennent
+/// (la moins récemment vue d'abord, pour ne pas reposer aussitôt la carte qu'on vient de rater).
+/// </summary>
+public sealed class StudySessionService(
+    EnglishBridgeDataContext db,
+    ICurrentUserService user,
+    IFsrsScheduler fsrs,
+    IAnswerChecker checker,
+    IOptions<LearningOptions> options,
+    TimeProvider clock) : IStudySessionService
+{
+    /// <summary>La carte « produire » d'un élément nouveau arrive après d'autres étapes.</summary>
+    private static readonly TimeSpan ProduceDelay = TimeSpan.FromMinutes(5);
+
+    /// <summary>En fin de session, une carte en apprentissage due d'ici là est posée en avance plutôt que d'attendre.</summary>
+    private static readonly TimeSpan EarlyWindow = TimeSpan.FromMinutes(20);
+
+    public async Task<ApiResponse<StudySessionDto>> GetAsync(string? timeZone, CancellationToken ct)
+        => user.ActorId is { } userId
+            ? ApiResponse<StudySessionDto>.Ok(await BuildAsync(userId, timeZone, ct))
+            : ApiResponse<StudySessionDto>.Fail(AuthErrorCodes.Unauthenticated);
+
+    public async Task<ApiResponse<StudySessionDto>> MarkSeenAsync(Guid itemId, string? timeZone, CancellationToken ct)
+    {
+        if (user.ActorId is not { } userId)
+        {
+            return ApiResponse<StudySessionDto>.Fail(AuthErrorCodes.Unauthenticated);
+        }
+
+        if (!await VisibleItems().AnyAsync(i => i.Id == itemId, ct))
+        {
+            return ApiResponse<StudySessionDto>.Fail(StudyErrorCodes.ItemNotFound);
+        }
+
+        if (!await db.ReviewCards.AnyAsync(c => c.UserId == userId && c.ItemId == itemId, ct))
+        {
+            var now = clock.GetUtcNow();
+            var cards = new[] { NewCard(userId, itemId, Skill.Recognize, now, now), NewCard(userId, itemId, Skill.Produce, now + ProduceDelay, now) };
+            db.ReviewCards.AddRange(cards);
+            try
+            {
+                await db.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateException e) when (e.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+            {
+                // Double envoi : les cartes viennent d'être créées par l'autre requête.
+                foreach (var card in cards)
+                {
+                    db.Entry(card).State = EntityState.Detached;
+                }
+            }
+        }
+
+        return ApiResponse<StudySessionDto>.Ok(await BuildAsync(userId, timeZone, ct));
+    }
+
+    public async Task<ApiResponse<StudySessionDto>> AnswerAsync(Guid cardId, AnswerCardRequest request, string? timeZone, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (user.ActorId is not { } userId)
+        {
+            return ApiResponse<StudySessionDto>.Fail(AuthErrorCodes.Unauthenticated);
+        }
+
+        if (request.Rating is not { } rating || !Enum.IsDefined(rating))
+        {
+            return ApiResponse<StudySessionDto>.Fail(StudyErrorCodes.InvalidRequest);
+        }
+
+        var card = await VisibleCards(userId).FirstOrDefaultAsync(c => c.Id == cardId, ct);
+        if (card is null)
+        {
+            return ApiResponse<StudySessionDto>.Fail(StudyErrorCodes.CardNotFound);
+        }
+
+        var now = clock.GetUtcNow();
+        var answerable = card.Due <= now || (card.State != CardState.Review && card.Due <= now + EarlyWindow);
+        if (card.Reps != request.Reps || !answerable)
+        {
+            return ApiResponse<StudySessionDto>.Fail(StudyErrorCodes.CardNotDue);
+        }
+
+        var before = card.State;
+        var next = fsrs.Review(ToFsrs(card), rating, now);
+        card.State = next.State;
+        card.Step = next.Step;
+        card.Stability = next.Stability;
+        card.Difficulty = next.Difficulty;
+        card.Due = next.Due;
+        card.LastReview = next.LastReview;
+        card.Reps++;
+        if (before == CardState.Review && rating == ReviewRating.Again)
+        {
+            card.Lapses++;
+        }
+
+        db.ReviewLogs.Add(new ReviewLog
+        {
+            CardId = card.Id,
+            Rating = rating,
+            ReviewedAt = now,
+            DurationMs = request.DurationMs is > 0 ? request.DurationMs : null,
+            StateBefore = before,
+            StabilityAfter = next.Stability!.Value,
+            DifficultyAfter = next.Difficulty!.Value,
+            DueAfter = next.Due,
+        });
+
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return ApiResponse<StudySessionDto>.Fail(StudyErrorCodes.CardNotDue);
+        }
+
+        return ApiResponse<StudySessionDto>.Ok(await BuildAsync(userId, timeZone, ct));
+    }
+
+    public async Task<ApiResponse<CheckAnswerDto>> CheckAsync(Guid cardId, CheckAnswerRequest request, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (user.ActorId is not { } userId)
+        {
+            return ApiResponse<CheckAnswerDto>.Fail(AuthErrorCodes.Unauthenticated);
+        }
+
+        var card = await VisibleCards(userId).AsNoTracking()
+            .Where(c => c.Id == cardId)
+            .Select(c => new { c.Skill, c.Item!.English })
+            .FirstOrDefaultAsync(ct);
+        if (card is null)
+        {
+            return ApiResponse<CheckAnswerDto>.Fail(StudyErrorCodes.CardNotFound);
+        }
+
+        if (card.Skill != Skill.Produce)
+        {
+            return ApiResponse<CheckAnswerDto>.Fail(StudyErrorCodes.InvalidRequest);
+        }
+
+        return ApiResponse<CheckAnswerDto>.Ok(new CheckAnswerDto(checker.IsCorrect(request.Answer ?? string.Empty, card.English), card.English));
+    }
+
+    private async Task<StudySessionDto> BuildAsync(Guid userId, string? timeZone, CancellationToken ct)
+    {
+        var now = clock.GetUtcNow();
+        var dayStart = StudyDay.Start(now, timeZone);
+        var settings = options.Value;
+
+        var today = await (
+                from log in db.ReviewLogs
+                join card in db.ReviewCards on log.CardId equals card.Id
+                where card.UserId == userId && log.ReviewedAt >= dayStart
+                select new { log.Rating, log.StateBefore })
+            .ToListAsync(ct);
+        var newSeen = await db.ReviewCards.CountAsync(c => c.UserId == userId && c.Skill == Skill.Recognize && c.CreatedAt >= dayStart, ct);
+        var reviewQuota = Math.Max(0, settings.MaxReviewsPerDay - today.Count(l => l.StateBefore == CardState.Review));
+        var newQuota = Math.Max(0, settings.NewItemsPerDay - newSeen);
+
+        var visible = VisibleCards(userId).AsNoTracking();
+        var dueLearning = await visible.CountAsync(c => c.State != CardState.Review && c.Due <= now, ct);
+        var dueReviews = Math.Min(reviewQuota, await visible.CountAsync(c => c.State == CardState.Review && c.Due <= now, ct));
+        var newRemaining = newQuota == 0 ? 0 : Math.Min(newQuota, await UnseenItems(userId).CountAsync(ct));
+        var counts = new StudyCountsDto(
+            dueLearning + dueReviews,
+            newRemaining,
+            today.Count,
+            today.Count(l => l.Rating != ReviewRating.Again),
+            newSeen);
+
+        var withItem = visible.Include(c => c.Item!).ThenInclude(i => i.Theme);
+        var due = await withItem
+            .Where(c => c.Due <= now && (c.State != CardState.Review || reviewQuota > 0))
+            .OrderBy(c => c.Due).ThenBy(c => c.Id)
+            .FirstOrDefaultAsync(ct);
+        if (due is not null)
+        {
+            return new StudySessionDto(counts, CardStep(due, now));
+        }
+
+        if (newQuota > 0 && await NextNewItemAsync(userId, ct) is { } item)
+        {
+            return new StudySessionDto(counts, new StudyStepDto(StudyStepKind.Present, ToDto(item)));
+        }
+
+        var early = await withItem
+            .Where(c => c.State != CardState.Review && c.Due <= now + EarlyWindow)
+            .OrderBy(c => c.LastReview.HasValue).ThenBy(c => c.LastReview).ThenBy(c => c.Id)
+            .FirstOrDefaultAsync(ct);
+        return new StudySessionDto(counts, early is null ? new StudyStepDto(StudyStepKind.Done) : CardStep(early, now));
+    }
+
+    /// <summary>
+    /// Le thème choisi tant qu'il lui reste des éléments jamais vus (puis le choix est oublié) ; sinon le premier
+    /// thème, dans l'ordre des domaines puis des thèmes, au niveau le plus bas où il reste du contenu (R4).
+    /// </summary>
+    private async Task<Item?> NextNewItemAsync(Guid userId, CancellationToken ct)
+    {
+        var unseen = UnseenItems(userId).AsNoTracking().Include(i => i.Theme);
+        var focus = await db.LearningFocus.FirstOrDefaultAsync(f => f.UserId == userId, ct);
+        if (focus is not null)
+        {
+            var chosen = await unseen.Where(i => i.ThemeId == focus.ThemeId && i.Level == focus.Level)
+                .OrderBy(i => i.Id)
+                .FirstOrDefaultAsync(ct);
+            if (chosen is not null)
+            {
+                return chosen;
+            }
+
+            db.LearningFocus.Remove(focus);
+            await db.SaveChangesAsync(ct);
+        }
+
+        return await unseen
+            .OrderBy(i => i.Level)
+            .ThenBy(i => i.Theme!.Domain!.Position)
+            .ThenBy(i => i.Theme!.Position)
+            .ThenBy(i => i.Id)
+            .FirstOrDefaultAsync(ct);
+    }
+
+    /// <summary>Éléments validés dont le thème et le domaine sont actifs.</summary>
+    private IQueryable<Item> VisibleItems()
+        => db.Items.Where(i => i.Status == ContentStatus.Validated && i.Theme!.IsActive && i.Theme.Domain!.IsActive);
+
+    private IQueryable<Item> UnseenItems(Guid userId)
+        => VisibleItems().Where(i => !db.ReviewCards.Any(c => c.UserId == userId && c.ItemId == i.Id));
+
+    /// <summary>Cartes de l'apprenant dont l'élément est encore validé ; les autres sont ignorées sans être supprimées.</summary>
+    private IQueryable<ReviewCard> VisibleCards(Guid userId)
+        => db.ReviewCards.Where(c => c.UserId == userId && c.Item!.Status == ContentStatus.Validated && c.Item.DeletedAt == null);
+
+    private StudyStepDto CardStep(ReviewCard card, DateTimeOffset now)
+    {
+        var intervals = fsrs.PreviewIntervals(ToFsrs(card), now)
+            .OrderBy(p => p.Key)
+            .Select(p => new RatingIntervalDto(p.Key, (long)Math.Round(p.Value.TotalSeconds)))
+            .ToList();
+        return new StudyStepDto(
+            StudyStepKind.Card,
+            ToDto(card.Item!),
+            new StudyCardDto(card.Id, card.Skill, card.State, card.Reps, intervals));
+    }
+
+    private static ReviewCard NewCard(Guid userId, Guid itemId, Skill skill, DateTimeOffset due, DateTimeOffset now)
+    {
+        var fresh = FsrsCard.New(due);
+        return new ReviewCard
+        {
+            UserId = userId,
+            ItemId = itemId,
+            Skill = skill,
+            State = fresh.State,
+            Step = fresh.Step,
+            Due = due,
+            CreatedAt = now,
+        };
+    }
+
+    private static FsrsCard ToFsrs(ReviewCard card)
+        => new(card.State, card.Step, card.Stability, card.Difficulty, card.Due, card.LastReview);
+
+    private static StudyItemDto ToDto(Item item)
+        => new(item.Id, item.ThemeId, item.Theme!.Name, item.Level, item.Type, item.English, item.French, item.Phonetic, item.HumanAudioUrl, item.Examples);
+}

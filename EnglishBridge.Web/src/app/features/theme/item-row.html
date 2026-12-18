@@ -7,6 +7,9 @@
       @if (i.phonetic) {
         <span class="item__phonetic">{{ i.phonetic }}</span>
       }
+      @if (state(); as s) {
+        <app-state-chip class="item__state" [state]="s" />
+      }
       <span class="item__french">{{ i.french }}</span>
     </div>
     <app-listen-buttons [text]="i.english" [humanAudioUrl]="i.human_audio_url" />

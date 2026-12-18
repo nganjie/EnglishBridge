@@ -1,0 +1,64 @@
+@use 'ds';
+
+:host {
+  display: block;
+}
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: ds.space(4) ds.space(5);
+  padding: ds.space(5);
+  @include ds.hero;
+
+  @include ds.up(md) {
+    padding: ds.space(6) ds.space(8);
+  }
+
+  &--loading {
+    min-height: 8rem;
+  }
+
+  &__text {
+    display: flex;
+    flex: 1 1 14rem;
+    flex-direction: column;
+    gap: ds.space(2);
+    min-width: 0;
+  }
+
+  &__title {
+    @include ds.text(title);
+  }
+
+  &__counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: ds.space(2);
+  }
+
+  &__count {
+    display: inline-flex;
+    align-items: center;
+    gap: ds.space(1);
+    @include ds.chip(violet);
+
+    svg {
+      width: 1rem;
+      height: 1rem;
+    }
+
+    &--new {
+      @include ds.chip(sun);
+    }
+  }
+
+  &__note {
+    color: ds.color(text-muted);
+  }
+
+  &__action {
+    @include ds.button(cta, lg);
+  }
+}

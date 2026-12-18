@@ -35,9 +35,11 @@ Le cahier des charges parle français, le code parle anglais. Ce tableau fixe la
 | Carte de révision | `ReviewCard` | `review_cards` | Une par élément et par compétence |
 | Compétence | `Skill` | — | `Recognize` (reconnaître), `Produce` (produire), `Listen` (écouter), `Speak` (prononcer) |
 | Note de révision | `ReviewRating` | — | `Again` (à revoir), `Hard` (difficile), `Good` (bien), `Easy` (facile) |
-| Réponse en révision | `ReviewLog` | `review_logs` | Date, note, temps de réponse |
-| État d'acquisition | `MasteryState` | — | `New` (nouveau), `Learning` (en apprentissage), `Acquired` (acquis), `Mastered` (maîtrisé) ; déduit de la stabilité FSRS |
-| Session quotidienne | `StudySession` | `sessions` | `Session` est évité en C# (collision de nom) |
+| Réponse en révision | `ReviewLog` | `review_logs` | Date, note, temps de réponse, état avant et après ; jamais modifiée |
+| État FSRS d'une carte | `CardState` | — | `Learning` (étapes 1 et 10 min), `Review` (intervalles en jours), `Relearning` (oubliée) |
+| État d'acquisition | `MasteryState` | — | `New` (nouveau), `Learning` (en apprentissage), `Acquired` (acquis), `Mastered` (maîtrisé) ; déduit de la plus faible stabilité FSRS des cartes de l'élément (seuils `Learning:AcquiredDays`, `Learning:MasteredDays`) |
+| Session quotidienne | `StudySession…` (`StudySessionService`, `StudySessionDto`) | — | Pas de table : la file du jour est recalculée à chaque appel. `Session` est évité en C# (collision de nom) |
+| Thème en cours | `LearningFocus` | `learning_focus` | Thème et niveau choisis par « Apprendre ce niveau » ; oublié une fois épuisé |
 | Résultat de test | `TestResult` | `test_results` | |
 | Erreur relevée | `ErrorLogEntry` | `error_log` | Écrit, oral ou conversation, avec correction |
 | Thème validé | `ThemeValidation` | — | ≥ 80 % d'éléments acquis + test de fin de thème réussi |

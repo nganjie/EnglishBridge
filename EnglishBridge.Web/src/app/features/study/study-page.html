@@ -1,0 +1,44 @@
+@let s = state();
+<header class="study__bar">
+  <a class="study__quit" routerLink="/" aria-label="Quitter la session" title="Quitter la session"><svg lucideX aria-hidden="true"></svg></a>
+  <div class="study__progress" role="progressbar" aria-label="Avancement de la session" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="progress()" [style.--value]="progress()"></div>
+  @if (session(); as current) {
+    <span class="study__count" title="Cartes à réviser"><svg lucideLayers aria-hidden="true"></svg>{{ current.counts.due }}</span>
+    <span class="study__count study__count--new" title="Nouveaux éléments"><svg lucideSparkles aria-hidden="true"></svg>{{ current.counts.new_remaining }}</span>
+  }
+</header>
+
+<section class="study__stage" aria-label="Étape de la session">
+  @switch (s.status) {
+    @case ('loading') {
+      <div class="study__loading" role="status" aria-label="Chargement de la session">
+        <app-skeleton variant="block" />
+      </div>
+    }
+    @case ('error') {
+      @if (s.status === 'error') {
+        <app-error-state [message]="s.message" (retry)="load()" />
+      }
+    }
+    @case ('ready') {
+      @if (s.status === 'ready') {
+        @let step = s.session.step;
+        @switch (step.kind) {
+          @case ('present') {
+            <app-present-step [item]="step.item!" [busy]="busy()" (continue)="seen(step.item!.id)" />
+          }
+          @case ('card') {
+            @if (step.card!.skill === 'produce') {
+              <app-produce-card [item]="step.item!" [card]="step.card!" [busy]="busy()" (rate)="rate($event)" />
+            } @else {
+              <app-recognize-card [item]="step.item!" [card]="step.card!" [busy]="busy()" (rate)="rate($event)" />
+            }
+          }
+          @default {
+            <app-session-summary [counts]="s.session.counts" />
+          }
+        }
+      }
+    }
+  }
+</section>

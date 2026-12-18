@@ -1,0 +1,17 @@
+@let c = counts();
+@if (idle()) {
+  <app-empty-state heading="Rien à réviser aujourd'hui" mood="happy">
+    <p>Choisis un thème dans le parcours pour apprendre de nouveaux mots.</p>
+    <a class="summary__action" routerLink="/">Retour au parcours</a>
+  </app-empty-state>
+} @else {
+  <app-empty-state heading="Session terminée" mood="cheer">
+    <p>Reviens demain : tes prochaines révisions t'attendront.</p>
+  </app-empty-state>
+  <ul class="summary__stats" role="list" aria-label="Bilan du jour">
+    <li><app-stat-card icon="layers" tone="violet" label="Cartes revues" [value]="c.reviewed" /></li>
+    <li><app-stat-card icon="sparkles" tone="sun" label="Nouveaux éléments" [value]="c.new_seen" /></li>
+    <li><app-stat-card icon="circle-check" tone="mint" label="Réussite" [value]="successRate() + ' %'" /></li>
+  </ul>
+  <a class="summary__action" routerLink="/">Retour au parcours</a>
+}

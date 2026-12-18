@@ -215,4 +215,5 @@ Une décision structurante (choix d'une bibliothèque, changement de règle de d
 | 2026-12-17 | Serveur MCP avec le SDK officiel C#, HTTP authentifié + stdio ; routes `/api/ai/*` réservées à l'IA | serveur-mcp |
 | 2026-12-17 | Tout ajout ou modification de l'IA passe « à vérifier » ; seul le propriétaire valide ou rejette | serveur-mcp |
 | 2026-12-17 | Comptes : Identity + JWT (2 jours, en mémoire) + jeton de renouvellement en cookie `HttpOnly` à rotation ; politiques Learner / Admin / Ai | comptes |
+| 2026-12-18 | FSRS-6 écrit dans le projet (portage de py-fsrs 6.3.4, vérifié contre ses valeurs de référence), sans dépendance NuGet ; file de session recalculée à chaque appel, sans table | revision-fsrs |
 | 2026-12-17 | Frontend Angular en `NgModule` (un module par fonctionnalité, chargé à la demande), pas en standalone | fondations |

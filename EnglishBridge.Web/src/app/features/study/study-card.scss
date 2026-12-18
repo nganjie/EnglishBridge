@@ -1,0 +1,144 @@
+// Apparence commune des étapes de session : une carte centrée, le mot anglais en vedette.
+@use 'ds';
+
+:host {
+  display: block;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: ds.space(3);
+  padding: ds.space(6) ds.space(4);
+  text-align: center;
+  @include ds.surface(raised, xl);
+
+  @include ds.up(md) {
+    padding: ds.space(8) ds.space(10);
+  }
+
+  &__kicker {
+    @include ds.text(overline);
+    color: ds.color(text-muted);
+    text-transform: uppercase;
+  }
+
+  &__word {
+    @include ds.text(word);
+    overflow-wrap: anywhere;
+  }
+
+  &__prompt {
+    @include ds.text(title);
+    overflow-wrap: anywhere;
+  }
+
+  &__phonetic {
+    @include ds.text(body);
+    color: ds.color(text-subtle);
+  }
+
+  &__meaning {
+    @include ds.text(heading);
+  }
+
+  &__examples {
+    display: flex;
+    flex-direction: column;
+    gap: ds.space(2);
+    width: 100%;
+    padding: ds.space(3) ds.space(4);
+    border-radius: ds.radius(md);
+    background: ds.color(surface-muted);
+    text-align: left;
+  }
+
+  &__example {
+    display: flex;
+    align-items: center;
+    gap: ds.space(3);
+  }
+
+  &__example-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__example-en {
+    @include ds.text(body-strong);
+  }
+
+  &__example-fr {
+    @include ds.text(caption);
+    color: ds.color(text-muted);
+  }
+
+  &__answer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: ds.space(3);
+    width: 100%;
+    padding-top: ds.space(4);
+    border-top: 1px solid ds.color(border);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: ds.space(2);
+    width: 100%;
+    padding-top: ds.space(2);
+  }
+
+  &__primary {
+    @include ds.button(cta, lg);
+  }
+
+  &__secondary {
+    @include ds.button(ghost, lg);
+  }
+
+  &__ratings {
+    width: 100%;
+    padding-top: ds.space(2);
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: ds.space(3);
+    width: 100%;
+    max-width: 28rem;
+  }
+
+  &__label {
+    @include ds.visually-hidden;
+  }
+
+  &__verdict {
+    width: 100%;
+
+    &--right {
+      @include ds.alert(success);
+    }
+
+    &--wrong {
+      @include ds.alert(danger);
+    }
+  }
+
+  &__error {
+    @include ds.field-error;
+  }
+
+  &__given {
+    @include ds.text(caption);
+    text-decoration: line-through;
+  }
+}
