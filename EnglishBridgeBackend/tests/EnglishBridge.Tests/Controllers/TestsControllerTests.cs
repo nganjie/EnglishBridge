@@ -36,15 +36,17 @@ public sealed class TestsControllerTests(TestDatabaseFixture database) : IDispos
         var id = attempt.GetProperty("id").GetGuid();
         var question = attempt.GetProperty("questions")[0];
         question.TryGetProperty("answers", out _).ShouldBeFalse();
-        question.GetProperty("format").GetString().ShouldBe("typed");
+        // QCM « que veut dire » s'il y a assez d'autres éléments A1 en base, sinon « comment dit-on ».
+        var choice = question.GetProperty("format").GetString() == "choice";
+        var answer = choice ? "traduction" : "Aunt";
 
-        (await client.PutAsJsonAsync($"/api/tests/{id}/answers/0", new { answer = "Aunt" }, ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await client.PutAsJsonAsync($"/api/tests/{id}/answers/0", new { answer }, ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
         (await client.PutAsJsonAsync($"/api/tests/{id}/answers/9", new { answer = "x" }, ct)).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         (await stranger.GetAsync($"/api/tests/{id}", ct)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
 
         var result = await ReadAsync(await client.PostAsync($"/api/tests/{id}/finish", null, ct));
         result.GetProperty("score").GetInt32().ShouldBe(100);
-        result.GetProperty("results")[0].GetProperty("expected").GetString().ShouldBe("aunt");
+        result.GetProperty("results")[0].GetProperty("expected").GetString().ShouldBe(choice ? "traduction" : "aunt");
         using var twice = await client.PostAsync($"/api/tests/{id}/finish", null, ct);
         twice.StatusCode.ShouldBe(HttpStatusCode.Conflict);
         (await ErrorAsync(twice)).ShouldBe(TestErrorCodes.AlreadyFinished);
