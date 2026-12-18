@@ -1,7 +1,7 @@
 # Design — Rappels par notification
 
 Date : 2026-12-18
-Statut : Brouillon (décisions N1 à N10 à valider)
+Statut : Validée (N1 à N10 validées le 2026-12-18)
 Branche : `feature/rappels`
 Plan : `docs/plans/2026-12-18-rappels.md`
 
@@ -15,7 +15,7 @@ Cahier des charges, « Rappels et défis » : « Un rappel quotidien, à l'heure
 - Aucune préférence de rappel, aucune notification, rien qui tourne en arrière-plan dans l'API.
 - Le bilan de la semaine (`DashboardService`, `WeekSummaryDto`) est calculé à l'ouverture de la page Progression.
 
-## Décisions (à valider)
+## Décisions (validées le 2026-12-18)
 
 | # | Question | Proposition |
 | --- | --- | --- |
