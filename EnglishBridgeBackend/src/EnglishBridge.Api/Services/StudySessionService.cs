@@ -286,14 +286,7 @@ public sealed class StudySessionService(
 
     private StudyStepDto CardStep(ReviewCard card, DateTimeOffset now)
     {
-        var intervals = fsrs.PreviewIntervals(CardReviews.ToFsrs(card), now)
-            .OrderBy(p => p.Key)
-            .Select(p => new RatingIntervalDto(p.Key, (long)Math.Round(p.Value.TotalSeconds)))
-            .ToList();
-        return new StudyStepDto(
-            StudyStepKind.Card,
-            ToDto(card.Item!),
-            new StudyCardDto(card.Id, card.Skill, card.State, card.Reps, intervals));
+        return new StudyStepDto(StudyStepKind.Card, ToDto(card.Item!), fsrs.ToDto(card, now));
     }
 
     private static ReviewCard NewCard(Guid userId, Guid itemId, Skill skill, DateTimeOffset due, DateTimeOffset now)
@@ -311,6 +304,5 @@ public sealed class StudySessionService(
         };
     }
 
-    private static StudyItemDto ToDto(Item item)
-        => new(item.Id, item.ThemeId, item.Theme!.Name, item.Level, item.Type, item.English, item.French, item.Phonetic, item.HumanAudioUrl, item.Examples);
+    private static StudyItemDto ToDto(Item item) => CardReviews.ToStudyItem(item);
 }

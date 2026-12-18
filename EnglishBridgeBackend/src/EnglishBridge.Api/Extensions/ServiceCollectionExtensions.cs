@@ -79,6 +79,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IQuestionBuilder, QuestionBuilder>();
         services.AddSingleton<IQuestionGrader, QuestionGrader>();
         services.AddScoped<IStudySessionService, StudySessionService>();
+        services.AddScoped<IPracticeService, PracticeService>();
         services.AddScoped<IProgressService, ProgressService>();
         services.AddScoped<IDashboardService, DashboardService>();
 

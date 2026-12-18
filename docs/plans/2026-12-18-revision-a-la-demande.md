@@ -12,8 +12,8 @@ Branche : `feature/revision-a-la-demande`
 
 ### Tâche 2 : révision à la demande (backend)
 
-- [ ] Tests : choix disponibles, séance thème / niveau / erreurs (fenêtre de 14 jours, sortie après réponse juste), plafond de 20, ordre par fragilité, réponse en avance hors quota, 401 / 403 / 404 / 409.
-- [ ] `ReviewOrigin.Practice`, modèles `Practice*`, `IPracticeService` / `PracticeService`, `PracticeController`, options `Learning:PracticeCards` et `Learning:MistakesDays`.
+- [x] Tests : choix disponibles, séance thème / niveau / erreurs (fenêtre de 14 jours, sortie après réponse juste), plafond de 20, ordre par fragilité, réponse en avance hors quota, 401 / 403 / 404 / 409.
+- [x] `ReviewOrigin.Practice`, modèles `Practice*`, `IPracticeService` / `PracticeService`, `PracticeController`, options `Learning:PracticeCards` et `Learning:MistakesDays`.
 
 ### Tâche 3 : frontend
 
