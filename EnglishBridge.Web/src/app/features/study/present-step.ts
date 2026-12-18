@@ -7,7 +7,7 @@ import { StudyItemDto } from '../../core/api/study-models';
   selector: 'app-present-step',
   standalone: false,
   templateUrl: './present-step.html',
-  styleUrl: './study-card.scss',
+  styleUrl: '../../shared/ui/review-card/review-card.scss',
   host: { '(document:keydown.enter)': 'onEnter($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

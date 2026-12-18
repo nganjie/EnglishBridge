@@ -29,6 +29,9 @@ public sealed class StudySessionService(
     /// <summary>La carte « produire » d'un élément nouveau arrive après d'autres étapes.</summary>
     private static readonly TimeSpan ProduceDelay = TimeSpan.FromMinutes(5);
 
+    /// <summary>La carte « écouter » arrive après la carte « produire » (spec revision-a-la-demande, A6).</summary>
+    private static readonly TimeSpan ListenDelay = TimeSpan.FromMinutes(10);
+
     /// <summary>En fin de session, une carte en apprentissage due d'ici là est posée en avance plutôt que d'attendre.</summary>
     private static readonly TimeSpan EarlyWindow = TimeSpan.FromMinutes(20);
 
@@ -52,7 +55,12 @@ public sealed class StudySessionService(
         if (!await db.ReviewCards.AnyAsync(c => c.UserId == userId && c.ItemId == itemId, ct))
         {
             var now = clock.GetUtcNow();
-            var cards = new[] { NewCard(userId, itemId, Skill.Recognize, now, now), NewCard(userId, itemId, Skill.Produce, now + ProduceDelay, now) };
+            var cards = new[]
+            {
+                NewCard(userId, itemId, Skill.Recognize, now, now),
+                NewCard(userId, itemId, Skill.Produce, now + ProduceDelay, now),
+                NewCard(userId, itemId, Skill.Listen, now + ListenDelay, now),
+            };
             db.ReviewCards.AddRange(cards);
             try
             {
@@ -157,7 +165,7 @@ public sealed class StudySessionService(
             return ApiResponse<CheckAnswerDto>.Fail(StudyErrorCodes.CardNotFound);
         }
 
-        if (card.Skill != Skill.Produce)
+        if (card.Skill is not (Skill.Produce or Skill.Listen))
         {
             return ApiResponse<CheckAnswerDto>.Fail(StudyErrorCodes.InvalidRequest);
         }
@@ -278,14 +286,7 @@ public sealed class StudySessionService(
 
     private StudyStepDto CardStep(ReviewCard card, DateTimeOffset now)
     {
-        var intervals = fsrs.PreviewIntervals(CardReviews.ToFsrs(card), now)
-            .OrderBy(p => p.Key)
-            .Select(p => new RatingIntervalDto(p.Key, (long)Math.Round(p.Value.TotalSeconds)))
-            .ToList();
-        return new StudyStepDto(
-            StudyStepKind.Card,
-            ToDto(card.Item!),
-            new StudyCardDto(card.Id, card.Skill, card.State, card.Reps, intervals));
+        return new StudyStepDto(StudyStepKind.Card, ToDto(card.Item!), fsrs.ToDto(card, now));
     }
 
     private static ReviewCard NewCard(Guid userId, Guid itemId, Skill skill, DateTimeOffset due, DateTimeOffset now)
@@ -303,6 +304,5 @@ public sealed class StudySessionService(
         };
     }
 
-    private static StudyItemDto ToDto(Item item)
-        => new(item.Id, item.ThemeId, item.Theme!.Name, item.Level, item.Type, item.English, item.French, item.Phonetic, item.HumanAudioUrl, item.Examples);
+    private static StudyItemDto ToDto(Item item) => CardReviews.ToStudyItem(item);
 }

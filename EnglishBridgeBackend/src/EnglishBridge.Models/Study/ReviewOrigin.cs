@@ -8,4 +8,7 @@ public enum ReviewOrigin
 
     /// <summary>Élément raté à un test : la carte est notée « À revoir » (spec quiz-tests, Q9).</summary>
     Test,
+
+    /// <summary>Révision à la demande : hors quota du jour (spec revision-a-la-demande, A4).</summary>
+    Practice,
 }

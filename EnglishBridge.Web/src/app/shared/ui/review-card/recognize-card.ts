@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, effect, input, output, signal } from '@angular/core';
-import { ReviewRating, StudyCardDto, StudyItemDto } from '../../core/api/study-models';
+import { ReviewRating, StudyCardDto, StudyItemDto } from '../../../core/api/study-models';
 
 /** Carte « reconnaître » : l'anglais, puis « Voir la réponse » (Entrée), puis la note (1 à 4). */
 @Component({
   selector: 'app-recognize-card',
   standalone: false,
   templateUrl: './recognize-card.html',
-  styleUrl: './study-card.scss',
+  styleUrl: './review-card.scss',
   host: { '(document:keydown.enter)': 'onEnter($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -1,0 +1,64 @@
+@let o = options();
+<app-page-header heading="Réviser" />
+
+@if (o.themes.length === 0) {
+  <app-empty-state heading="Rien à réviser pour l'instant" mood="think">
+    <p>Les mots vus pendant tes sessions apparaîtront ici.</p>
+    <a class="start" routerLink="/session">Commencer la session du jour</a>
+  </app-empty-state>
+} @else {
+  <section class="section" aria-labelledby="practice-mistakes">
+    <h2 class="section__title" id="practice-mistakes">Mes erreurs récentes</h2>
+    @if (o.mistakes > 0) {
+      <a class="mistakes" [routerLink]="[]" [queryParams]="{ scope: 'mistakes' }">
+        <app-icon-tile icon="rotate-ccw" tone="coral" />
+        <span class="mistakes__text">
+          <span class="mistakes__count">{{ count(o.mistakes, 'carte à reprendre', 'cartes à reprendre') }}</span>
+          <span class="mistakes__hint">Ces 14 derniers jours</span>
+        </span>
+        <svg lucideChevronRight aria-hidden="true"></svg>
+      </a>
+    } @else {
+      <p class="mistakes" aria-disabled="true">
+        <app-icon-tile icon="circle-check" tone="mint" />
+        <span class="mistakes__text">
+          <span class="mistakes__count">Aucune erreur à reprendre</span>
+          <span class="mistakes__hint">Ces 14 derniers jours</span>
+        </span>
+      </p>
+    }
+  </section>
+
+  <section class="section" aria-labelledby="practice-levels">
+    <h2 class="section__title" id="practice-levels">Par niveau</h2>
+    <ul class="levels" role="list">
+      @for (level of o.levels; track level.level) {
+        <li>
+          <a class="level" [routerLink]="[]" [queryParams]="{ scope: 'level', level: level.level }">
+            <span class="level__code">{{ level.level | uppercase }}</span>
+            <span class="level__name">{{ levelLabels[level.level] }}</span>
+            <span class="level__count">{{ count(level.items, 'élément', 'éléments') }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="practice-themes">
+    <h2 class="section__title" id="practice-themes">Par thème</h2>
+    <ul class="themes" role="list">
+      @for (theme of o.themes; track theme.theme_id + theme.level) {
+        <li>
+          <a class="theme" [routerLink]="[]" [queryParams]="{ scope: 'theme', theme: theme.theme_id, level: theme.level }">
+            <span class="theme__text">
+              <span class="theme__name">{{ theme.theme_name }}</span>
+              <span class="theme__meta">{{ theme.domain_name }} · {{ count(theme.items, 'élément', 'éléments') }}</span>
+            </span>
+            <span class="theme__level">{{ theme.level | uppercase }}</span>
+            <svg lucideChevronRight aria-hidden="true"></svg>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+}

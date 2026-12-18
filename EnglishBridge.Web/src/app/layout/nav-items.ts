@@ -10,6 +10,7 @@ export interface NavItem {
 export const LEARNER_NAV: NavItem[] = [
   { label: 'Parcours', icon: 'book-open', link: '/', exact: true },
   { label: 'Session', icon: 'layers', link: '/session', exact: false },
+  { label: 'Réviser', icon: 'rotate-ccw', link: '/reviser', exact: false },
   { label: 'Progression', icon: 'chart-column', link: '/progression', exact: false },
 ];
 

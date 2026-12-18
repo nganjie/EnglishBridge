@@ -22,6 +22,7 @@ const routes: Routes = [
       { path: 'themes/:id', loadChildren: () => import('./features/theme/theme-module').then((m) => m.ThemeModule) },
       { path: 'tests', loadChildren: () => import('./features/tests/tests-module').then((m) => m.TestsModule) },
       { path: 'session', loadChildren: () => import('./features/study/study-module').then((m) => m.StudyModule) },
+      { path: 'reviser', loadChildren: () => import('./features/practice/practice-module').then((m) => m.PracticeModule) },
       { path: 'progression', loadChildren: () => import('./features/progress/progress-module').then((m) => m.ProgressModule) },
       { path: 'profil', loadChildren: () => import('./features/profile/profile-module').then((m) => m.ProfileModule) },
     ],

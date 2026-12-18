@@ -63,6 +63,11 @@
               <svg lucideGraduationCap aria-hidden="true"></svg>{{ isFocus() ? 'Continuer ce niveau' : 'Apprendre ce niveau' }}
             </button>
           }
+          @if (canPractice()) {
+            <a class="theme__learn theme__learn--secondary" routerLink="/reviser" [queryParams]="{ scope: 'theme', theme: themeId(), level: level() }">
+              <svg lucideRotateCcw aria-hidden="true"></svg>Réviser ce niveau
+            </a>
+          }
         </div>
         @if (learnError(); as message) {
           <p class="theme__error" role="alert">{{ message }}</p>

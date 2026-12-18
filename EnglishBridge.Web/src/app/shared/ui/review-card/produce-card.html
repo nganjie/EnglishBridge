@@ -1,8 +1,16 @@
 @let i = item();
 @let p = phase();
 <article class="card" aria-labelledby="produce-prompt">
-  <p class="card__kicker">Comment dit-on en anglais…</p>
-  <h2 class="card__prompt" id="produce-prompt">{{ i.french }}</h2>
+  @if (listening()) {
+    <p class="card__kicker">Écoute…</p>
+    <h2 class="card__prompt" id="produce-prompt">Qu'entends-tu ?</h2>
+    @if (p.kind !== 'checked') {
+      <app-listen-buttons [text]="i.english" [humanAudioUrl]="i.human_audio_url" [hideText]="true" />
+    }
+  } @else {
+    <p class="card__kicker">Comment dit-on en anglais…</p>
+    <h2 class="card__prompt" id="produce-prompt">{{ i.french }}</h2>
+  }
 
   @if (p.kind === 'checked') {
     <div class="card__answer" aria-live="polite">
@@ -16,6 +24,9 @@
         <p class="card__phonetic">{{ i.phonetic }}</p>
       }
       <app-listen-buttons [text]="p.expected" [humanAudioUrl]="i.human_audio_url" />
+      @if (listening()) {
+        <p class="card__meaning">{{ i.french }}</p>
+      }
       @if (!p.correct && p.given) {
         <p class="card__given" lang="en">{{ p.given }}</p>
       }
@@ -47,7 +58,7 @@
     </div>
   } @else {
     <form class="card__form" (ngSubmit)="submit()">
-      <label class="card__label" for="produce-answer">Ta réponse en anglais</label>
+      <label class="card__label" for="produce-answer">{{ listening() ? 'Ce que tu entends, en anglais' : 'Ta réponse en anglais' }}</label>
       <input
         #answerInput
         id="produce-answer"

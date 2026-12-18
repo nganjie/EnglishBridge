@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { RATING_LABELS, RatingIntervalDto, ReviewRating } from '../../core/api/study-models';
+import { RATING_LABELS, RatingIntervalDto, ReviewRating } from '../../../core/api/study-models';
 import { formatInterval } from './format-interval';
 
 const KEYS: Readonly<Record<ReviewRating, string>> = { again: '1', hard: '2', good: '3', easy: '4' };

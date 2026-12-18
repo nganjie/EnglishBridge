@@ -251,7 +251,7 @@ public sealed class TestServiceTests(TestDatabaseFixture database)
         return (user, theme, items);
     }
 
-    /// <summary>Élément vu : ses deux cartes, en Review avec la stabilité donnée.</summary>
+    /// <summary>Élément vu : ses cartes reconnaître et produire en Review avec la stabilité donnée, et une carte écouter jamais notée.</summary>
     private async Task SeeAsync(User user, IEnumerable<Item> items, double stability = 3, bool createdToday = false)
     {
         await using var context = database.CreateContext();
@@ -273,6 +273,18 @@ public sealed class TestServiceTests(TestDatabaseFixture database)
                     CreatedAt = createdToday ? clock.GetUtcNow() : clock.GetUtcNow().AddDays(-10),
                 });
             }
+
+            // Carte « écouter » encore fragile : elle ne compte pas dans l'état de l'élément (spec revision-a-la-demande, A7).
+            context.ReviewCards.Add(new ReviewCard
+            {
+                UserId = user.Id,
+                ItemId = item.Id,
+                Skill = Skill.Listen,
+                State = CardState.Learning,
+                Step = 0,
+                Due = clock.GetUtcNow().AddDays(30),
+                CreatedAt = createdToday ? clock.GetUtcNow() : clock.GetUtcNow().AddDays(-10),
+            });
         }
 
         await context.SaveChangesAsync(Ct);

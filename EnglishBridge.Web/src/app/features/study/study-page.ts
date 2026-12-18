@@ -34,14 +34,14 @@ export class StudyPage {
     return state.status === 'ready' ? state.session : null;
   });
 
-  /** Avancement : réponses du jour sur réponses du jour + ce qui reste (un élément nouveau = deux cartes). */
+  /** Avancement : réponses du jour sur réponses du jour + ce qui reste (un élément nouveau = trois cartes). */
   protected readonly progress = computed(() => {
     const counts = this.session()?.counts;
     if (!counts) {
       return 0;
     }
 
-    const total = counts.reviewed + counts.due + counts.new_remaining * 2;
+    const total = counts.reviewed + counts.due + counts.new_remaining * 3;
     return total === 0 ? 100 : Math.round((counts.reviewed / total) * 100);
   });
 

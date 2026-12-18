@@ -39,6 +39,26 @@ internal static class CardReviews
         };
     }
 
+    /// <summary>
+    /// Compétences qui décident de l'état d'un élément : « écouter » n'en fait pas partie, pour ne pas faire
+    /// redescendre un élément déjà acquis (spec revision-a-la-demande, A7).
+    /// </summary>
+    public static bool CountsForMastery(Skill skill) => skill is Skill.Recognize or Skill.Produce;
+
+    /// <summary>Carte affichée, avec l'intervalle que produirait chaque note.</summary>
+    public static StudyCardDto ToDto(this IFsrsScheduler fsrs, ReviewCard card, DateTimeOffset now)
+    {
+        var intervals = fsrs.PreviewIntervals(ToFsrs(card), now)
+            .OrderBy(p => p.Key)
+            .Select(p => new RatingIntervalDto(p.Key, (long)Math.Round(p.Value.TotalSeconds)))
+            .ToList();
+        return new StudyCardDto(card.Id, card.Skill, card.State, card.Reps, intervals);
+    }
+
+    /// <summary>Élément tel qu'une carte l'affiche ; <see cref="Item.Theme"/> doit être chargé.</summary>
+    public static StudyItemDto ToStudyItem(Item item)
+        => new(item.Id, item.ThemeId, item.Theme!.Name, item.Level, item.Type, item.English, item.French, item.Phonetic, item.HumanAudioUrl, item.Examples);
+
     public static FsrsCard ToFsrs(ReviewCard card)
         => new(card.State, card.Step, card.Stability, card.Difficulty, card.Due, card.LastReview);
 

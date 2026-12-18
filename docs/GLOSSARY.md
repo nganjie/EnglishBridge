@@ -35,8 +35,10 @@ Le cahier des charges parle français, le code parle anglais. Ce tableau fixe la
 | Note de révision | `ReviewRating` | — | `Again` (à revoir), `Hard` (difficile), `Good` (bien), `Easy` (facile) |
 | Réponse en révision | `ReviewLog` | `review_logs` | Date, note, temps de réponse, état avant et après ; jamais modifiée |
 | État FSRS d'une carte | `CardState` | — | `Learning` (étapes 1 et 10 min), `Review` (intervalles en jours), `Relearning` (oubliée) |
-| État d'acquisition | `MasteryState` | — | `New` (nouveau), `Learning` (en apprentissage), `Acquired` (acquis), `Mastered` (maîtrisé) ; déduit de la plus faible stabilité FSRS des cartes de l'élément (seuils `Learning:AcquiredDays`, `Learning:MasteredDays`) |
+| État d'acquisition | `MasteryState` | — | `New` (nouveau), `Learning` (en apprentissage), `Acquired` (acquis), `Mastered` (maîtrisé) ; déduit de la plus faible stabilité FSRS des cartes « reconnaître » et « produire » de l'élément (la carte « écouter » n'y compte pas) (seuils `Learning:AcquiredDays`, `Learning:MasteredDays`) |
 | Session quotidienne | `StudySession…` (`StudySessionService`, `StudySessionDto`) | — | Pas de table : la file du jour est recalculée à chaque appel. `Session` est évité en C# (collision de nom) |
+| Carte « écouter » | `Skill.Listen` | `review_cards` | L'audio se lance seul, sans texte ; on tape ce qu'on entend. Affichée comme « produire » si aucun audio n'est possible |
+| Révision à la demande | `Practice…` (`PracticeService`, `PracticeScope`) | `review_logs` (`Origin` = `Practice`) | Page « Réviser » : un thème, un niveau ou les erreurs récentes (dernière réponse « à revoir » depuis 14 jours) ; cartes déjà vues, 20 au plus, hors plafond du jour |
 | Tableau de bord | `Dashboard…` (`DashboardService`, `DashboardDto`) | — | Page « Progression » ; pas de table, calculé à la demande depuis les réponses, cartes et passages |
 | Série de jours | `CurrentStreak`, `RecordStreak` | — | Jours consécutifs avec au moins une réponse ou un test terminé ; reste intacte tant qu'aujourd'hui n'est pas fait |
 | Niveau actuel | `LevelStanding.CurrentLevel` | — | Plus haut niveau atteint avec au moins `Tests:AcquiredShare` % d'éléments acquis, jamais sous le niveau de départ |

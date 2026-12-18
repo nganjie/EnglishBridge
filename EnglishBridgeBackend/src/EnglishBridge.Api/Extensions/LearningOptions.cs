@@ -16,4 +16,10 @@ public sealed class LearningOptions
 
     /// <summary>Stabilité, en jours, à partir de laquelle un élément est maîtrisé.</summary>
     public double MasteredDays { get; set; } = 30;
+
+    /// <summary>Cartes au plus dans une séance de révision à la demande.</summary>
+    public int PracticeCards { get; set; } = 20;
+
+    /// <summary>Fenêtre, en jours, des erreurs récentes.</summary>
+    public int MistakesDays { get; set; } = 14;
 }

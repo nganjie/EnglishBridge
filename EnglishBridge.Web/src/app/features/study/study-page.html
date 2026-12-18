@@ -34,7 +34,7 @@
             <app-present-step [item]="step.item!" [busy]="busy()" (continue)="seen(step.item!.id)" />
           }
           @case ('card') {
-            @if (step.card!.skill === 'produce') {
+            @if (step.card!.skill === 'produce' || step.card!.skill === 'listen') {
               <app-produce-card [item]="step.item!" [card]="step.card!" [busy]="busy()" (rate)="rate($event)" />
             } @else {
               <app-recognize-card [item]="step.item!" [card]="step.card!" [busy]="busy()" (rate)="rate($event)" />
