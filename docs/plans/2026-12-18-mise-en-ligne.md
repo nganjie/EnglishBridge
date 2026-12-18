@@ -29,9 +29,9 @@
 
 **Fichiers :** `Api/Extensions/ApplicationBuilderExtensions.cs`, `ServiceCollectionExtensions.cs`, `ReverseProxyOptions.cs` ; tests `StaticFrontendTests.cs`, `ForwardedHeadersTests.cs`.
 
-- [ ] **Étape 1 : tests qui échouent.** Fichier statique servi ; route Angular → `index.html` sans cache ; fichier avec empreinte → cache long ; `/api/inconnue` → 404 JSON ; `X-Forwarded-For` cru depuis un proxy de confiance, ignoré sinon ; limitation des connexions par visiteur.
-- [ ] **Étape 2 :** implémentation (`UseForwardedHeaders` en tête, `UseStaticFiles`, `MapFallbackToFile` hors `/api`).
-- [ ] **Étape 3 :** commit `feat(mise-en-ligne): l'API sert le frontend et lit l'adresse réelle`.
+- [x] **Étape 1 : tests qui échouent.** Fichier statique servi ; route Angular → `index.html` sans cache ; fichier avec empreinte → cache long ; `/api/inconnue` → 404 JSON ; `X-Forwarded-For` cru depuis un proxy de confiance, ignoré sinon ; limitation des connexions par visiteur.
+- [x] **Étape 2 :** implémentation (`UseForwardedHeaders` en tête, `UseStaticFiles`, `MapFallbackToFile` hors `/api`).
+- [x] **Étape 3 :** commit `feat(mise-en-ligne): l'API sert le frontend et lit l'adresse réelle`.
 
 ### Tâche 2 : images et compose
 
