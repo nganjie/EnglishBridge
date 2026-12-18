@@ -12,6 +12,9 @@ namespace EnglishBridge.Tests.Mcp;
 public sealed class McpServerTests : IDisposable
 {
     private readonly TestDatabaseFixture database;
+    private static readonly string[] Aunt = ["aunt"];
+    private static readonly string[] Hello = ["Hello"];
+
     private readonly ApiFactory api;
     private readonly McpFactory mcp;
     private readonly CancellationToken ct = TestContext.Current.CancellationToken;
@@ -68,6 +71,7 @@ public sealed class McpServerTests : IDisposable
             "create_theme", "update_theme", "delete_theme", "reorder_themes",
             "add_items", "update_item", "delete_item",
             "add_lesson", "update_lesson", "delete_lesson",
+            "add_exercises", "list_exercises", "update_exercise", "delete_exercise",
             "import_content",
         ], ignoreOrder: true);
         tools.Single(t => t.Name == "delete_item").ProtocolTool.Annotations!.DestructiveHint.ShouldBe(true);
@@ -76,6 +80,32 @@ public sealed class McpServerTests : IDisposable
         addItems.ShouldContain("\"theme_id\"");
         addItems.ShouldContain("\"a1\"");
         client.ServerInstructions.ShouldNotBeNullOrWhiteSpace();
+    }
+
+    [Fact]
+    public async Task AddExercises_ThroughMcp_ReportsEachExercise()
+    {
+        var theme = await ContentSamples.CreateThemeAsync(database, ct);
+        await using var client = await mcp.ConnectAsync(ct);
+
+        var result = await client.CallToolAsync("add_exercises", new Dictionary<string, object?>
+        {
+            ["theme_id"] = theme.Id,
+            ["level"] = "a1",
+            ["exercises"] = new object[]
+            {
+                new { type = "fill_blank", prompt = "She is my ___.", answers = Aunt },
+                new { type = "fill_blank", prompt = "She is my ___.", answers = Aunt },
+                new { type = "reorder", prompt = "Bonjour.", answers = Hello },
+            },
+        }, cancellationToken: ct);
+
+        result.IsError.ShouldNotBe(true, Text(result));
+        using var report = JsonDocument.Parse(Text(result));
+        (report.RootElement.GetProperty("created").GetInt32(), report.RootElement.GetProperty("duplicates").GetInt32(), report.RootElement.GetProperty("invalid").GetInt32())
+            .ShouldBe((1, 1, 1));
+        await using var context = database.CreateContext(TestActor.Admin);
+        (await context.Exercises.SingleAsync(e => e.ThemeId == theme.Id, ct)).Status.ShouldBe(ContentStatus.PendingReview);
     }
 
     [Fact]

@@ -62,9 +62,9 @@
 
 **Fichiers :** `ReviewService`, `ReviewModels` ; `ContentImportService`, `ImportModels` ; `AiContentService` ; `Mcp/Tools/ExerciseTools.cs`.
 
-- [ ] **Étape 1 : tests qui échouent** — la file liste, compte, valide et rejette les exercices ; l'import crée les exercices d'un thème (éléments liés retrouvés par leur texte anglais dans le thème, mini-cours par son titre), ignore les doublons, rapporte les erreurs par chemin ; `get_theme_content` et le catalogue de l'IA comptent les exercices.
-- [ ] **Étape 2 : implémenter**, puis les outils MCP `add_exercises`, `update_exercise`, `delete_exercise`, `list_exercises` (description qui fixe la forme attendue de chaque type).
-- [ ] **Étape 3 :** commit `feat(tests): exercices dans la file, l'import et le MCP`.
+- [x] **Étape 1 : tests qui échouent** — la file liste, compte, valide et rejette les exercices ; l'import crée les exercices d'un thème (éléments liés retrouvés par leur texte anglais dans le thème, mini-cours par son titre), ignore les doublons, rapporte les erreurs par chemin ; `get_theme_content` et le catalogue de l'IA comptent les exercices.
+- [x] **Étape 2 : implémenter**, puis les outils MCP `add_exercises`, `update_exercise`, `delete_exercise`, `list_exercises` (description qui fixe la forme attendue de chaque type).
+- [x] **Étape 3 :** commit `feat(tests): exercices dans la file, l'import et le MCP`.
 
 ### Tâche 4 : composition et correction des questions
 

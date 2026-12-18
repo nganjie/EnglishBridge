@@ -18,16 +18,19 @@ public sealed class ReviewService(EnglishBridgeDataContext db) : IReviewService
 
         var items = db.Items.AsNoTracking().Where(i => i.Status == status);
         var lessons = db.Lessons.AsNoTracking().Where(l => l.Status == status);
+        var exercises = db.Exercises.AsNoTracking().Where(e => e.Status == status);
         if (query.ThemeId is { } themeId)
         {
             items = items.Where(i => i.ThemeId == themeId);
             lessons = lessons.Where(l => l.ThemeId == themeId);
+            exercises = exercises.Where(e => e.ThemeId == themeId);
         }
 
         if (query.Level is { } level)
         {
             items = items.Where(i => i.Level == level);
             lessons = lessons.Where(l => l.Level == level);
+            exercises = exercises.Where(e => e.Level == level);
         }
 
         if (query.Type is { } type)
@@ -49,14 +52,21 @@ public sealed class ReviewService(EnglishBridgeDataContext db) : IReviewService
             HumanAudioUrl = (string?)null, PronunciationCheckNeeded = false,
         });
 
-        // Un filtre de type d'élément exclut les mini-cours, qui n'en ont pas.
+        var exerciseEntries = exercises.Select(e => new
+        {
+            Kind = ReviewKind.Exercise, e.Id, e.ThemeId, ThemeName = e.Theme!.Name, e.Level, Type = (ItemType?)null,
+            Text = e.Prompt, Translation = e.PromptTranslation, e.Status, e.Source, e.Version, e.CreatedAt, e.UpdatedAt,
+            HumanAudioUrl = (string?)null, PronunciationCheckNeeded = false,
+        });
+
+        // Un filtre de type d'élément exclut les mini-cours et les exercices, qui n'en ont pas.
         var entries = query.Kind switch
         {
             ReviewKind.Item => itemEntries,
-            ReviewKind.Lesson when query.Type is null => lessonEntries,
-            ReviewKind.Lesson => lessonEntries.Where(_ => false),
-            _ when query.Type is not null => itemEntries,
-            _ => itemEntries.Concat(lessonEntries),
+            _ when query.Type is not null => query.Kind is null ? itemEntries : itemEntries.Where(_ => false),
+            ReviewKind.Lesson => lessonEntries,
+            ReviewKind.Exercise => exerciseEntries,
+            _ => itemEntries.Concat(lessonEntries).Concat(exerciseEntries),
         };
 
         var offset = Math.Max(0, query.Offset);
@@ -80,7 +90,8 @@ public sealed class ReviewService(EnglishBridgeDataContext db) : IReviewService
     public async Task<ApiResponse<ReviewCountDto>> CountAsync(CancellationToken ct)
         => ApiResponse<ReviewCountDto>.Ok(new ReviewCountDto(
             await db.Items.CountAsync(i => i.Status == ContentStatus.PendingReview, ct),
-            await db.Lessons.CountAsync(l => l.Status == ContentStatus.PendingReview, ct)));
+            await db.Lessons.CountAsync(l => l.Status == ContentStatus.PendingReview, ct),
+            await db.Exercises.CountAsync(e => e.Status == ContentStatus.PendingReview, ct)));
 
     public Task<ApiResponse<ReviewReport>> ValidateAsync(ReviewSelection selection, CancellationToken ct)
         => ApplyAsync(selection, ContentStatus.Validated, ct);
@@ -93,12 +104,13 @@ public sealed class ReviewService(EnglishBridgeDataContext db) : IReviewService
         ArgumentNullException.ThrowIfNull(selection);
         var items = selection.Items ?? [];
         var lessons = selection.Lessons ?? [];
-        if (items.Count + lessons.Count == 0)
+        var exercises = selection.Exercises ?? [];
+        if (items.Count + lessons.Count + exercises.Count == 0)
         {
             return new RequestValidation().Add("items", FieldErrorCodes.Required).ToFailure<ReviewReport>();
         }
 
-        var results = new List<ReviewLineResult>(items.Count + lessons.Count);
+        var results = new List<ReviewLineResult>(items.Count + lessons.Count + exercises.Count);
         foreach (var line in items)
         {
             var item = await db.Items.FirstOrDefaultAsync(i => i.Id == line.Id, ct);
@@ -109,6 +121,12 @@ public sealed class ReviewService(EnglishBridgeDataContext db) : IReviewService
         {
             var lesson = await db.Lessons.FirstOrDefaultAsync(l => l.Id == line.Id, ct);
             results.Add(await ChangeStatusAsync(ReviewKind.Lesson, line, lesson, lesson is null ? null : () => lesson.Status, s => lesson!.Status = s, target, ct));
+        }
+
+        foreach (var line in exercises)
+        {
+            var exercise = await db.Exercises.FirstOrDefaultAsync(e => e.Id == line.Id, ct);
+            results.Add(await ChangeStatusAsync(ReviewKind.Exercise, line, exercise, exercise is null ? null : () => exercise.Status, s => exercise!.Status = s, target, ct));
         }
 
         var succeeded = results.Count(r => r.Success);

@@ -9,7 +9,8 @@ public sealed record ImportTheme(
     string? Name,
     string? Description,
     IReadOnlyList<ImportItem>? Items,
-    IReadOnlyList<ImportLesson>? Lessons);
+    IReadOnlyList<ImportLesson>? Lessons,
+    IReadOnlyList<ImportExercise>? Exercises = null);
 
 public sealed record ImportItem(
     CefrLevel? Level,
@@ -32,15 +33,31 @@ public sealed record ImportLesson(
     IReadOnlyList<BilingualText>? Examples,
     IReadOnlyList<BilingualText>? Pitfalls);
 
+/// <summary>
+/// Exercice d'un thème : <see cref="Items"/> désigne les éléments liés par leur texte anglais, <see cref="Lesson"/>
+/// le mini-cours lié par son titre, tous deux dans ce thème (en base ou plus haut dans le document).
+/// </summary>
+public sealed record ImportExercise(
+    CefrLevel? Level,
+    ExerciseType? Type,
+    TranslationDirection? Direction,
+    string? Prompt,
+    string? PromptTranslation,
+    IReadOnlyList<string>? Choices,
+    IReadOnlyList<string>? Answers,
+    string? Explanation,
+    IReadOnlyList<string>? Items,
+    string? Lesson);
+
 public sealed record ImportReport(
     bool DryRun,
     ImportCounts Created,
     IReadOnlyList<ImportSkipped> Skipped,
     IReadOnlyList<ImportError> Errors);
 
-public sealed record ImportCounts(int Domains, int Themes, int Items, int Lessons);
+public sealed record ImportCounts(int Domains, int Themes, int Items, int Lessons, int Exercises = 0);
 
-/// <summary>Élément ou mini-cours ignoré car déjà présent ; <see cref="Path"/> le situe dans le document.</summary>
+/// <summary>Élément, mini-cours ou exercice ignoré car déjà présent ; <see cref="Path"/> le situe dans le document.</summary>
 public sealed record ImportSkipped(string Path, string Code, string Label);
 
 public sealed record ImportError(string Path, string Code);

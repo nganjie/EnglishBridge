@@ -23,14 +23,20 @@ public sealed class AiContentService(EnglishBridgeDataContext db, IDomainService
             .GroupBy(l => new { l.ThemeId, l.Level, l.Status })
             .Select(g => new { g.Key.ThemeId, g.Key.Level, g.Key.Status, Count = g.Count() })
             .ToListAsync(ct);
+        var exerciseCounts = await db.Exercises.AsNoTracking()
+            .GroupBy(e => new { e.ThemeId, e.Level, e.Status })
+            .Select(g => new { g.Key.ThemeId, g.Key.Level, g.Key.Status, Count = g.Count() })
+            .ToListAsync(ct);
 
         var counts = itemCounts.Select(c => (c.ThemeId, c.Level, c.Status))
             .Union(lessonCounts.Select(c => (c.ThemeId, c.Level, c.Status)))
+            .Union(exerciseCounts.Select(c => (c.ThemeId, c.Level, c.Status)))
             .Select(key => (key.ThemeId, Count: new ContentCountDto(
                 key.Level,
                 key.Status,
                 itemCounts.Where(c => (c.ThemeId, c.Level, c.Status) == key).Sum(c => c.Count),
-                lessonCounts.Where(c => (c.ThemeId, c.Level, c.Status) == key).Sum(c => c.Count))))
+                lessonCounts.Where(c => (c.ThemeId, c.Level, c.Status) == key).Sum(c => c.Count),
+                exerciseCounts.Where(c => (c.ThemeId, c.Level, c.Status) == key).Sum(c => c.Count))))
             .ToLookup(x => x.ThemeId, x => x.Count);
 
         IReadOnlyList<AiCatalogDomainDto> catalog = tree
@@ -63,17 +69,20 @@ public sealed class AiContentService(EnglishBridgeDataContext db, IDomainService
 
         var items = db.Items.AsNoTracking().Where(i => i.ThemeId == themeId);
         var lessons = db.Lessons.AsNoTracking().Where(l => l.ThemeId == themeId);
+        var exercises = db.Exercises.AsNoTracking().Where(e => e.ThemeId == themeId);
         if (level is { } only)
         {
             items = items.Where(i => i.Level == only);
             lessons = lessons.Where(l => l.Level == only);
+            exercises = exercises.Where(e => e.Level == only);
         }
 
         var content = new AiThemeContentDto(
             theme.Id,
             theme.Name,
             await items.OrderBy(i => i.Level).ThenBy(i => i.English).Select(ItemService.ToDto).ToListAsync(ct),
-            await lessons.OrderBy(l => l.Level).ThenBy(l => l.Title).Select(LessonService.ToDto).ToListAsync(ct));
+            await lessons.OrderBy(l => l.Level).ThenBy(l => l.Title).Select(LessonService.ToDto).ToListAsync(ct),
+            await exercises.OrderBy(e => e.Level).ThenBy(e => e.Type).ThenBy(e => e.Prompt).Select(ExerciseService.ToDto).ToListAsync(ct));
 
         return ApiResponse<AiThemeContentDto>.Ok(content);
     }

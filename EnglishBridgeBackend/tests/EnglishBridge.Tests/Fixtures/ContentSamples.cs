@@ -73,4 +73,38 @@ public static class ContentSamples
         await context.SaveChangesAsync(ct);
         return lesson;
     }
+
+    public static async Task<Exercise> AddExerciseAsync(
+        TestDatabaseFixture database,
+        Guid themeId,
+        CancellationToken ct,
+        ContentStatus status = ContentStatus.Validated,
+        CefrLevel level = CefrLevel.A1,
+        IReadOnlyList<Guid>? itemIds = null,
+        Guid? lessonId = null,
+        ExerciseType type = ExerciseType.FillBlank,
+        string? prompt = null,
+        IReadOnlyList<string>? answers = null,
+        IReadOnlyList<string>? choices = null)
+    {
+        await using EnglishBridgeDataContext context = database.CreateContext(TestActor.Admin);
+        var exercise = new Exercise
+        {
+            ThemeId = themeId,
+            Level = level,
+            Type = type,
+            Direction = type == ExerciseType.Translation ? TranslationDirection.FrToEn : null,
+            Prompt = prompt ?? $"{UniqueName("She is my")} ___.",
+            Answers = [.. answers ?? ["aunt"]],
+            Choices = [.. choices ?? []],
+            Explanation = "Explication.",
+            ItemIds = [.. itemIds ?? []],
+            LessonId = lessonId,
+            Status = status,
+            Source = ContentSource.Manual,
+        };
+        context.Exercises.Add(exercise);
+        await context.SaveChangesAsync(ct);
+        return exercise;
+    }
 }
