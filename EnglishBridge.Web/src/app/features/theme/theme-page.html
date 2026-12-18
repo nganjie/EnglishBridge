@@ -58,13 +58,21 @@
               <button type="button" [attr.aria-pressed]="l === level()" (click)="setLevel(l)">{{ l | uppercase }}</button>
             }
           </div>
+          @if (canLearn()) {
+            <button type="button" class="theme__learn" [disabled]="learning()" (click)="learn()">
+              <svg lucideGraduationCap aria-hidden="true"></svg>{{ isFocus() ? 'Continuer ce niveau' : 'Apprendre ce niveau' }}
+            </button>
+          }
         </div>
+        @if (learnError(); as message) {
+          <p class="theme__error" role="alert">{{ message }}</p>
+        }
 
         <div class="theme__panel" id="panel" role="tabpanel" [attr.aria-labelledby]="tab() === 'items' ? 'tab-items' : 'tab-lessons'">
           @if (tab() === 'items') {
             <ul class="theme__items" role="list">
               @for (item of items(); track item.id) {
-                <li class="theme__item"><app-item-row [item]="item" /></li>
+                <li class="theme__item"><app-item-row [item]="item" [state]="states().get(item.id) ?? null" /></li>
               } @empty {
                 <li class="theme__none">Aucun mot à ce niveau.</li>
               }

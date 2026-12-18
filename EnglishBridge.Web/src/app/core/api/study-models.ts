@@ -5,7 +5,7 @@ export type Skill = 'recognize' | 'produce' | 'listen' | 'speak';
 export type CardState = 'learning' | 'review' | 'relearning';
 export type ReviewRating = 'again' | 'hard' | 'good' | 'easy';
 export type StudyStepKind = 'present' | 'card' | 'done';
-export type ItemProgressState = 'new' | 'learning' | 'acquired' | 'mastered';
+export type MasteryState = 'new' | 'learning' | 'acquired' | 'mastered';
 
 export const RATING_LABELS: Readonly<Record<ReviewRating, string>> = {
   again: 'À revoir',
@@ -73,7 +73,7 @@ export interface CheckAnswerDto {
 
 export interface ItemProgressDto {
   item_id: string;
-  state: ItemProgressState;
+  state: MasteryState;
 }
 
 export interface ThemeProgressDto {

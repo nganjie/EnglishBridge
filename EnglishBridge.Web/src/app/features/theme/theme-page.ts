@@ -5,6 +5,8 @@ import { catchError, combineLatest, forkJoin, map, of, startWith, switchMap } fr
 import { ApiError, errorMessage } from '../../core/api/api-error';
 import { CEFR_LEVELS, CatalogDomainDto, CefrLevel, ItemDto, LessonDto } from '../../core/api/content-models';
 import { LearnerApi } from '../../core/api/learner-api';
+import { StudyApi } from '../../core/api/study-api';
+import { MasteryState, ThemeProgressDto } from '../../core/api/study-models';
 import { DomainVisual, domainVisual } from '../../shared/domain-visual';
 
 type Tab = 'items' | 'lessons';
@@ -16,6 +18,8 @@ interface ThemeContent {
   visual: DomainVisual;
   items: ItemDto[];
   lessons: LessonDto[];
+  /** Progression de l'apprenant ; null si elle n'a pas pu être lue (la page reste consultable). */
+  progress: ThemeProgressDto | null;
 }
 
 type ThemeState =
@@ -34,6 +38,7 @@ type ThemeState =
 })
 export class ThemePage {
   private readonly api = inject(LearnerApi);
+  private readonly study = inject(StudyApi);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly attempt = signal(0);
@@ -45,8 +50,13 @@ export class ThemePage {
   protected readonly state = toSignal(
     combineLatest([this.route.paramMap.pipe(map((params) => params.get('id') ?? '')), toObservable(this.attempt)]).pipe(
       switchMap(([id]) =>
-        forkJoin({ catalog: this.api.catalog(), items: this.api.themeItems(id), lessons: this.api.themeLessons(id) }).pipe(
-          map(({ catalog, items, lessons }): ThemeState => toState(id, catalog, items, lessons)),
+        forkJoin({
+          catalog: this.api.catalog(),
+          items: this.api.themeItems(id),
+          lessons: this.api.themeLessons(id),
+          progress: this.study.themeProgress(id).pipe(catchError(() => of(null))),
+        }).pipe(
+          map(({ catalog, items, lessons, progress }): ThemeState => toState(id, catalog, items, lessons, progress)),
           catchError((e: unknown) => {
             const error = ApiError.from(e);
             return of<ThemeState>(
@@ -89,6 +99,45 @@ export class ThemePage {
     return lessons.find((l) => l.id === this.lessonId()) ?? lessons[0] ?? null;
   });
 
+  /** État de chaque élément pour l'apprenant. */
+  protected readonly states = computed(() => {
+    const progress = this.theme()?.progress;
+    return new Map<string, MasteryState>((progress?.items ?? []).map((p) => [p.item_id, p.state]));
+  });
+
+  /** « Apprendre ce niveau » n'a de sens que s'il reste des éléments jamais vus. */
+  protected readonly canLearn = computed(() => {
+    const theme = this.theme();
+    return !!theme?.progress && this.items().some((i) => this.states().get(i.id) === 'new');
+  });
+
+  protected readonly isFocus = computed(() => {
+    const progress = this.theme()?.progress;
+    return !!progress?.is_focus && progress.focus_level === this.level();
+  });
+
+  protected readonly learning = signal(false);
+  protected readonly learnError = signal<string | null>(null);
+
+  /** Fait de ce thème et de ce niveau le thème en cours, puis ouvre la session. */
+  protected learn(): void {
+    const level = this.level();
+    const id = this.route.snapshot.paramMap.get('id');
+    if (!level || !id || this.learning()) {
+      return;
+    }
+
+    this.learning.set(true);
+    this.learnError.set(null);
+    this.study.setFocus(id, level).subscribe({
+      next: () => void this.router.navigate(['/session']),
+      error: (e: unknown) => {
+        this.learning.set(false);
+        this.learnError.set(errorMessage(ApiError.from(e).code));
+      },
+    });
+  }
+
   protected selectLesson(id: string): void {
     this.lessonId.set(id);
   }
@@ -102,7 +151,13 @@ export class ThemePage {
   }
 }
 
-function toState(id: string, catalog: CatalogDomainDto[], items: ItemDto[], lessons: LessonDto[]): ThemeState {
+function toState(
+  id: string,
+  catalog: CatalogDomainDto[],
+  items: ItemDto[],
+  lessons: LessonDto[],
+  progress: ThemeProgressDto | null,
+): ThemeState {
   for (const [index, domain] of catalog.entries()) {
     const theme = domain.themes.find((t) => t.id === id);
     if (theme) {
@@ -115,6 +170,7 @@ function toState(id: string, catalog: CatalogDomainDto[], items: ItemDto[], less
           visual: domainVisual(domain.name, index),
           items,
           lessons,
+          progress,
         },
       };
     }

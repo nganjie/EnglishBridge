@@ -36,11 +36,11 @@ public sealed class ProgressServiceTests(TestDatabaseFixture database)
 
         progress.Items.ShouldBe(
         [
-            new ItemProgressDto(fresh.Id, ItemProgressState.New),
-            new ItemProgressDto(unrated.Id, ItemProgressState.Learning),
-            new ItemProgressDto(learning.Id, ItemProgressState.Learning),
-            new ItemProgressDto(acquired.Id, ItemProgressState.Acquired),
-            new ItemProgressDto(mastered.Id, ItemProgressState.Mastered),
+            new ItemProgressDto(fresh.Id, MasteryState.New),
+            new ItemProgressDto(unrated.Id, MasteryState.Learning),
+            new ItemProgressDto(learning.Id, MasteryState.Learning),
+            new ItemProgressDto(acquired.Id, MasteryState.Acquired),
+            new ItemProgressDto(mastered.Id, MasteryState.Mastered),
         ]);
         progress.IsFocus.ShouldBeFalse();
     }

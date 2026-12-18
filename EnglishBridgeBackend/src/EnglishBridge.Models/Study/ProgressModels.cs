@@ -3,7 +3,7 @@ using EnglishBridge.Models.Content;
 namespace EnglishBridge.Models.Study;
 
 /// <summary>État d'un élément pour l'apprenant, déduit de la plus faible stabilité de ses cartes (R10).</summary>
-public enum ItemProgressState
+public enum MasteryState
 {
     New,
     Learning,
@@ -11,7 +11,7 @@ public enum ItemProgressState
     Mastered,
 }
 
-public sealed record ItemProgressDto(Guid ItemId, ItemProgressState State);
+public sealed record ItemProgressDto(Guid ItemId, MasteryState State);
 
 /// <param name="IsFocus">Vrai si ce thème est le thème choisi par l'apprenant.</param>
 /// <param name="FocusLevel">Niveau choisi, si ce thème est le thème choisi.</param>

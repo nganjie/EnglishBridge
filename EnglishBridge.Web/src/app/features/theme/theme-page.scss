@@ -50,6 +50,19 @@
     @include ds.button(cta);
   }
 
+  &__learn {
+    @include ds.button(cta);
+
+    svg {
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+  }
+
+  &__error {
+    @include ds.field-error;
+  }
+
   &__toolbar {
     display: flex;
     flex-wrap: wrap;

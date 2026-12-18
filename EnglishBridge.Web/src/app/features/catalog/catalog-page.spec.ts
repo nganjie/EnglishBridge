@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { CatalogDomainDto } from '../../core/api/content-models';
+import { StudyCountsDto } from '../../core/api/study-models';
 import { CatalogModule } from './catalog-module';
 import { CatalogPage } from './catalog-page';
 
@@ -28,6 +29,17 @@ const CATALOG: CatalogDomainDto[] = [
   },
 ];
 
+const COUNTS: StudyCountsDto = { due: 4, new_remaining: 10, reviewed: 0, correct: 0, new_seen: 0 };
+
+function flushSession(http: HttpTestingController, counts: StudyCountsDto | null): void {
+  const request = http.expectOne((r) => r.url === '/api/study/session');
+  if (counts) {
+    request.flush(ok({ counts, step: { kind: 'done', item: null, card: null } }));
+  } else {
+    request.error(new ProgressEvent('error'), { status: 0 });
+  }
+}
+
 describe('CatalogPage', () => {
   let fixture: ComponentFixture<CatalogPage>;
   let http: HttpTestingController;
@@ -48,12 +60,13 @@ describe('CatalogPage', () => {
   afterEach(() => http.verify());
 
   it('affiche domaines, thèmes, niveaux et nombres ; un thème vide n’est pas cliquable', async () => {
+    flushSession(http, COUNTS);
     http.expectOne('/api/domains').flush(ok(CATALOG));
     await fixture.whenStable();
 
     expect(element.querySelector('h1')?.textContent).toContain('Parcours');
     expect(element.querySelector('.header__subtitle')?.textContent).toBe('1 domaine · 2 thèmes');
-    expect(element.querySelector('h2')?.textContent).toContain('Relations humaines');
+    expect(element.querySelector('.domain__title')?.textContent).toContain('Relations humaines');
     const link = element.querySelector<HTMLAnchorElement>('a.theme-card')!;
     expect(link.getAttribute('href')).toBe('/themes/t1');
     expect(link.textContent).toContain('Famille et relations');
@@ -68,6 +81,7 @@ describe('CatalogPage', () => {
   });
 
   it('filtre les thèmes par niveau et transmet le niveau au thème', async () => {
+    flushSession(http, COUNTS);
     http.expectOne('/api/domains').flush(ok(CATALOG));
     await fixture.whenStable();
 
@@ -84,6 +98,7 @@ describe('CatalogPage', () => {
   });
 
   it('propose de réessayer quand l’API ne répond pas', async () => {
+    flushSession(http, null);
     http.expectOne('/api/domains').error(new ProgressEvent('error'), { status: 0 });
     await fixture.whenStable();
 
@@ -94,5 +109,42 @@ describe('CatalogPage', () => {
     http.expectOne('/api/domains').flush(ok(CATALOG));
     await fixture.whenStable();
     expect(element.querySelector('a.theme-card')).not.toBeNull();
+  });
+
+  describe('bandeau « Session du jour »', () => {
+    const banner = () => element.querySelector('app-session-banner')!;
+
+    beforeEach(() => http.expectOne('/api/domains').flush(ok(CATALOG)));
+
+    it('montre ce qui attend et propose de commencer', async () => {
+      flushSession(http, COUNTS);
+      await fixture.whenStable();
+
+      expect(banner().textContent).toContain('4 à réviser');
+      expect(banner().textContent).toContain('10 nouveaux');
+      const action = banner().querySelector<HTMLAnchorElement>('.banner__action')!;
+      expect(action.getAttribute('href')).toBe('/session');
+      expect(action.textContent).toContain('Commencer');
+    });
+
+    it('propose de reprendre une session entamée', async () => {
+      flushSession(http, { ...COUNTS, reviewed: 3 });
+      await fixture.whenStable();
+
+      expect(banner().querySelector('.banner__action')?.textContent).toContain('Reprendre');
+    });
+
+    it('indique qu’il n’y a rien à réviser, ou que la session est terminée', async () => {
+      flushSession(http, { ...COUNTS, due: 0, new_remaining: 0 });
+      await fixture.whenStable();
+      expect(banner().textContent).toContain("Rien à réviser aujourd'hui.");
+      expect(banner().querySelector('.banner__action')).toBeNull();
+    });
+
+    it('disparaît si la session ne se charge pas', async () => {
+      flushSession(http, null);
+      await fixture.whenStable();
+      expect(banner().querySelector('.banner')).toBeNull();
+    });
   });
 });

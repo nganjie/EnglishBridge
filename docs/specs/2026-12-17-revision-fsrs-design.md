@@ -1,7 +1,7 @@
 # Design — Révision espacée (FSRS)
 
 Date : 2026-12-17
-Statut : Validée (R1 à R10 validées le 2026-12-17)
+Statut : Implémentée (R1 à R10 validées le 2026-12-17 ; écarts notés dans le plan)
 Dépend de : `comptes` (la progression appartient à l'apprenant connecté)
 Branche : `feature/revision-fsrs`
 Plan : `docs/plans/2026-12-17-revision-fsrs.md`

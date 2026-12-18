@@ -1,0 +1,26 @@
+@let s = state();
+@if (s.status === 'loading') {
+  <div class="banner banner--loading" role="status" aria-label="Chargement de la session du jour"><app-skeleton [lines]="2" /></div>
+} @else if (counts(); as c) {
+  <section class="banner" aria-labelledby="session-banner-title">
+    <app-mascot [size]="88" [mood]="pending() ? 'happy' : 'cheer'" />
+    <div class="banner__text">
+      <h2 class="banner__title" id="session-banner-title">Session du jour</h2>
+      @if (pending()) {
+        <p class="banner__counts">
+          <span class="banner__count"><svg lucideLayers aria-hidden="true"></svg>{{ c.due }} à réviser</span>
+          <span class="banner__count banner__count--new"><svg lucideSparkles aria-hidden="true"></svg>{{ c.new_remaining }} nouveaux</span>
+        </p>
+      } @else if (started()) {
+        <p class="banner__note">Session terminée : {{ c.reviewed }} {{ c.reviewed > 1 ? 'cartes revues' : 'carte revue' }}. À demain !</p>
+      } @else {
+        <p class="banner__note">Rien à réviser aujourd'hui.</p>
+      }
+    </div>
+    @if (pending()) {
+      <a class="banner__action" routerLink="/session">
+        {{ started() ? 'Reprendre' : 'Commencer' }} <svg lucideArrowRight aria-hidden="true"></svg>
+      </a>
+    }
+  </section>
+}

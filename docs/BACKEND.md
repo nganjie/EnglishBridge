@@ -63,6 +63,13 @@ Les règles complètes sont dans [ARCHITECTURE.md](ARCHITECTURE.md#règles-des-s
 - `appsettings.Development.json` ne contient que des valeurs sans risque (ports locaux, niveaux de log).
 - Secrets de l'API : `ConnectionStrings:Default`, `Jwt:SigningKey` (32 octets au moins, sinon l'API ne démarre pas), `Accounts:AdminEmails`, `Ai:Token`.
 
+## Révision espacée (FSRS)
+
+- `FsrsScheduler` est un portage du planificateur officiel **py-fsrs 6.3.4** (réglages par défaut, sans aléa d'espacement). Il est pur : il reçoit l'état d'une carte et l'heure, et renvoie le nouvel état.
+- Sa fidélité est vérifiée par `FsrsSchedulerTests` contre `tests/EnglishBridge.Tests/Fsrs/fsrs-reference.json`, produit par py-fsrs lui-même. Pour changer de version de FSRS : modifier `requirements.txt`, régénérer les valeurs (commande en tête de `generate_reference.py`), puis adapter le portage jusqu'à ce que les tests repassent.
+- Réglages (section `Learning`, valeurs par défaut) : `NewItemsPerDay` 10, `MaxReviewsPerDay` 100, `AcquiredDays` 7, `MasteredDays` 30. « Aujourd'hui » se compte dans le fuseau IANA envoyé par le navigateur (`?tz=`), UTC sinon.
+- Toute requête de progression filtre par l'apprenant connecté ; la carte d'un autre répond 404.
+
 ## Authentification et autorisation
 
 - Un contrôleur déclare son accès par politique : `[Authorize(Policy = AuthPolicies.Learner)]`, `AuthPolicies.Admin` ou `AuthPolicies.Ai` (classe `AuthPolicies` dans `Extensions/`). Une route sans attribut est publique (santé, connexion, inscription, renouvellement).

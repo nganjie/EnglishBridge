@@ -21,6 +21,7 @@
 5. **Pas de table `sessions`.** `GLOSSARY.md` prévoyait une table pour la session quotidienne ; elle n'est pas nécessaire, la file est recalculée à chaque appel. Le glossaire est corrigé.
 6. **Protection contre le double envoi.** La note s'accompagne du nombre de réponses déjà données à la carte (`reps`, lu dans l'étape affichée) ; s'il a changé, ou si deux réponses arrivent en même temps (jeton de concurrence sur `reps`), la réponse est refusée en 409 `study.card_not_due`. Sans cela, une carte en apprentissage, de nouveau due dans la minute, aurait accepté un double clic.
 7. **Ordre en fin de session.** Parmi les cartes en apprentissage posées en avance, la moins récemment vue passe d'abord, pour ne pas reposer aussitôt la carte qu'on vient de rater.
+8. **Nom de l'état d'un élément.** `GLOSSARY.md` le nommait déjà `MasteryState` : c'est ce nom qui est utilisé dans le code.
 
 ## Contraintes globales
 
@@ -106,12 +107,12 @@
 
 **Fichiers :** `features/catalog/` (bandeau « Session du jour »), `features/theme/` (« Apprendre ce niveau », pastille d'état), `layout/nav-items.ts` (entrée « Session »).
 
-- [ ] **Étape 1 :** bandeau d'accueil : compteurs, « Commencer » ou « Reprendre », « Rien à réviser aujourd'hui » quand tout est fait ; tests.
-- [ ] **Étape 2 :** page d'un thème : bouton « Apprendre ce niveau » (thème choisi puis ouverture de la session) ; pastille d'état par élément ; tests.
-- [ ] **Étape 3 :** captures 360 et 1280 px, clair et sombre (accueil, présentation, reconnaître, produire juste et faux, bilan, thème) ; commit `feat(revision): session du jour à l'accueil et états des éléments`.
+- [x] **Étape 1 :** bandeau d'accueil : compteurs, « Commencer » ou « Reprendre », « Rien à réviser aujourd'hui » quand tout est fait ; tests.
+- [x] **Étape 2 :** page d'un thème : bouton « Apprendre ce niveau » (thème choisi puis ouverture de la session) ; pastille d'état par élément ; tests.
+- [x] **Étape 3 :** captures 360 et 1280 px, clair et sombre (accueil, présentation, reconnaître, produire juste et faux, bilan, thème) ; commit `feat(revision): session du jour à l'accueil et états des éléments`.
 
 ### Tâche 9 : vérification finale et documentation
 
-- [ ] Backend : build et tests verts ; frontend : `ng build` sans avertissement, `ng test`, `lint:styles`, `lint:templates`, `test:styles` verts.
-- [ ] `docs/BACKEND.md` : FSRS (référence py-fsrs, régénération des valeurs), configuration `Learning`. `docs/GLOSSARY.md` : session sans table, états d'un élément, thème en cours. `docs/ARCHITECTURE.md` : décision FSRS écrit dans le projet.
-- [ ] Spec passée en « Implémentée » ; feuille de route à jour ; PR vers `develop`.
+- [x] Backend : build et tests verts ; frontend : `ng build` sans avertissement, `ng test`, `lint:styles`, `lint:templates`, `test:styles` verts.
+- [x] `docs/BACKEND.md` : FSRS (référence py-fsrs, régénération des valeurs), configuration `Learning`. `docs/GLOSSARY.md` : session sans table, états d'un élément, thème en cours. `docs/ARCHITECTURE.md` : décision FSRS écrit dans le projet.
+- [x] Spec passée en « Implémentée » ; feuille de route à jour ; PR vers `develop`.

@@ -92,23 +92,23 @@ public sealed class ProgressService(
     }
 
     /// <summary>La plus faible stabilité des cartes de l'élément décide ; une carte jamais notée le laisse en apprentissage.</summary>
-    private ItemProgressState StateOf(List<double?> stabilities)
+    private MasteryState StateOf(List<double?> stabilities)
     {
         if (stabilities.Count == 0)
         {
-            return ItemProgressState.New;
+            return MasteryState.New;
         }
 
         if (stabilities.Any(s => s is null))
         {
-            return ItemProgressState.Learning;
+            return MasteryState.Learning;
         }
 
         var weakest = stabilities.Min()!.Value;
         var settings = options.Value;
-        return weakest >= settings.MasteredDays ? ItemProgressState.Mastered
-            : weakest >= settings.AcquiredDays ? ItemProgressState.Acquired
-            : ItemProgressState.Learning;
+        return weakest >= settings.MasteredDays ? MasteryState.Mastered
+            : weakest >= settings.AcquiredDays ? MasteryState.Acquired
+            : MasteryState.Learning;
     }
 
     private Task<bool> ActiveThemeExistsAsync(Guid themeId, CancellationToken ct)
