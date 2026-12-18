@@ -57,7 +57,7 @@ public static class ServiceCollectionExtensions
         services.AddProblemDetails();
         services.AddOpenApi();
 
-        var corsOrigins = configuration.GetSection("Cors:Origins").Get<string[]>() ?? [];
+        var corsOrigins = CorsOrigins.Read(configuration);
         // Origine du site (sous-domaine distinct en production). Aucun cookie : la session est le jeton JWT.
         services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(corsOrigins).AllowAnyHeader().AllowAnyMethod()));
 

@@ -58,11 +58,36 @@ public sealed class ApiFallbackTests(TestDatabaseFixture database) : IDisposable
         response.Headers.Contains("Access-Control-Allow-Origin").ShouldBeFalse();
     }
 
+    [Fact]
+    public async Task ConfiguredOrigin_WithTrailingSlash_StillAllowsTheSite()
+    {
+        using var slashHost = new ProxyHost(database, corsOrigin: AppOrigin + "/");
+
+        using var response = await SendAsync(slashHost, HttpMethod.Options, "/api/account/login", AppOrigin, preflight: true);
+
+        response.Headers.GetValues("Access-Control-Allow-Origin").ShouldBe([AppOrigin]);
+    }
+
+    [Theory]
+    [InlineData("https://englishbridge.mikroteknetwork.com", true)]
+    [InlineData("https://other.example.test", false)]
+    public async Task ProductionConfiguration_AllowsOnlyTheProductionSite(string origin, bool allowed)
+    {
+        using var productionHost = new ProxyHost(database, environment: "Production");
+
+        using var response = await SendAsync(productionHost, HttpMethod.Options, "/api/account/login", origin, preflight: true);
+
+        response.Headers.Contains("Access-Control-Allow-Origin").ShouldBe(allowed);
+    }
+
     public void Dispose() => host.Dispose();
 
-    private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, string? origin = null, bool preflight = false)
+    private Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, string? origin = null, bool preflight = false) =>
+        SendAsync(host, method, path, origin, preflight);
+
+    private static async Task<HttpResponseMessage> SendAsync(ProxyHost target, HttpMethod method, string path, string? origin = null, bool preflight = false)
     {
-        using var client = host.Factory.CreateClient();
+        using var client = target.Factory.CreateClient();
         using var request = new HttpRequestMessage(method, new Uri(path, UriKind.Relative));
         if (origin is not null)
         {

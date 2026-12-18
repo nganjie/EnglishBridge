@@ -29,8 +29,7 @@ services:
       Jwt__SigningKey: ${JWT_SIGNING_KEY:?à définir dans deploy/.env}
       Accounts__AdminEmails__0: ${ADMIN_EMAIL:?à définir dans deploy/.env}
       Ai__Token: ${AI_TOKEN:?à définir dans deploy/.env}
-      # Origine du site, autorisée à appeler l'API.
-      Cors__Origins__0: ${APP_URL:?à définir dans deploy/.env}
+      # Origine du site autorisée (CORS) : appsettings.Production.json de l'API.
       # Les migrations s'appliquent au démarrage (spec mise-en-ligne, L6).
       Database__MigrateOnStartup: "true"
     ports:

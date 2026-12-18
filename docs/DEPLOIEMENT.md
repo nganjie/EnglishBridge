@@ -87,7 +87,7 @@ openssl rand -hex 32
 
 (une fois pour `AI_TOKEN`, une autre fois pour `MCP_ACCESS_TOKEN`).
 
-`APP_URL` est l'adresse publique du site, en HTTPS et sans barre finale (par exemple `https://app.example.com`). L'adresse de l'API n'est pas ici : elle est fixée à la compilation du site, dans `EnglishBridge.Web/src/environments/environment.prod.ts`. Pour la changer, modifie ce fichier puis reconstruis le conteneur `web`.
+Les adresses publiques ne sont pas dans `deploy/.env` : celle de l'API est fixée à la compilation du site (`EnglishBridge.Web/src/environments/environment.prod.ts`), celle du site, que l'API autorise à l'appeler, dans `EnglishBridgeBackend/src/EnglishBridge.Api/appsettings.Production.json`. Pour en changer une, modifie le fichier puis reconstruis le conteneur concerné (`web` ou `api`).
 
 La chaîne de connexion a cette forme, avec le nom du conteneur PostgreSQL comme hôte :
 
@@ -282,7 +282,7 @@ La restauration se fait en une transaction : en cas d'erreur, la base reste tell
 | `api` reste `unhealthy` ou redémarre en boucle | `logs api` : chaîne de connexion, mot de passe, réseau `DATABASE_NETWORK` |
 | `required variable … is missing` au démarrage | une ligne de `deploy/.env` est vide |
 | Erreur 502 dans le navigateur | conteneurs arrêtés, ou ports de Nginx différents de `WEB_PORT` / `API_PORT` / `MCP_PORT` |
-| Le site s'affiche mais rien ne charge (erreur CORS dans la console) | `APP_URL` différent de l'adresse du site (schéma, sous-domaine, barre finale) ; ou adresse de l'API erronée dans `environment.prod.ts` |
+| Le site s'affiche mais rien ne charge (erreur CORS dans la console) | Le journal de l'API (`docker compose -f deploy/docker-compose.yml logs api`) donne au démarrage les « Origines autorisées » : l'adresse du site doit y être. Sinon, l'API ne répond pas : une erreur 502 ou la page d'un autre site (bloc Nginx du sous-domaine de l'API absent ou non chargé) apparaît aussi comme une erreur CORS ; tester `https://api.example.com/api/health`. |
 | Erreur 525 / 526 (Cloudflare) | certificat de Nginx absent, expiré ou ne couvrant pas le sous-domaine |
 | Tout le monde bloqué après quelques connexions (429) | lignes `real_ip` absentes de Nginx : l'API voit l'adresse de Cloudflare pour tous |
 | Le client IA reçoit 401 | jeton différent de `MCP_ACCESS_TOKEN`, ou en-tête `Authorization` absent |
