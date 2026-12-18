@@ -64,3 +64,4 @@ Les fonctionnalités de la version 1, dans l'ordre de réalisation. Chaque ligne
 | 8 | `tableau-de-bord` | Progression, série de jours, historique des tests | [spec](specs/2026-12-18-tableau-de-bord-design.md) | [plan](plans/2026-12-18-tableau-de-bord.md) |
 | 9 | `mise-en-ligne` | Déploiement Docker sur le VPS, HTTPS, sauvegardes | [spec](specs/2026-12-18-mise-en-ligne-design.md) | [plan](plans/2026-12-18-mise-en-ligne.md) |
 | 10 | `conteneur-frontend` | Frontend dans son propre conteneur, mises à jour indépendantes | [spec](specs/2026-12-18-conteneur-frontend-design.md) | [plan](plans/2026-12-18-conteneur-frontend.md) |
+| 11 | `session-jwt` | Session par jeton JWT seul, sans cookie | [spec](specs/2026-12-18-session-jwt-design.md) | [plan](plans/2026-12-18-session-jwt.md) |
