@@ -70,6 +70,13 @@ Les règles complètes sont dans [ARCHITECTURE.md](ARCHITECTURE.md#règles-des-s
 - Réglages (section `Learning`, valeurs par défaut) : `NewItemsPerDay` 10, `MaxReviewsPerDay` 100, `AcquiredDays` 7, `MasteredDays` 30. « Aujourd'hui » se compte dans le fuseau IANA envoyé par le navigateur (`?tz=`), UTC sinon.
 - Toute requête de progression filtre par l'apprenant connecté ; la carte d'un autre répond 404.
 
+## Exercices, questions et tests
+
+- Une question est composée par `QuestionBuilder` (pur, sans base) et corrigée par `QuestionGrader` ; `TestService` les orchestre (test de fin de thème, mini-quiz, exercices des mini-cours). La réponse attendue n'est jamais envoyée au navigateur avant la correction.
+- Un passage (`TestResult`) garde l'instantané de ses questions et réponses en jsonb : modifier un exercice ne change pas un test déjà passé.
+- Un élément raté dans un test de fin de thème est noté « À revoir » sur sa carte (`CardReviews.Apply`, origine `ReviewOrigin.Test`) ; ces réponses ne comptent pas dans les quotas et les compteurs du jour.
+- Réglages (section `Tests`) : `PassScore` 80, `AcquiredShare` 80, `MaxQuestions` 20, `MaxFreeExercises` 5, `QuizMinItems` 3, `QuizMinQuestions` 5, `QuizMaxQuestions` 8.
+
 ## Authentification et autorisation
 
 - Un contrôleur déclare son accès par politique : `[Authorize(Policy = AuthPolicies.Learner)]`, `AuthPolicies.Admin` ou `AuthPolicies.Ai` (classe `AuthPolicies` dans `Extensions/`). Une route sans attribut est publique (santé, connexion, inscription, renouvellement).

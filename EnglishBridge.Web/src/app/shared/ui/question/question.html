@@ -4,7 +4,7 @@
   <p class="question__instruction">{{ instruction() }}</p>
   @if (promptParts(); as parts) {
     <p class="question__prompt" [attr.lang]="promptLang()">
-      {{ parts.before }}<span class="question__blank" aria-label="mot manquant">…</span>{{ parts.after }}
+      {{ parts.before }}<span class="question__blank" role="img" aria-label="mot manquant"></span>{{ parts.after }}
     </p>
   } @else {
     <p class="question__prompt" [attr.lang]="promptLang()">{{ q.prompt }}</p>

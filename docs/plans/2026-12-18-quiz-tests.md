@@ -138,7 +138,7 @@
 
 ### Tâche 11 : vérification et livraison
 
-- [ ] **Étape 1 :** `dotnet build`, `dotnet test`, `npx ng build`, `npx ng test --watch=false`, `npm run lint:styles`, `lint:templates`, `test:styles`.
-- [ ] **Étape 2 :** parcours réel dans un navigateur (exercice créé par l'admin, session avec mini-cours et mini-quiz, test réussi puis raté, thème validé) à 360 et 1280 px, clair et sombre.
-- [ ] **Étape 3 :** documentation : `GLOSSARY.md` (exercice, résultat de test, origine d'une réponse, mini-cours vu ; table `tests` retirée), `BACKEND.md` (tests et questions), `docs/README.md` ; spec marquée implémentée.
+- [x] **Étape 1 :** `dotnet build`, `dotnet test`, `npx ng build`, `npx ng test --watch=false`, `npm run lint:styles`, `lint:templates`, `test:styles`.
+- [x] **Étape 2 :** parcours réel dans un navigateur (exercice créé par l'admin, session avec mini-cours et mini-quiz, test réussi puis raté, thème validé) à 360 et 1280 px, clair et sombre.
+- [x] **Étape 3 :** documentation : `GLOSSARY.md` (exercice, résultat de test, origine d'une réponse, mini-cours vu ; table `tests` retirée), `BACKEND.md` (tests et questions), `docs/README.md` ; spec marquée implémentée.
 - [ ] **Étape 4 :** PR vers `develop`, fusion.

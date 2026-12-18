@@ -205,7 +205,7 @@ Pas de classes utilitaires : on ne recrée pas Tailwind. Un élément porte **un
 
 ### Composants partagés
 
-Les blocs composés sont des composants de `shared/ui` : `app-page-header`, `app-icon-tile`, `app-progress-ring`, `app-stat-card`, `app-state-chip`, `app-status-badge`, `app-avatar`, `app-mascot`, `app-empty-state`, `app-error-state`, `app-skeleton`, `app-listen-buttons`, `app-paginator`. La **vitrine `/design`** (servie seulement en développement, `npm start`) les montre avec les contrôles dans tous leurs états, en clair et en sombre : tout nouveau composant partagé y est ajouté.
+Les blocs composés sont des composants de `shared/ui` : `app-page-header`, `app-icon-tile`, `app-progress-ring`, `app-stat-card`, `app-state-chip`, `app-status-badge`, `app-avatar`, `app-mascot`, `app-empty-state`, `app-error-state`, `app-skeleton`, `app-listen-buttons`, `app-paginator`, `app-question` (une question de test, de mini-quiz ou d'exercice : choix, réponse tapée ou mots à ordonner, puis correction) et `app-lesson-check` (exercices de vérification d'un mini-cours, corrigés aussitôt). La **vitrine `/design`** (servie seulement en développement, `npm start`) les montre avec les contrôles dans tous leurs états, en clair et en sombre : tout nouveau composant partagé y est ajouté.
 
 ### Bibliothèque de composants
 

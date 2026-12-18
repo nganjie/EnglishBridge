@@ -18,8 +18,7 @@ Le cahier des charges parle français, le code parle anglais. Ce tableau fixe la
 | Exemple | `Example` | `examples` | Phrase d'exemple avec traduction |
 | Média | `Media` | `media` | Image avec source et licence |
 | Mini-cours | `Lesson` | `lessons` | Explication bilingue d'une notion |
-| Exercice | `Exercise` | `exercises` | Question réutilisable dans une session ou un test |
-| Test | `Test` | `tests` | Évaluation ; type `Placement`, `ThemeEnd`, `Level` |
+| Exercice | `Exercise` | `exercises` | Question écrite : `ExerciseType` `MultipleChoice` (QCM), `FillBlank` (phrase à compléter, « ___ »), `Translation` (sens `TranslationDirection` `FrToEn` / `EnToFr`), `Reorder` (mots à remettre dans l'ordre) ; liée à des éléments (`item_ids`) et à un mini-cours |
 | Source d'immersion | `ImmersionSource` | `immersion_sources` | Vidéo, podcast, article |
 | Statut de contenu | `ContentStatus` | — | `PendingReview` (« à vérifier »), `Validated`, `Rejected` |
 | Origine du contenu | `ContentSource` | — | `Manual`, `Ai`, `Immersion` |
@@ -40,7 +39,11 @@ Le cahier des charges parle français, le code parle anglais. Ce tableau fixe la
 | État d'acquisition | `MasteryState` | — | `New` (nouveau), `Learning` (en apprentissage), `Acquired` (acquis), `Mastered` (maîtrisé) ; déduit de la plus faible stabilité FSRS des cartes de l'élément (seuils `Learning:AcquiredDays`, `Learning:MasteredDays`) |
 | Session quotidienne | `StudySession…` (`StudySessionService`, `StudySessionDto`) | — | Pas de table : la file du jour est recalculée à chaque appel. `Session` est évité en C# (collision de nom) |
 | Thème en cours | `LearningFocus` | `learning_focus` | Thème et niveau choisis par « Apprendre ce niveau » ; oublié une fois épuisé |
-| Résultat de test | `TestResult` | `test_results` | |
+| Type de test | `TestKind` | — | `SessionQuiz` (mini-quiz du jour), `ThemeEnd` (fin de thème), `Placement` et `Level` (plus tard) |
+| Résultat de test | `TestResult` | `test_results` | Un passage : instantané des questions (`TestQuestion`) et des réponses, note, réussite ; « test » désigne le passage, pas une table de modèles |
+| Question | `TestQuestion`, `QuestionDto` | — | Composée par `QuestionBuilder` : `QuestionSource` `ItemMeaning` (« que veut dire… »), `ItemProduce` (« comment dit-on… »), `Exercise` ; `QuestionFormat` `Choice`, `Typed`, `Reorder` |
+| Origine d'une réponse | `ReviewOrigin` | — | Colonne `origin` de `review_logs` : `Session` ou `Test` (élément raté dans un test, hors quotas du jour) |
+| Mini-cours vu | `LessonView` | `lesson_views` | Le mini-cours n'est plus présenté dans la session |
 | Erreur relevée | `ErrorLogEntry` | `error_log` | Écrit, oral ou conversation, avec correction |
 | Thème validé | `ThemeValidation` | — | ≥ 80 % d'éléments acquis + test de fin de thème réussi |
 
@@ -50,8 +53,8 @@ Le cahier des charges parle français, le code parle anglais. Ce tableau fixe la
 | --- | --- | --- | --- |
 | Journal des actions | `AuditLog` | `audit_log` | Qui a écrit quoi, avant / après |
 | Acteur | `ActorType` | — | `User`, `Ai`, `System` |
-| File de validation | `ReviewService`, `AdminReviewController` | — | Vue sur les éléments et mini-cours `PendingReview` ou `Rejected` (pas une table) ; écran « À valider » |
-| Type d'entrée de la file | `ReviewKind` | — | `Item`, `Lesson` |
+| File de validation | `ReviewService`, `AdminReviewController` | — | Vue sur les éléments, mini-cours et exercices `PendingReview` ou `Rejected` (pas une table) ; écran « À valider » |
+| Type d'entrée de la file | `ReviewKind` | — | `Item`, `Lesson`, `Exercise` |
 | Jeton d'accès IA | `AiAccessToken` | `ai_access_tokens` | Révocable |
 | Paramètres | `Settings` | `settings` | Durée de session, plafond de révisions, seuils, accent |
 | Apprenant / Administrateur | rôles `Learner` / `Admin` | — | |

@@ -25,11 +25,11 @@
 
   &__blank {
     display: inline-block;
-    min-width: 4ch;
+    width: 4ch;
+    height: 1em;
     margin: 0 ds.space(1);
     border-bottom: 2px solid ds.color(accent);
-    color: ds.color(accent);
-    text-align: center;
+    vertical-align: baseline;
   }
 
   &__hint {
