@@ -21,6 +21,8 @@
 5. **Thème validé** au niveau N : test de fin de thème réussi à ce niveau et au moins `AcquiredShare` % des éléments de ce niveau acquis (même règle que `TestService`). Un domaine compte ses thèmes validés à au moins un niveau.
 6. **Route légère pour l'accueil.** `GET /api/progress/summary?tz=` renvoie la série, « étudié aujourd'hui » et le nombre de mots acquis, pour le bandeau de l'accueil sans calculer toute la page.
 7. **Historique des tests** sur `GET /api/tests/history` (le `GET /api/tests/{id}` existe déjà ; une liste sur `/api/tests` avec un filtre de type n'apporte rien, seuls les tests de fin de thème sont listés).
+8. **Graphiques en HTML et CSS** (décidé à l'implémentation). L'histogramme et le calendrier sont des barres et des cases en `div` dimensionnées en pourcentage, plutôt qu'un SVG : même rendu, mise en page fluide sans calcul de coordonnées, couleurs par les jetons. Toujours sans bibliothèque, avec infobulle et tableau pour les lecteurs d'écran.
+9. **Couleurs du calendrier.** Quatre rôles `heat-1` à `heat-4` (une seule teinte, violet) ajoutés aux deux thèmes ; la case vide garde `surface-muted`.
 
 ## Contraintes globales
 
@@ -36,46 +38,46 @@
 
 **Fichiers :** `Api/Services/DashboardCalculator.cs` ; tests `DashboardCalculatorTests.cs`.
 
-- [ ] **Étape 1 : tests qui échouent.**
+- [x] **Étape 1 : tests qui échouent.**
   - Jour local d'un instant selon le fuseau (fuseau inconnu → UTC).
   - Série : aujourd'hui fait, aujourd'hui pas encore fait (série jusqu'à hier), trou d'un jour (0), record sur tout l'historique.
   - Temps : durées plafonnées à 60 s, passages plafonnés à 30 min, durée absente ignorée.
   - Éléments devenus acquis dans une période (franchissement du seuil, retombée puis remontée, élément redevenu en apprentissage aujourd'hui non compté).
   - Niveau actuel et niveau suivant (seuil, niveau de départ, niveau vide sauté, rien d'acquis).
-- [ ] **Étape 2 :** implémentation.
-- [ ] **Étape 3 :** commit `feat(progression): calculs du tableau de bord`.
+- [x] **Étape 2 :** implémentation.
+- [x] **Étape 3 :** commit `feat(progression): calculs du tableau de bord`.
 
 ### Tâche 2 : service et routes
 
 **Fichiers :** `Models/Study/DashboardModels.cs` ; `Api/Services/Interfaces/IDashboardService.cs`, `Api/Services/DashboardService.cs` ; `Api/Controllers/ProgressController.cs` ; `TestService`/`ITestService` (historique) ; `TestsController` ; enregistrement DI.
 
-- [ ] **Étape 1 : tests qui échouent** (PostgreSQL).
+- [x] **Étape 1 : tests qui échouent** (PostgreSQL).
   - Tableau de bord : chiffres de la période et de la précédente, cartes par jour (session seulement), taux de réussite, nouveaux mots, temps, série et calendrier (réponses et tests terminés ; mini-quiz passé ignoré), mes mots, niveaux, bilan de la semaine, moyenne des mini-quiz.
   - Données d'un autre apprenant jamais comptées ; élément rejeté sorti des totaux.
   - Domaines : avancement par domaine et thème, niveaux validés ; thème ou domaine inactif absent.
   - Points faibles : tri par erreurs puis oublis, 10 au plus, 30 jours.
   - Historique : tests de fin de thème terminés, du plus récent, paginé.
   - API : 401 sans compte, 403 pour l'IA.
-- [ ] **Étape 2 :** implémentation.
-- [ ] **Étape 3 :** commit `feat(progression): API du tableau de bord`.
+- [x] **Étape 2 :** implémentation.
+- [x] **Étape 3 :** commit `feat(progression): API du tableau de bord`.
 
 ### Tâche 3 : frontend — données et page
 
 **Fichiers :** `core/api/progress-models.ts`, `progress-api.ts` (+ spec) ; `features/progress/` (`ProgressModule`, `progress-page`, composants de section) ; route `progression` ; `layout/nav-items.ts` ; icônes.
 
-- [ ] **Étape 1 :** lire le skill dataviz ; client API et tests.
-- [ ] **Étape 2 :** page : en-tête (série), bilan de la semaine, chiffres clés avec évolution, histogramme 30 jours (SVG, infobulle, tableau pour lecteurs d'écran), mes mots, régularité (calendrier 12 semaines, record), niveaux.
-- [ ] **Étape 3 :** domaines et thèmes dépliables (lien vers le thème au bon niveau), points faibles, historique des tests paginé.
-- [ ] **Étape 4 :** états vide, chargement, erreur ; entrée de menu « Progression ».
-- [ ] **Étape 5 :** tests (données, vide, erreur, histogramme et tableau, dépliage, menu) ; commit `feat(progression): page Progression`.
+- [x] **Étape 1 :** lire le skill dataviz ; client API et tests.
+- [x] **Étape 2 :** page : en-tête (série), bilan de la semaine, chiffres clés avec évolution, histogramme 30 jours (SVG, infobulle, tableau pour lecteurs d'écran), mes mots, régularité (calendrier 12 semaines, record), niveaux.
+- [x] **Étape 3 :** domaines et thèmes dépliables (lien vers le thème au bon niveau), points faibles, historique des tests paginé.
+- [x] **Étape 4 :** états vide, chargement, erreur ; entrée de menu « Progression ».
+- [x] **Étape 5 :** tests (données, vide, erreur, histogramme et tableau, dépliage, menu) ; commit `feat(progression): page Progression`.
 
 ### Tâche 4 : accueil
 
-- [ ] **Étape 1 :** le bandeau « Session du jour » affiche la série et les mots acquis (`/api/progress/summary`) ; tests.
-- [ ] **Étape 2 :** commit `feat(progression): série et mots acquis sur l'accueil`.
+- [x] **Étape 1 :** le bandeau « Session du jour » affiche la série et les mots acquis (`/api/progress/summary`) ; tests.
+- [x] **Étape 2 :** commit `feat(progression): série et mots acquis sur l'accueil`.
 
 ### Tâche 5 : vérification finale
 
-- [ ] **Étape 1 :** build sans avertissement, tests backend et frontend, `lint:styles`, `lint:templates`, `test:styles`.
-- [ ] **Étape 2 :** parcours réel dans un navigateur (compte neuf, compte avec historique), captures 360 et 1280 px, clair et sombre.
-- [ ] **Étape 3 :** documentation (`GLOSSARY`, `BACKEND`, `FRONTEND` si besoin), spec « Implémentée », plan coché ; PR vers `develop`.
+- [x] **Étape 1 :** build sans avertissement, tests backend et frontend, `lint:styles`, `lint:templates`, `test:styles`.
+- [x] **Étape 2 :** parcours réel dans un navigateur (compte neuf, compte avec historique), captures 360 et 1280 px, clair et sombre.
+- [x] **Étape 3 :** documentation (`GLOSSARY`, `BACKEND`, `FRONTEND` si besoin), spec « Implémentée », plan coché ; PR vers `develop`.

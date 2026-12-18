@@ -23,6 +23,7 @@ public sealed class TestService(
 {
     /// <summary>Mauvaises réponses possibles des QCM, prises au même niveau (le même thème d'abord).</summary>
     private const int DistractorPool = 200;
+    private const int MaxHistoryPage = 50;
 
     public async Task<ApiResponse<ThemeTestStatusDto>> GetThemeStatusAsync(Guid themeId, CefrLevel? level, CancellationToken ct)
     {
@@ -102,6 +103,28 @@ public sealed class TestService(
         return attempt is null
             ? ApiResponse<TestAttemptDto>.Fail(TestErrorCodes.NotFound)
             : ApiResponse<TestAttemptDto>.Ok(await ToDtoAsync(attempt, ct));
+    }
+
+    public async Task<ApiResponse<PaginatedResponse<TestHistoryEntryDto>>> GetHistoryAsync(int offset, int limit, CancellationToken ct)
+    {
+        if (user.ActorId is not { } userId)
+        {
+            return ApiResponse<PaginatedResponse<TestHistoryEntryDto>>.Fail(AuthErrorCodes.Unauthenticated);
+        }
+
+        offset = Math.Max(0, offset);
+        limit = Math.Clamp(limit, 1, MaxHistoryPage);
+        var finished = Attempts(userId).AsNoTracking()
+            .Where(r => r.Kind == TestKind.ThemeEnd && r.CompletedAt != null && r.Score != null && r.ThemeId != null && r.Level != null);
+        var total = await finished.CountAsync(ct);
+        var data = await finished
+            .OrderByDescending(r => r.CompletedAt)
+            .Skip(offset)
+            .Take(limit)
+            .Join(db.Themes.IgnoreQueryFilters(), r => r.ThemeId, t => t.Id, (r, t) => new TestHistoryEntryDto(
+                r.Id, t.Id, t.Name, r.Level!.Value, r.CompletedAt!.Value, r.Score!.Value, r.Passed))
+            .ToListAsync(ct);
+        return ApiResponse<PaginatedResponse<TestHistoryEntryDto>>.Ok(new PaginatedResponse<TestHistoryEntryDto>(new PageMeta(offset, limit, total), data));
     }
 
     public async Task<ApiResponse<AnswerQuestionDto>> AnswerAsync(Guid attemptId, int index, AnswerQuestionRequest request, CancellationToken ct)

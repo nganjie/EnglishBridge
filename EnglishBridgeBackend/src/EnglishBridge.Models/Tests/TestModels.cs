@@ -57,6 +57,9 @@ public sealed record StartThemeTestRequest(CefrLevel? Level);
 /// <summary>Un passage terminé.</summary>
 public sealed record TestHistoryDto(Guid Id, DateTimeOffset CompletedAt, int Score, bool Passed);
 
+/// <summary>Un test de fin de thème terminé, pour l'historique du tableau de bord (spec tableau-de-bord, T10).</summary>
+public sealed record TestHistoryEntryDto(Guid Id, Guid ThemeId, string ThemeName, CefrLevel Level, DateTimeOffset CompletedAt, int Score, bool Passed);
+
 /// <summary>Test de fin de thème à un niveau, pour l'apprenant connecté.</summary>
 /// <param name="ItemCount">Éléments validés du thème à ce niveau.</param>
 /// <param name="Unseen">Éléments encore jamais vus : le test s'ouvre à 0.</param>

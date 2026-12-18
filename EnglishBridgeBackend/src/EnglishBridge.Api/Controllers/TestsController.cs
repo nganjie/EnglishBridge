@@ -12,6 +12,10 @@ namespace EnglishBridge.Api.Controllers;
 [Route("api/tests")]
 public sealed class TestsController(ITestService testService) : ControllerBase
 {
+    [HttpGet("history")]
+    public async Task<IActionResult> History([FromQuery] int offset = 0, [FromQuery] int limit = 20, CancellationToken ct = default)
+        => (await testService.GetHistoryAsync(offset, limit, ct)).ToActionResult();
+
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> Get(Guid id, CancellationToken ct)
         => (await testService.GetAsync(id, ct)).ToActionResult();

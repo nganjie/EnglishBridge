@@ -31,7 +31,16 @@ const CATALOG: CatalogDomainDto[] = [
 
 const COUNTS: StudyCountsDto = { due: 4, new_remaining: 10, reviewed: 0, correct: 0, new_seen: 0 };
 
-function flushSession(http: HttpTestingController, counts: StudyCountsDto | null): void {
+const SUMMARY = { current_streak: 4, studied_today: true, acquired_items: 12 };
+
+function flushSession(http: HttpTestingController, counts: StudyCountsDto | null, summary: typeof SUMMARY | null = SUMMARY): void {
+  const progress = http.expectOne((r) => r.url === '/api/progress/summary');
+  if (summary) {
+    progress.flush(ok(summary));
+  } else {
+    progress.error(new ProgressEvent('error'), { status: 0 });
+  }
+
   const request = http.expectOne((r) => r.url === '/api/study/session');
   if (counts) {
     request.flush(ok({ counts, step: { kind: 'done', item: null, card: null, lesson: null } }));
@@ -139,6 +148,21 @@ describe('CatalogPage', () => {
       await fixture.whenStable();
       expect(banner().textContent).toContain("Rien à réviser aujourd'hui.");
       expect(banner().querySelector('.banner__action')).toBeNull();
+    });
+
+    it('affiche la série et les mots acquis', async () => {
+      flushSession(http, COUNTS);
+      await fixture.whenStable();
+      expect(banner().textContent).toContain('4 jours d’affilée');
+      expect(banner().querySelector('a[href="/progression"]')?.textContent).toContain('12 mots acquis');
+      expect(banner().querySelector('.banner__stat[data-active]')).not.toBeNull();
+    });
+
+    it('cache seulement la série quand le résumé échoue', async () => {
+      flushSession(http, COUNTS, null);
+      await fixture.whenStable();
+      expect(banner().querySelector('.banner__progress')).toBeNull();
+      expect(banner().textContent).toContain('4 à réviser');
     });
 
     it('disparaît si la session ne se charge pas', async () => {

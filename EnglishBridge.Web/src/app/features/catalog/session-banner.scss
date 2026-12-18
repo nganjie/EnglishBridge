@@ -54,6 +54,30 @@
     }
   }
 
+  &__progress {
+    display: flex;
+    flex-wrap: wrap;
+    gap: ds.space(1) ds.space(4);
+  }
+
+  &__stat {
+    display: inline-flex;
+    align-items: center;
+    gap: ds.space(1.5);
+    color: ds.color(text-muted);
+    @include ds.text(label);
+    @include ds.focus-ring;
+
+    svg {
+      width: 1rem;
+      height: 1rem;
+    }
+
+    &[data-active] svg {
+      color: ds.color(streak);
+    }
+  }
+
   &__note {
     color: ds.color(text-muted);
   }

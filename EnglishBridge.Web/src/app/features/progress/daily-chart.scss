@@ -1,0 +1,94 @@
+@use 'ds';
+
+:host {
+  display: block;
+}
+
+.chart {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: 10rem auto;
+  column-gap: ds.space(2);
+  row-gap: ds.space(2);
+
+  &__ticks {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin-block: -0.5em;
+    text-align: end;
+  }
+
+  &__tick {
+    @include ds.text(caption);
+    color: ds.color(text-subtle);
+  }
+
+  // Lignes de grille : un trait fin en haut, au milieu et à la base.
+  &__plot {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    border-block: 1px solid ds.color(border);
+    background: linear-gradient(ds.color(border), ds.color(border)) center / 100% 1px no-repeat;
+  }
+
+  &__slot {
+    display: flex;
+    flex: 1 1 0;
+    justify-content: center;
+    align-items: flex-end;
+    height: 100%;
+    min-width: 0;
+  }
+
+  &__bar {
+    width: 100%;
+    max-width: 1.5rem;
+    border-radius: ds.radius(xs) ds.radius(xs) 0 0;
+    background: ds.color(accent);
+    @include ds.transition(background-color);
+
+    &[data-active] {
+      background: ds.color(accent-strong);
+    }
+  }
+
+  &__tooltip {
+    position: absolute;
+    bottom: calc(100% + #{ds.space(2)});
+    z-index: ds.z(raised);
+    padding: ds.space(1) ds.space(2);
+    border-radius: ds.radius(sm);
+    background: ds.color(inverse);
+    color: ds.color(on-inverse);
+    @include ds.text(caption);
+    white-space: nowrap;
+    transform: translateX(-50%);
+    pointer-events: none;
+
+    &[data-align='start'] {
+      transform: translateX(-1rem);
+    }
+
+    &[data-align='end'] {
+      transform: translateX(calc(-100% + 1rem));
+    }
+  }
+
+  &__axis {
+    display: flex;
+    grid-column: 2;
+    justify-content: space-between;
+  }
+
+  &__day {
+    @include ds.text(caption);
+    color: ds.color(text-subtle);
+  }
+}
+
+.table {
+  @include ds.visually-hidden;
+}

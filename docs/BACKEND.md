@@ -70,6 +70,12 @@ Les règles complètes sont dans [ARCHITECTURE.md](ARCHITECTURE.md#règles-des-s
 - Réglages (section `Learning`, valeurs par défaut) : `NewItemsPerDay` 10, `MaxReviewsPerDay` 100, `AcquiredDays` 7, `MasteredDays` 30. « Aujourd'hui » se compte dans le fuseau IANA envoyé par le navigateur (`?tz=`), UTC sinon.
 - Toute requête de progression filtre par l'apprenant connecté ; la carte d'un autre répond 404.
 
+## Tableau de bord
+
+- `DashboardService` lit l'historique de l'apprenant (réponses jointes à ses cartes, passages terminés) et le catalogue validé, puis calcule en mémoire : les jours se comptent dans le fuseau `?tz=`. Les calculs eux-mêmes (série, record, temps plafonné, élément devenu acquis, niveau actuel) sont dans la classe pure `DashboardCalculator`, testée seule.
+- Temps d'étude : réponses plafonnées à 60 s, passages à 30 min. Les « cartes révisées » et le taux de réussite ne comptent que les réponses de session ; la série compte aussi les tests et mini-quiz terminés.
+- Aucune table de résumé : si la page devient lente, une table de cumuls par jour pourra être ajoutée sans changer l'API.
+
 ## Exercices, questions et tests
 
 - Une question est composée par `QuestionBuilder` (pur, sans base) et corrigée par `QuestionGrader` ; `TestService` les orchestre (test de fin de thème, mini-quiz, exercices des mini-cours). La réponse attendue n'est jamais envoyée au navigateur avant la correction.

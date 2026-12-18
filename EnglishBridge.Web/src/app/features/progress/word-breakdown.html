@@ -1,0 +1,19 @@
+@if (total() > 0) {
+  <span class="bar" aria-hidden="true">
+    @for (part of parts(); track part.key) {
+      @if (part.count > 0) {
+        <span class="bar__part" [attr.data-part]="part.key" [style.flex-grow]="part.count" [title]="part.label + ' : ' + part.count"></span>
+      }
+    }
+  </span>
+}
+<ul role="list" class="legend">
+  @for (part of parts(); track part.key) {
+    <li class="legend__item">
+      <span class="legend__dot" [attr.data-part]="part.key" aria-hidden="true"></span>
+      <span class="legend__label">{{ part.label }}</span>
+      <strong class="legend__count">{{ part.count }}</strong>
+    </li>
+  }
+</ul>
+<p class="total">{{ total() }} mots et expressions au catalogue</p>

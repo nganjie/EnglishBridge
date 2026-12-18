@@ -1,0 +1,21 @@
+@let s = standing();
+<p class="current">
+  <span class="current__level">{{ s.current_level | uppercase }}</span>
+  <span class="current__text">
+    <strong class="current__name">Niveau actuel · {{ currentLabel() }}</strong>
+    @if (s.next_level; as next) {
+      <span class="current__next">{{ next | uppercase }} couvert à {{ s.next_level_percent }} %</span>
+    }
+  </span>
+</p>
+<ul role="list" class="levels">
+  @for (row of rows(); track row.level) {
+    <li class="level" [attr.data-current]="row.current || null">
+      <span class="level__code">{{ row.level | uppercase }}</span>
+      <span class="level__bar" role="progressbar" [attr.aria-label]="row.level.toUpperCase() + ' · ' + row.name" aria-valuemin="0" aria-valuemax="100"
+        [attr.aria-valuenow]="row.percent" [style.--value]="row.percent"></span>
+      <span class="level__percent">{{ row.item_count ? row.percent + ' %' : '—' }}</span>
+      <span class="level__status" [attr.data-status]="row.status">{{ row.statusLabel }}</span>
+    </li>
+  }
+</ul>

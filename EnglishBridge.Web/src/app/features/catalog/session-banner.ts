@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of, startWith } from 'rxjs';
+import { ProgressApi } from '../../core/api/progress-api';
+import { ProgressSummaryDto } from '../../core/api/progress-models';
 import { StudyApi } from '../../core/api/study-api';
 import { StudyCountsDto } from '../../core/api/study-models';
 
@@ -24,6 +26,14 @@ export class SessionBanner {
         startWith<BannerState>({ status: 'loading' }),
       ),
     { initialValue: { status: 'loading' } as BannerState },
+  );
+
+  /** Série et mots acquis ; une erreur les masque simplement. */
+  protected readonly progress = toSignal(
+    inject(ProgressApi)
+      .summary()
+      .pipe(catchError(() => of(null))),
+    { initialValue: null as ProgressSummaryDto | null },
   );
 
   protected readonly counts = computed(() => {

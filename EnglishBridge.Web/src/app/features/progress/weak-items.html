@@ -1,0 +1,33 @@
+<h2 class="title">Points faibles</h2>
+@let s = state();
+@switch (s.status) {
+  @case ('loading') {
+    <div role="status" aria-label="Chargement des points faibles"><app-skeleton [lines]="4" /></div>
+  }
+  @case ('error') {
+    @if (s.status === 'error') {
+      <app-error-state [message]="s.message" (retry)="retry()" />
+    }
+  }
+  @case ('ready') {
+    @if (s.status === 'ready') {
+      @if (s.data.length === 0) {
+        <p class="empty">Aucune erreur ces 30 derniers jours.</p>
+      } @else {
+        <ol role="list" class="items">
+          @for (item of s.data; track item.item_id) {
+            <li class="item">
+              <span class="item__words">
+                <span class="item__english" lang="en">{{ item.english }}</span>
+                <span class="item__french">{{ item.french }}</span>
+              </span>
+              <span class="item__errors">{{ plural(item.errors, 'erreur', 'erreurs') }}</span>
+              <app-state-chip [state]="item.state" />
+              <a class="item__theme" [routerLink]="['/themes', item.theme_id]" [queryParams]="{ level: item.level }">{{ item.theme_name }}</a>
+            </li>
+          }
+        </ol>
+      }
+    }
+  }
+}

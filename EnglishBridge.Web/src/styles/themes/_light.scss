@@ -33,6 +33,11 @@ $colors: (
   'inverse': 'ink-900',
   'on-inverse': 'white',
   'focus': 'violet-500',
+  // Calendrier de régularité : intensité croissante, une seule teinte.
+  'heat-1': 'violet-200',
+  'heat-2': 'violet-300',
+  'heat-3': 'violet-500',
+  'heat-4': 'violet-700',
   'skeleton': 'ink-150',
   'skeleton-shine': 'ink-50',
   'tone-violet-bg': 'violet-100',

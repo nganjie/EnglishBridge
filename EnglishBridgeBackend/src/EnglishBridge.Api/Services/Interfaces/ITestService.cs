@@ -15,6 +15,9 @@ public interface ITestService
 
     Task<ApiResponse<TestAttemptDto>> GetAsync(Guid attemptId, CancellationToken ct);
 
+    /// <summary>Tests de fin de thème terminés de l'apprenant, du plus récent au plus ancien.</summary>
+    Task<ApiResponse<PaginatedResponse<TestHistoryEntryDto>>> GetHistoryAsync(int offset, int limit, CancellationToken ct);
+
     Task<ApiResponse<AnswerQuestionDto>> AnswerAsync(Guid attemptId, int index, AnswerQuestionRequest request, CancellationToken ct);
 
     /// <summary>Note, correction ; à un test, les éléments ratés repartent en révision (Q9).</summary>

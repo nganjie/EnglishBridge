@@ -78,6 +78,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IQuestionGrader, QuestionGrader>();
         services.AddScoped<IStudySessionService, StudySessionService>();
         services.AddScoped<IProgressService, ProgressService>();
+        services.AddScoped<IDashboardService, DashboardService>();
 
         services.AddEnglishBridgeAccounts(configuration);
         services.AddEnglishBridgeAuthentication(configuration);

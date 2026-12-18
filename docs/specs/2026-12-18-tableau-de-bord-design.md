@@ -1,7 +1,7 @@
 # Design — Tableau de bord de progression
 
 Date : 2026-12-18
-Statut : Validée (T1 à T12, 2026-12-18)
+Statut : Implémentée (T1 à T12 validées le 2026-12-18)
 Dépend de : `revision-fsrs` (cartes, journal des réponses, états des éléments), `quiz-tests` (passages de tests, thèmes validés)
 Branche : `feature/tableau-de-bord`
 Plan : [`docs/plans/2026-12-18-tableau-de-bord.md`](../plans/2026-12-18-tableau-de-bord.md)
