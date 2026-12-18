@@ -45,6 +45,7 @@ describe('authInterceptor', () => {
     const api = firstValueFrom(client.get('/api/domains'));
     const apiRequest = http.expectOne('/api/domains');
     expect(apiRequest.request.headers.get('Authorization')).toBe('Bearer old');
+    expect(apiRequest.request.withCredentials).toBe(true);
     apiRequest.flush({});
     await api;
 

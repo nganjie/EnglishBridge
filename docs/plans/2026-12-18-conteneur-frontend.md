@@ -19,9 +19,9 @@
 
 ### Tâche 2 : frontend configurable
 
-- [ ] `main.ts` lit `/config.json` (`api_url`) avant le démarrage ; sans fichier, `/api`.
-- [ ] Intercepteur : `withCredentials` pour les requêtes vers l'API.
-- [ ] Tests, puis commit `feat(conteneur-frontend): adresse de l'API lue au démarrage`.
+- [x] `main.ts` lit `/config.json` (`api_url`) avant le démarrage ; sans fichier, `/api`.
+- [x] Intercepteur : `withCredentials` pour les requêtes vers l'API.
+- [x] Tests, puis commit `feat(conteneur-frontend): adresse de l'API lue au démarrage`.
 
 ### Tâche 3 : conteneur `web` et compose
 
