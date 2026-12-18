@@ -29,5 +29,6 @@
   &__delta {
     align-self: flex-start;
     @include ds.chip('mint');
+    @include ds.tone-variants;
   }
 }

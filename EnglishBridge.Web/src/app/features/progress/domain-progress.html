@@ -1,0 +1,51 @@
+<h2 class="title">Domaines et thèmes</h2>
+@let s = state();
+@switch (s.status) {
+  @case ('loading') {
+    <div role="status" aria-label="Chargement des domaines"><app-skeleton [lines]="4" /></div>
+  }
+  @case ('error') {
+    @if (s.status === 'error') {
+      <app-error-state [message]="s.message" (retry)="retry()" />
+    }
+  }
+  @case ('ready') {
+    @if (s.status === 'ready') {
+      @if (s.data.length === 0) {
+        <p class="empty">Aucun domaine pour l’instant.</p>
+      }
+      <ul class="domains">
+        @for (domain of s.data; track domain.domain_id) {
+          @let expanded = open().has(domain.domain_id);
+          <li class="domain">
+            <button class="domain__toggle" type="button" [attr.aria-expanded]="expanded" [attr.aria-controls]="'themes-' + domain.domain_id"
+              (click)="toggle(domain.domain_id)">
+              <span class="domain__name">{{ domain.name }}</span>
+              <span class="domain__meta">{{ plural(domain.validated_themes, 'thème validé', 'thèmes validés') }} sur {{ domain.themes.length }}</span>
+              <span class="domain__bar" role="progressbar" [attr.aria-label]="'Acquis dans ' + domain.name" aria-valuemin="0" aria-valuemax="100"
+                [attr.aria-valuenow]="domain.percent" [style.--value]="domain.percent"></span>
+              <span class="domain__percent">{{ domain.percent }} %</span>
+              <svg lucideChevronDown class="domain__chevron" aria-hidden="true"></svg>
+            </button>
+            @if (expanded) {
+              <ul class="themes" [id]="'themes-' + domain.domain_id">
+                @for (theme of domain.themes; track theme.theme_id) {
+                  <li class="theme">
+                    <a class="theme__link" [routerLink]="['/themes', theme.theme_id]" [queryParams]="theme.next_level ? { level: theme.next_level } : {}">{{ theme.name }}</a>
+                    <span class="theme__levels">
+                      @for (level of theme.levels; track level) {
+                        <span class="theme__level" [attr.data-validated]="theme.validated_levels.includes(level) || null"
+                          [title]="theme.validated_levels.includes(level) ? 'Niveau validé' : 'Niveau à valider'">{{ level | uppercase }}</span>
+                      }
+                    </span>
+                    <span class="theme__percent">{{ theme.item_count ? theme.percent + ' %' : '—' }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          </li>
+        }
+      </ul>
+    }
+  }
+}

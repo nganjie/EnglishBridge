@@ -1,0 +1,23 @@
+<div class="calendar">
+  <span class="calendar__weekdays" aria-hidden="true">
+    @for (day of weekdays; track $index) {
+      <span class="calendar__weekday">{{ day }}</span>
+    }
+  </span>
+  <span class="calendar__grid" role="img" [attr.aria-label]="summary()">
+    @for (cell of cells(); track cell.date) {
+      <span class="calendar__cell" [attr.data-level]="cell.level" [title]="cell.label"></span>
+    }
+  </span>
+</div>
+<p class="legend">
+  <span class="legend__text">{{ summary() }}</span>
+  <span class="legend__scale" aria-hidden="true">
+    Moins
+    @for (level of scale; track level) {
+      <span class="legend__cell" [attr.data-level]="level"></span>
+    }
+    Plus
+  </span>
+</p>
+<p class="record"><svg lucideTrophy aria-hidden="true"></svg>Record : {{ plural(record(), 'jour', 'jours') }} d’affilée</p>

@@ -20,6 +20,8 @@
 4. **Niveau actuel.** On parcourt A1 → C2 : un niveau sous le niveau de départ est considéré acquis, un niveau sans contenu est sauté, un niveau avec contenu passe s'il a au moins `AcquiredShare` % d'éléments acquis ; on s'arrête au premier qui ne passe pas. Le niveau suivant est le premier niveau au-dessus qui a du contenu.
 5. **Thème validé** au niveau N : test de fin de thème réussi à ce niveau et au moins `AcquiredShare` % des éléments de ce niveau acquis (même règle que `TestService`). Un domaine compte ses thèmes validés à au moins un niveau.
 6. **Route légère pour l'accueil.** `GET /api/progress/summary?tz=` renvoie la série, « étudié aujourd'hui » et le nombre de mots acquis, pour le bandeau de l'accueil sans calculer toute la page.
+8. **Graphiques en HTML et CSS** (décidé à l'implémentation). L'histogramme et le calendrier sont des barres et des cases en `div` dimensionnées en pourcentage, plutôt qu'un SVG : même rendu, mise en page fluide sans calcul de coordonnées, couleurs par les jetons. Toujours sans bibliothèque, avec infobulle et tableau pour les lecteurs d'écran.
+9. **Couleurs du calendrier.** Quatre rôles `heat-1` à `heat-4` (une seule teinte, violet) ajoutés aux deux thèmes ; la case vide garde `surface-muted`.
 7. **Historique des tests** sur `GET /api/tests/history` (le `GET /api/tests/{id}` existe déjà ; une liste sur `/api/tests` avec un filtre de type n'apporte rien, seuls les tests de fin de thème sont listés).
 
 ## Contraintes globales
@@ -63,11 +65,11 @@
 
 **Fichiers :** `core/api/progress-models.ts`, `progress-api.ts` (+ spec) ; `features/progress/` (`ProgressModule`, `progress-page`, composants de section) ; route `progression` ; `layout/nav-items.ts` ; icônes.
 
-- [ ] **Étape 1 :** lire le skill dataviz ; client API et tests.
-- [ ] **Étape 2 :** page : en-tête (série), bilan de la semaine, chiffres clés avec évolution, histogramme 30 jours (SVG, infobulle, tableau pour lecteurs d'écran), mes mots, régularité (calendrier 12 semaines, record), niveaux.
-- [ ] **Étape 3 :** domaines et thèmes dépliables (lien vers le thème au bon niveau), points faibles, historique des tests paginé.
-- [ ] **Étape 4 :** états vide, chargement, erreur ; entrée de menu « Progression ».
-- [ ] **Étape 5 :** tests (données, vide, erreur, histogramme et tableau, dépliage, menu) ; commit `feat(progression): page Progression`.
+- [x] **Étape 1 :** lire le skill dataviz ; client API et tests.
+- [x] **Étape 2 :** page : en-tête (série), bilan de la semaine, chiffres clés avec évolution, histogramme 30 jours (SVG, infobulle, tableau pour lecteurs d'écran), mes mots, régularité (calendrier 12 semaines, record), niveaux.
+- [x] **Étape 3 :** domaines et thèmes dépliables (lien vers le thème au bon niveau), points faibles, historique des tests paginé.
+- [x] **Étape 4 :** états vide, chargement, erreur ; entrée de menu « Progression ».
+- [x] **Étape 5 :** tests (données, vide, erreur, histogramme et tableau, dépliage, menu) ; commit `feat(progression): page Progression`.
 
 ### Tâche 4 : accueil
 

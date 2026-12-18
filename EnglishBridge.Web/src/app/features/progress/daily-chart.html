@@ -1,0 +1,33 @@
+<div class="chart" aria-hidden="true">
+  <div class="chart__ticks">
+    @for (tick of ticks(); track $index) {
+      <span class="chart__tick">{{ tick }}</span>
+    }
+  </div>
+  <div class="chart__plot" (mouseleave)="active.set(null)">
+    @for (bar of bars(); track bar.date; let i = $index) {
+      <span class="chart__slot" (mouseenter)="active.set(i)">
+        <span class="chart__bar" [style.height.%]="bar.height" [attr.data-active]="active() === i || null"></span>
+      </span>
+    }
+    @if (tooltip(); as tip) {
+      <span class="chart__tooltip" [style.left.%]="tip.left">{{ tip.label }}</span>
+    }
+  </div>
+  <div class="chart__axis">
+    @for (label of axis(); track $index) {
+      <span class="chart__day">{{ label }}</span>
+    }
+  </div>
+</div>
+<table class="table">
+  <caption>Cartes révisées par jour</caption>
+  <thead>
+    <tr><th scope="col">Jour</th><th scope="col">Cartes</th></tr>
+  </thead>
+  <tbody>
+    @for (day of days(); track day.date) {
+      <tr><td>{{ formatDay(day.date) }}</td><td>{{ day.count }}</td></tr>
+    }
+  </tbody>
+</table>

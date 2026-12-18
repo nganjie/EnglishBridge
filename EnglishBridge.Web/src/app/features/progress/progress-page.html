@@ -1,0 +1,94 @@
+@let d = dashboard();
+<app-page-header heading="Progression" subtitle="Tes 30 derniers jours d’apprentissage">
+  @if (d) {
+    <span class="streak" [attr.data-active]="d.studied_today || null" [title]="d.studied_today ? 'Fait aujourd’hui' : 'Pas encore fait aujourd’hui'">
+      <svg lucideFlame aria-hidden="true"></svg>{{ plural(d.current_streak, 'jour', 'jours') }} d’affilée
+    </span>
+  }
+</app-page-header>
+
+@let s = state();
+@switch (s.status) {
+  @case ('loading') {
+    <div class="loading" role="status" aria-label="Chargement de la progression">
+      @for (n of [1, 2, 3, 4]; track n) {
+        <app-skeleton variant="block" />
+      }
+    </div>
+  }
+  @case ('error') {
+    @if (s.status === 'error') {
+      <app-error-state [message]="s.message" (retry)="retry()" />
+    }
+  }
+  @case ('ready') {
+    @if (d) {
+      @if (d.record_streak === 0) {
+        <app-empty-state heading="Ta progression commence ici" mood="happy" [compact]="true">
+          <p>Fais ta première session : tes chiffres, ta série et tes mots apparaîtront ici.</p>
+          <a class="start" routerLink="/session">Commencer une session</a>
+        </app-empty-state>
+      }
+
+      <section class="week" aria-labelledby="week-title">
+        <div class="week__head">
+          <h2 class="week__title" id="week-title">Cette semaine</h2>
+          <span class="week__days" role="img" [attr.aria-label]="d.week.days_studied + ' jours étudiés sur 7'">
+            @for (n of weekDays; track n) {
+              <span class="week__day" [attr.data-done]="n < d.week.days_studied || null"></span>
+            }
+          </span>
+        </div>
+        <dl class="week__figures">
+          <div class="figure"><dt class="figure__label">Réponses</dt><dd class="figure__value">{{ d.week.answers }}</dd></div>
+          <div class="figure"><dt class="figure__label">Nouveaux mots</dt><dd class="figure__value">{{ d.week.new_items }}</dd></div>
+          <div class="figure"><dt class="figure__label">Devenus acquis</dt><dd class="figure__value">{{ d.week.newly_acquired }}</dd></div>
+          <div class="figure"><dt class="figure__label">Temps d’étude</dt><dd class="figure__value">{{ formatStudyTime(d.week.study_seconds) }}</dd></div>
+          <div class="figure"><dt class="figure__label">Jours étudiés</dt><dd class="figure__value">{{ d.week.days_studied }}/7</dd></div>
+          @if (d.quiz_average !== null) {
+            <div class="figure"><dt class="figure__label">Mini-quiz (30 j)</dt><dd class="figure__value">{{ d.quiz_average }} %</dd></div>
+          }
+        </dl>
+        @if (d.week.focus_items.length) {
+          <p class="week__focus">
+            <span class="week__focus-label">À travailler</span>
+            @for (item of d.week.focus_items; track item.item_id) {
+              <a class="week__item" lang="en" [routerLink]="['/themes', item.theme_id]" [queryParams]="{ level: item.level }">{{ item.english }}</a>
+            }
+          </p>
+        }
+      </section>
+
+      <div class="stats">
+        @for (stat of stats(); track stat.label) {
+          <app-stat-card [value]="stat.value" [label]="stat.label" [icon]="stat.icon" [tone]="stat.tone" [delta]="stat.delta" [deltaTone]="stat.deltaTone" />
+        }
+      </div>
+
+      <div class="panels">
+        <section class="panel panel--wide" aria-labelledby="daily-title">
+          <h2 class="panel__title" id="daily-title">Cartes révisées par jour</h2>
+          <app-daily-chart [days]="d.cards_per_day" />
+        </section>
+        <section class="panel" aria-labelledby="words-title">
+          <h2 class="panel__title" id="words-title">Mes mots</h2>
+          <app-word-breakdown [words]="d.words" />
+        </section>
+        <section class="panel" aria-labelledby="activity-title">
+          <h2 class="panel__title" id="activity-title">Régularité</h2>
+          <app-activity-calendar [days]="d.activity" [record]="d.record_streak" />
+        </section>
+        <section class="panel" aria-labelledby="levels-title">
+          <h2 class="panel__title" id="levels-title">Niveaux</h2>
+          <app-level-list [standing]="d.standing" />
+        </section>
+      </div>
+
+      <app-domain-progress />
+      <div class="lists">
+        <app-weak-items />
+        <app-test-history />
+      </div>
+    }
+  }
+}

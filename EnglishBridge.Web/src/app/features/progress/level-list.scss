@@ -1,0 +1,82 @@
+@use 'ds';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(4);
+}
+
+.current {
+  display: flex;
+  align-items: center;
+  gap: ds.space(3);
+
+  &__level {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: ds.radius(md);
+    @include ds.tone('violet');
+    @include ds.text(heading);
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__name {
+    @include ds.text(body-strong);
+  }
+
+  &__next {
+    @include ds.text(caption);
+    color: ds.color(text-muted);
+  }
+}
+
+.levels {
+  display: grid;
+  gap: ds.space(2.5);
+}
+
+.level {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) 3rem 4.75rem;
+  align-items: center;
+  gap: ds.space(2);
+
+  &__code {
+    @include ds.text(label);
+    color: ds.color(text-muted);
+  }
+
+  &[data-current] &__code {
+    color: ds.color(accent);
+  }
+
+  &__bar {
+    @include ds.progress-bar('violet');
+  }
+
+  &__percent {
+    @include ds.text(caption);
+    text-align: end;
+  }
+
+  &__status {
+    justify-self: start;
+    @include ds.chip(neutral);
+
+    &[data-status='acquired'] {
+      @include ds.tone('mint');
+    }
+
+    &[data-status='in_progress'] {
+      @include ds.tone('sun');
+    }
+  }
+}

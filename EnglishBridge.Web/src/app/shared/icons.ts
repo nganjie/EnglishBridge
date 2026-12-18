@@ -1,6 +1,7 @@
 import { Provider } from '@angular/core';
 import {
   provideLucideIcons,
+  LucideClock,
   LucideArrowLeft,
   LucideArrowRight,
   LucideArrowRightLeft,
@@ -71,6 +72,7 @@ import {
  * pour les icônes dynamiques (<svg [lucideIcon]="'check'">, app-icon-tile).
  */
 export const ICONS = [
+  LucideClock,
   LucideFlag,
   LucideRotateCcw,
   LucideTrophy,
@@ -140,6 +142,8 @@ export const ICONS = [
  * Enregistrées par SharedModule et LayoutModule avec provideNamedIcons().
  */
 export const NAMED_ICONS = [
+  LucideChartColumn,
+  LucideClock,
   LucideFlag,
   LucideRotateCcw,
   LucideTrophy,

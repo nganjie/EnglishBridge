@@ -1,0 +1,33 @@
+<h2 class="title">Historique des tests</h2>
+@let s = state();
+@switch (s.status) {
+  @case ('loading') {
+    <div role="status" aria-label="Chargement des tests"><app-skeleton [lines]="3" /></div>
+  }
+  @case ('error') {
+    @if (s.status === 'error') {
+      <app-error-state [message]="s.message" (retry)="retry()" />
+    }
+  }
+  @case ('ready') {
+    @if (s.status === 'ready') {
+      @if (s.data.meta.total === 0) {
+        <p class="empty">Aucun test de fin de thème pour l’instant.</p>
+      } @else {
+        <ul class="tests">
+          @for (test of s.data.data; track test.id) {
+            <li class="test">
+              <a class="test__theme" [routerLink]="['/tests', test.id]">{{ test.theme_name }} · {{ test.level | uppercase }}</a>
+              <span class="test__date">{{ date(test.completed_at) }}</span>
+              <strong class="test__score">{{ test.score }} %</strong>
+              <span class="test__result" [attr.data-passed]="test.passed || null">{{ test.passed ? 'Réussi' : 'Non réussi' }}</span>
+            </li>
+          }
+        </ul>
+        @if (s.data.meta.total > s.data.meta.limit) {
+          <app-paginator [meta]="s.data.meta" (offsetChange)="goTo($event)" />
+        }
+      }
+    }
+  }
+}

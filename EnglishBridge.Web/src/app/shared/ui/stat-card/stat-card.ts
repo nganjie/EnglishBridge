@@ -12,7 +12,7 @@ import { Tone } from '../tone';
       <span class="stat__label">{{ label() }}</span>
     </span>
     @if (delta(); as delta) {
-      <span class="stat__delta">{{ delta }}</span>
+      <span class="stat__delta" [attr.data-tone]="deltaTone()">{{ delta }}</span>
     }
   `,
   styleUrl: './stat-card.scss',
@@ -24,4 +24,6 @@ export class StatCard {
   readonly icon = input.required<string>();
   readonly tone = input<Tone>('violet');
   readonly delta = input<string | null>(null);
+  /** Ton de la variation : vert par défaut, neutre quand elle baisse sans être une mauvaise nouvelle. */
+  readonly deltaTone = input<Tone>('mint');
 }
