@@ -24,6 +24,6 @@
 
 ### Tâche 3 : vérification, documentation, PR
 
-- [ ] Conteneurs locaux à trois sous-domaines, parcours dans un navigateur.
-- [ ] `ARCHITECTURE.md`, `DEPLOIEMENT.md`, `FRONTEND.md`, specs `comptes` et `conteneur-frontend` (renvoi vers celle-ci) ; spec « Implémentée ».
-- [ ] PR vers `develop`.
+- [x] Parcours dans un navigateur (API + site en local) : inscription, rechargement, aucun cookie, jeton invalide → connexion. Les fichiers de déploiement ne changent que d'un commentaire.
+- [x] `ARCHITECTURE.md`, `DEPLOIEMENT.md`, `FRONTEND.md`, specs `comptes` et `conteneur-frontend` (renvoi vers celle-ci) ; spec « Implémentée ».
+- [x] PR vers `develop`.

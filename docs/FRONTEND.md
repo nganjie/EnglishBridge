@@ -30,7 +30,7 @@ EnglishBridge.Web/src/
 └── environments/
 ```
 
-**Adresse de l'API** : les services construisent leurs URL à partir de `environment.apiBaseUrl` (`/api` par défaut, relayé par `proxy.conf.json` en développement). En production, l'API est sur son propre sous-domaine : `main.ts` lit `/config.json` (écrit par le conteneur `web`) avant de démarrer l'application (`core/runtime-config.ts`), et l'intercepteur envoie les requêtes vers l'API avec les cookies (`withCredentials`).
+**Adresse de l'API** : les services construisent leurs URL à partir de `environment.apiBaseUrl` (`/api` par défaut, relayé par `proxy.conf.json` en développement). En production, l'API est sur son propre sous-domaine : `main.ts` lit `/config.json` (écrit par le conteneur `web`) avant de démarrer l'application (`core/runtime-config.ts`).
 
 Dans une fonctionnalité :
 
@@ -61,8 +61,8 @@ Règles de dépendance : `features/*` et `admin/` peuvent utiliser `core/` et `s
 
 ### Session
 
-- `core/auth/AuthService` tient la session : le jeton d'accès reste **en mémoire** (jamais dans `localStorage`) ; le jeton de renouvellement est un cookie `HttpOnly` que le code ne voit pas.
-- Renouvellement automatique : au démarrage (`provideAppInitializer` dans `AppModule`), 5 minutes avant l'expiration, et sur un 401 (`authInterceptor`, qui rejoue la requête). Des requêtes simultanées partagent un seul renouvellement. Session perdue : retour à `/connexion?returnUrl=…`.
+- `core/auth/AuthService` tient la session : le jeton JWT (2 jours) est gardé sous la clé `eb_session`, dans `localStorage` avec « Rester connecté », sinon dans `sessionStorage`. Aucun cookie.
+- Renouvellement : au démarrage (`provideAppInitializer` dans `AppModule`) et par minuterie, quand il reste moins d'un jour (`RENEW_BEFORE_MS`). Des appels simultanés partagent un seul renouvellement. Un 401 (`authInterceptor`) ferme la session et renvoie vers `/connexion?returnUrl=…`.
 - Gardes : `learnerGuard` (espace apprenant ; un mot de passe temporaire envoie d'abord vers `/nouveau-mot-de-passe`), `adminGuard` (`/admin`), `guestGuard` (connexion, inscription).
 - L'interface n'affiche que ce que le rôle permet (entrée Administration réservée à un admin) ; l'API reste seule juge de l'accès.
 

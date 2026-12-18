@@ -1,7 +1,7 @@
 # Design — Session par jeton JWT seul
 
 Date : 2026-12-18
-Statut : Validée (décision du propriétaire, 2026-12-18 : « ne mets rien dans un cookie, le jeton JWT seul suffit »)
+Statut : Implémentée (décision du propriétaire, 2026-12-18 : « ne mets rien dans un cookie, le jeton JWT seul suffit »)
 Dépend de : `comptes` (modifie C1 et C7), `conteneur-frontend`
 Branche : `feature/session-jwt`
 Plan : [`docs/plans/2026-12-18-session-jwt.md`](../plans/2026-12-18-session-jwt.md)

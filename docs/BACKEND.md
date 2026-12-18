@@ -85,10 +85,10 @@ Les règles complètes sont dans [ARCHITECTURE.md](ARCHITECTURE.md#règles-des-s
 
 ## Authentification et autorisation
 
-- Un contrôleur déclare son accès par politique : `[Authorize(Policy = AuthPolicies.Learner)]`, `AuthPolicies.Admin` ou `AuthPolicies.Ai` (classe `AuthPolicies` dans `Extensions/`). Une route sans attribut est publique (santé, connexion, inscription, renouvellement).
+- Un contrôleur déclare son accès par politique : `[Authorize(Policy = AuthPolicies.Learner)]`, `AuthPolicies.Admin` ou `AuthPolicies.Ai` (classe `AuthPolicies` dans `Extensions/`). Une route sans attribut est publique (santé, connexion, inscription).
 - L'utilisateur courant se lit avec `ICurrentUserService` (`ActorType`, `ActorId`, `IsAdmin`), jamais dans les revendications brutes ; il alimente aussi le journal des actions.
 - Tout changement du tampon de sécurité d'un compte (mot de passe, rôle, désactivation, suppression) appelle `ISessionValidationService.Forget` pour que ses jetons d'accès soient refusés tout de suite.
-- Les règles de comptes (dernier admin, soi-même, verrouillage) sont dans `AccountService` et `UserAdminService` ; un contrôleur ne fait que lire le cookie et traduire le résultat.
+- Les règles de comptes (dernier admin, soi-même, verrouillage) sont dans `AccountService` et `UserAdminService` ; un contrôleur ne fait que traduire le résultat.
 - Tests d'API : `ApiFactory.CreateLearnerClientAsync()`, `CreateAdminClientAsync()`, `CreateAiClient()` ; tests de services de comptes : `AccountHost`.
 
 ## Journalisation

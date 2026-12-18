@@ -1,7 +1,7 @@
 # Design — Comptes
 
 Date : 2026-12-17
-Statut : Implémentée (C1 à C10 validées le 2026-12-17, C1, C6 et C7 modifiées par le propriétaire)
+Statut : Implémentée (C1 à C10 validées le 2026-12-17, C1, C6 et C7 modifiées par le propriétaire ; session revue le 2026-12-18 par la spec `session-jwt` : JWT seul, plus de cookie ni de jeton de renouvellement)
 Branche : `feature/comptes`
 Plan : `docs/plans/2026-12-17-comptes.md` (après validation)
 
