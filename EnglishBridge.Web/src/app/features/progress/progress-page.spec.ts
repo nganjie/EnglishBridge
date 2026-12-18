@@ -186,7 +186,7 @@ describe('progression : calculs d’affichage', () => {
   });
 
   it('arrondit le haut de l’axe', () => {
-    expect(niceMax(days(3, '2026-12-01', [0, 0, 0]))).toBe(5);
+    expect(niceMax(days(3, '2026-12-01', [0, 0, 0]))).toBe(10);
     expect(niceMax(days(3, '2026-12-01', [7, 13, 2]))).toBe(20);
     expect(niceMax(days(3, '2026-12-01', [130]))).toBe(200);
   });

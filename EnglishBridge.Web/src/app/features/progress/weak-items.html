@@ -14,7 +14,7 @@
       @if (s.data.length === 0) {
         <p class="empty">Aucune erreur ces 30 derniers jours.</p>
       } @else {
-        <ol class="items">
+        <ol role="list" class="items">
           @for (item of s.data; track item.item_id) {
             <li class="item">
               <span class="item__words">

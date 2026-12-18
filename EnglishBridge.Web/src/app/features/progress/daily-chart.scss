@@ -67,6 +67,14 @@
     white-space: nowrap;
     transform: translateX(-50%);
     pointer-events: none;
+
+    &[data-align='start'] {
+      transform: translateX(-1rem);
+    }
+
+    &[data-align='end'] {
+      transform: translateX(calc(-100% + 1rem));
+    }
   }
 
   &__axis {

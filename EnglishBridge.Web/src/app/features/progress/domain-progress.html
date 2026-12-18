@@ -14,7 +14,7 @@
       @if (s.data.length === 0) {
         <p class="empty">Aucun domaine pour l’instant.</p>
       }
-      <ul class="domains">
+      <ul role="list" class="domains">
         @for (domain of s.data; track domain.domain_id) {
           @let expanded = open().has(domain.domain_id);
           <li class="domain">
@@ -28,7 +28,7 @@
               <svg lucideChevronDown class="domain__chevron" aria-hidden="true"></svg>
             </button>
             @if (expanded) {
-              <ul class="themes" [id]="'themes-' + domain.domain_id">
+              <ul role="list" class="themes" [id]="'themes-' + domain.domain_id">
                 @for (theme of domain.themes; track theme.theme_id) {
                   <li class="theme">
                     <a class="theme__link" [routerLink]="['/themes', theme.theme_id]" [queryParams]="theme.next_level ? { level: theme.next_level } : {}">{{ theme.name }}</a>

@@ -24,9 +24,9 @@ export function plural(count: number, one: string, many: string): string {
   return `${count} ${count > 1 ? many : one}`;
 }
 
-/** Haut d'axe arrondi : 1, 2, 5 × 10ⁿ, jamais moins de 4. */
+/** Haut d’axe arrondi : 1, 2, 5 × 10ⁿ, au moins 10 (graduations entières). */
 export function niceMax(days: DayCountDto[]): number {
-  const max = Math.max(4, ...days.map((d) => d.count));
+  const max = Math.max(10, ...days.map((d) => d.count));
   const magnitude = 10 ** Math.floor(Math.log10(max));
   const step = [1, 2, 5, 10].find((s) => s * magnitude >= max) ?? 10;
   return step * magnitude;

@@ -14,7 +14,7 @@
       @if (s.data.meta.total === 0) {
         <p class="empty">Aucun test de fin de thème pour l’instant.</p>
       } @else {
-        <ul class="tests">
+        <ul role="list" class="tests">
           @for (test of s.data.data; track test.id) {
             <li class="test">
               <a class="test__theme" [routerLink]="['/tests', test.id]">{{ test.theme_name }} · {{ test.level | uppercase }}</a>

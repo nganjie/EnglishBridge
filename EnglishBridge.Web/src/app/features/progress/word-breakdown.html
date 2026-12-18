@@ -7,7 +7,7 @@
     }
   </span>
 }
-<ul class="legend">
+<ul role="list" class="legend">
   @for (part of parts(); track part.key) {
     <li class="legend__item">
       <span class="legend__dot" [attr.data-part]="part.key" aria-hidden="true"></span>

@@ -38,6 +38,10 @@ Le cahier des charges parle français, le code parle anglais. Ce tableau fixe la
 | État FSRS d'une carte | `CardState` | — | `Learning` (étapes 1 et 10 min), `Review` (intervalles en jours), `Relearning` (oubliée) |
 | État d'acquisition | `MasteryState` | — | `New` (nouveau), `Learning` (en apprentissage), `Acquired` (acquis), `Mastered` (maîtrisé) ; déduit de la plus faible stabilité FSRS des cartes de l'élément (seuils `Learning:AcquiredDays`, `Learning:MasteredDays`) |
 | Session quotidienne | `StudySession…` (`StudySessionService`, `StudySessionDto`) | — | Pas de table : la file du jour est recalculée à chaque appel. `Session` est évité en C# (collision de nom) |
+| Tableau de bord | `Dashboard…` (`DashboardService`, `DashboardDto`) | — | Page « Progression » ; pas de table, calculé à la demande depuis les réponses, cartes et passages |
+| Série de jours | `CurrentStreak`, `RecordStreak` | — | Jours consécutifs avec au moins une réponse ou un test terminé ; reste intacte tant qu'aujourd'hui n'est pas fait |
+| Niveau actuel | `LevelStanding.CurrentLevel` | — | Plus haut niveau atteint avec au moins `Tests:AcquiredShare` % d'éléments acquis, jamais sous le niveau de départ |
+| Point faible | `WeakItemDto` | — | Élément le plus souvent noté « À revoir » sur 30 jours |
 | Thème en cours | `LearningFocus` | `learning_focus` | Thème et niveau choisis par « Apprendre ce niveau » ; oublié une fois épuisé |
 | Type de test | `TestKind` | — | `SessionQuiz` (mini-quiz du jour), `ThemeEnd` (fin de thème), `Placement` et `Level` (plus tard) |
 | Résultat de test | `TestResult` | `test_results` | Un passage : instantané des questions (`TestQuestion`) et des réponses, note, réussite ; « test » désigne le passage, pas une table de modèles |

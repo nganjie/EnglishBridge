@@ -30,7 +30,12 @@ export class DailyChart {
   protected readonly tooltip = computed(() => {
     const index = this.active();
     const bar = index === null ? null : this.bars()[index];
-    return bar ? { label: bar.label, left: ((index! + 0.5) / this.bars().length) * 100 } : null;
+    if (!bar) {
+      return null;
+    }
+
+    const left = ((index! + 0.5) / this.bars().length) * 100;
+    return { label: bar.label, left, align: left < 25 ? 'start' : left > 75 ? 'end' : 'center' };
   });
   protected readonly formatDay = formatDay;
 }

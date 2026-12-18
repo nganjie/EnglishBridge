@@ -34,7 +34,7 @@
   }
 
   @include ds.up(md) {
-    grid-template-columns: minmax(0, 1fr) 7rem 3.5rem 6.5rem;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
   }
 
   &__theme {

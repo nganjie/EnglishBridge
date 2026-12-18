@@ -11,7 +11,7 @@
       </span>
     }
     @if (tooltip(); as tip) {
-      <span class="chart__tooltip" [style.left.%]="tip.left">{{ tip.label }}</span>
+      <span class="chart__tooltip" [style.left.%]="tip.left" [attr.data-align]="tip.align">{{ tip.label }}</span>
     }
   </div>
   <div class="chart__axis">

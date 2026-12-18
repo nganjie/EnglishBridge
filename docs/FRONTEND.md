@@ -140,6 +140,7 @@ Règles de dépendance : `features/*` et `admin/` peuvent utiliser `core/` et `s
 - Les **teintes** (`'violet'`, `'sun'`, `'coral'`, `'mint'`, `'sky'`, `'neutral'`, toujours entre guillemets en SCSS) colorent pastilles, puces et catégories : `ds.tone('mint', bg)`, `@include ds.tone('sky')`, ou `@include ds.tone-variants` pour générer les `[data-tone='…']`.
 - **Deux dégradés nommés seulement** : `hero` (bandeau de thème, carte « Reprendre ») et `avatar`, par `ds.gradient()` / `@include ds.hero`. Pas d'autre dégradé, pas d'orbes ni de taches floues.
 - Un état (juste / faux, validé / à vérifier) n'est jamais porté par la seule couleur : une icône ou un texte l'accompagne.
+- **Graphiques** (page Progression) : sans bibliothèque, en `div` dimensionnées en pourcentage. Une seule série = une seule teinte (`accent`), pas de légende ; une intensité = une teinte du clair au foncé (rôles `heat-1` à `heat-4`) ; une répartition reprend les couleurs des puces d'état, avec une légende chiffrée. Chaque graphique a une infobulle ou un `title` par valeur et un équivalent pour les lecteurs d'écran (tableau masqué ou `aria-label`).
 
 ### Mascotte
 
@@ -205,7 +206,7 @@ Pas de classes utilitaires : on ne recrée pas Tailwind. Un élément porte **un
 
 ### Composants partagés
 
-Les blocs composés sont des composants de `shared/ui` : `app-page-header`, `app-icon-tile`, `app-progress-ring`, `app-stat-card`, `app-state-chip`, `app-status-badge`, `app-avatar`, `app-mascot`, `app-empty-state`, `app-error-state`, `app-skeleton`, `app-listen-buttons`, `app-paginator`, `app-question` (une question de test, de mini-quiz ou d'exercice : choix, réponse tapée ou mots à ordonner, puis correction) et `app-lesson-check` (exercices de vérification d'un mini-cours, corrigés aussitôt). La **vitrine `/design`** (servie seulement en développement, `npm start`) les montre avec les contrôles dans tous leurs états, en clair et en sombre : tout nouveau composant partagé y est ajouté.
+Les blocs composés sont des composants de `shared/ui` : `app-page-header`, `app-icon-tile`, `app-progress-ring`, `app-stat-card`, `app-state-chip`, `app-status-badge`, `app-avatar`, `app-mascot`, `app-empty-state`, `app-error-state`, `app-skeleton`, `app-listen-buttons`, `app-paginator`, `app-question` (une question de test, de mini-quiz ou d'exercice : choix, réponse tapée ou mots à ordonner, puis correction) et `app-lesson-check` (exercices de vérification d'un mini-cours, corrigés aussitôt). `app-stat-card` prend une variation (`delta`) et son ton (`deltaTone`, neutre pour une baisse qui n'est pas une mauvaise nouvelle). La **vitrine `/design`** (servie seulement en développement, `npm start`) les montre avec les contrôles dans tous leurs états, en clair et en sombre : tout nouveau composant partagé y est ajouté.
 
 ### Bibliothèque de composants
 

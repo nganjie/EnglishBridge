@@ -78,6 +78,6 @@
 
 ### Tâche 5 : vérification finale
 
-- [ ] **Étape 1 :** build sans avertissement, tests backend et frontend, `lint:styles`, `lint:templates`, `test:styles`.
-- [ ] **Étape 2 :** parcours réel dans un navigateur (compte neuf, compte avec historique), captures 360 et 1280 px, clair et sombre.
-- [ ] **Étape 3 :** documentation (`GLOSSARY`, `BACKEND`, `FRONTEND` si besoin), spec « Implémentée », plan coché ; PR vers `develop`.
+- [x] **Étape 1 :** build sans avertissement, tests backend et frontend, `lint:styles`, `lint:templates`, `test:styles`.
+- [x] **Étape 2 :** parcours réel dans un navigateur (compte neuf, compte avec historique), captures 360 et 1280 px, clair et sombre.
+- [x] **Étape 3 :** documentation (`GLOSSARY`, `BACKEND`, `FRONTEND` si besoin), spec « Implémentée », plan coché ; PR vers `develop`.
