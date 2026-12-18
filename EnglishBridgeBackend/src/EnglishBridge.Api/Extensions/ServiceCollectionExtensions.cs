@@ -64,6 +64,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IReviewService, ReviewService>();
         services.AddSingleton<IFsrsScheduler, FsrsScheduler>();
         services.AddSingleton<IAnswerChecker, AnswerChecker>();
+        services.AddScoped<IStudySessionService, StudySessionService>();
+        services.AddScoped<IProgressService, ProgressService>();
 
         services.AddEnglishBridgeAccounts(configuration);
         services.AddEnglishBridgeAuthentication(configuration);
