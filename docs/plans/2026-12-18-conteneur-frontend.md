@@ -32,5 +32,5 @@
 
 ### Tâche 4 : documentation et PR
 
-- [ ] `ARCHITECTURE.md`, `CLAUDE.md`, `DEPLOIEMENT.md`, `README.md`, `FRONTEND.md` si besoin ; spec « Implémentée ».
-- [ ] PR vers `develop`.
+- [x] `ARCHITECTURE.md`, `CLAUDE.md`, `DEPLOIEMENT.md`, `README.md`, `FRONTEND.md` si besoin ; spec « Implémentée ».
+- [x] PR vers `develop`.
