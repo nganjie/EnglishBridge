@@ -13,5 +13,4 @@ public static class AccountErrorCodes
     public const string LastAdmin = "account.last_admin";
     public const string NotYourself = "account.not_yourself";
     public const string NotFound = "account.not_found";
-    public const string InvalidRefreshToken = "account.invalid_refresh_token";
 }

@@ -4,7 +4,7 @@ namespace EnglishBridge.Models.Accounts;
 
 public sealed record RegisterRequest(string Email, string DisplayName, string Password, CefrLevel StartingLevel = CefrLevel.A1);
 
-public sealed record LoginRequest(string Email, string Password, bool RememberMe = true);
+public sealed record LoginRequest(string Email, string Password);
 
 public sealed record UpdateProfileRequest(string DisplayName, CefrLevel StartingLevel);
 

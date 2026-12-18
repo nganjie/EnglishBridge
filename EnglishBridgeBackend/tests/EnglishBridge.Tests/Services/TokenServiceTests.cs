@@ -22,7 +22,7 @@ public sealed class TokenServiceTests(TestDatabaseFixture database)
         var options = AccountSamples.Jwt();
         await using var context = database.CreateContext();
         var user = await AccountSamples.CreateUserAsync(context, ct);
-        var service = new TokenService(context, options, clock);
+        var service = new TokenService(options, clock);
 
         var token = service.CreateAccessToken(user, [Role.Learner, Role.Admin]);
 
@@ -48,7 +48,7 @@ public sealed class TokenServiceTests(TestDatabaseFixture database)
     {
         await using var context = database.CreateContext();
         var user = await AccountSamples.CreateUserAsync(context, ct);
-        var token = new TokenService(context, AccountSamples.Jwt(), clock).CreateAccessToken(user, [Role.Learner]);
+        var token = new TokenService(AccountSamples.Jwt(), clock).CreateAccessToken(user, [Role.Learner]);
 
         var result = await new JsonWebTokenHandler().ValidateTokenAsync(token.Token, new TokenValidationParameters
         {
@@ -59,89 +59,5 @@ public sealed class TokenServiceTests(TestDatabaseFixture database)
         });
 
         result.IsValid.ShouldBeFalse();
-    }
-
-    [Fact]
-    public async Task RefreshToken_IsStoredHashedWithExpiry()
-    {
-        await using var context = database.CreateContext();
-        var user = await AccountSamples.CreateUserAsync(context, ct);
-        var service = new TokenService(context, AccountSamples.Jwt(), clock);
-
-        var issued = await service.IssueRefreshTokenAsync(user.Id, persistent: true, familyId: null, ct);
-
-        issued.ExpiresAt.ShouldBe(Now.AddDays(30));
-        issued.Persistent.ShouldBeTrue();
-        var stored = await context.RefreshTokens.SingleAsync(t => t.UserId == user.Id, ct);
-        stored.TokenHash.ShouldNotBe(issued.Token);
-        stored.TokenHash.Length.ShouldBe(64);
-    }
-
-    [Fact]
-    public async Task Rotate_ConsumesTokenAndIssuesNewOneInSameFamily()
-    {
-        await using var context = database.CreateContext();
-        var user = await AccountSamples.CreateUserAsync(context, ct);
-        var service = new TokenService(context, AccountSamples.Jwt(), clock);
-        var first = await service.IssueRefreshTokenAsync(user.Id, persistent: false, familyId: null, ct);
-        clock.Advance(TimeSpan.FromDays(1));
-
-        var rotated = await service.RotateAsync(first.Token, ct);
-
-        rotated.Succeeded.ShouldBeTrue();
-        rotated.UserId.ShouldBe(user.Id);
-        rotated.Token!.Token.ShouldNotBe(first.Token);
-        rotated.Token.Persistent.ShouldBeFalse();
-        rotated.Token.ExpiresAt.ShouldBe(Now.AddDays(31));
-        var tokens = await context.RefreshTokens.Where(t => t.UserId == user.Id).ToListAsync(ct);
-        tokens.Select(t => t.FamilyId).Distinct().Count().ShouldBe(1);
-        tokens.Count(t => t.ConsumedAt is not null).ShouldBe(1);
-    }
-
-    [Fact]
-    public async Task Rotate_ReplayedToken_RevokesWholeFamily()
-    {
-        await using var context = database.CreateContext();
-        var user = await AccountSamples.CreateUserAsync(context, ct);
-        var service = new TokenService(context, AccountSamples.Jwt(), clock);
-        var first = await service.IssueRefreshTokenAsync(user.Id, persistent: true, familyId: null, ct);
-        var second = await service.RotateAsync(first.Token, ct);
-
-        var replay = await service.RotateAsync(first.Token, ct);
-        var afterTheft = await service.RotateAsync(second.Token!.Token, ct);
-
-        replay.Succeeded.ShouldBeFalse();
-        afterTheft.Succeeded.ShouldBeFalse();
-    }
-
-    [Fact]
-    public async Task Rotate_ExpiredUnknownOrRevokedToken_IsRefused()
-    {
-        await using var context = database.CreateContext();
-        var user = await AccountSamples.CreateUserAsync(context, ct);
-        var service = new TokenService(context, AccountSamples.Jwt(), clock);
-        var expiring = await service.IssueRefreshTokenAsync(user.Id, persistent: true, familyId: null, ct);
-        var loggedOut = await service.IssueRefreshTokenAsync(user.Id, persistent: true, familyId: null, ct);
-        await service.RevokeFamilyAsync(loggedOut.Token, ct);
-
-        (await service.RotateAsync(loggedOut.Token, ct)).Succeeded.ShouldBeFalse();
-        (await service.RotateAsync("unknown-token", ct)).Succeeded.ShouldBeFalse();
-        clock.Advance(TimeSpan.FromDays(31));
-        (await service.RotateAsync(expiring.Token, ct)).Succeeded.ShouldBeFalse();
-    }
-
-    [Fact]
-    public async Task RevokeAll_RefusesEveryTokenOfTheUser()
-    {
-        await using var context = database.CreateContext();
-        var user = await AccountSamples.CreateUserAsync(context, ct);
-        var service = new TokenService(context, AccountSamples.Jwt(), clock);
-        var phone = await service.IssueRefreshTokenAsync(user.Id, persistent: true, familyId: null, ct);
-        var laptop = await service.IssueRefreshTokenAsync(user.Id, persistent: true, familyId: null, ct);
-
-        await service.RevokeAllAsync(user.Id, ct);
-
-        (await service.RotateAsync(phone.Token, ct)).Succeeded.ShouldBeFalse();
-        (await service.RotateAsync(laptop.Token, ct)).Succeeded.ShouldBeFalse();
     }
 }

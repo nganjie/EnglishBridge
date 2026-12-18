@@ -18,7 +18,7 @@ public sealed class AccountService(
 {
     private const int DisplayNameMaxLength = 60;
 
-    public async Task<ApiResponse<SessionResult>> RegisterAsync(RegisterRequest request, CancellationToken ct)
+    public async Task<ApiResponse<SessionDto>> RegisterAsync(RegisterRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
 
@@ -26,12 +26,12 @@ public sealed class AccountService(
         var displayName = request.DisplayName?.Trim() ?? string.Empty;
         if (displayName.Length is 0 or > DisplayNameMaxLength)
         {
-            return ApiResponse<SessionResult>.Fail(AccountErrorCodes.InvalidDisplayName);
+            return ApiResponse<SessionDto>.Fail(AccountErrorCodes.InvalidDisplayName);
         }
 
         if (await users.FindByEmailAsync(email) is not null)
         {
-            return ApiResponse<SessionResult>.Fail(AccountErrorCodes.EmailTaken);
+            return ApiResponse<SessionDto>.Fail(AccountErrorCodes.EmailTaken);
         }
 
         var user = new User
@@ -46,72 +46,67 @@ public sealed class AccountService(
         var created = await users.CreateAsync(user, request.Password ?? string.Empty);
         if (!created.Succeeded)
         {
-            return ApiResponse<SessionResult>.Fail(ErrorFor(created), Describe(created));
+            return ApiResponse<SessionDto>.Fail(ErrorFor(created), Describe(created));
         }
 
         await users.AddToRoleAsync(user, Role.Learner);
         await admins.PromoteIfConfiguredAsync(user, ct);
-        return ApiResponse<SessionResult>.Ok(await OpenSessionAsync(user, persistent: true, familyId: null, ct));
+        return ApiResponse<SessionDto>.Ok(await OpenSessionAsync(user));
     }
 
-    public async Task<ApiResponse<SessionResult>> LoginAsync(LoginRequest request, CancellationToken ct)
+    public async Task<ApiResponse<SessionDto>> LoginAsync(LoginRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
 
         var user = await users.FindByEmailAsync(request.Email?.Trim() ?? string.Empty);
         if (user is null)
         {
-            return ApiResponse<SessionResult>.Fail(AccountErrorCodes.InvalidCredentials);
+            return ApiResponse<SessionDto>.Fail(AccountErrorCodes.InvalidCredentials);
         }
 
         if (await users.IsLockedOutAsync(user))
         {
-            return ApiResponse<SessionResult>.Fail(AccountErrorCodes.Locked);
+            return ApiResponse<SessionDto>.Fail(AccountErrorCodes.Locked);
         }
 
         if (!await users.CheckPasswordAsync(user, request.Password ?? string.Empty))
         {
             await users.AccessFailedAsync(user);
-            return ApiResponse<SessionResult>.Fail(
+            return ApiResponse<SessionDto>.Fail(
                 await users.IsLockedOutAsync(user) ? AccountErrorCodes.Locked : AccountErrorCodes.InvalidCredentials);
         }
 
         if (user.IsDisabled)
         {
-            return ApiResponse<SessionResult>.Fail(AccountErrorCodes.Disabled);
+            return ApiResponse<SessionDto>.Fail(AccountErrorCodes.Disabled);
         }
 
         await users.ResetAccessFailedCountAsync(user);
         user.LastLoginAt = clock.GetUtcNow();
         await users.UpdateAsync(user);
-        return ApiResponse<SessionResult>.Ok(await OpenSessionAsync(user, request.RememberMe, familyId: null, ct));
+        return ApiResponse<SessionDto>.Ok(await OpenSessionAsync(user));
     }
 
-    public async Task<ApiResponse<SessionResult>> RefreshAsync(string? refreshToken, CancellationToken ct)
+    public async Task<ApiResponse<SessionDto>> RefreshAsync(Guid userId, CancellationToken ct)
     {
-        var rotated = await tokens.RotateAsync(refreshToken ?? string.Empty, ct);
-        if (!rotated.Succeeded)
+        var user = await users.FindByIdAsync(userId.ToString());
+        if (user is null)
         {
-            return ApiResponse<SessionResult>.Fail(AccountErrorCodes.InvalidRefreshToken);
+            return ApiResponse<SessionDto>.Fail(AccountErrorCodes.NotFound);
         }
 
-        var user = await users.FindByIdAsync(rotated.UserId!.Value.ToString());
-        if (user is null || user.IsDisabled)
-        {
-            await tokens.RevokeAllAsync(rotated.UserId.Value, ct);
-            return ApiResponse<SessionResult>.Fail(user is null ? AccountErrorCodes.InvalidRefreshToken : AccountErrorCodes.Disabled);
-        }
-
-        var roles = await RolesAsync(user);
-        var access = tokens.CreateAccessToken(user, roles);
-        return ApiResponse<SessionResult>.Ok(new SessionResult(new SessionDto(access.Token, access.ExpiresAt, ToProfile(user, roles)), rotated.Token!));
+        return user.IsDisabled
+            ? ApiResponse<SessionDto>.Fail(AccountErrorCodes.Disabled)
+            : ApiResponse<SessionDto>.Ok(await OpenSessionAsync(user));
     }
 
-    public async Task LogoutAsync(string? refreshToken, CancellationToken ct)
+    public async Task LogoutAsync(Guid userId, CancellationToken ct)
     {
-        if (!string.IsNullOrEmpty(refreshToken))
+        var user = await users.FindByIdAsync(userId.ToString());
+        if (user is not null)
         {
-            await tokens.RevokeFamilyAsync(refreshToken, ct);
+            await users.UpdateSecurityStampAsync(user);
+            sessions.Forget(user.Id);
         }
     }
 
@@ -145,28 +140,27 @@ public sealed class AccountService(
         return ApiResponse<ProfileDto>.Ok(ToProfile(user, await RolesAsync(user)));
     }
 
-    public async Task<ApiResponse<SessionResult>> ChangePasswordAsync(Guid userId, ChangePasswordRequest request, bool persistent, CancellationToken ct)
+    public async Task<ApiResponse<SessionDto>> ChangePasswordAsync(Guid userId, ChangePasswordRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
 
         var user = await users.FindByIdAsync(userId.ToString());
         if (user is null)
         {
-            return ApiResponse<SessionResult>.Fail(AccountErrorCodes.NotFound);
+            return ApiResponse<SessionDto>.Fail(AccountErrorCodes.NotFound);
         }
 
         var changed = await users.ChangePasswordAsync(user, request.CurrentPassword ?? string.Empty, request.NewPassword ?? string.Empty);
         if (!changed.Succeeded)
         {
-            return ApiResponse<SessionResult>.Fail(ErrorFor(changed), Describe(changed));
+            return ApiResponse<SessionDto>.Fail(ErrorFor(changed), Describe(changed));
         }
 
         // ChangePasswordAsync a changé le tampon de sécurité : les jetons d'accès en cours ne passent plus.
         user.MustChangePassword = false;
         await users.UpdateAsync(user);
-        await tokens.RevokeAllAsync(user.Id, ct);
         sessions.Forget(user.Id);
-        return ApiResponse<SessionResult>.Ok(await OpenSessionAsync(user, persistent, familyId: null, ct));
+        return ApiResponse<SessionDto>.Ok(await OpenSessionAsync(user));
     }
 
     public async Task<ApiResponse> DeleteAsync(Guid userId, DeleteAccountRequest request, CancellationToken ct)
@@ -196,12 +190,11 @@ public sealed class AccountService(
         return ApiResponse.Ok();
     }
 
-    private async Task<SessionResult> OpenSessionAsync(User user, bool persistent, Guid? familyId, CancellationToken ct)
+    private async Task<SessionDto> OpenSessionAsync(User user)
     {
         var roles = await RolesAsync(user);
         var access = tokens.CreateAccessToken(user, roles);
-        var refresh = await tokens.IssueRefreshTokenAsync(user.Id, persistent, familyId, ct);
-        return new SessionResult(new SessionDto(access.Token, access.ExpiresAt, ToProfile(user, roles)), refresh);
+        return new SessionDto(access.Token, access.ExpiresAt, ToProfile(user, roles));
     }
 
     private async Task<IReadOnlyList<string>> RolesAsync(User user) => [.. (await users.GetRolesAsync(user)).Order(StringComparer.Ordinal)];

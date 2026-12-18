@@ -6,7 +6,7 @@ namespace EnglishBridge.Tests.Controllers;
 
 /// <summary>
 /// Le site est servi par son propre conteneur : l'API ne sert aucun fichier, répond en JSON à une
-/// route <c>/api</c> inconnue et autorise l'origine de l'application (avec les cookies).
+/// route <c>/api</c> inconnue et autorise l'origine du site (sans cookies : la session est le jeton JWT).
 /// </summary>
 [Collection(DatabaseTestGroup.Name)]
 public sealed class ApiFallbackTests(TestDatabaseFixture database) : IDisposable
@@ -41,12 +41,13 @@ public sealed class ApiFallbackTests(TestDatabaseFixture database) : IDisposable
     }
 
     [Fact]
-    public async Task Preflight_FromApplication_AllowsCredentials()
+    public async Task Preflight_FromApplication_AllowsTheBearerHeader_WithoutCookies()
     {
         using var response = await SendAsync(HttpMethod.Options, "/api/account/refresh", AppOrigin, preflight: true);
 
         response.Headers.GetValues("Access-Control-Allow-Origin").ShouldBe([AppOrigin]);
-        response.Headers.GetValues("Access-Control-Allow-Credentials").ShouldBe(["true"]);
+        response.Headers.GetValues("Access-Control-Allow-Headers").Single().ShouldContain("authorization", Case.Insensitive);
+        response.Headers.Contains("Access-Control-Allow-Credentials").ShouldBeFalse();
     }
 
     [Fact]
@@ -71,7 +72,7 @@ public sealed class ApiFallbackTests(TestDatabaseFixture database) : IDisposable
         if (preflight)
         {
             request.Headers.Add("Access-Control-Request-Method", "POST");
-            request.Headers.Add("Access-Control-Request-Headers", "x-requested-with,content-type");
+            request.Headers.Add("Access-Control-Request-Headers", "authorization,content-type");
         }
 
         return await client.SendAsync(request, TestContext.Current.CancellationToken);
