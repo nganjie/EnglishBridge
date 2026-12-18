@@ -19,6 +19,8 @@
 3. **Cartes en apprentissage en fin de session (R9).** Quand plus rien n'est dû ni nouveau, une carte en apprentissage ou en réapprentissage dont l'échéance tombe dans les **20 minutes** est posée en avance, plutôt que de faire attendre l'apprenant ; FSRS la note à l'heure réelle. Au-delà de 20 minutes, la session est terminée et la carte reviendra plus tard.
 4. **Comptage des quotas (R5).** « Nouveaux du jour » = éléments dont les cartes ont été créées depuis minuit (fuseau de l'apprenant). « Révisions du jour » = réponses du jour sur des cartes en état `Review` avant la note. Les cartes en apprentissage ou en réapprentissage ne sont pas plafonnées.
 5. **Pas de table `sessions`.** `GLOSSARY.md` prévoyait une table pour la session quotidienne ; elle n'est pas nécessaire, la file est recalculée à chaque appel. Le glossaire est corrigé.
+6. **Protection contre le double envoi.** La note s'accompagne du nombre de réponses déjà données à la carte (`reps`, lu dans l'étape affichée) ; s'il a changé, ou si deux réponses arrivent en même temps (jeton de concurrence sur `reps`), la réponse est refusée en 409 `study.card_not_due`. Sans cela, une carte en apprentissage, de nouveau due dans la minute, aurait accepté un double clic.
+7. **Ordre en fin de session.** Parmi les cartes en apprentissage posées en avance, la moins récemment vue passe d'abord, pour ne pas reposer aussitôt la carte qu'on vient de rater.
 
 ## Contraintes globales
 
@@ -65,7 +67,7 @@
 
 **Fichiers :** `Models/Study/StudyModels.cs`, `Models/Study/StudyErrorCodes.cs` ; `Api/Services/Interfaces/IStudySessionService.cs`, `Api/Services/StudySessionService.cs`.
 
-- [ ] **Étape 1 : tests qui échouent.**
+- [x] **Étape 1 : tests qui échouent.**
   - Ordre : révisions dues d'abord, les plus en retard en premier, puis un élément nouveau.
   - Quotas : pas plus de 10 nouveaux ni de 100 révisions dans la journée ; une absence de plusieurs jours ne dépasse pas 100 ; le jour se compte dans le fuseau envoyé, UTC si absent ou inconnu.
   - Thème en cours : premier thème actif (ordre des domaines puis des thèmes) ayant des éléments jamais vus au niveau le plus bas restant ; le thème choisi passe d'abord, puis le parcours automatique reprend quand il est épuisé.
@@ -73,16 +75,16 @@
   - Réponse : FSRS appliqué, journal écrit ; une carte notée À revoir revient dans la session ; carte non due → 409 `study.card_not_due` ; carte d'un autre apprenant → 404 `study.card_not_found`.
   - Contenu : élément supprimé, rejeté ou repassé « à vérifier » ignoré (ses cartes restent) ; thème inactif ignoré pour le nouveau contenu.
   - Fin : plus rien dû ni nouveau → « terminé », avec les compteurs du jour (cartes revues, nouveaux, taux de réussite).
-- [ ] **Étape 2 : implémenter.** L'étape renvoyée est une union : `present` (élément complet), `card` (carte, élément, compétence, intervalles prévus par note), `done`. `check` (produire) renvoie `correct` et la forme attendue, sans rien écrire.
-- [ ] **Étape 3 :** commit `feat(revision): file de la session du jour`.
+- [x] **Étape 2 : implémenter.** L'étape renvoyée est une union : `present` (élément complet), `card` (carte, élément, compétence, intervalles prévus par note), `done`. `check` (produire) renvoie `correct` et la forme attendue, sans rien écrire.
+- [x] **Étape 3 :** commit `feat(revision): file de la session du jour`.
 
 ### Tâche 5 : états des éléments et thème choisi
 
 **Fichiers :** `Api/Services/Interfaces/IProgressService.cs`, `Api/Services/ProgressService.cs`, `Models/Study/ProgressModels.cs`.
 
-- [ ] **Étape 1 : tests qui échouent** — état par élément validé d'un thème, à partir de la plus faible stabilité de ses cartes : nouveau (aucune carte), en apprentissage (< 7 jours), acquis (≥ 7), maîtrisé (≥ 30) ; seuils lus dans la configuration ; seules les cartes de l'apprenant comptent. Thème choisi : enregistrement, remplacement, retour au parcours automatique ; thème inconnu ou inactif → 404.
-- [ ] **Étape 2 : implémenter.**
-- [ ] **Étape 3 :** commit `feat(revision): états des éléments et thème choisi`.
+- [x] **Étape 1 : tests qui échouent** — état par élément validé d'un thème, à partir de la plus faible stabilité de ses cartes : nouveau (aucune carte), en apprentissage (< 7 jours), acquis (≥ 7), maîtrisé (≥ 30) ; seuils lus dans la configuration ; seules les cartes de l'apprenant comptent. Thème choisi : enregistrement, remplacement, retour au parcours automatique ; thème inconnu ou inactif → 404.
+- [x] **Étape 2 : implémenter.**
+- [x] **Étape 3 :** commit `feat(revision): états des éléments et thème choisi`.
 
 ### Tâche 6 : API
 

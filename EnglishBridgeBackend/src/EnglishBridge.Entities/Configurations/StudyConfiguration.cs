@@ -14,6 +14,9 @@ internal sealed class ReviewCardConfiguration : IEntityTypeConfiguration<ReviewC
         builder.HasIndex(c => new { c.UserId, c.ItemId, c.Skill }).IsUnique();
         builder.HasIndex(c => new { c.UserId, c.Due });
 
+        // Deux réponses simultanées à la même carte : la seconde échoue (study.card_not_due).
+        builder.Property(c => c.Reps).IsConcurrencyToken();
+
         // Supprimer son compte efface sa progression ; un élément n'est jamais supprimé physiquement.
         builder.HasOne<User>().WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne(c => c.Item).WithMany().HasForeignKey(c => c.ItemId).OnDelete(DeleteBehavior.Restrict);

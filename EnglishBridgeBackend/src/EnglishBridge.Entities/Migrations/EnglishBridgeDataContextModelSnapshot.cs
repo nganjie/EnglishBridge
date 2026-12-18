@@ -456,6 +456,7 @@ namespace EnglishBridge.Entities.Migrations
                         .HasColumnName("last_review");
 
                     b.Property<int>("Reps")
+                        .IsConcurrencyToken()
                         .HasColumnType("integer")
                         .HasColumnName("reps");
 

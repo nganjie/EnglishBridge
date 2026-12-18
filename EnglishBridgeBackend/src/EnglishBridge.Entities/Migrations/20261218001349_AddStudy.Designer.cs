@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace EnglishBridge.Entities.Migrations
 {
     [DbContext(typeof(EnglishBridgeDataContext))]
-    [Migration("20261218000956_AddStudy")]
+    [Migration("20261218001349_AddStudy")]
     partial class AddStudy
     {
         /// <inheritdoc />
@@ -459,6 +459,7 @@ namespace EnglishBridge.Entities.Migrations
                         .HasColumnName("last_review");
 
                     b.Property<int>("Reps")
+                        .IsConcurrencyToken()
                         .HasColumnType("integer")
                         .HasColumnName("reps");
 
