@@ -36,14 +36,14 @@
 
 **Fichiers :** `Api/Services/DashboardCalculator.cs` ; tests `DashboardCalculatorTests.cs`.
 
-- [ ] **Étape 1 : tests qui échouent.**
+- [x] **Étape 1 : tests qui échouent.**
   - Jour local d'un instant selon le fuseau (fuseau inconnu → UTC).
   - Série : aujourd'hui fait, aujourd'hui pas encore fait (série jusqu'à hier), trou d'un jour (0), record sur tout l'historique.
   - Temps : durées plafonnées à 60 s, passages plafonnés à 30 min, durée absente ignorée.
   - Éléments devenus acquis dans une période (franchissement du seuil, retombée puis remontée, élément redevenu en apprentissage aujourd'hui non compté).
   - Niveau actuel et niveau suivant (seuil, niveau de départ, niveau vide sauté, rien d'acquis).
-- [ ] **Étape 2 :** implémentation.
-- [ ] **Étape 3 :** commit `feat(progression): calculs du tableau de bord`.
+- [x] **Étape 2 :** implémentation.
+- [x] **Étape 3 :** commit `feat(progression): calculs du tableau de bord`.
 
 ### Tâche 2 : service et routes
 
