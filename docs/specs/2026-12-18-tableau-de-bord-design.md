@@ -1,10 +1,10 @@
 # Design — Tableau de bord de progression
 
 Date : 2026-12-18
-Statut : Brouillon (décisions T1 à T12 à valider)
+Statut : Validée (T1 à T12, 2026-12-18)
 Dépend de : `revision-fsrs` (cartes, journal des réponses, états des éléments), `quiz-tests` (passages de tests, thèmes validés)
 Branche : `feature/tableau-de-bord`
-Plan : à écrire après validation
+Plan : [`docs/plans/2026-12-18-tableau-de-bord.md`](../plans/2026-12-18-tableau-de-bord.md)
 
 ## Objectif
 
@@ -29,7 +29,7 @@ Cahier des charges : « Suivi de la progression » (tableau de bord, bilan hebdo
 - La seule vue de progression est par thème : pastilles d'état des mots et état du test sur la page d'un thème.
 - Le menu n'a pas d'entrée « Progression » ; l'accueil (parcours) n'affiche ni série de jours ni mots acquis.
 
-## Décisions (à valider)
+## Décisions (validées)
 
 | # | Question | Proposition |
 | --- | --- | --- |
