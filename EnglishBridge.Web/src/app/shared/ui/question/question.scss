@@ -1,0 +1,147 @@
+// Une question : consigne, énoncé, réponse, correction. Sans cadre : la page fournit la carte.
+@use 'ds';
+
+:host {
+  display: block;
+}
+
+.question {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: ds.space(3);
+  width: 100%;
+
+  &__instruction {
+    @include ds.text(overline);
+    color: ds.color(text-muted);
+    text-transform: uppercase;
+  }
+
+  &__prompt {
+    @include ds.text(title);
+    overflow-wrap: anywhere;
+  }
+
+  &__blank {
+    display: inline-block;
+    min-width: 4ch;
+    margin: 0 ds.space(1);
+    border-bottom: 2px solid ds.color(accent);
+    color: ds.color(accent);
+    text-align: center;
+  }
+
+  &__hint {
+    @include ds.text(caption);
+    color: ds.color(text-subtle);
+  }
+
+  &__options {
+    display: grid;
+    gap: ds.space(2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__option {
+    @include ds.button(secondary, lg);
+    justify-content: flex-start;
+    width: 100%;
+    text-align: left;
+
+    &[data-state='selected'] {
+      border-color: ds.color(accent);
+      background: ds.color(accent-soft);
+    }
+
+    &[data-state='right'] {
+      border-color: ds.color(success);
+      background: ds.color(success-soft);
+    }
+
+    &[data-state='wrong'] {
+      border-color: ds.color(danger);
+      background: ds.color(danger-soft);
+    }
+  }
+
+  &__key {
+    @include ds.text(caption);
+    min-width: 1.5rem;
+    color: ds.color(text-muted);
+    font-family: inherit;
+
+    @include ds.below(md) {
+      display: none;
+    }
+  }
+
+  &__line,
+  &__bank {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: ds.space(2);
+    min-height: 3.25rem;
+  }
+
+  &__line {
+    padding: ds.space(2);
+    border-bottom: 2px solid ds.color(border);
+  }
+
+  &__placeholder {
+    @include ds.text(caption);
+    color: ds.color(text-subtle);
+  }
+
+  &__word {
+    @include ds.button(secondary, md);
+  }
+
+  &__label {
+    @include ds.visually-hidden;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: ds.space(2);
+    padding-top: ds.space(2);
+  }
+
+  &__submit {
+    @include ds.button(cta, lg);
+  }
+
+  &__feedback {
+    display: flex;
+    flex-direction: column;
+    gap: ds.space(2);
+    padding-top: ds.space(3);
+    border-top: 1px solid ds.color(border);
+  }
+
+  &__verdict {
+    &--right {
+      @include ds.alert(success);
+    }
+
+    &--wrong {
+      @include ds.alert(danger);
+    }
+  }
+
+  &__expected {
+    @include ds.text(heading);
+    overflow-wrap: anywhere;
+  }
+
+  &__explanation {
+    @include ds.text(body);
+    color: ds.color(text-muted);
+  }
+}

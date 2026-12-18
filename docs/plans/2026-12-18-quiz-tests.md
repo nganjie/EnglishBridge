@@ -23,6 +23,7 @@
 7. **QCM sans assez de mauvaises réponses.** Il devient une question « comment dit-on… ? » (anglais à taper) plutôt qu'un « que veut dire… ? » à taper : la traduction française d'un élément est trop variable pour une réponse tapée.
 8. **Routes du mini-quiz et des mini-cours.** Le mini-quiz démarre par `POST /api/study/quiz` (il crée un passage, ce n'est pas une lecture) ; les exercices d'un mini-cours se lisent par `GET /api/lessons/{id}/exercises` pour la page d'un thème. Un mini-quiz commencé puis passé est clos sans note.
 9. **Réponse tapée en français** (traduction anglais → français) : vérifiée par le même `AnswerChecker` (casse, accents et ponctuation ignorés) ; les contractions anglaises n'y jouent pas.
+10. **Un seul composant de question** (décidé à l'implémentation). `shared/ui/question/` (`app-question`) gère les trois formats et la correction, au lieu de cinq composants dans `shared/questions/` : les formats partagent la consigne, l'énoncé, le bouton et le retour, et `shared/ui/` est le dossier des briques partagées.
 
 ## Contraintes globales
 
@@ -109,9 +110,9 @@
 
 **Fichiers :** `core/api/test-models.ts`, `test-api.ts` (+ spec) ; `shared/questions/` (`question-view`, `choice-question`, `typed-question`, `reorder-question`, `question-feedback`).
 
-- [ ] **Étape 1 :** modèles et appels (tests du service).
-- [ ] **Étape 2 :** composants : QCM (touches 1 à 5), réponse tapée (phrase à compléter avec le trou dans l'énoncé), mots à ordonner (clic pour placer ou retirer), retour « juste / faux » avec la bonne réponse et l'explication ; tests.
-- [ ] **Étape 3 :** commit `feat(tests): composants de question`.
+- [x] **Étape 1 :** modèles et appels (tests du service).
+- [x] **Étape 2 :** composants : QCM (touches 1 à 5), réponse tapée (phrase à compléter avec le trou dans l'énoncé), mots à ordonner (clic pour placer ou retirer), retour « juste / faux » avec la bonne réponse et l'explication ; tests.
+- [x] **Étape 3 :** commit `feat(tests): composants de question`.
 
 ### Tâche 8 : frontend — test de fin de thème
 

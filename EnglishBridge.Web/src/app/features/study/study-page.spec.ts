@@ -38,11 +38,12 @@ function session(step: StudyStepDto, counts: Partial<StudyCountsDto> = {}): Stud
   return { counts: { ...COUNTS, ...counts }, step };
 }
 
-const present = (): StudyStepDto => ({ kind: 'present', item: ITEM, card: null });
+const present = (): StudyStepDto => ({ kind: 'present', item: ITEM, card: null, lesson: null });
 const card = (skill: 'recognize' | 'produce', reps = 0): StudyStepDto => ({
   kind: 'card',
   item: ITEM,
   card: { id: `c-${skill}`, skill, state: 'learning', reps, intervals: [...INTERVALS] },
+  lesson: null,
 });
 
 describe('StudyPage', () => {
@@ -115,7 +116,7 @@ describe('StudyPage', () => {
     await key('3');
     const request = http.expectOne((r) => r.url === '/api/study/cards/c-recognize/answer');
     expect(request.request.body).toEqual(expect.objectContaining({ rating: 'good', reps: 3 }));
-    await respond(request, session({ kind: 'done', item: null, card: null }, { reviewed: 4, correct: 3, new_seen: 1 }));
+    await respond(request, session({ kind: 'done', item: null, card: null, lesson: null }, { reviewed: 4, correct: 3, new_seen: 1 }));
 
     expect(text('h2')).toBe('Session terminée');
     expect(text('.summary__stats li:last-child .stat__value')).toBe('75 %');
@@ -182,7 +183,7 @@ describe('StudyPage', () => {
   });
 
   it('rien à faire aujourd’hui : invite à choisir un thème', async () => {
-    await open(session({ kind: 'done', item: null, card: null }, { due: 0, new_remaining: 0 }));
+    await open(session({ kind: 'done', item: null, card: null, lesson: null }, { due: 0, new_remaining: 0 }));
 
     expect(text('h2')).toBe("Rien à réviser aujourd'hui");
   });
