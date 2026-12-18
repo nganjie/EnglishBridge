@@ -49,15 +49,15 @@
 
 **Fichiers :** `Models/Study/DashboardModels.cs` ; `Api/Services/Interfaces/IDashboardService.cs`, `Api/Services/DashboardService.cs` ; `Api/Controllers/ProgressController.cs` ; `TestService`/`ITestService` (historique) ; `TestsController` ; enregistrement DI.
 
-- [ ] **Étape 1 : tests qui échouent** (PostgreSQL).
+- [x] **Étape 1 : tests qui échouent** (PostgreSQL).
   - Tableau de bord : chiffres de la période et de la précédente, cartes par jour (session seulement), taux de réussite, nouveaux mots, temps, série et calendrier (réponses et tests terminés ; mini-quiz passé ignoré), mes mots, niveaux, bilan de la semaine, moyenne des mini-quiz.
   - Données d'un autre apprenant jamais comptées ; élément rejeté sorti des totaux.
   - Domaines : avancement par domaine et thème, niveaux validés ; thème ou domaine inactif absent.
   - Points faibles : tri par erreurs puis oublis, 10 au plus, 30 jours.
   - Historique : tests de fin de thème terminés, du plus récent, paginé.
   - API : 401 sans compte, 403 pour l'IA.
-- [ ] **Étape 2 :** implémentation.
-- [ ] **Étape 3 :** commit `feat(progression): API du tableau de bord`.
+- [x] **Étape 2 :** implémentation.
+- [x] **Étape 3 :** commit `feat(progression): API du tableau de bord`.
 
 ### Tâche 3 : frontend — données et page
 
