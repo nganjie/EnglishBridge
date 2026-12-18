@@ -1,10 +1,10 @@
 # Design — Exercices, mini-quiz et tests de fin de thème
 
 Date : 2026-12-18
-Statut : Brouillon
+Statut : Validée (Q1 à Q12 le 2026-12-18)
 Dépend de : `revision-fsrs` (cartes, états des éléments, session du jour)
 Branche : `feature/quiz-tests`
-Plan : `docs/plans/2026-12-18-quiz-tests.md` (après validation)
+Plan : `docs/plans/2026-12-18-quiz-tests.md`
 
 ## Objectif
 
@@ -25,7 +25,7 @@ Cahier des charges : « Parcours d'apprentissage quotidien » (étapes 3 et 4), 
 - L'état d'un élément (nouveau → maîtrisé) existe, mais aucun thème n'est « validé ».
 - Il n'y a encore que 9 éléments validés : les questions doivent pouvoir se construire à partir des éléments eux-mêmes, sans attendre que l'IA ait écrit des exercices.
 
-## Décisions (à valider)
+## Décisions (validées le 2026-12-18)
 
 | # | Question | Proposition |
 | --- | --- | --- |

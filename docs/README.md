@@ -59,6 +59,6 @@ Les fonctionnalités de la version 1, dans l'ordre de réalisation. Chaque ligne
 | 4 | `design-system` | Système de design SCSS (jetons, thèmes clair et sombre, composants), nouvelle interface selon la maquette | [spec](specs/2026-12-17-design-system-design.md) | [plan](plans/2026-12-17-design-system.md) |
 | 5 | `comptes` | Inscription ouverte, connexion, rôles Apprenant / Admin, données propres à chaque apprenant | [spec](specs/2026-12-17-comptes-design.md) | [plan](plans/2026-12-17-comptes.md) |
 | 6 | `revision-fsrs` | Session quotidienne, cartes « reconnaître » et « produire » | [spec](specs/2026-12-17-revision-fsrs-design.md) | [plan](plans/2026-12-17-revision-fsrs.md) |
-| 7 | `quiz-tests` | Mini-quiz de session, tests de fin de thème | [spec](specs/2026-12-18-quiz-tests-design.md) | — |
+| 7 | `quiz-tests` | Mini-quiz de session, tests de fin de thème | [spec](specs/2026-12-18-quiz-tests-design.md) | [plan](plans/2026-12-18-quiz-tests.md) |
 | 8 | `tableau-de-bord` | Progression, série de jours, historique des tests | — | — |
 | 9 | `mise-en-ligne` | Déploiement Docker sur le VPS, HTTPS, sauvegardes | — | — |
