@@ -166,6 +166,11 @@ namespace EnglishBridge.Entities.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("position");
 
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("rejection_reason");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -251,6 +256,11 @@ namespace EnglishBridge.Entities.Migrations
                     b.Property<string>("PromptTranslation")
                         .HasColumnType("text")
                         .HasColumnName("prompt_translation");
+
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("rejection_reason");
 
                     b.Property<string>("Source")
                         .IsRequired()
@@ -338,6 +348,11 @@ namespace EnglishBridge.Entities.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("level");
+
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("rejection_reason");
 
                     b.Property<string>("Source")
                         .IsRequired()
@@ -472,6 +487,11 @@ namespace EnglishBridge.Entities.Migrations
                     b.Property<bool>("PronunciationCheckNeeded")
                         .HasColumnType("boolean")
                         .HasColumnName("pronunciation_check_needed");
+
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("rejection_reason");
 
                     b.Property<string>("Source")
                         .IsRequired()
@@ -669,6 +689,11 @@ namespace EnglishBridge.Entities.Migrations
                         .IsRequired()
                         .HasColumnType("jsonb")
                         .HasColumnName("pitfalls");
+
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("rejection_reason");
 
                     b.Property<string>("Source")
                         .IsRequired()
@@ -1243,6 +1268,11 @@ namespace EnglishBridge.Entities.Migrations
                     b.Property<int>("Position")
                         .HasColumnType("integer")
                         .HasColumnName("position");
+
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("rejection_reason");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")

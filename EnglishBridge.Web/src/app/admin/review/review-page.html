@@ -82,6 +82,16 @@
       <svg lucideCheckCheck aria-hidden="true"></svg>Valider la sélection
     </button>
     @if (!showingRejected()) {
+      <div class="field">
+        <input
+          type="text"
+          maxlength="500"
+          aria-label="Motif du rejet, lu par l'IA"
+          placeholder="Motif du rejet (facultatif)"
+          [value]="reason()"
+          (input)="reason.set($any($event.target).value)"
+        />
+      </div>
       <button type="button" class="btn" [disabled]="selectionCount() === 0 || busy()" (click)="decideSelection('reject')">
         <svg lucideBan aria-hidden="true"></svg>Rejeter la sélection
       </button>

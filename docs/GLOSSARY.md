@@ -80,3 +80,6 @@ Le cahier des charges parle français, le code parle anglais. Ce tableau fixe la
 | Jeton d'accès IA | `AiAccessToken` | `ai_access_tokens` | Révocable |
 | Paramètres | `Settings` | `settings` | Durée de session, plafond de révisions, seuils, accent |
 | Apprenant / Administrateur | rôles `Learner` / `Admin` | — | |
+| Charte éditoriale | `EditorialGuide`, outil `get_editorial_guide` | — | Programme, méthode, liste de contrôle et exemples de référence servis à l'IA par le serveur MCP |
+| État d'avancement | `CoverageThemeDto`, `CoverageTargets` | — | Contenu de chaque thème à un niveau comparé au volume visé (15 éléments, 1 mini-cours, 8 exercices, 1 ressource) |
+| Motif de rejet | `RejectionReason` | colonne `rejection_reason` | Raison donnée par l'administrateur en rejetant un contenu, lue par l'IA (`list_rejections`) |

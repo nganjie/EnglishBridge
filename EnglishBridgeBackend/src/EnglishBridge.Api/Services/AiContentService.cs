@@ -11,6 +11,81 @@ public sealed class AiContentService(EnglishBridgeDataContext db, IDomainService
 {
     public const int MaxBatchSize = 50;
 
+    public const int MaxRejections = 100;
+
+    public async Task<ApiResponse<IReadOnlyList<CoverageThemeDto>>> GetCoverageAsync(CefrLevel level, CancellationToken ct)
+    {
+        var tree = (await domainService.GetTreeAsync(ct)).Data ?? [];
+
+        static Dictionary<Guid, (int Live, int Pending)> Tally(IEnumerable<(Guid ThemeId, ContentStatus Status, int Count)> rows)
+            => rows.GroupBy(r => r.ThemeId).ToDictionary(
+                g => g.Key,
+                g => (g.Where(r => r.Status != ContentStatus.Rejected).Sum(r => r.Count), g.Where(r => r.Status == ContentStatus.PendingReview).Sum(r => r.Count)));
+
+        var items = Tally((await db.Items.AsNoTracking().Where(i => i.Level == level)
+            .GroupBy(i => new { i.ThemeId, i.Status }).Select(g => new { g.Key.ThemeId, g.Key.Status, Count = g.Count() }).ToListAsync(ct))
+            .Select(r => (r.ThemeId, r.Status, r.Count)));
+        var lessons = Tally((await db.Lessons.AsNoTracking().Where(l => l.Level == level)
+            .GroupBy(l => new { l.ThemeId, l.Status }).Select(g => new { g.Key.ThemeId, g.Key.Status, Count = g.Count() }).ToListAsync(ct))
+            .Select(r => (r.ThemeId, r.Status, r.Count)));
+        var exercises = Tally((await db.Exercises.AsNoTracking().Where(e => e.Level == level)
+            .GroupBy(e => new { e.ThemeId, e.Status }).Select(g => new { g.Key.ThemeId, g.Key.Status, Count = g.Count() }).ToListAsync(ct))
+            .Select(r => (r.ThemeId, r.Status, r.Count)));
+        var resources = Tally((await db.ImmersionResources.AsNoTracking().Where(r => r.Level == level)
+            .GroupBy(r => new { r.ThemeId, r.Status }).Select(g => new { g.Key.ThemeId, g.Key.Status, Count = g.Count() }).ToListAsync(ct))
+            .Select(r => (r.ThemeId, r.Status, r.Count)));
+
+        IReadOnlyList<CoverageThemeDto> coverage = tree
+            .SelectMany(d => d.Themes.Select(t =>
+            {
+                var i = items.GetValueOrDefault(t.Id);
+                var l = lessons.GetValueOrDefault(t.Id);
+                var e = exercises.GetValueOrDefault(t.Id);
+                var r = resources.GetValueOrDefault(t.Id);
+                var missing = new List<string>();
+                Missing(missing, "items", i.Live, CoverageTargets.Items);
+                Missing(missing, "lessons", l.Live, CoverageTargets.Lessons);
+                Missing(missing, "exercises", e.Live, CoverageTargets.Exercises);
+                Missing(missing, "resources", r.Live, CoverageTargets.Resources);
+                return new CoverageThemeDto(
+                    d.Id, d.Name, t.Id, t.Name, d.IsActive && t.IsActive, level,
+                    i.Live, l.Live, e.Live, r.Live, i.Pending + l.Pending + e.Pending + r.Pending, missing);
+            }))
+            .ToList();
+        return ApiResponse<IReadOnlyList<CoverageThemeDto>>.Ok(coverage);
+    }
+
+    public async Task<ApiResponse<IReadOnlyList<RejectionDto>>> ListRejectionsAsync(int? limit, CancellationToken ct)
+    {
+        var take = Math.Clamp(limit ?? 50, 1, MaxRejections);
+        var items = await db.Items.AsNoTracking().Where(x => x.Status == ContentStatus.Rejected).OrderByDescending(x => x.UpdatedAt).Take(take)
+            .Select(x => new RejectionDto(ReviewKind.Item, x.Id, x.ThemeId, x.Theme!.Name, x.Level, x.English + " — " + x.French, x.RejectionReason, x.UpdatedAt))
+            .ToListAsync(ct);
+        var lessons = await db.Lessons.AsNoTracking().Where(x => x.Status == ContentStatus.Rejected).OrderByDescending(x => x.UpdatedAt).Take(take)
+            .Select(x => new RejectionDto(ReviewKind.Lesson, x.Id, x.ThemeId, x.Theme!.Name, x.Level, x.Title, x.RejectionReason, x.UpdatedAt))
+            .ToListAsync(ct);
+        var exercises = await db.Exercises.AsNoTracking().Where(x => x.Status == ContentStatus.Rejected).OrderByDescending(x => x.UpdatedAt).Take(take)
+            .Select(x => new RejectionDto(ReviewKind.Exercise, x.Id, x.ThemeId, x.Theme!.Name, x.Level, x.Prompt, x.RejectionReason, x.UpdatedAt))
+            .ToListAsync(ct);
+        var resources = await db.ImmersionResources.AsNoTracking().Where(x => x.Status == ContentStatus.Rejected).OrderByDescending(x => x.UpdatedAt).Take(take)
+            .Select(x => new RejectionDto(ReviewKind.Resource, x.Id, x.ThemeId, x.Theme!.Name, x.Level, x.Title, x.RejectionReason, x.UpdatedAt))
+            .ToListAsync(ct);
+
+        IReadOnlyList<RejectionDto> all = items.Concat(lessons).Concat(exercises).Concat(resources)
+            .OrderByDescending(x => x.RejectedAt)
+            .Take(take)
+            .ToList();
+        return ApiResponse<IReadOnlyList<RejectionDto>>.Ok(all);
+    }
+
+    private static void Missing(List<string> missing, string kind, int count, int target)
+    {
+        if (count < target)
+        {
+            missing.Add($"{kind}: {count}/{target}");
+        }
+    }
+
     public async Task<ApiResponse<IReadOnlyList<AiCatalogDomainDto>>> GetCatalogAsync(CancellationToken ct)
     {
         var tree = (await domainService.GetTreeAsync(ct)).Data ?? [];

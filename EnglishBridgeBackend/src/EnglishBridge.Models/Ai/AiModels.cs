@@ -69,3 +69,41 @@ public sealed record AddItemResult(
     object? Details);
 
 public sealed record AddItemsReport(int Created, int Duplicates, int Invalid, IReadOnlyList<AddItemResult> Results);
+
+/// <summary>Volume visé par thème et par niveau, contenu validé ou à vérifier (spec charte-editoriale, CE4).</summary>
+public static class CoverageTargets
+{
+    public const int Items = 15;
+    public const int Lessons = 1;
+    public const int Exercises = 8;
+    public const int Resources = 1;
+}
+
+/// <summary>
+/// Avancement d'un thème à un niveau : contenu validé ou à vérifier (le rejeté ne compte pas), à vérifier seul,
+/// et ce qui manque pour atteindre <see cref="CoverageTargets"/> (vide quand le thème est complet).
+/// </summary>
+public sealed record CoverageThemeDto(
+    Guid DomainId,
+    string DomainName,
+    Guid ThemeId,
+    string ThemeName,
+    bool IsActive,
+    CefrLevel Level,
+    int Items,
+    int Lessons,
+    int Exercises,
+    int Resources,
+    int PendingReview,
+    IReadOnlyList<string> Missing);
+
+/// <summary>Contenu rejeté par l'administrateur, avec son motif s'il en a donné un.</summary>
+public sealed record RejectionDto(
+    ReviewKind Kind,
+    Guid Id,
+    Guid ThemeId,
+    string ThemeName,
+    CefrLevel Level,
+    string Text,
+    string? Reason,
+    DateTimeOffset RejectedAt);

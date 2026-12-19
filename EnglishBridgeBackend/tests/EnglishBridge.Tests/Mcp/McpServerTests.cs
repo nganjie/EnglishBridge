@@ -74,6 +74,7 @@ public sealed class McpServerTests : IDisposable
             "add_exercises", "list_exercises", "update_exercise", "delete_exercise",
             "import_content",
             "list_resources", "add_resource", "update_resource", "delete_resource", "list_saved_words",
+            "get_editorial_guide", "get_coverage", "list_rejections",
         ], ignoreOrder: true);
         tools.Single(t => t.Name == "delete_item").ProtocolTool.Annotations!.DestructiveHint.ShouldBe(true);
         tools.Single(t => t.Name == "get_catalog").ProtocolTool.Annotations!.ReadOnlyHint.ShouldBe(true);
@@ -185,5 +186,38 @@ public sealed class McpServerTests : IDisposable
     {
         mcp.Dispose();
         api.Dispose();
+    }
+
+    [Fact]
+    public async Task EditorialGuide_IsServedAsToolResourceAndPrompts()
+    {
+        await using var client = await mcp.ConnectAsync(ct);
+
+        var guide = Text(await client.CallToolAsync("get_editorial_guide", new Dictionary<string, object?>(), cancellationToken: ct));
+        var resource = await client.ReadResourceAsync("englishbridge://guides/charte-editoriale", cancellationToken: ct);
+        var prompts = await client.ListPromptsAsync(cancellationToken: ct);
+        var fillLevel = await client.GetPromptAsync("fill_level", new Dictionary<string, object?> { ["level"] = "a1" }, cancellationToken: ct);
+
+        guide.ShouldContain("# Charte éditoriale d'EnglishBridge");
+        guide.ShouldContain("English Vocabulary Profile");
+        resource.Contents.OfType<TextResourceContents>().Single().Text.ShouldBe(guide);
+        prompts.Select(p => p.Name).ShouldBe(["fill_level", "fill_theme", "cover_mistakes", "add_saved_words"], ignoreOrder: true);
+        fillLevel.Messages.Single().Content.ShouldBeOfType<TextContentBlock>().Text.ShouldContain("get_coverage for level a1");
+    }
+
+    [Fact]
+    public async Task Coverage_ThroughMcp_ListsTheThemeAtTheLevel()
+    {
+        var theme = await ContentSamples.CreateThemeAsync(database, ct);
+        await ContentSamples.AddItemAsync(database, theme.Id, "coverage", ct);
+        await using var client = await mcp.ConnectAsync(ct);
+
+        var result = await client.CallToolAsync("get_coverage", new Dictionary<string, object?> { ["level"] = "a1" }, cancellationToken: ct);
+
+        result.IsError.ShouldNotBe(true, Text(result));
+        using var coverage = JsonDocument.Parse(Text(result));
+        var row = coverage.RootElement.EnumerateArray().Single(t => t.GetProperty("theme_id").GetGuid() == theme.Id);
+        row.GetProperty("items").GetInt32().ShouldBe(1);
+        row.GetProperty("missing").GetArrayLength().ShouldBe(4);
     }
 }

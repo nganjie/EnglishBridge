@@ -146,7 +146,9 @@ Les contrôleurs d'administration restent dans `Controllers`, préfixés `Admin`
 ```
 EnglishBridge.Mcp/
 ├── Program.cs        HTTP (par défaut) ou stdio (--stdio)
-├── Tools/            outils MCP regroupés par domaine : CatalogTools, OrganisationTools, ItemTools…
+├── Tools/            outils MCP regroupés par domaine : CatalogTools, OrganisationTools, ItemTools…,
+│                     plus les ressources (GuideResources) et les scénarios (WorkPrompts)
+├── Guides/           charte-editoriale.md, embarquée dans l'assemblage et servie à l'IA
 ├── Services/
 │   ├── Interfaces/   IEnglishBridgeApiClient.cs
 │   └── EnglishBridgeApiClient.cs   client HTTP de l'API, appels sous /api/ai/*

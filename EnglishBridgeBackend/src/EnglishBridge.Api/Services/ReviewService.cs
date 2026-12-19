@@ -123,29 +123,37 @@ public sealed class ReviewService(EnglishBridgeDataContext db) : IReviewService
             return new RequestValidation().Add("items", FieldErrorCodes.Required).ToFailure<ReviewReport>();
         }
 
+        var reasonCheck = new RequestValidation().Optional("reason", selection.Reason, RequestValidation.TextMaxLength);
+        if (!reasonCheck.IsValid)
+        {
+            return reasonCheck.ToFailure<ReviewReport>();
+        }
+
+        var reason = target == ContentStatus.Rejected ? RequestValidation.CleanOptional(selection.Reason) : null;
+
         var results = new List<ReviewLineResult>(items.Count + lessons.Count + exercises.Count + resources.Count);
         foreach (var line in items)
         {
             var item = await db.Items.FirstOrDefaultAsync(i => i.Id == line.Id, ct);
-            results.Add(await ChangeStatusAsync(ReviewKind.Item, line, item, item is null ? null : () => item.Status, s => item!.Status = s, target, ct));
+            results.Add(await ChangeStatusAsync(ReviewKind.Item, line, item, item is null ? null : () => item.Status, s => item!.Status = s, target, reason, ct));
         }
 
         foreach (var line in lessons)
         {
             var lesson = await db.Lessons.FirstOrDefaultAsync(l => l.Id == line.Id, ct);
-            results.Add(await ChangeStatusAsync(ReviewKind.Lesson, line, lesson, lesson is null ? null : () => lesson.Status, s => lesson!.Status = s, target, ct));
+            results.Add(await ChangeStatusAsync(ReviewKind.Lesson, line, lesson, lesson is null ? null : () => lesson.Status, s => lesson!.Status = s, target, reason, ct));
         }
 
         foreach (var line in exercises)
         {
             var exercise = await db.Exercises.FirstOrDefaultAsync(e => e.Id == line.Id, ct);
-            results.Add(await ChangeStatusAsync(ReviewKind.Exercise, line, exercise, exercise is null ? null : () => exercise.Status, s => exercise!.Status = s, target, ct));
+            results.Add(await ChangeStatusAsync(ReviewKind.Exercise, line, exercise, exercise is null ? null : () => exercise.Status, s => exercise!.Status = s, target, reason, ct));
         }
 
         foreach (var line in resources)
         {
             var resource = await db.ImmersionResources.FirstOrDefaultAsync(r => r.Id == line.Id, ct);
-            results.Add(await ChangeStatusAsync(ReviewKind.Resource, line, resource, resource is null ? null : () => resource.Status, s => resource!.Status = s, target, ct));
+            results.Add(await ChangeStatusAsync(ReviewKind.Resource, line, resource, resource is null ? null : () => resource.Status, s => resource!.Status = s, target, reason, ct));
         }
 
         var succeeded = results.Count(r => r.Success);
@@ -160,6 +168,7 @@ public sealed class ReviewService(EnglishBridgeDataContext db) : IReviewService
         Func<ContentStatus>? current,
         Action<ContentStatus> set,
         ContentStatus target,
+        string? reason,
         CancellationToken ct)
     {
         if (entity is null || current is null)
@@ -175,6 +184,7 @@ public sealed class ReviewService(EnglishBridgeDataContext db) : IReviewService
 
         db.ExpectVersion(entity, line.Version);
         set(target);
+        entity.RejectionReason = reason;
         return await db.TrySaveAsync(ct) == ContentWrites.Outcome.Saved
             ? new ReviewLineResult(kind, line.Id, true, null)
             : new ReviewLineResult(kind, line.Id, false, ContentErrorCodes.ConcurrentUpdate);

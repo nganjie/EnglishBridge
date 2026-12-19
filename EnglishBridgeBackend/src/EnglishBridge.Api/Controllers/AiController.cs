@@ -39,6 +39,16 @@ public sealed class AiController(
     public async Task<IActionResult> GetThemeContent(Guid id, [FromQuery(Name = "level")] CefrLevel? level, CancellationToken ct)
         => (await aiContentService.GetThemeContentAsync(id, level, ct)).ToActionResult();
 
+    /// <summary>Avancement par thème à un niveau (spec charte-editoriale, CE4).</summary>
+    [HttpGet("coverage")]
+    public async Task<IActionResult> GetCoverage([FromQuery(Name = "level")] CefrLevel? level, CancellationToken ct)
+        => (await aiContentService.GetCoverageAsync(level ?? CefrLevel.A1, ct)).ToActionResult();
+
+    /// <summary>Contenus rejetés avec leur motif (spec charte-editoriale, CE5).</summary>
+    [HttpGet("rejections")]
+    public async Task<IActionResult> GetRejections([FromQuery(Name = "limit")] int? limit, CancellationToken ct)
+        => (await aiContentService.ListRejectionsAsync(limit, ct)).ToActionResult();
+
     [HttpGet("items/search")]
     public async Task<IActionResult> SearchItems([FromQuery(Name = "q")] string? q, [FromQuery(Name = "theme_id")] Guid? themeId, CancellationToken ct)
         => (await itemService.ListAsync(new ItemQuery(ThemeId: themeId, Q: q, Limit: SearchLimit), ct)).ToActionResult();

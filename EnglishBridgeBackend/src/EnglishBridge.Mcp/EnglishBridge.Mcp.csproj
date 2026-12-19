@@ -9,6 +9,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Guides\charte-editoriale.md" LogicalName="EnglishBridge.Mcp.Guides.charte-editoriale.md" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\EnglishBridge.Models\EnglishBridge.Models.csproj" />
   </ItemGroup>
 
