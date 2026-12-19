@@ -1,5 +1,11 @@
 @let o = options();
-<app-page-header heading="Réviser" />
+@if (audio()) {
+  <app-page-header heading="Mode audio" subtitle="Écoute et réponds à voix haute, sans regarder l’écran" />
+} @else {
+  <app-page-header heading="Réviser">
+    <a class="audio" routerLink="/reviser/audio"><svg lucideHeadphones aria-hidden="true"></svg>Mode audio</a>
+  </app-page-header>
+}
 
 @if (o.themes.length === 0) {
   <app-empty-state heading="Rien à réviser pour l'instant" mood="think">

@@ -161,7 +161,7 @@ export class PracticePage {
   }
 }
 
-function toRequest(params: ParamMap): StartPracticeRequest | null {
+export function toRequest(params: ParamMap): StartPracticeRequest | null {
   const level = params.get('level');
   const validLevel = CEFR_LEVELS.includes(level as CefrLevel) ? (level as CefrLevel) : null;
   switch (params.get('scope')) {
@@ -178,7 +178,7 @@ function toRequest(params: ParamMap): StartPracticeRequest | null {
   }
 }
 
-function titleOf(request: StartPracticeRequest, cards: PracticeCardDto[]): string {
+export function titleOf(request: StartPracticeRequest, cards: PracticeCardDto[]): string {
   switch (request.scope) {
     case 'mistakes':
       return 'Mes erreurs récentes';

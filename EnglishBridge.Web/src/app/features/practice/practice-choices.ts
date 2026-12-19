@@ -12,6 +12,8 @@ import { PracticeOptionsDto } from '../../core/api/practice-models';
 })
 export class PracticeChoices {
   readonly options = input.required<PracticeOptionsDto>();
+  /** Choix du mode audio : même liste, sans le lien vers le mode audio. */
+  readonly audio = input(false);
 
   protected readonly levelLabels = CEFR_LEVEL_LABELS;
 
