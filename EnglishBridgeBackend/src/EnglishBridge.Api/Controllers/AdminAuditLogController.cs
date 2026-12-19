@@ -20,4 +20,8 @@ public sealed class AdminAuditLogController(IAuditLogService auditLogService) : 
         [FromQuery(Name = "offset")] int offset = 0,
         [FromQuery(Name = "limit")] int limit = 50)
         => (await auditLogService.ListAsync(new AuditLogQuery(entityType, entityId, actorType, offset, limit), ct)).ToActionResult();
+
+    [HttpPost("{id:guid}/undo")]
+    public async Task<IActionResult> Undo(Guid id, CancellationToken ct)
+        => (await auditLogService.UndoAsync(id, ct)).ToActionResult();
 }

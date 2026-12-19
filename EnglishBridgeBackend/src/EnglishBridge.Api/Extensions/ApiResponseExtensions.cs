@@ -53,7 +53,8 @@ public static class ApiResponseExtensions
             AccountErrorCodes.EmailTaken or AccountErrorCodes.LastAdmin or AccountErrorCodes.NotYourself => StatusCodes.Status409Conflict,
             AccountErrorCodes.WeakPassword or AccountErrorCodes.InvalidEmail or AccountErrorCodes.InvalidDisplayName => StatusCodes.Status400BadRequest,
             AuthErrorCodes.Forbidden => StatusCodes.Status403Forbidden,
-            ContentErrorCodes.Duplicate or ContentErrorCodes.NameTaken or ContentErrorCodes.ConcurrentUpdate => StatusCodes.Status409Conflict,
+            ContentErrorCodes.Duplicate or ContentErrorCodes.NameTaken or ContentErrorCodes.ConcurrentUpdate
+                or ContentErrorCodes.NotLatest => StatusCodes.Status409Conflict,
             ContentErrorCodes.ValidationInvalid or ContentErrorCodes.ImportInvalid => StatusCodes.Status400BadRequest,
             _ => StatusCodes.Status422UnprocessableEntity,
         };

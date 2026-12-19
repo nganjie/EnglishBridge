@@ -7,7 +7,7 @@ export type ItemType = 'word' | 'expression' | 'chunk' | 'grammar_rule' | 'dialo
 export type ContentStatus = 'pending_review' | 'validated' | 'rejected';
 export type ContentSource = 'manual' | 'ai' | 'immersion';
 export type ActorType = 'user' | 'ai' | 'system';
-export type AuditAction = 'created' | 'updated' | 'deleted';
+export type AuditAction = 'created' | 'updated' | 'deleted' | 'restored';
 
 export const CEFR_LEVELS: readonly CefrLevel[] = ['a1', 'a2', 'b1', 'b2', 'c1', 'c2'];
 
@@ -45,6 +45,7 @@ export const ACTION_LABELS: Readonly<Record<AuditAction, string>> = {
   created: 'Création',
   updated: 'Modification',
   deleted: 'Suppression',
+  restored: 'Remise en place',
 };
 
 export const ENTITY_LABELS: Readonly<Record<string, string>> = {
@@ -52,6 +53,8 @@ export const ENTITY_LABELS: Readonly<Record<string, string>> = {
   Theme: 'Thème',
   Item: 'Élément',
   Lesson: 'Mini-cours',
+  Exercise: 'Exercice',
+  ImmersionResource: 'Ressource',
 };
 
 export interface BilingualText {
@@ -168,6 +171,8 @@ export interface AuditLogEntryDto {
   action: AuditAction;
   before: Record<string, unknown> | null;
   after: Record<string, unknown> | null;
+  /** Dernière écriture de ce contenu : elle peut être annulée. */
+  can_undo: boolean;
 }
 
 export interface AuditLogQuery {

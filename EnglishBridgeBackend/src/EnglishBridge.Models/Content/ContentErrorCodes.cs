@@ -16,6 +16,9 @@ public static class ContentErrorCodes
     public const string InvalidStatus = "content.invalid_status";
     public const string ValidationInvalid = "validation.invalid";
     public const string ImportInvalid = "import.invalid";
+
+    /// <summary>Seule la dernière écriture d'un contenu peut être annulée.</summary>
+    public const string NotLatest = "audit.not_latest";
 }
 
 /// <summary>Codes d'un champ en erreur, dans <c>details</c> de <c>validation.invalid</c>.</summary>

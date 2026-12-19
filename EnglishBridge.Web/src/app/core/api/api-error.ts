@@ -45,6 +45,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   'content.invalid_order': "L'ordre a changé entre-temps. Rechargez la page.",
   'content.concurrent_update': 'Ce contenu a été modifié entre-temps. Rechargez-le avant de recommencer.',
   'content.invalid_status': 'Ce contenu a déjà ce statut.',
+  'audit.not_latest': 'Seule la dernière action sur ce contenu peut être annulée.',
   'validation.invalid': 'Certains champs sont à corriger.',
   'account.email_taken': 'Un compte existe déjà avec cette adresse e-mail.',
   'account.invalid_credentials': 'E-mail ou mot de passe incorrect.',

@@ -145,6 +145,11 @@ export class AdminContentService {
     );
   }
 
+  /** Annule une action du journal (la dernière sur son contenu). */
+  undoAuditEntry(id: string): Observable<void> {
+    return this.done(this.http.post<ApiResponse>(`${this.base}/audit-log/${id}/undo`, null));
+  }
+
   listAuditLog(query: AuditLogQuery): Observable<PaginatedResponse<AuditLogEntryDto>> {
     return this.unwrap(
       this.http.get<ApiResponse<PaginatedResponse<AuditLogEntryDto>>>(`${this.base}/audit-log`, { params: toParams(query) }),
