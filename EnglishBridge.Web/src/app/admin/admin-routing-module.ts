@@ -7,6 +7,7 @@ import { ItemsPage } from './items/items-page';
 import { AdminLayout } from './layout/admin-layout';
 import { LessonsPage } from './lessons/lessons-page';
 import { OrganisationPage } from './organisation/organisation-page';
+import { ResourcesPage } from './resources/resources-page';
 import { ReviewPage } from './review/review-page';
 import { SettingsPage } from './settings/settings-page';
 import { UsersPage } from './users/users-page';
@@ -22,6 +23,7 @@ const routes: Routes = [
       { path: 'items', component: ItemsPage, title: 'Éléments · EnglishBridge' },
       { path: 'lessons', component: LessonsPage, title: 'Mini-cours · EnglishBridge' },
       { path: 'exercises', component: ExercisesPage, title: 'Exercices · EnglishBridge' },
+      { path: 'resources', component: ResourcesPage, title: 'Ressources · EnglishBridge' },
       { path: 'import', component: ImportPage, title: 'Import · EnglishBridge' },
       { path: 'audit-log', component: AuditLogPage, title: 'Journal · EnglishBridge' },
       { path: 'users', component: UsersPage, title: 'Comptes · EnglishBridge' },

@@ -1,0 +1,11 @@
+@use 'ds';
+@use '../admin-kit' as kit;
+
+@include kit.buttons;
+@include kit.fields;
+@include kit.alerts;
+@include kit.form(resource-form);
+
+.resource-form__text {
+  min-height: 12rem;
+}
