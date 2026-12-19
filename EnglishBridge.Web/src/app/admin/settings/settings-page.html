@@ -1,0 +1,21 @@
+<app-page-header heading="Réglages" />
+
+@if (error(); as message) {
+  <p class="alert" data-kind="danger" role="alert"><svg lucideTriangleAlert aria-hidden="true"></svg>{{ message }}</p>
+}
+
+@if (settings(); as s) {
+  <section class="setting" aria-labelledby="ai-access-title">
+    <app-icon-tile icon="bot" [tone]="s.ai_access_enabled ? 'mint' : 'coral'" />
+    <div class="setting__text">
+      <h2 class="setting__title" id="ai-access-title">Accès de l'IA</h2>
+      <span role="status">{{ aiStatus(s) }}</span>
+    </div>
+    <label class="toggle">
+      <input #aiToggle type="checkbox" role="switch" [checked]="s.ai_access_enabled" [disabled]="busy()" (change)="setAiAccess(aiToggle)" />
+      <span class="visually-hidden">Accès de l'IA</span>
+    </label>
+  </section>
+} @else if (!error()) {
+  <p class="hint" role="status">Chargement…</p>
+}

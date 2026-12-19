@@ -97,6 +97,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IMistakeService, MistakeService>();
         services.AddScoped<IImmersionService, ImmersionService>();
         services.AddScoped<IExportService, ExportService>();
+        services.AddScoped<IPlatformSettingsService, PlatformSettingsService>();
 
         services.AddEnglishBridgeAccounts(configuration);
         services.AddEnglishBridgeAuthentication(configuration);

@@ -73,6 +73,7 @@ Le cahier des charges parle français, le code parle anglais. Ce tableau fixe la
 | Terme (français) | Code (C# / TS) | Table | Remarques |
 | --- | --- | --- | --- |
 | Journal des actions | `AuditLog` | `audit_log` | Qui a écrit quoi, avant / après |
+| Réglages de la plateforme | `PlatformSettings` | `platform_settings` | Une seule ligne, modifiable dans Administration > Réglages : accès de l'IA |
 | Acteur | `ActorType` | — | `User`, `Ai`, `System` |
 | File de validation | `ReviewService`, `AdminReviewController` | — | Vue sur les éléments, mini-cours et exercices `PendingReview` ou `Rejected` (pas une table) ; écran « À valider » |
 | Type d'entrée de la file | `ReviewKind` | — | `Item`, `Lesson`, `Exercise` |

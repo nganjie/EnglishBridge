@@ -29,6 +29,7 @@ export class AdminLayout implements OnInit {
       links: [
         { path: 'audit-log', label: 'Journal', icon: 'history' },
         { path: 'users', label: 'Comptes', icon: 'users' },
+        { path: 'settings', label: 'Réglages', icon: 'settings' },
       ],
     },
   ] as const;

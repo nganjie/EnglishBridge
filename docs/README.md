@@ -80,3 +80,4 @@ Les fonctionnalités de la version 1, dans l'ordre de réalisation. Chaque ligne
 | 24 | `immersion` | Vidéos, podcasts, articles et textes par niveau et par thème ; un clic sur un mot l'ajoute aux révisions avec sa phrase | [spec](specs/2026-12-19-immersion-design.md) | [plan](plans/2026-12-19-immersion.md) |
 | 25 | `export` | Télécharger tout le contenu validé au format de l'import, et pour chaque apprenant ses propres données | [spec](specs/2026-12-19-export-design.md) | [plan](plans/2026-12-19-export.md) |
 | 26 | `annulation-historique` | Annuler depuis le journal la dernière action sur un contenu : création, suppression ou modification | [spec](specs/2026-12-19-annulation-historique-design.md) | [plan](plans/2026-12-19-annulation-historique.md) |
+| 27 | `acces-ia` | Couper ou rétablir l'accès de l'IA d'un clic dans l'administration, sans redémarrage | [spec](specs/2026-12-19-acces-ia-design.md) | [plan](plans/2026-12-19-acces-ia.md) |

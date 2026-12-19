@@ -3,6 +3,7 @@ using EnglishBridge.Models.Accounts;
 using EnglishBridge.Models.Content;
 using EnglishBridge.Models.Mistakes;
 using EnglishBridge.Models.Immersion;
+using EnglishBridge.Models.Settings;
 using EnglishBridge.Models.Study;
 using EnglishBridge.Models.Tests;
 using EnglishBridge.Models.Conversations;
@@ -33,6 +34,7 @@ public static class ApiResponseExtensions
             TestErrorCodes.NotAvailable or TestErrorCodes.AlreadyFinished => StatusCodes.Status409Conflict,
             TestErrorCodes.InvalidRequest => StatusCodes.Status400BadRequest,
             ReminderErrorCodes.InvalidRequest => StatusCodes.Status400BadRequest,
+            SettingsErrorCodes.InvalidRequest => StatusCodes.Status400BadRequest,
             WritingErrorCodes.InvalidRequest => StatusCodes.Status400BadRequest,
             WritingErrorCodes.NotFound => StatusCodes.Status404NotFound,
             WritingErrorCodes.Unavailable => StatusCodes.Status409Conflict,
