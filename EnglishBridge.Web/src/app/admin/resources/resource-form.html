@@ -1,0 +1,68 @@
+<form class="resource-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <h2 class="resource-form__title">{{ resource() ? 'Modifier la ressource' : 'Nouvelle ressource' }}</h2>
+
+  @if (error(); as message) {
+    <p class="alert" data-kind="danger" role="alert"><svg lucideTriangleAlert aria-hidden="true"></svg>{{ message }}</p>
+  }
+
+  <div class="resource-form__row">
+    <div class="field">
+      <label class="field__label" for="resource-theme">Thème</label>
+      <app-theme-select selectId="resource-theme" [tree]="tree()" [allowEmpty]="false" [value]="form.controls.theme_id.value || null" (valueChange)="form.controls.theme_id.setValue($event ?? '')" />
+    </div>
+    <div class="field">
+      <label class="field__label" for="resource-level">Niveau</label>
+      <select id="resource-level" formControlName="level">
+        @for (l of levels; track l) { <option [value]="l">{{ l | uppercase }}</option> }
+      </select>
+    </div>
+    <div class="field">
+      <label class="field__label" for="resource-kind">Nature</label>
+      <select id="resource-kind" formControlName="kind">
+        @for (k of kinds; track k[0]) { <option [value]="k[0]">{{ k[1] }}</option> }
+      </select>
+    </div>
+    <div class="field">
+      <label class="field__label" for="resource-duration">Durée (minutes)</label>
+      <input id="resource-duration" type="number" inputmode="numeric" min="1" max="600" formControlName="duration_minutes" />
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="field__label" for="resource-title">Titre</label>
+    <input id="resource-title" formControlName="title" lang="en" />
+    @if (fieldError('title', touchedInvalid('title')); as e) { <span class="field__error">{{ e }}</span> }
+  </div>
+
+  <div class="resource-form__row">
+    <div class="field">
+      <label class="field__label" for="resource-url">Lien{{ isReading() ? ' (facultatif)' : '' }}</label>
+      <input id="resource-url" type="url" inputmode="url" placeholder="https://" formControlName="url" />
+      @if (fieldError('url', false); as e) { <span class="field__error">{{ e }}</span> }
+    </div>
+    <div class="field">
+      <label class="field__label" for="resource-source">Source (facultatif)</label>
+      <input id="resource-source" formControlName="source_name" />
+      @if (fieldError('source_name', false); as e) { <span class="field__error">{{ e }}</span> }
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="field__label" for="resource-summary">Résumé (français)</label>
+    <textarea id="resource-summary" formControlName="summary" lang="fr"></textarea>
+    @if (fieldError('summary', touchedInvalid('summary')); as e) { <span class="field__error">{{ e }}</span> }
+  </div>
+
+  <div class="field">
+    <label class="field__label" for="resource-text">{{ isReading() ? 'Texte' : 'Transcription (facultatif)' }}</label>
+    <textarea id="resource-text" class="resource-form__text" formControlName="text" lang="en"></textarea>
+    @if (fieldError('text', touchedInvalid('text')); as e) { <span class="field__error">{{ e }}</span> }
+  </div>
+
+  <div class="resource-form__actions">
+    <button type="button" class="btn" (click)="cancelled.emit()">Annuler</button>
+    <button type="submit" class="btn--primary" [disabled]="saving()" [attr.aria-busy]="saving()">
+      <svg lucideCheck aria-hidden="true"></svg>Enregistrer
+    </button>
+  </div>
+</form>

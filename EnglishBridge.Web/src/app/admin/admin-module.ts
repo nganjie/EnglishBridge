@@ -14,13 +14,15 @@ import { LessonForm } from './lessons/lesson-form';
 import { LessonsPage } from './lessons/lessons-page';
 import { OrganisationPage } from './organisation/organisation-page';
 import { ReviewPage } from './review/review-page';
+import { ResourceForm } from './resources/resource-form';
+import { ResourcesPage } from './resources/resources-page';
 import { SettingsPage } from './settings/settings-page';
 import { UsersPage } from './users/users-page';
 import { ThemeSelect } from './services/theme-select';
 
 /** Espace d'administration du contenu, chargé à la demande sur /admin. */
 @NgModule({
-  declarations: [AdminLayout, OrganisationPage, ItemsPage, ItemForm, LessonsPage, LessonForm, ExercisesPage, ExerciseForm, ImportPage, AuditLogPage, ReviewPage, ThemeSelect, UsersPage, SettingsPage],
+  declarations: [AdminLayout, OrganisationPage, ItemsPage, ItemForm, LessonsPage, LessonForm, ExercisesPage, ExerciseForm, ImportPage, AuditLogPage, ReviewPage, ThemeSelect, UsersPage, SettingsPage, ResourcesPage, ResourceForm],
   imports: [SharedModule, LayoutModule, DragDropModule, AdminRoutingModule],
 })
 export class AdminModule {}

@@ -1,0 +1,8 @@
+@use '../admin-kit' as kit;
+
+@include kit.header;
+@include kit.buttons;
+@include kit.fields;
+@include kit.filters;
+@include kit.alerts;
+@include kit.table(36rem);
