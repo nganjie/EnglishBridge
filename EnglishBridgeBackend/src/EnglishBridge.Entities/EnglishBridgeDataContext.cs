@@ -60,6 +60,8 @@ public sealed class EnglishBridgeDataContext(
 
     public DbSet<Writing> Writings => Set<Writing>();
 
+    public DbSet<Conversation> Conversations => Set<Conversation>();
+
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         var deleted = PrepareAudit();

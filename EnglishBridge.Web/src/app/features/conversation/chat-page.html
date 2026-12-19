@@ -1,0 +1,126 @@
+<a class="back" routerLink="/parler"><svg lucideArrowLeft aria-hidden="true"></svg>Situations</a>
+@let s = state();
+@switch (s.status) {
+  @case ('loading') {
+    <app-skeleton variant="block" />
+  }
+  @case ('error') {
+    @if (s.status === 'error') {
+      <app-error-state [message]="s.message" (retry)="load()" />
+    }
+  }
+  @case ('ready') {
+    @if (s.status === 'ready') {
+      @let c = s.conversation;
+      <header class="head">
+        <div class="head__text">
+          <h1>{{ c.scenario.title }}</h1>
+          <p>{{ c.scenario.situation }}</p>
+        </div>
+        <span class="head__turns">{{ c.learner_turns }} / {{ c.max_turns }}</span>
+      </header>
+
+      <ol class="thread" role="list" aria-live="polite">
+        @for (m of c.messages; track $index) {
+          <li class="bubble" [attr.data-speaker]="m.speaker">
+            @if (m.speaker === 'assistant') {
+              <span class="bubble__avatar" aria-hidden="true"><app-mascot [size]="32" /></span>
+              <div class="bubble__body">
+                <p class="bubble__text" lang="en">{{ m.text }}</p>
+                <app-listen-buttons [text]="m.text" [hideText]="true" />
+              </div>
+            } @else {
+              <div class="bubble__body">
+                <p class="bubble__text" lang="en">{{ m.text }}</p>
+                @if (m.corrections.length > 0) {
+                  <ul class="fixes" role="list" aria-label="Corrections">
+                    @for (f of m.corrections; track $index) {
+                      <li class="fix">
+                        <span class="fix__change"><del lang="en">{{ f.original }}</del><svg lucideArrowRight aria-hidden="true"></svg><ins lang="en">{{ f.correction }}</ins></span>
+                        @if (f.explanation) {
+                          <span class="fix__why">{{ f.explanation }}</span>
+                        }
+                      </li>
+                    }
+                  </ul>
+                } @else if (!$first) {
+                  <span class="bubble__ok"><svg lucideCheck aria-hidden="true"></svg>Correct</span>
+                }
+              </div>
+            }
+          </li>
+        }
+        @if (pending(); as text) {
+          <li class="bubble" data-speaker="learner">
+            <div class="bubble__body">
+              <p class="bubble__text" lang="en">{{ text }}</p>
+            </div>
+          </li>
+          <li class="bubble" data-speaker="assistant">
+            <span class="bubble__avatar" aria-hidden="true"><app-mascot [size]="32" mood="think" /></span>
+            <div class="bubble__body">
+              <p class="bubble__typing" role="status">L’IA écrit…</p>
+            </div>
+          </li>
+        }
+      </ol>
+
+      @if (c.ended) {
+        <section class="done" aria-labelledby="done-title">
+          <app-mascot [size]="64" mood="cheer" />
+          <div class="done__text">
+            <h2 id="done-title">Conversation terminée</h2>
+            <p>{{ c.learner_turns }} réplique{{ c.learner_turns > 1 ? 's' : '' }} · {{ correctionCount() }} erreur{{ correctionCount() > 1 ? 's' : '' }} corrigée{{ correctionCount() > 1 ? 's' : '' }}</p>
+          </div>
+          <a class="done__again" routerLink="/parler">Nouvelle conversation</a>
+        </section>
+      } @else {
+        <section class="composer" aria-label="Ta réplique">
+          @if (notice(); as message) {
+            <p class="alert" data-kind="info" role="status">{{ message }}</p>
+          }
+          @if (sendError(); as message) {
+            <p class="alert" data-kind="danger" role="alert">{{ message }}</p>
+          }
+          <div class="composer__row">
+            <textarea
+              rows="2"
+              lang="en"
+              aria-label="Ta réplique, en anglais"
+              placeholder="Your answer…"
+              [attr.maxlength]="maxLength"
+              [value]="text()"
+              (input)="text.set($any($event.target).value)"
+              (keydown)="onKeydown($event)"
+            ></textarea>
+            @if (micAvailable) {
+              <button
+                type="button"
+                class="composer__mic"
+                [attr.aria-pressed]="listening()"
+                [attr.aria-label]="listening() ? 'Arrêter l’écoute' : 'Dicter'"
+                [attr.title]="listening() ? 'Arrêter l’écoute' : 'Dicter'"
+                [disabled]="pending() !== null"
+                (click)="toggleMic()"
+              >
+                @if (listening()) {
+                  <svg lucideSquare aria-hidden="true"></svg>
+                } @else {
+                  <svg lucideMic aria-hidden="true"></svg>
+                }
+              </button>
+            }
+            <button type="button" class="composer__send" aria-label="Envoyer" title="Envoyer" [disabled]="!canSend()" (click)="send()">
+              <svg lucideSend aria-hidden="true"></svg>
+            </button>
+          </div>
+          <div class="composer__foot">
+            <small>{{ text().length }} / {{ maxLength }} · {{ c.remaining_today }} réplique{{ c.remaining_today > 1 ? 's' : '' }} restante{{ c.remaining_today > 1 ? 's' : '' }} aujourd’hui</small>
+            <button type="button" class="composer__end" [disabled]="ending() || pending() !== null" (click)="finish()">Terminer</button>
+          </div>
+        </section>
+      }
+      <span #end></span>
+    }
+  }
+}

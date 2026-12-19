@@ -2,7 +2,6 @@ using EnglishBridge.Api.Extensions;
 using EnglishBridge.Api.Services.Interfaces;
 using EnglishBridge.Entities;
 using EnglishBridge.Entities.Data;
-using EnglishBridge.Entities.Extensions;
 using EnglishBridge.Models;
 using EnglishBridge.Models.Content;
 using EnglishBridge.Models.Study;
@@ -85,7 +84,7 @@ public sealed class WritingService(
             return ApiResponse<WritingOptionsDto>.Fail(AuthErrorCodes.Unauthenticated);
         }
 
-        var level = await LevelAsync(userId, ct);
+        var level = await LevelGates.WorkingLevelAsync(db, userId, ct);
         return ApiResponse<WritingOptionsDto>.Ok(new WritingOptionsDto(
             options.Value.IsConfigured,
             await RemainingAsync(userId, ct),
@@ -130,7 +129,7 @@ public sealed class WritingService(
             return ApiResponse<WritingDto>.Fail(WritingErrorCodes.DailyLimit);
         }
 
-        var level = await LevelAsync(userId, ct);
+        var level = await LevelGates.WorkingLevelAsync(db, userId, ct);
         var correction = await corrector.CorrectAsync(prompt is null ? topic : $"{prompt.Title} — {prompt.Instructions}", text, level, ct);
         if (correction is null)
         {
@@ -150,7 +149,7 @@ public sealed class WritingService(
             CreatedAt = now,
         };
         db.Writings.Add(writing);
-        await SendMistakesToRevisionAsync(userId, correction, now, ct);
+        await MistakeRevision.ApplyAsync(db, fsrs, userId, correction.Mistakes.Select(m => m.Correction), now, ReviewOrigin.Writing, ct);
         await db.SaveChangesAsync(ct);
         return ApiResponse<WritingDto>.Ok(ToDto(writing, remaining - 1));
     }
@@ -184,46 +183,11 @@ public sealed class WritingService(
             : ApiResponse<WritingDto>.Ok(ToDto(writing, await RemainingAsync(userId, ct)));
     }
 
-    /// <summary>DE7 : une correction qui est exactement un élément publié renvoie sa carte « produire » en révision.</summary>
-    private async Task SendMistakesToRevisionAsync(Guid userId, WritingCorrection correction, DateTimeOffset now, CancellationToken ct)
-    {
-        var keys = correction.Mistakes
-            .Select(m => TextNormalization.Normalize(m.Correction))
-            .Where(k => k.Length > 0)
-            .Distinct()
-            .ToList();
-        if (keys.Count == 0)
-        {
-            return;
-        }
-
-        var itemIds = db.Items.Where(i => keys.Contains(i.NormalizedEnglish) && i.Status == ContentStatus.Validated).Select(i => i.Id);
-        var cards = await db.ReviewCards.Where(c => c.UserId == userId && c.Skill == Skill.Produce && itemIds.Contains(c.ItemId)).ToListAsync(ct);
-        foreach (var card in cards)
-        {
-            db.ReviewLogs.Add(fsrs.Apply(card, ReviewRating.Again, now, ReviewOrigin.Writing));
-        }
-    }
-
     private async Task<int> RemainingAsync(Guid userId, CancellationToken ct)
     {
         var dayStart = StudyDay.Start(clock.GetUtcNow(), null);
         var used = await db.Writings.CountAsync(w => w.UserId == userId && w.CreatedAt >= dayStart, ct);
         return Math.Max(0, options.Value.DailyCorrections - used);
-    }
-
-    /// <summary>Niveau travaillé : le premier niveau non validé au-dessus du niveau de départ.</summary>
-    private async Task<CefrLevel> LevelAsync(Guid userId, CancellationToken ct)
-    {
-        var gate = await LevelGates.GateAsync(db, userId, ct);
-        if (gate.Frontier is { } frontier)
-        {
-            return frontier;
-        }
-
-        var validated = await LevelGates.ValidatedLevelsAsync(db, userId, ct);
-        var highest = validated.Count > 0 ? validated.Max() : gate.Start;
-        return highest >= gate.Start ? highest : gate.Start;
     }
 
     private static int WordCount(string text) => text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;

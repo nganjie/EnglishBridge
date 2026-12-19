@@ -1,0 +1,257 @@
+@use 'ds';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(4);
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: ds.space(4);
+
+  @include ds.up(md) {
+    padding: ds.space(6) ds.space(4);
+  }
+}
+
+.back {
+  align-self: flex-start;
+  @include ds.button(ghost);
+}
+
+.head {
+  display: flex;
+  gap: ds.space(3);
+  align-items: flex-start;
+  justify-content: space-between;
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: ds.space(1);
+    min-width: 0;
+
+    > h1 {
+      @include ds.text(heading);
+      overflow-wrap: anywhere;
+    }
+
+    > p {
+      color: ds.color(text-muted);
+    }
+  }
+
+  &__turns {
+    flex: none;
+    @include ds.chip(coral);
+  }
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(3);
+  padding: 0;
+  list-style: none;
+}
+
+.bubble {
+  display: flex;
+  gap: ds.space(2);
+  align-items: flex-end;
+  max-width: 85%;
+
+  &[data-speaker='learner'] {
+    align-self: flex-end;
+    justify-content: flex-end;
+  }
+
+  &__avatar {
+    display: inline-flex;
+    flex: none;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: ds.space(2);
+    min-width: 0;
+    padding: ds.space(3) ds.space(4);
+    border-radius: ds.radius(lg);
+    background: ds.color(surface);
+    box-shadow: inset 0 0 0 1px ds.color(border);
+
+    [data-speaker='learner'] > & {
+      background: ds.color(accent-soft);
+      color: ds.color(on-accent-soft);
+      box-shadow: none;
+    }
+  }
+
+  &__text {
+    @include ds.text(body);
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+
+  &__typing {
+    color: ds.color(text-muted);
+  }
+
+  &__ok {
+    display: inline-flex;
+    gap: ds.space(1);
+    align-items: center;
+    color: ds.color(success);
+    @include ds.text(caption);
+
+    > svg {
+      width: 0.875rem;
+      height: 0.875rem;
+    }
+  }
+}
+
+.fixes {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(2);
+  padding: ds.space(2) 0 0;
+  border-top: 1px solid ds.color(border);
+  list-style: none;
+}
+
+.fix {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(1);
+
+  &__change {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: ds.space(1.5);
+    align-items: center;
+    @include ds.text(body-strong);
+
+    > del {
+      color: ds.color(danger);
+    }
+
+    > ins {
+      color: ds.color(success);
+      text-decoration: none;
+    }
+
+    > svg {
+      flex: none;
+      width: 0.875rem;
+      height: 0.875rem;
+      color: ds.color(text-subtle);
+    }
+  }
+
+  &__why {
+    color: ds.color(text-muted);
+    @include ds.text(caption);
+  }
+}
+
+.composer {
+  position: sticky;
+  // Au-dessus de la barre d'onglets du mobile, collante elle aussi.
+  bottom: calc(#{ds.size(tab-bar)} + env(safe-area-inset-bottom) + #{ds.space(2)});
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(2);
+  padding: ds.space(3);
+  @include ds.surface(raised, lg);
+
+  @include ds.up(lg) {
+    bottom: ds.space(4);
+  }
+
+  &__row {
+    display: flex;
+    gap: ds.space(2);
+    align-items: flex-end;
+
+    > textarea {
+      flex: 1;
+      min-width: 0;
+      resize: none;
+      @include ds.field;
+    }
+  }
+
+  &__mic {
+    flex: none;
+    @include ds.button(secondary);
+
+    &[aria-pressed='true'] {
+      background: ds.color(danger-soft);
+      color: ds.color(on-danger-soft);
+    }
+  }
+
+  &__send {
+    flex: none;
+    @include ds.button(cta);
+  }
+
+  &__mic,
+  &__send {
+    width: 2.75rem;
+    padding: 0;
+
+    > svg {
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+  }
+
+  &__foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: ds.space(2);
+    align-items: center;
+    justify-content: space-between;
+
+    > small {
+      color: ds.color(text-muted);
+      @include ds.text(caption);
+    }
+  }
+
+  &__end {
+    @include ds.button(ghost);
+  }
+}
+
+.done {
+  display: flex;
+  flex-wrap: wrap;
+  gap: ds.space(4);
+  align-items: center;
+  padding: ds.space(5);
+  @include ds.surface(raised, lg);
+
+  &__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: ds.space(1);
+    min-width: 12rem;
+
+    > h2 {
+      @include ds.text(heading);
+    }
+
+    > p {
+      color: ds.color(text-muted);
+    }
+  }
+
+  &__again {
+    @include ds.button(cta);
+  }
+}

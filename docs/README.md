@@ -72,3 +72,4 @@ Les fonctionnalités de la version 1, dans l'ordre de réalisation. Chaque ligne
 | 16 | `rappels` | Rappel quotidien par notification, bilan de la semaine signalé ; site installable (PWA) | [spec](specs/2026-12-18-rappels-design.md) | [plan](plans/2026-12-18-rappels.md) |
 | 17 | `prononciation` | Carte « dire » : répéter au micro, vérification par reconnaissance vocale ; shadowing | [spec](specs/2026-12-19-prononciation-design.md) | [plan](plans/2026-12-19-prononciation.md) |
 | 18 | `dictee-ecriture` | Dictée sur les exemples vus ; rédactions corrigées par l'IA, erreurs renvoyées en révision | [spec](specs/2026-12-19-dictee-ecriture-design.md) | [plan](plans/2026-12-19-dictee-ecriture.md) |
+| 19 | `conversations-ia` | Conversations avec l'IA sur des situations réelles, à l'écrit ou au micro, avec corrections renvoyées en révision | [spec](specs/2026-12-19-conversations-ia-design.md) | [plan](plans/2026-12-19-conversations-ia.md) |
