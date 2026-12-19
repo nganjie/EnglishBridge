@@ -1,0 +1,117 @@
+@use 'ds';
+
+.challenges {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(3);
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: ds.space(2) ds.space(3);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__title {
+    @include ds.text(heading);
+  }
+
+  &__left {
+    @include ds.chip(sun);
+  }
+
+  &__list {
+    display: grid;
+    gap: ds.space(3);
+
+    @include ds.up(md) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  &__last {
+    color: ds.color(text-muted);
+    @include ds.text(caption);
+  }
+}
+
+.challenge {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto auto;
+  gap: ds.space(2) ds.space(3);
+  padding: ds.space(4);
+  @include ds.surface(raised, md);
+
+  &__icon {
+    display: inline-flex;
+    grid-row: 1 / span 2;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: ds.radius(md);
+    @include ds.tone-variants;
+
+    > svg {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
+
+  &[data-done] &__icon {
+    background: ds.color(success-soft);
+    color: ds.color(on-success-soft);
+  }
+
+  &__title {
+    align-self: center;
+    @include ds.text(body-strong);
+    overflow-wrap: anywhere;
+  }
+
+  &__text {
+    color: ds.color(text-muted);
+    @include ds.text(caption);
+  }
+
+  &__bar {
+    grid-column: 1 / -1;
+    @include ds.progress-bar('violet');
+  }
+
+  &[data-done] &__bar {
+    @include ds.progress-bar('mint');
+  }
+
+  &__foot {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    gap: ds.space(2);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__progress {
+    @include ds.text(label);
+  }
+
+  &[data-done] &__progress {
+    color: ds.color(success);
+  }
+
+  &__off {
+    @include ds.chip(neutral);
+  }
+
+  &__go {
+    @include ds.button(secondary, sm);
+
+    > svg {
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+}

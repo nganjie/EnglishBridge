@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { ApiError, errorMessage } from '../../core/api/api-error';
 import { WritingApi } from '../../core/api/writing-api';
@@ -29,6 +30,8 @@ type CompositionState =
 export class CompositionPanel {
   private readonly api = inject(WritingApi);
   private readonly destroyRef = inject(DestroyRef);
+  /** Sujet demandé par un défi de la semaine (`?sujet=`). */
+  private readonly requested = inject(ActivatedRoute).snapshot.queryParamMap.get('sujet');
 
   protected readonly freeTopic = FREE_TOPIC;
   protected readonly dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' });
@@ -80,7 +83,8 @@ export class CompositionPanel {
         next: ({ options, history }) => {
           this.state.set({ status: 'ready', options, history });
           if (!this.promptId()) {
-            this.promptId.set(options.prompts[0]?.id ?? FREE_TOPIC);
+            const requested = options.prompts.find((p) => p.id === this.requested);
+            this.promptId.set(requested?.id ?? options.prompts[0]?.id ?? FREE_TOPIC);
           }
         },
         error: (e: unknown) => this.state.set({ status: 'error', message: errorMessage(ApiError.from(e).code) }),

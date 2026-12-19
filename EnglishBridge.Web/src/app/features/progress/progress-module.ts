@@ -8,10 +8,11 @@ import { LevelList } from './level-list';
 import { ProgressPage } from './progress-page';
 import { TestHistory } from './test-history';
 import { WeakItems } from './weak-items';
+import { WeeklyChallenges } from './weekly-challenges';
 import { WordBreakdown } from './word-breakdown';
 
 @NgModule({
-  declarations: [ProgressPage, DailyChart, ActivityCalendar, WordBreakdown, LevelList, DomainProgress, WeakItems, TestHistory],
+  declarations: [ProgressPage, DailyChart, ActivityCalendar, WordBreakdown, LevelList, DomainProgress, WeakItems, TestHistory, WeeklyChallenges],
   imports: [SharedModule, RouterModule.forChild([{ path: '', component: ProgressPage, title: 'Progression · EnglishBridge' }])],
 })
 export class ProgressModule {}

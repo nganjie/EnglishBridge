@@ -1,3 +1,4 @@
+import { WeeklyChallengesDto } from '../../core/api/challenge-models';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -69,6 +70,18 @@ const DOMAINS: DomainProgressDto[] = [
   },
 ];
 
+const CHALLENGES: WeeklyChallengesDto = {
+  week_start: '2026-12-14',
+  week_end: '2026-12-20',
+  days_left: 2,
+  last_week_completed: 1,
+  challenges: [
+    { kind: 'conversation', title: 'Converse : Demander son chemin', instructions: 'Tu cherches la gare.', target: 8, progress: 3, completed: false, available: true, level: 'a2', scenario_id: 'a2-1', prompt_id: null },
+    { kind: 'writing', title: 'Écris : Ton dernier week-end', instructions: 'Raconte ton week-end.', target: 40, progress: 0, completed: false, available: true, level: 'a2', scenario_id: null, prompt_id: 'a2-1' },
+    { kind: 'regularity', title: 'Pratique 5 jours', instructions: 'Un peu chaque jour.', target: 5, progress: 5, completed: true, available: true, level: 'a2', scenario_id: null, prompt_id: null },
+  ],
+};
+
 describe('ProgressPage', () => {
   let fixture: ComponentFixture<ProgressPage>;
   let http: HttpTestingController;
@@ -88,11 +101,12 @@ describe('ProgressPage', () => {
 
   afterEach(() => http.verify());
 
-  async function render(dashboard: DashboardDto = DASHBOARD): Promise<void> {
+  async function render(dashboard: DashboardDto = DASHBOARD, challenges: WeeklyChallengesDto = CHALLENGES): Promise<void> {
     http.expectOne((r) => r.url === '/api/progress/dashboard').flush(ok(dashboard));
     await fixture.whenStable();
     http.expectOne('/api/progress/domains').flush(ok(DOMAINS));
     http.expectOne((r) => r.url === '/api/progress/weak-items').flush(ok(dashboard.week.focus_items));
+    http.expectOne((r) => r.url === '/api/challenges' && r.params.has('tz')).flush(ok(challenges));
     http
       .expectOne((r) => r.url === '/api/tests/history')
       .flush(ok({ meta: { offset: 0, limit: 20, total: 1 }, data: [{ id: 'r1', theme_id: 't1', theme_name: 'Famille', level: 'a1', completed_at: '2026-12-10T10:00:00Z', score: 85, passed: true }] }));
@@ -159,6 +173,29 @@ describe('ProgressPage', () => {
 
     expect(element.querySelector('app-empty-state')?.textContent).toContain('Ta progression commence ici');
     expect(element.querySelector('.stat__delta')).toBeNull();
+  });
+
+  it('montre les défis de la semaine, leur progression et la page où les relever', async () => {
+    await render();
+
+    const cards = Array.from(element.querySelectorAll('.challenge'));
+    expect(cards.map((c) => c.querySelector('.challenge__title')?.textContent)).toEqual([
+      'Converse : Demander son chemin',
+      'Écris : Ton dernier week-end',
+      'Pratique 5 jours',
+    ]);
+    expect(cards[0].querySelector('.challenge__progress')?.textContent).toBe('3 / 8 répliques');
+    expect(cards[1].querySelector('a')?.getAttribute('href')).toBe('/ecrire?onglet=redaction&sujet=a2-1');
+    expect(cards[2].hasAttribute('data-done')).toBe(true);
+    expect(cards[2].querySelector('.challenge__progress')?.textContent).toBe('Réussi');
+    expect(element.querySelector('.challenges__left')?.textContent).toBe('Encore 2 jours');
+    expect(element.querySelector('.challenges__last')?.textContent).toContain('1 défi sur 3');
+  });
+
+  it('signale les défis oral et écrit indisponibles sans IA', async () => {
+    await render(DASHBOARD, { ...CHALLENGES, challenges: CHALLENGES.challenges.map((c) => ({ ...c, available: c.kind === 'regularity' })) });
+
+    expect(element.querySelectorAll('.challenge__off').length).toBe(2);
   });
 
   it('affiche une erreur et réessaie', async () => {
