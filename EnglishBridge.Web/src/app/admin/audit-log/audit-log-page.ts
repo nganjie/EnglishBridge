@@ -42,6 +42,8 @@ export class AuditLogPage {
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly expanded = signal<string | null>(null);
+  protected readonly undoing = signal<string | null>(null);
+  protected readonly notice = signal<string | null>(null);
 
   protected readonly dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'medium' });
 
@@ -74,6 +76,28 @@ export class AuditLogPage {
 
   protected setOffset(offset: number): void {
     this.query.update((q) => ({ ...q, offset }));
+  }
+
+  /** L'annulation est elle-même journalisée : elle peut à son tour être annulée. */
+  protected undo(entry: AuditLogEntryDto): void {
+    if (this.undoing()) {
+      return;
+    }
+
+    this.undoing.set(entry.id);
+    this.notice.set(null);
+    this.error.set(null);
+    this.content.undoAuditEntry(entry.id).subscribe({
+      next: () => {
+        this.undoing.set(null);
+        this.notice.set(`${this.actionLabels[entry.action]} annulée : ${this.label(entry)}.`);
+        this.query.update((q) => ({ ...q, offset: 0 }));
+      },
+      error: (e: unknown) => {
+        this.undoing.set(null);
+        this.error.set(errorMessage(ApiError.from(e).code));
+      },
+    });
   }
 
   protected toggle(id: string): void {

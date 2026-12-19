@@ -138,6 +138,11 @@ public sealed class EnglishBridgeDataContext(
                 action = AuditAction.Deleted;
                 softDeleted.Add(content);
             }
+            else if (entry.Entity is ContentEntity restored && restored.DeletedAt is null
+                     && entry.Property(nameof(ContentEntity.DeletedAt)).OriginalValue is not null)
+            {
+                action = AuditAction.Restored;
+            }
 
             entry.Entity.UpdatedAt = now;
             entry.Entity.UpdatedBy = actorId;
@@ -152,7 +157,7 @@ public sealed class EnglishBridgeDataContext(
                     EntityType = entry.Metadata.ClrType.Name,
                     EntityId = entry.Entity.Id,
                     Action = action,
-                    Before = action == AuditAction.Created ? null : Snapshot(entry, original: true),
+                    Before = action is AuditAction.Created or AuditAction.Restored ? null : Snapshot(entry, original: true),
                     After = action == AuditAction.Deleted ? null : Snapshot(entry, original: false),
                 });
             }
@@ -160,6 +165,28 @@ public sealed class EnglishBridgeDataContext(
 
         AuditLog.AddRange(journal);
         return softDeleted;
+    }
+
+    /// <summary>
+    /// Remet sur un contenu suivi les valeurs d'un instantané du journal (« before » d'une modification).
+    /// Les propriétés absentes de l'instantané ne changent pas.
+    /// </summary>
+    public void RestoreSnapshot(ContentEntity entity, string snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(entity);
+        using var document = JsonDocument.Parse(snapshot);
+        var entry = Entry(entity);
+        foreach (var property in entry.Properties)
+        {
+            var name = property.Metadata.Name;
+            if (name == nameof(EntityBase.Id) || NonAuditedProperties.Contains(name) || property.Metadata.IsShadowProperty()
+                || !document.RootElement.TryGetProperty(JsonNamingPolicy.SnakeCaseLower.ConvertName(name), out var value))
+            {
+                continue;
+            }
+
+            property.CurrentValue = value.Deserialize(property.Metadata.ClrType, AuditJsonOptions);
+        }
     }
 
     private static string Snapshot(EntityEntry entry, bool original)

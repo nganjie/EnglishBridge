@@ -11,7 +11,8 @@ public sealed record AuditLogEntryDto(
     Guid EntityId,
     AuditAction Action,
     JsonElement? Before,
-    JsonElement? After);
+    JsonElement? After,
+    bool CanUndo = false);
 
 public sealed record AuditLogQuery(
     string? EntityType = null,

@@ -17,6 +17,10 @@
   </div>
 </div>
 
+@if (notice(); as message) {
+  <p class="alert" data-kind="success" role="status"><svg lucideCircleCheck aria-hidden="true"></svg>{{ message }}</p>
+}
+
 @if (error(); as message) {
   <p class="alert" data-kind="danger" role="alert"><svg lucideTriangleAlert aria-hidden="true"></svg>{{ message }}</p>
 }
@@ -43,6 +47,12 @@
             <td>{{ entityLabels[entry.entity_type] ?? entry.entity_type }}</td>
             <td>{{ label(entry) }}</td>
             <td class="table__actions">
+              @if (entry.can_undo) {
+                <button type="button" class="icon-button" aria-label="Annuler cette action" title="Annuler cette action"
+                  [disabled]="undoing() !== null" [attr.aria-busy]="undoing() === entry.id" (click)="undo(entry)">
+                  <svg lucideRotateCcw aria-hidden="true"></svg>
+                </button>
+              }
               <button type="button" class="icon-button" [attr.aria-expanded]="expanded() === entry.id"
                 [attr.aria-label]="expanded() === entry.id ? 'Masquer le détail' : 'Voir le détail'"
                 [title]="expanded() === entry.id ? 'Masquer le détail' : 'Voir le détail'" (click)="toggle(entry.id)">
