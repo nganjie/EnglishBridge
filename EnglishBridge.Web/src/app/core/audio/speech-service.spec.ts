@@ -81,6 +81,33 @@ describe('SpeechService', () => {
     expect(speech.playing()).toBe('a');
   });
 
+  it('say : lit en français ou en anglais et dit si la lecture est allée au bout', async () => {
+    const speech = create([
+      { name: 'Daniel', lang: 'en-GB' },
+      { name: 'Thomas', lang: 'fr-FR' },
+    ]);
+
+    const french = speech.say('pomme', { lang: 'fr' });
+    expect(platform.spoken[0].voice?.name).toBe('Thomas');
+    expect(platform.spoken[0].lang).toBe('fr-FR');
+    platform.endSpeech();
+    await expect(french).resolves.toBe(true);
+
+    const english = speech.say('apple');
+    expect(platform.spoken[1].voice?.name).toBe('Daniel');
+    speech.stop();
+    await expect(english).resolves.toBe(false);
+    expect(speech.playing()).toBeNull();
+  });
+
+  it('say en français sans voix française : indique seulement la langue', () => {
+    const speech = create([{ name: 'Daniel', lang: 'en-GB' }]);
+
+    void speech.say('pomme', { lang: 'fr' });
+    expect(platform.spoken[0].lang).toBe('fr-FR');
+    expect(platform.spoken[0].voice).toBeUndefined();
+  });
+
   it('indisponible sans voix anglaise, disponible quand les voix arrivent', () => {
     const speech = create([{ name: 'Thomas', lang: 'fr-FR' }]);
     expect(speech.available()).toBe(false);

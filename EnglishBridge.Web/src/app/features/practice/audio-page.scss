@@ -1,0 +1,154 @@
+@use 'ds';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(5);
+  width: 100%;
+  max-width: 42rem;
+  margin-inline: auto;
+  padding: ds.space(4);
+
+  @include ds.up(md) {
+    padding: ds.space(6) ds.space(4);
+  }
+}
+
+.audio {
+  &__loading {
+    min-height: 20rem;
+  }
+
+  &__bar {
+    display: flex;
+    align-items: center;
+    gap: ds.space(3);
+  }
+
+  &__quit {
+    @include ds.icon-button(ghost);
+  }
+
+  &__progress {
+    flex: 1 1 auto;
+    @include ds.progress-bar(violet, 0.625rem);
+  }
+
+  &__count {
+    flex: none;
+    min-width: 4.5rem;
+    text-align: center;
+    @include ds.chip(violet);
+  }
+
+  &__title {
+    @include ds.text(subheading);
+    color: ds.color(text-muted);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: ds.space(3);
+  }
+
+  &__action {
+    @include ds.button(cta, lg);
+
+    svg {
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+  }
+
+  &__secondary {
+    @include ds.button(secondary, lg);
+  }
+}
+
+.player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: ds.space(3);
+  min-height: 16rem;
+  padding: ds.space(6) ds.space(5);
+  text-align: center;
+  @include ds.surface(raised, xl);
+
+  &__kicker {
+    color: ds.color(text-muted);
+    @include ds.text(label);
+  }
+
+  &__prompt {
+    @include ds.text(word);
+    overflow-wrap: anywhere;
+  }
+
+  &__answer {
+    color: ds.color(on-success-soft);
+    @include ds.text(word-sm);
+    overflow-wrap: anywhere;
+  }
+
+  &__example {
+    color: ds.color(text-muted);
+    @include ds.text(body);
+  }
+
+  &__wait {
+    min-height: 2rem;
+    color: ds.color(text-subtle);
+    @include ds.text(body-strong);
+
+    &[data-active] {
+      color: ds.color(accent);
+    }
+  }
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: ds.space(4);
+
+  &__skip {
+    @include ds.icon-button(secondary, lg);
+  }
+
+  &__play {
+    @include ds.button(cta, lg);
+    display: inline-grid;
+    place-items: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    padding: 0;
+    border-radius: ds.radius(pill);
+
+    svg {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+  }
+}
+
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: ds.space(3);
+
+  &__group {
+    @include ds.segmented(sm);
+  }
+}
+
+.alert {
+  @include ds.alert(warning);
+}

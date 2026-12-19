@@ -154,3 +154,12 @@
     color: ds.color(text-subtle);
   }
 }
+
+.audio {
+  @include ds.button(secondary, sm);
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}

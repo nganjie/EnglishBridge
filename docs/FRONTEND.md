@@ -117,6 +117,7 @@ Règles de dépendance : `features/*` et `admin/` peuvent utiliser `core/` et `s
 ### Icônes
 
 - Bibliothèque unique : **Lucide**, paquet officiel `@lucide/angular` (l'ancien `lucide-angular` ne supporte pas Angular 22). Une icône s'écrit `<svg lucideCircleCheck aria-hidden="true"></svg>` ; son composant (`LucideCircleCheck`) est déclaré dans la liste `ICONS` de `shared/icons.ts`. Une icône choisie par une donnée (domaine, entrée de menu) s'écrit `<svg [lucideIcon]="nom">` : son composant doit figurer dans `NAMED_ICONS`, registre fourni par `SharedModule` et `LayoutModule` (`provideNamedIcons()`). Pas de SVG dessiné à la main quand une icône Lucide existe.
+- Chaque icône Lucide, même importée par un module chargé à la demande, s'ajoute au bundle initial (budget de 600 ko) : réutiliser une icône déjà déclarée avant d'en ajouter une.
 - **Icône seule** pour les gestes universels : écouter (`volume-2`), ralentir (`snail`), suivant / précédent, fermer, modifier, supprimer, rechercher, filtrer, télécharger, annuler / rétablir. Chaque bouton icône a un `aria-label` explicite et une infobulle au survol sur ordinateur.
 - **Icône + texte** pour les actions qui engagent la progression ou le contenu : « Vérifier », « Je savais », « À revoir », « Valider », « Rejeter ». Sur téléphone il n'y a pas de survol : une mauvaise interprétation fausserait la note de révision ou validerait un contenu par erreur.
 - Pas de rectangle arrondi avec du texte là où un symbole familier suffit.

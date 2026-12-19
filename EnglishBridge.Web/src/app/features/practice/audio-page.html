@@ -1,0 +1,90 @@
+@let s = state();
+@switch (s.status) {
+  @case ('loading') {
+    <div class="audio__loading" role="status" aria-label="Chargement">
+      <app-skeleton variant="block" />
+    </div>
+  }
+  @case ('error') {
+    @if (s.status === 'error') {
+      <app-error-state [message]="s.message" (retry)="retry()" />
+    }
+  }
+  @case ('choosing') {
+    @if (s.status === 'choosing') {
+      <app-practice-choices [options]="s.options" [audio]="true" />
+    }
+  }
+  @case ('running') {
+    @if (current(); as item) {
+      <header class="audio__bar">
+        <a class="audio__quit" routerLink="/reviser/audio" aria-label="Quitter le mode audio" title="Quitter le mode audio"><svg lucideX aria-hidden="true"></svg></a>
+        <div class="audio__progress" role="progressbar" aria-label="Avancement de l’écoute" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="progress()" [style.--value]="progress()"></div>
+        <span class="audio__count">{{ index() + 1 }} / {{ total() }}</span>
+      </header>
+      <h1 class="audio__title">{{ title() }}</h1>
+
+      @if (!available()) {
+        <p class="alert" data-kind="warning" role="status">Aucune voix anglaise sur cet appareil : le mode audio ne peut pas lire les mots.</p>
+      }
+
+      <section class="player" aria-live="polite">
+        <p class="player__kicker">{{ settings().direction === 'fr-en' ? 'Comment dit-on…' : 'Que veut dire…' }}</p>
+        <p class="player__prompt" [attr.lang]="settings().direction === 'fr-en' ? 'fr' : 'en'">{{ prompt() }}</p>
+        @if (revealed()) {
+          <p class="player__answer" [attr.lang]="settings().direction === 'fr-en' ? 'en' : 'fr'">{{ answer() }}</p>
+          @if (phase() === 'example' && item.examples[0]; as example) {
+            <p class="player__example" lang="en">{{ example.english }}</p>
+          }
+        } @else {
+          <p class="player__wait" [attr.data-active]="playing() && phase() === 'waiting' || null">{{ playing() && phase() === 'waiting' ? 'À toi…' : '…' }}</p>
+        }
+      </section>
+
+      <div class="controls">
+        <button type="button" class="controls__skip" aria-label="Élément précédent" title="Élément précédent" [disabled]="index() === 0" (click)="skip(-1)">
+          <svg lucideChevronLeft aria-hidden="true"></svg>
+        </button>
+        <button type="button" class="controls__play" [attr.aria-label]="playing() ? 'Arrêter' : 'Écouter'" [title]="playing() ? 'Arrêter' : 'Écouter'" [disabled]="!available()" (click)="toggle()">
+          @if (playing()) {
+            <svg lucideSquare aria-hidden="true"></svg>
+          } @else {
+            <svg lucidePlay aria-hidden="true"></svg>
+          }
+        </button>
+        <button type="button" class="controls__skip" aria-label="Élément suivant" title="Élément suivant" [disabled]="index() + 1 >= total()" (click)="skip(1)">
+          <svg lucideChevronRight aria-hidden="true"></svg>
+        </button>
+      </div>
+
+      <div class="settings">
+        <div class="settings__group" role="group" aria-label="Sens de la question">
+          <button type="button" [attr.aria-pressed]="settings().direction === 'fr-en'" (click)="setDirection('fr-en')">FR → EN</button>
+          <button type="button" [attr.aria-pressed]="settings().direction === 'en-fr'" (click)="setDirection('en-fr')">EN → FR</button>
+        </div>
+        <div class="settings__group" role="group" aria-label="Temps pour répondre">
+          @for (pause of pauses; track pause) {
+            <button type="button" [attr.aria-pressed]="settings().pause === pause" [attr.aria-label]="pause + ' secondes pour répondre'" (click)="setPause(pause)">{{ pause }} s</button>
+          }
+        </div>
+      </div>
+    }
+  }
+  @case ('done') {
+    @if (s.status === 'done') {
+      @if (s.empty) {
+        <app-empty-state heading="Rien à écouter ici pour l'instant" mood="think">
+          <a class="audio__secondary" routerLink="/reviser/audio">Autres choix</a>
+        </app-empty-state>
+      } @else {
+        <app-empty-state [heading]="title()" mood="cheer">
+          <p>Écoute terminée : {{ s.count }} élément{{ s.count > 1 ? 's' : '' }}.</p>
+        </app-empty-state>
+        <div class="audio__actions">
+          <button type="button" class="audio__action" (click)="restart()"><svg lucideRotateCcw aria-hidden="true"></svg>Réécouter</button>
+          <a class="audio__secondary" routerLink="/reviser/audio">Autres choix</a>
+        </div>
+      }
+    }
+  }
+}
