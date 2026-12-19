@@ -245,6 +245,8 @@ export interface ReviewSelection {
   lessons: ReviewTarget[];
   exercises: ReviewTarget[];
   resources: ReviewTarget[];
+  /** Motif d'un rejet, lu par l'IA (500 caractères au plus). */
+  reason?: string;
 }
 
 export interface ReviewLineResult {

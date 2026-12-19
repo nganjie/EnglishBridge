@@ -25,6 +25,7 @@ internal static class ContentEntityConfiguration
     {
         builder.HasQueryFilter(e => e.DeletedAt == null);
         builder.Property(e => e.Version).IsRowVersion();
+        builder.Property(e => e.RejectionReason).HasMaxLength(500);
     }
 
     /// <summary>Valeur stockée en jsonb ; comparée par sa forme sérialisée pour le suivi des modifications.</summary>

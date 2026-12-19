@@ -147,4 +147,46 @@ public sealed class AiContentServiceTests(TestDatabaseFixture database)
         report.Results[1].Outcome.ShouldBe(AddItemOutcome.Invalid);
         report.Results[1].Details.ShouldBeAssignableTo<IReadOnlyDictionary<string, string>>()!["human_audio_url"].ShouldBe(FieldErrorCodes.Invalid);
     }
+
+    [Fact]
+    public async Task Coverage_CountsLiveContent_AndListsWhatIsMissing()
+    {
+        var theme = await ContentSamples.CreateThemeAsync(database, ct);
+        await ContentSamples.AddItemAsync(database, theme.Id, "cat", ct);
+        await ContentSamples.AddItemAsync(database, theme.Id, "dog", ct, ContentStatus.PendingReview);
+        await ContentSamples.AddItemAsync(database, theme.Id, "cow", ct, ContentStatus.Rejected);
+        await ContentSamples.AddLessonAsync(database, theme.Id, CefrLevel.A1, ct);
+        await ContentSamples.AddLessonAsync(database, theme.Id, CefrLevel.A2, ct);
+        await using var context = database.CreateContext(TestActor.Ai);
+
+        var a1 = (await Service(context).GetCoverageAsync(CefrLevel.A1, ct)).Data!.Single(t => t.ThemeId == theme.Id);
+        var a2 = (await Service(context).GetCoverageAsync(CefrLevel.A2, ct)).Data!.Single(t => t.ThemeId == theme.Id);
+
+        (a1.Items, a1.Lessons, a1.Exercises, a1.Resources, a1.PendingReview).ShouldBe((2, 1, 0, 0, 1));
+        a1.Missing.ShouldBe(["items: 2/15", "exercises: 0/8", "resources: 0/1"]);
+        (a2.Items, a2.Lessons).ShouldBe((0, 1));
+    }
+
+    [Fact]
+    public async Task Rejections_GiveTheReason_MostRecentFirst()
+    {
+        var theme = await ContentSamples.CreateThemeAsync(database, ct);
+        var item = await ContentSamples.AddItemAsync(database, theme.Id, "colour", ct, ContentStatus.PendingReview);
+        await ContentSamples.AddItemAsync(database, theme.Id, "valid", ct);
+        await using (var admin = database.CreateContext(TestActor.Admin))
+        {
+            var result = await new ReviewService(admin).RejectAsync(
+                new ReviewSelection([new ReviewTarget(item.Id, item.Version)], null, Reason: "  Phonétique absente.  "), ct);
+            result.Data!.Succeeded.ShouldBe(1);
+        }
+
+        await using var context = database.CreateContext(TestActor.Ai);
+        var rejections = (await Service(context).ListRejectionsAsync(500, ct)).Data!;
+
+        var found = rejections.Single(r => r.Id == item.Id);
+        (found.Kind, found.ThemeName, found.Reason).ShouldBe((ReviewKind.Item, theme.Name, "Phonétique absente."));
+        found.Text.ShouldStartWith("colour");
+        rejections.Count.ShouldBeLessThanOrEqualTo(AiContentService.MaxRejections);
+        rejections.Select(r => r.RejectedAt).ShouldBeInOrder(SortDirection.Descending);
+    }
 }

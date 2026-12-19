@@ -51,7 +51,8 @@ public sealed record ReviewCountDto(int Items, int Lessons, int Exercises, int R
 /// <summary>Une ligne à traiter, avec la version lue (contrôle de concurrence).</summary>
 public sealed record ReviewTarget(Guid Id, uint Version);
 
-public sealed record ReviewSelection(IReadOnlyList<ReviewTarget>? Items, IReadOnlyList<ReviewTarget>? Lessons, IReadOnlyList<ReviewTarget>? Exercises = null, IReadOnlyList<ReviewTarget>? Resources = null);
+/// <summary>Lignes à valider ou rejeter ; <see cref="Reason"/> : motif d'un rejet (500 caractères au plus), lu par l'IA.</summary>
+public sealed record ReviewSelection(IReadOnlyList<ReviewTarget>? Items, IReadOnlyList<ReviewTarget>? Lessons, IReadOnlyList<ReviewTarget>? Exercises = null, IReadOnlyList<ReviewTarget>? Resources = null, string? Reason = null);
 
 public sealed record ReviewLineResult(ReviewKind Kind, Guid Id, bool Success, string? ErrorCode);
 

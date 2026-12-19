@@ -36,6 +36,10 @@
   min-height: ds.size(touch);
   margin-bottom: ds.space(3);
 
+  .field {
+    flex: 0 1 20rem;
+  }
+
   &__count {
     flex: 1 1 auto;
     color: ds.color(text-muted);

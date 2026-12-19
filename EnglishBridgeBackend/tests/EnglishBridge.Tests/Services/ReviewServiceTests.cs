@@ -169,4 +169,39 @@ public sealed class ReviewServiceTests(TestDatabaseFixture database)
         unknown.Data!.Results.Single().ErrorCode.ShouldBe(ContentErrorCodes.NotFound);
         empty.ErrorCode.ShouldBe(ContentErrorCodes.ValidationInvalid);
     }
+
+    [Fact]
+    public async Task Reject_StoresTheReason_AndValidateClearsIt()
+    {
+        var theme = await ContentSamples.CreateThemeAsync(database, ct);
+        var item = await ContentSamples.AddItemAsync(database, theme.Id, "reason", ct, ContentStatus.PendingReview);
+        await using (var context = database.CreateContext(TestActor.Admin))
+        {
+            (await new ReviewService(context).RejectAsync(new ReviewSelection([new ReviewTarget(item.Id, item.Version)], null, Reason: "Niveau trop élevé."), ct)).Success.ShouldBeTrue();
+        }
+
+        await using (var context = database.CreateContext(TestActor.Admin))
+        {
+            var rejected = await context.Items.SingleAsync(i => i.Id == item.Id, ct);
+            rejected.RejectionReason.ShouldBe("Niveau trop élevé.");
+            (await new ReviewService(context).ValidateAsync(new ReviewSelection([new ReviewTarget(rejected.Id, rejected.Version)], null, Reason: "ignoré"), ct)).Success.ShouldBeTrue();
+        }
+
+        await using var check = database.CreateContext(TestActor.Admin);
+        var validated = await check.Items.SingleAsync(i => i.Id == item.Id, ct);
+        (validated.Status, validated.RejectionReason).ShouldBe((ContentStatus.Validated, null));
+    }
+
+    [Fact]
+    public async Task Reject_RefusesATooLongReason()
+    {
+        var theme = await ContentSamples.CreateThemeAsync(database, ct);
+        var item = await ContentSamples.AddItemAsync(database, theme.Id, "long", ct, ContentStatus.PendingReview);
+        await using var context = database.CreateContext(TestActor.Admin);
+
+        var result = await new ReviewService(context).RejectAsync(new ReviewSelection([new ReviewTarget(item.Id, item.Version)], null, Reason: new string('x', 501)), ct);
+
+        result.Success.ShouldBeFalse();
+        result.ErrorCode.ShouldBe(ContentErrorCodes.ValidationInvalid);
+    }
 }

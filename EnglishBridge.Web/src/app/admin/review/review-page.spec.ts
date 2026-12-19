@@ -146,4 +146,22 @@ describe('ReviewPage', () => {
     expect(button('Rejeter la sélection')).toBeUndefined();
     expect(element.textContent).toContain('Aucun contenu rejeté.');
   });
+
+  it('envoie le motif du rejet avec la sélection, puis le vide', async () => {
+    const reason = element.querySelector<HTMLInputElement>('.selection-bar input')!;
+    reason.value = '  Phonétique absente.  ';
+    reason.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    button('Rejeter').click();
+
+    const request = http.expectOne('/api/admin/review/reject');
+    expect(request.request.body.reason).toBe('Phonétique absente.');
+    request.flush(ok({ succeeded: 1, failed: 0, results: [] }));
+    await fixture.whenStable();
+    http.expectOne((r) => r.url === '/api/admin/review').flush(ok(page()));
+    http.expectOne('/api/admin/review/count').flush(ok({ items: 0, lessons: 0, exercises: 0 }));
+    await fixture.whenStable();
+
+    expect(element.querySelector<HTMLInputElement>('.selection-bar input')!.value).toBe('');
+  });
 });

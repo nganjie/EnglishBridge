@@ -49,6 +49,8 @@ export class ReviewPage implements OnInit {
   protected readonly page = signal<PaginatedResponse<ReviewEntryDto> | null>(null);
   protected readonly loading = signal(true);
   protected readonly busy = signal(false);
+  /** Motif envoyé avec un rejet, lu par l'IA (spec charte-editoriale, CE5). */
+  protected readonly reason = signal('');
   protected readonly error = signal<string | null>(null);
   protected readonly report = signal<ReviewReport | null>(null);
   protected readonly selected = signal<ReadonlySet<string>>(new Set());
@@ -193,6 +195,7 @@ export class ReviewPage implements OnInit {
       lessons: entries.filter((e) => e.kind === 'lesson').map(({ id, version }) => ({ id, version })),
       exercises: entries.filter((e) => e.kind === 'exercise').map(({ id, version }) => ({ id, version })),
       resources: entries.filter((e) => e.kind === 'resource').map(({ id, version }) => ({ id, version })),
+      ...(decision === 'reject' && this.reason().trim() ? { reason: this.reason().trim() } : {}),
     };
     this.decidedTexts.set(new Map(entries.map((e) => [e.id, e.text])));
     this.busy.set(true);
@@ -203,6 +206,9 @@ export class ReviewPage implements OnInit {
           this.busy.set(false);
           this.error.set(null);
           this.report.set(report.failed > 0 ? report : null);
+          if (decision === 'reject') {
+            this.reason.set('');
+          }
           this.reload();
         },
         error: (e: unknown) => {
