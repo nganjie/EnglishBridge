@@ -88,6 +88,9 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IPushSender, PushSender>();
         services.AddScoped<IReminderService, ReminderService>();
         services.AddHostedService<ReminderWorker>();
+        services.AddOptions<ClaudeOptions>().Bind(configuration.GetSection(ClaudeOptions.SectionName));
+        services.AddSingleton<IWritingCorrector, ClaudeWritingCorrector>();
+        services.AddScoped<IWritingService, WritingService>();
 
         services.AddEnglishBridgeAccounts(configuration);
         services.AddEnglishBridgeAuthentication(configuration);

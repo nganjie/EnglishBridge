@@ -1,0 +1,27 @@
+@use 'ds';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(5);
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: ds.space(4);
+
+  @include ds.up(md) {
+    padding: ds.space(6) ds.space(4);
+  }
+}
+
+.tabs {
+  align-self: flex-start;
+  @include ds.segmented;
+
+  > a {
+    > svg {
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+  }
+}

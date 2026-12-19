@@ -1,0 +1,53 @@
+@let w = writing();
+@let c = w.correction;
+<header class="summary">
+  <app-mascot [size]="72" [mood]="c.mistakes.length === 0 ? 'cheer' : 'happy'" />
+  <div class="summary__text">
+    <h2>{{ w.topic }}</h2>
+    <p>{{ c.feedback }}</p>
+    <ul class="summary__chips" role="list">
+      <li data-tone="coral">{{ c.mistakes.length }} erreur{{ c.mistakes.length > 1 ? 's' : '' }}</li>
+      @if (c.estimated_level; as level) {
+        <li data-tone="violet">Niveau estimé : {{ level | uppercase }}</li>
+      }
+    </ul>
+  </div>
+</header>
+
+@if (c.mistakes.length > 0) {
+  <section class="block" aria-labelledby="mistakes-title">
+    <h3 class="block__title" id="mistakes-title">Erreurs</h3>
+    <ol class="mistakes">
+      @for (m of c.mistakes; track $index) {
+        <li class="mistake">
+          <p class="mistake__fix" lang="en">
+            @if (m.original) {
+              <del>{{ m.original }}</del>
+            }
+            <svg lucideArrowRight aria-hidden="true"></svg>
+            <ins>{{ m.correction || '—' }}</ins>
+          </p>
+          <span class="mistake__category">{{ categories[m.category] }}</span>
+          <p class="mistake__explanation">{{ m.explanation }}</p>
+        </li>
+      }
+    </ol>
+  </section>
+}
+
+<section class="block" aria-labelledby="corrected-title">
+  <h3 class="block__title" id="corrected-title">Texte corrigé</h3>
+  <p class="block__text" lang="en">{{ c.corrected }}</p>
+</section>
+
+@if (c.natural !== c.corrected) {
+  <section class="block" aria-labelledby="natural-title">
+    <h3 class="block__title" id="natural-title">Plus naturel</h3>
+    <p class="block__text" lang="en">{{ c.natural }}</p>
+  </section>
+}
+
+<details class="original">
+  <summary>Mon texte</summary>
+  <p lang="en">{{ w.text }}</p>
+</details>

@@ -1,0 +1,136 @@
+@use 'ds';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(4);
+}
+
+.summary {
+  display: flex;
+  gap: ds.space(4);
+  align-items: flex-start;
+  padding: ds.space(5);
+  @include ds.surface(raised, lg);
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: ds.space(2);
+    min-width: 0;
+
+    > h2 {
+      @include ds.text(heading);
+      overflow-wrap: anywhere;
+    }
+
+    > p {
+      color: ds.color(text-muted);
+    }
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: ds.space(2);
+
+    > li {
+      @include ds.chip(neutral);
+      @include ds.tone-variants;
+    }
+  }
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(3);
+  padding: ds.space(5);
+  @include ds.surface(raised, lg);
+
+  &__title {
+    @include ds.text(subheading);
+  }
+
+  &__text {
+    @include ds.text(word-sm);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+}
+
+.mistakes {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  list-style: none;
+}
+
+.mistake {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: ds.space(1) ds.space(3);
+  padding-block: ds.space(3);
+  border-top: 1px solid ds.color(border);
+
+  &:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+
+  &__fix {
+    display: flex;
+    flex-wrap: wrap;
+    gap: ds.space(2);
+    align-items: center;
+    @include ds.text(word-sm);
+    overflow-wrap: anywhere;
+
+    > del {
+      color: ds.color(danger);
+    }
+
+    > ins {
+      color: ds.color(on-success-soft);
+      text-decoration: none;
+    }
+
+    > svg {
+      flex: none;
+      width: 1rem;
+      height: 1rem;
+      color: ds.color(text-subtle);
+    }
+  }
+
+  &__category {
+    align-self: start;
+    @include ds.chip(sky);
+  }
+
+  &__explanation {
+    grid-column: 1 / -1;
+    color: ds.color(text-muted);
+  }
+}
+
+.original {
+  padding: ds.space(4) ds.space(5);
+  @include ds.surface(raised, lg);
+
+  > summary {
+    cursor: pointer;
+    @include ds.text(label);
+  }
+
+  > p {
+    margin-top: ds.space(3);
+    color: ds.color(text-muted);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+}

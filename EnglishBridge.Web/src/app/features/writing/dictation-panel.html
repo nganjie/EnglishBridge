@@ -1,0 +1,75 @@
+@let s = state();
+@switch (s.status) {
+  @case ('loading') {
+    <app-skeleton variant="block" />
+  }
+  @case ('error') {
+    @if (s.status === 'error') {
+      <app-error-state [message]="s.message" (retry)="load()" />
+    }
+  }
+  @case ('empty') {
+    <app-empty-state heading="Pas encore de phrase à dicter" mood="think">
+      <p>Les dictées reprennent les exemples des mots déjà vus.</p>
+      <a class="dictation__action" routerLink="/session">Faire ma session</a>
+    </app-empty-state>
+  }
+  @case ('running') {
+    @if (current(); as sentence) {
+      <div class="dictation__bar">
+        <div class="dictation__progress" role="progressbar" aria-label="Avancement de la dictée" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="progress()" [style.--value]="progress()"></div>
+        <span class="dictation__count">{{ position() }}</span>
+      </div>
+
+      <section class="card" aria-label="Phrase à écrire">
+        <div class="card__listen">
+          <app-listen-buttons [text]="sentence.text" [hideText]="true" />
+          <span>Écoute, puis écris la phrase.</span>
+        </div>
+
+        @if (result(); as r) {
+          <div class="result" [attr.data-correct]="r.correct" role="status">
+            <p class="result__verdict">
+              @if (r.correct) {
+                <svg lucideCircleCheck aria-hidden="true"></svg>Parfait
+              } @else {
+                <svg lucideCircleX aria-hidden="true"></svg>Presque
+              }
+            </p>
+            <p class="result__line" aria-label="La phrase">
+              @for (word of r.expected; track $index) {
+                <span [attr.data-status]="word.status">{{ word.text }}</span>
+              }
+            </p>
+            @if (!r.correct) {
+              <p class="result__line" aria-label="Ta réponse">
+                @for (word of r.given; track $index) {
+                  <span [attr.data-status]="word.status">{{ word.text }}</span>
+                }
+              </p>
+            }
+            <p class="result__translation">{{ r.translation }}</p>
+          </div>
+          <button type="button" class="card__primary" (click)="next()">Suivante<svg lucideArrowRight aria-hidden="true"></svg></button>
+        } @else {
+          <label class="card__field">
+            <span>Ta réponse</span>
+            <textarea rows="2" autocomplete="off" autocapitalize="off" spellcheck="false" lang="en" [value]="answer()" (input)="answer.set($any($event.target).value)" (keydown.enter)="$event.preventDefault(); check()"></textarea>
+          </label>
+          @if (checkError(); as message) {
+            <p class="alert" data-kind="danger" role="alert">{{ message }}</p>
+          }
+          <button type="button" class="card__primary" [disabled]="answer().trim().length === 0" [attr.aria-busy]="busy()" (click)="check()">Vérifier</button>
+        }
+      </section>
+    }
+  }
+  @case ('done') {
+    @if (s.status === 'done') {
+      <app-empty-state heading="Dictée terminée" [mood]="correct() * 2 >= s.total ? 'cheer' : 'think'">
+        <p>{{ correct() }} phrase{{ correct() > 1 ? 's' : '' }} juste{{ correct() > 1 ? 's' : '' }} sur {{ s.total }}. Les phrases ratées reviendront en révision.</p>
+        <button type="button" class="dictation__action" (click)="load()"><svg lucideRotateCcw aria-hidden="true"></svg>Nouvelle dictée</button>
+      </app-empty-state>
+    }
+  }
+}

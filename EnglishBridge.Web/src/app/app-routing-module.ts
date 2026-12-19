@@ -23,6 +23,7 @@ const routes: Routes = [
       { path: 'tests', loadChildren: () => import('./features/tests/tests-module').then((m) => m.TestsModule) },
       { path: 'session', loadChildren: () => import('./features/study/study-module').then((m) => m.StudyModule) },
       { path: 'reviser', loadChildren: () => import('./features/practice/practice-module').then((m) => m.PracticeModule) },
+      { path: 'ecrire', loadChildren: () => import('./features/writing/writing-module').then((m) => m.WritingModule) },
       { path: 'progression', loadChildren: () => import('./features/progress/progress-module').then((m) => m.ProgressModule) },
       { path: 'profil', loadChildren: () => import('./features/profile/profile-module').then((m) => m.ProfileModule) },
     ],

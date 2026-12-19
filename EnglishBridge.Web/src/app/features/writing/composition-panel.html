@@ -1,0 +1,77 @@
+@let s = state();
+@switch (s.status) {
+  @case ('loading') {
+    <app-skeleton variant="block" />
+  }
+  @case ('error') {
+    @if (s.status === 'error') {
+      <app-error-state [message]="s.message" (retry)="load()" />
+    }
+  }
+  @case ('ready') {
+    @if (s.status === 'ready') {
+      @if (opened(); as writing) {
+        <button type="button" class="composition__back" (click)="close()"><svg lucideArrowLeft aria-hidden="true"></svg>Nouvelle rédaction</button>
+        <app-correction-view [writing]="writing" />
+      } @else {
+        @if (!s.options.available) {
+          <p class="alert" data-kind="info" role="status">La correction n’est pas activée sur ce serveur.</p>
+        }
+        <section class="form" aria-labelledby="composition-title">
+          <div class="form__head">
+            <h2 id="composition-title">Rédaction · {{ s.options.level | uppercase }}</h2>
+            <span class="form__quota">{{ s.options.remaining_today }} correction{{ s.options.remaining_today > 1 ? 's' : '' }} restante{{ s.options.remaining_today > 1 ? 's' : '' }} aujourd’hui</span>
+          </div>
+
+          <label class="form__field">
+            <span>Sujet</span>
+            <select (change)="promptId.set($any($event.target).value)">
+              @for (p of s.options.prompts; track p.id) {
+                <option [value]="p.id" [selected]="p.id === promptId()">{{ p.title }}</option>
+              }
+              <option [value]="freeTopic" [selected]="promptId() === freeTopic">Sujet libre</option>
+            </select>
+          </label>
+
+          @if (prompt(); as p) {
+            <p class="form__instructions">{{ p.instructions }}</p>
+          } @else {
+            <label class="form__field">
+              <span>Ton sujet</span>
+              <input type="text" maxlength="200" [value]="topic()" (input)="topic.set($any($event.target).value)" />
+            </label>
+          }
+
+          <label class="form__field">
+            <span>Ton texte, en anglais</span>
+            <textarea rows="8" lang="en" maxlength="4000" [value]="text()" (input)="text.set($any($event.target).value)"></textarea>
+            <small>{{ wordCount() }} mot{{ wordCount() > 1 ? 's' : '' }} ({{ lengthHint() }})</small>
+          </label>
+
+          @if (submitError(); as message) {
+            <p class="alert" data-kind="danger" role="alert">{{ message }}</p>
+          }
+          <button type="button" class="form__submit" [disabled]="!canSubmit()" [attr.aria-busy]="busy()" (click)="submit()">
+            <svg lucideSparkles aria-hidden="true"></svg>{{ busy() ? 'Correction en cours…' : 'Corriger' }}
+          </button>
+        </section>
+
+        @if (s.history.length > 0) {
+          <section class="history" aria-labelledby="history-title">
+            <h2 class="history__title" id="history-title">Mes rédactions</h2>
+            <ul class="history__list" role="list">
+              @for (h of s.history; track h.id) {
+                <li>
+                  <button type="button" class="entry" (click)="open(h.id)">
+                    <span class="entry__topic">{{ h.topic }}</span>
+                    <span class="entry__meta">{{ dateFormat.format(toDate(h.created_at)) }} · {{ h.word_count }} mots · {{ h.mistake_count }} erreur{{ h.mistake_count > 1 ? 's' : '' }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      }
+    }
+  }
+}

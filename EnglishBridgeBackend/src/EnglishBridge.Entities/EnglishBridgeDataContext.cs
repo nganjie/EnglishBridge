@@ -58,6 +58,8 @@ public sealed class EnglishBridgeDataContext(
 
     public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
 
+    public DbSet<Writing> Writings => Set<Writing>();
+
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         var deleted = PrepareAudit();

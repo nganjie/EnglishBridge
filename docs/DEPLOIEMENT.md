@@ -95,6 +95,8 @@ docker run --rm node:22-alpine npx -y web-push generate-vapid-keys
 
 Copie la clé « Public Key » dans `PUSH_PUBLIC_KEY` et la clé « Private Key » dans `PUSH_PRIVATE_KEY`. Laisse `PUSH_SUBJECT` à l'adresse du site. Ces clés ne changent plus ensuite : en créer de nouvelles désabonne tous les appareils. Sans elles, l'API démarre normalement et le profil indique que les rappels ne sont pas activés.
 
+La correction des rédactions (page « Écrire ») appelle l'API Anthropic. Crée une clé sur la console Anthropic (console.anthropic.com, « API Keys ») et copie-la dans `CLAUDE_API_KEY`. Chaque correction est facturée par Anthropic ; `CLAUDE_DAILY_CORRECTIONS` limite le nombre de corrections par apprenant et par jour (10 par défaut). Sans clé, l'API démarre normalement, la dictée fonctionne et la rédaction indique que la correction n'est pas activée.
+
 Les adresses publiques ne sont pas dans `deploy/.env` : celle de l'API est fixée à la compilation du site (`EnglishBridge.Web/src/environments/environment.prod.ts`), celle du site, que l'API autorise à l'appeler, dans `EnglishBridgeBackend/src/EnglishBridge.Api/appsettings.Production.json`. Pour en changer une, modifie le fichier puis reconstruis le conteneur concerné (`web` ou `api`).
 
 La chaîne de connexion a cette forme, avec le nom du conteneur PostgreSQL comme hôte :
