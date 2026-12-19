@@ -431,8 +431,8 @@ public sealed class StudySessionServiceTests(TestDatabaseFixture database) : ICl
             new FsrsScheduler(),
             new AnswerChecker(),
             new QuestionBuilder(),
-            Options(newItems ?? newItemsPerDay, maxReviewsPerDay),
             Microsoft.Extensions.Options.Options.Create(new TestsOptions { QuizMinItems = quizMinItems }),
+            TestSettings.Create(database, Options(newItems ?? newItemsPerDay, maxReviewsPerDay).Value),
             clock);
 
     private async Task<StudySessionDto> GetAsync(User user) => (await Service(user).GetAsync(null, Ct)).Data!;

@@ -17,4 +17,8 @@ public sealed class AdminSettingsController(IPlatformSettingsService settings) :
     [HttpPut("ai-access")]
     public async Task<IActionResult> SetAiAccess(SetAiAccessRequest request, CancellationToken ct)
         => (await settings.SetAiAccessAsync(request, ct)).ToActionResult();
+
+    [HttpPut("limits")]
+    public async Task<IActionResult> SaveLimits(SaveLimitsRequest request, CancellationToken ct)
+        => (await settings.SaveLimitsAsync(request, ct)).ToActionResult();
 }

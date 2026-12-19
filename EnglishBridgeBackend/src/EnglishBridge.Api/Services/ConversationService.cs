@@ -18,6 +18,7 @@ public sealed class ConversationService(
     IConversationPartner partner,
     IFsrsScheduler fsrs,
     IOptions<ClaudeOptions> options,
+    IPlatformSettingsService platformSettings,
     TimeProvider clock) : IConversationService
 {
     public const int MaxTurns = 20;
@@ -202,7 +203,7 @@ public sealed class ConversationService(
             .Select(c => c.Messages)
             .ToListAsync(ct);
         var used = today.Sum(m => m.Count(x => x.Speaker == ConversationSpeaker.Learner && x.At >= dayStart));
-        return Math.Max(0, options.Value.DailyConversationMessages - used);
+        return Math.Max(0, (await platformSettings.GetLimitsAsync(ct)).DailyConversationMessages - used);
     }
 
     private static ConversationDto ToDto(Conversation c, int remaining) => new(

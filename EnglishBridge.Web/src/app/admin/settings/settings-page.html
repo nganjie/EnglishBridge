@@ -12,10 +12,46 @@
       <span role="status">{{ aiStatus(s) }}</span>
     </div>
     <label class="toggle">
-      <input #aiToggle type="checkbox" role="switch" [checked]="s.ai_access_enabled" [disabled]="busy()" (change)="setAiAccess(aiToggle)" />
+      <input #aiToggle type="checkbox" role="switch" [checked]="s.ai_access_enabled" [disabled]="busy() === 'ai'" (change)="setAiAccess(aiToggle)" />
       <span class="visually-hidden">Accès de l'IA</span>
     </label>
   </section>
+
+  <form class="limits" [formGroup]="form" (ngSubmit)="saveLimits()" novalidate aria-labelledby="limits-title">
+    <h2 class="limits__title" id="limits-title">Apprentissage et IA</h2>
+    <div class="limits__grid">
+      @for (f of fields; track f.name) {
+        <div class="field">
+          <label class="field__label" [for]="f.name">{{ f.label }}</label>
+          <input [id]="f.name" type="number" inputmode="numeric" [min]="f.min" [max]="f.max" [formControlName]="f.name" [attr.aria-invalid]="invalid(f.name)" />
+          @if (invalid(f.name)) {
+            <span class="field__error">Entre {{ f.min }} et {{ f.max }}</span>
+          } @else {
+            <span class="field__hint">Par défaut : {{ s.defaults[f.name] }}</span>
+          }
+        </div>
+      }
+      <div class="field">
+        <span class="field__label" id="accent-label">Accent par défaut</span>
+        <div class="accent" role="group" aria-labelledby="accent-label">
+          <button type="button" title="Anglais britannique" [attr.aria-pressed]="form.controls.default_accent.value === 'en-GB'" (click)="setAccent('en-GB')">UK</button>
+          <button type="button" title="Anglais américain" [attr.aria-pressed]="form.controls.default_accent.value === 'en-US'" (click)="setAccent('en-US')">US</button>
+        </div>
+        <span class="field__hint">Par défaut : {{ s.defaults.default_accent === 'en-GB' ? 'UK' : 'US' }}</span>
+      </div>
+    </div>
+    <div class="limits__actions">
+      <button type="button" class="btn" (click)="resetToDefaults()">
+        <svg lucideRotateCcw aria-hidden="true"></svg>Valeurs par défaut
+      </button>
+      <button type="submit" class="btn--primary" [disabled]="form.pristine || busy() === 'limits'" [attr.aria-busy]="busy() === 'limits'">
+        <svg lucideCheck aria-hidden="true"></svg>Enregistrer
+      </button>
+      @if (saved()) {
+        <span class="limits__saved" role="status">Réglages enregistrés.</span>
+      }
+    </div>
+  </form>
 } @else if (!error()) {
   <p class="hint" role="status">Chargement…</p>
 }

@@ -757,6 +757,27 @@ namespace EnglishBridge.Entities.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("ai_access_enabled");
 
+                    b.Property<int?>("DailyConversationMessages")
+                        .HasColumnType("integer")
+                        .HasColumnName("daily_conversation_messages");
+
+                    b.Property<int?>("DailyCorrections")
+                        .HasColumnType("integer")
+                        .HasColumnName("daily_corrections");
+
+                    b.Property<string>("DefaultAccent")
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("default_accent");
+
+                    b.Property<int?>("MaxReviewsPerDay")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_reviews_per_day");
+
+                    b.Property<int?>("NewItemsPerDay")
+                        .HasColumnType("integer")
+                        .HasColumnName("new_items_per_day");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");

@@ -176,6 +176,7 @@ public sealed class ConversationServiceTests(TestDatabaseFixture database)
             partner,
             new FsrsScheduler(),
             OptionsFactory.Create(new ClaudeOptions { ApiKey = configured ? "test-key" : null, DailyConversationMessages = daily }),
+            TestSettings.Create(database, claude: new ClaudeOptions { DailyConversationMessages = daily }),
             clock);
 
     private sealed class FakePartner : IConversationPartner
