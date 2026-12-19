@@ -422,6 +422,83 @@ namespace EnglishBridge.Entities.Migrations
                     b.ToTable("items", (string)null);
                 });
 
+            modelBuilder.Entity("EnglishBridge.Entities.Data.LearnerMistake", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Category")
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)")
+                        .HasColumnName("category");
+
+                    b.Property<string>("Correction")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("correction");
+
+                    b.Property<string>("Explanation")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("explanation");
+
+                    b.Property<DateTimeOffset>("FirstSeenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("first_seen_at");
+
+                    b.Property<DateTimeOffset>("LastSeenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_seen_at");
+
+                    b.Property<string>("NormalizedCorrection")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("normalized_correction");
+
+                    b.Property<string>("NormalizedOriginal")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("normalized_original");
+
+                    b.Property<int>("Occurrences")
+                        .HasColumnType("integer")
+                        .HasColumnName("occurrences");
+
+                    b.Property<string>("Original")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("original");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)")
+                        .HasColumnName("source");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_learner_mistakes");
+
+                    b.HasIndex("NormalizedOriginal", "NormalizedCorrection")
+                        .HasDatabaseName("ix_learner_mistakes_normalized_original_normalized_correction");
+
+                    b.HasIndex("UserId", "NormalizedOriginal", "NormalizedCorrection")
+                        .IsUnique()
+                        .HasDatabaseName("ix_learner_mistakes_user_id_normalized_original_normalized_cor");
+
+                    b.ToTable("learner_mistakes", (string)null);
+                });
+
             modelBuilder.Entity("EnglishBridge.Entities.Data.LearningFocus", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -1320,6 +1397,16 @@ namespace EnglishBridge.Entities.Migrations
                         .HasConstraintName("fk_items_themes_theme_id");
 
                     b.Navigation("Theme");
+                });
+
+            modelBuilder.Entity("EnglishBridge.Entities.Data.LearnerMistake", b =>
+                {
+                    b.HasOne("EnglishBridge.Entities.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_learner_mistakes_asp_net_users_user_id");
                 });
 
             modelBuilder.Entity("EnglishBridge.Entities.Data.LearningFocus", b =>

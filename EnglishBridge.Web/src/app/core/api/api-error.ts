@@ -79,6 +79,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   'conversation.daily_limit': 'Tu as atteint la limite de répliques du jour. Reviens demain.',
   'conversation.ended': 'Cette conversation est terminée.',
   'conversation.reply_failed': "L'IA n'a pas pu répondre. Réessaie dans un instant.",
+  'mistake.not_found': 'Ce piège a déjà été retiré.',
   'test.not_found': "Ce test n'existe plus.",
   'test.not_available': "Ce test n'est pas encore disponible.",
   'test.already_finished': 'Ce test est déjà terminé.',

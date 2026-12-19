@@ -1,0 +1,106 @@
+@use 'ds';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(4);
+  padding: ds.space(5);
+  @include ds.surface(raised, lg);
+}
+
+.title {
+  @include ds.text(heading);
+}
+
+.empty,
+.more {
+  color: ds.color(text-muted);
+}
+
+.error {
+  color: ds.color(danger);
+}
+
+.traps {
+  display: grid;
+  gap: 0 ds.space(6);
+
+  @include ds.up(lg) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.trap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: ds.space(1) ds.space(3);
+  padding: ds.space(3) 0;
+  border-top: 1px solid ds.color(border);
+
+  &__fix {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: ds.space(1) ds.space(2);
+    min-width: 0;
+    @include ds.text(body-strong);
+
+    svg {
+      width: 1rem;
+      height: 1rem;
+      color: ds.color(text-subtle);
+    }
+  }
+
+  &__wrong {
+    color: ds.color(on-danger-soft);
+    background: ds.color(danger-soft);
+    border-radius: ds.radius(sm);
+    padding: 0 ds.space(1);
+  }
+
+  &__right {
+    color: ds.color(on-success-soft);
+    background: ds.color(success-soft);
+    border-radius: ds.radius(sm);
+    padding: 0 ds.space(1);
+    text-decoration: none;
+  }
+
+  &__count {
+    @include ds.chip('coral');
+  }
+
+  &__why {
+    grid-column: 1 / 2;
+    color: ds.color(text-muted);
+    @include ds.text(caption);
+  }
+
+  &__category {
+    color: ds.color(text);
+  }
+
+  &__done {
+    grid-column: 3;
+    grid-row: 1;
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: ds.radius(pill);
+    color: ds.color(text-muted);
+    @include ds.focus-ring;
+
+    &:hover:not(:disabled) {
+      color: ds.color(on-success-soft);
+      background: ds.color(success-soft);
+    }
+
+    svg {
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+  }
+}

@@ -62,6 +62,8 @@ public sealed class EnglishBridgeDataContext(
 
     public DbSet<Conversation> Conversations => Set<Conversation>();
 
+    public DbSet<LearnerMistake> LearnerMistakes => Set<LearnerMistake>();
+
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         var deleted = PrepareAudit();
