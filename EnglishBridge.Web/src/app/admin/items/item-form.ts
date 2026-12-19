@@ -60,6 +60,8 @@ export class ItemForm {
     notes: [''],
     human_audio_url: ['', Validators.maxLength(500)],
     pronunciation_check_needed: [false],
+    image_url: ['', Validators.maxLength(500)],
+    image_credit: ['', Validators.maxLength(200)],
     examples: this.fb.array<ExampleGroup>([], atLeastOne),
   });
 
@@ -111,6 +113,8 @@ export class ItemForm {
       phonetic: value.phonetic.trim() || null,
       notes: value.notes.trim() || null,
       human_audio_url: value.human_audio_url.trim() || null,
+      image_url: value.image_url.trim() || null,
+      image_credit: value.image_url.trim() ? value.image_credit.trim() || null : null,
       version: current?.version,
     };
 
@@ -148,6 +152,8 @@ export class ItemForm {
       notes: item?.notes ?? '',
       human_audio_url: item?.human_audio_url ?? '',
       pronunciation_check_needed: item?.pronunciation_check_needed ?? false,
+      image_url: item?.image_url ?? '',
+      image_credit: item?.image_credit ?? '',
     });
     for (const example of item?.examples ?? [{ english: '', french: '' }]) {
       this.addExample(example.english, example.french);

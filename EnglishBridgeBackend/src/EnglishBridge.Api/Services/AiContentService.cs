@@ -126,7 +126,9 @@ public sealed class AiContentService(EnglishBridgeDataContext db, IDomainService
                     item?.Notes,
                     item?.Examples,
                     HumanAudioUrl: item?.HumanAudioUrl,
-                    PronunciationCheckNeeded: item?.PronunciationCheckNeeded ?? false),
+                    PronunciationCheckNeeded: item?.PronunciationCheckNeeded ?? false,
+                    ImageUrl: item?.ImageUrl,
+                    ImageCredit: item?.ImageCredit),
                 ct);
 
             var outcome = created.Success ? AddItemOutcome.Created

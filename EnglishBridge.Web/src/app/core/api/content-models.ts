@@ -96,6 +96,9 @@ export interface ItemDto {
   examples: BilingualText[];
   version: number;
   updated_at: string;
+  /** Image de Wikimedia Commons et son crédit (spec images). */
+  image_url?: string | null;
+  image_credit?: string | null;
 }
 
 export interface SaveItemRequest {
@@ -111,6 +114,8 @@ export interface SaveItemRequest {
   /** Une modification remplace tous les champs : toujours envoyer le lien et le drapeau. */
   human_audio_url: string | null;
   pronunciation_check_needed: boolean;
+  image_url?: string | null;
+  image_credit?: string | null;
 }
 
 export interface ItemQuery {
@@ -207,6 +212,7 @@ export interface ReviewEntryDto {
   /** Éléments seulement ; `null` pour un mini-cours. */
   human_audio_url: string | null;
   pronunciation_check_needed: boolean;
+  image_url?: string | null;
 }
 
 export interface ReviewQuery {

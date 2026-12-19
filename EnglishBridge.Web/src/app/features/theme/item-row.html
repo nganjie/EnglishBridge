@@ -1,7 +1,11 @@
 @let i = item();
 <div class="item">
   <div class="item__head">
-    <span class="item__initial" aria-hidden="true">{{ i.english.charAt(0) }}</span>
+    @if (i.image_url) {
+      <app-item-image [url]="i.image_url" [credit]="i.image_credit" [alt]="i.english" size="sm" />
+    } @else {
+      <span class="item__initial" aria-hidden="true">{{ i.english.charAt(0) }}</span>
+    }
     <div class="item__text">
       <span class="item__english" lang="en">{{ i.english }}</span>
       @if (i.phonetic) {

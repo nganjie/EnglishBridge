@@ -43,20 +43,20 @@ public sealed class ReviewService(EnglishBridgeDataContext db) : IReviewService
         {
             Kind = ReviewKind.Item, i.Id, i.ThemeId, ThemeName = i.Theme!.Name, i.Level, Type = (ItemType?)i.Type,
             Text = i.English, Translation = (string?)i.French, i.Status, i.Source, i.Version, i.CreatedAt, i.UpdatedAt,
-            i.HumanAudioUrl, i.PronunciationCheckNeeded,
+            i.HumanAudioUrl, i.PronunciationCheckNeeded, i.ImageUrl,
         });
         var lessonEntries = lessons.Select(l => new
         {
             Kind = ReviewKind.Lesson, l.Id, l.ThemeId, ThemeName = l.Theme!.Name, l.Level, Type = (ItemType?)null,
             Text = l.Title, Translation = (string?)null, l.Status, l.Source, l.Version, l.CreatedAt, l.UpdatedAt,
-            HumanAudioUrl = (string?)null, PronunciationCheckNeeded = false,
+            HumanAudioUrl = (string?)null, PronunciationCheckNeeded = false, ImageUrl = (string?)null,
         });
 
         var exerciseEntries = exercises.Select(e => new
         {
             Kind = ReviewKind.Exercise, e.Id, e.ThemeId, ThemeName = e.Theme!.Name, e.Level, Type = (ItemType?)null,
             Text = e.Prompt, Translation = e.PromptTranslation, e.Status, e.Source, e.Version, e.CreatedAt, e.UpdatedAt,
-            HumanAudioUrl = (string?)null, PronunciationCheckNeeded = false,
+            HumanAudioUrl = (string?)null, PronunciationCheckNeeded = false, ImageUrl = (string?)null,
         });
 
         // Un filtre de type d'élément exclut les mini-cours et les exercices, qui n'en ont pas.
@@ -81,7 +81,7 @@ public sealed class ReviewService(EnglishBridgeDataContext db) : IReviewService
         var page = rows
             .Select(e => new ReviewEntryDto(
                 e.Kind, e.Id, e.ThemeId, e.ThemeName, e.Level, e.Type, e.Text, e.Translation,
-                e.Status, e.Source, e.Version, e.CreatedAt, e.UpdatedAt, e.HumanAudioUrl, e.PronunciationCheckNeeded))
+                e.Status, e.Source, e.Version, e.CreatedAt, e.UpdatedAt, e.HumanAudioUrl, e.PronunciationCheckNeeded, e.ImageUrl))
             .ToList();
 
         return ApiResponse<PaginatedResponse<ReviewEntryDto>>.Ok(new PaginatedResponse<ReviewEntryDto>(new PageMeta(offset, limit, total), page));

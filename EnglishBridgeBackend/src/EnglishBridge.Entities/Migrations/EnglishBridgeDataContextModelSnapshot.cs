@@ -343,6 +343,16 @@ namespace EnglishBridge.Entities.Migrations
                         .HasColumnType("text")
                         .HasColumnName("human_audio_url");
 
+                    b.Property<string>("ImageCredit")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("image_credit");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("image_url");
+
                     b.Property<string>("Level")
                         .IsRequired()
                         .HasColumnType("text")

@@ -37,6 +37,11 @@ public sealed class Item : ContentEntity
 
     public bool PronunciationCheckNeeded { get; set; }
 
+    /// <summary>Image de Wikimedia Commons (lien direct), avec son crédit (spec images).</summary>
+    public string? ImageUrl { get; set; }
+
+    public string? ImageCredit { get; set; }
+
     public ContentStatus Status { get; set; }
 
     public ContentSource Source { get; set; }

@@ -1,0 +1,8 @@
+@if (url(); as src) {
+  <figure class="image">
+    <img class="image__img" [src]="src" [alt]="alt()" [attr.title]="size() === 'sm' ? credit() : null" loading="lazy" decoding="async" referrerpolicy="no-referrer" (error)="failed.set(true)" />
+    @if (credit() && size() !== 'sm') {
+      <figcaption class="image__credit">{{ credit() }}</figcaption>
+    }
+  </figure>
+}

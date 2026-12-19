@@ -1,0 +1,51 @@
+@use 'ds';
+
+:host {
+  display: block;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.image {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(1);
+  margin: 0;
+
+  &__img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: ds.radius(md);
+    background: ds.color(surface-muted);
+  }
+
+  &__credit {
+    color: ds.color(text-subtle);
+    @include ds.text(caption);
+    overflow-wrap: anywhere;
+  }
+}
+
+:host([data-size='sm']) {
+  flex: none;
+  width: 2.5rem;
+
+  .image__img {
+    aspect-ratio: 1;
+    border-radius: ds.radius(sm);
+  }
+}
+
+:host([data-size='md']) {
+  max-width: 16rem;
+  margin-inline: auto;
+}
+
+:host([data-size='lg']) {
+  max-width: 20rem;
+  margin-inline: auto;
+}

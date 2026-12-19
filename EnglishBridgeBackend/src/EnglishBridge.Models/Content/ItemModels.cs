@@ -15,11 +15,13 @@ public sealed record ItemDto(
     string? Notes,
     IReadOnlyList<BilingualText> Examples,
     uint Version,
-    DateTimeOffset UpdatedAt);
+    DateTimeOffset UpdatedAt,
+    string? ImageUrl = null,
+    string? ImageCredit = null);
 
 /// <summary>
 /// Création (sans <see cref="Version"/>) ou modification (avec la version lue). Une modification
-/// remplace tous les champs : un lien audio absent est effacé.
+/// remplace tous les champs : un lien audio ou une image absents sont effacés.
 /// </summary>
 public sealed record SaveItemRequest(
     Guid ThemeId,
@@ -32,7 +34,9 @@ public sealed record SaveItemRequest(
     IReadOnlyList<BilingualText>? Examples,
     uint? Version = null,
     string? HumanAudioUrl = null,
-    bool PronunciationCheckNeeded = false);
+    bool PronunciationCheckNeeded = false,
+    string? ImageUrl = null,
+    string? ImageCredit = null);
 
 public sealed record ItemQuery(
     Guid? ThemeId = null,

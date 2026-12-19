@@ -14,6 +14,7 @@ import { PageHeader } from './ui/page-header/page-header';
 import { ProgressRing } from './ui/progress-ring/progress-ring';
 import { Skeleton } from './ui/skeleton/skeleton';
 import { StatCard } from './ui/stat-card/stat-card';
+import { ItemImage } from './ui/item-image/item-image';
 import { StateChip } from './ui/state-chip/state-chip';
 import { ConfirmDialog } from './ui/confirm-dialog/confirm-dialog';
 import { LessonCheck } from './ui/lesson-check/lesson-check';
@@ -46,6 +47,7 @@ const UI = [
   Skeleton,
   StatCard,
   StateChip,
+  ItemImage,
   StatusBadge,
 ];
 

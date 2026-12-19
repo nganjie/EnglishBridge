@@ -57,7 +57,7 @@ internal static class CardReviews
 
     /// <summary>Élément tel qu'une carte l'affiche ; <see cref="Item.Theme"/> doit être chargé.</summary>
     public static StudyItemDto ToStudyItem(Item item)
-        => new(item.Id, item.ThemeId, item.Theme!.Name, item.Level, item.Type, item.English, item.French, item.Phonetic, item.HumanAudioUrl, item.Examples);
+        => new(item.Id, item.ThemeId, item.Theme!.Name, item.Level, item.Type, item.English, item.French, item.Phonetic, item.HumanAudioUrl, item.Examples, item.ImageUrl, item.ImageCredit);
 
     public static FsrsCard ToFsrs(ReviewCard card)
         => new(card.State, card.Step, card.Stability, card.Difficulty, card.Due, card.LastReview);

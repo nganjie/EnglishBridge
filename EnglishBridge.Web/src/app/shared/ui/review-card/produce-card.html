@@ -10,6 +10,7 @@
   } @else {
     <p class="card__kicker">Comment dit-on en anglais…</p>
     <h2 class="card__prompt" id="produce-prompt">{{ i.french }}</h2>
+    <app-item-image class="card__image" [url]="i.image_url" [alt]="i.french" />
   }
 
   @if (p.kind === 'checked') {

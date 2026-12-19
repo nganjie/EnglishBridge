@@ -22,6 +22,10 @@ public sealed class ItemTools(IEnglishBridgeApiClient api)
         Optional audio: human_audio_url is a direct link to a native speaker's recording on upload.wikimedia.org
         (https, .ogg/.oga/.mp3/.wav/.flac) that you have checked exists; never guess one. Set
         pronunciation_check_needed for tricky words (read, live, lead, wind, acronyms) so the owner listens to them.
+        Optional image: image_url is a direct link to a picture on upload.wikimedia.org (https, .jpg/.jpeg/.png/.webp/.gif/.svg)
+        that you have checked exists and shows the thing itself (a real photo for objects, animals, food, places);
+        image_credit is then required: author and licence as Wikimedia Commons gives them (e.g. "Jane Doe, CC BY-SA 4.0").
+        Leave images out for abstract words and grammar rules.
         """)]
     public Task<JsonElement> AddItemsAsync(
         [Description("Theme id, from get_catalog.")] Guid theme_id,
@@ -32,7 +36,8 @@ public sealed class ItemTools(IEnglishBridgeApiClient api)
 
     [McpServerTool(Name = "update_item", Title = "Update item", Idempotent = true)]
     [Description("""
-        Correct an item. All fields are replaced (examples and audio link included), so send the full item. Requires
+        Correct an item, or add or change its image. All fields are replaced (examples, audio link and image included),
+        so send the full item. Requires
         the current version (from get_theme_content). A corrected item goes back to the owner's review queue.
         """)]
     public Task<JsonElement> UpdateItemAsync(
@@ -48,10 +53,12 @@ public sealed class ItemTools(IEnglishBridgeApiClient api)
         [Description("Current version of the item.")] uint version,
         [Description("Direct upload.wikimedia.org link to a native speaker's recording, checked to exist; null removes it.")] string? human_audio_url = null,
         [Description("True for a tricky pronunciation the owner should listen to.")] bool pronunciation_check_needed = false,
+        [Description("Direct upload.wikimedia.org link to a picture of the item, checked to exist; null removes it.")] string? image_url = null,
+        [Description("Author and licence of the picture, required with image_url (e.g. \"Jane Doe, CC BY-SA 4.0\").")] string? image_credit = null,
         CancellationToken cancellationToken = default)
         => api.PutAsync(
             $"ai/items/{item_id}",
-            new SaveItemRequest(theme_id, level, type, english, french, phonetic, notes, examples, version, human_audio_url, pronunciation_check_needed),
+            new SaveItemRequest(theme_id, level, type, english, french, phonetic, notes, examples, version, human_audio_url, pronunciation_check_needed, image_url, image_credit),
             cancellationToken);
 
     [McpServerTool(Name = "delete_item", Title = "Delete item", Destructive = true)]

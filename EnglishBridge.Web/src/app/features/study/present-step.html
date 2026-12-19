@@ -1,5 +1,6 @@
 @let i = item();
 <article class="card" aria-labelledby="present-word">
+  <app-item-image class="card__image" [url]="i.image_url" [credit]="i.image_credit" [alt]="i.english" size="lg" />
   <p class="card__kicker">Nouveau · {{ typeLabels[i.type] }} · {{ i.level | uppercase }}</p>
   <h2 class="card__word" id="present-word" lang="en">{{ i.english }}</h2>
   @if (i.phonetic) {

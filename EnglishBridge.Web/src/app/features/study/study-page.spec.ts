@@ -106,6 +106,14 @@ describe('StudyPage', () => {
     expect(text('.card__kicker')).toBe('Que veut dire…');
   });
 
+  it('montre l’image de l’élément et son crédit quand il en a une', async () => {
+    const url = 'https://upload.wikimedia.org/wikipedia/commons/a/a1/Apple.jpg';
+    await open(session({ ...present(), item: { ...ITEM, image_url: url, image_credit: 'Jane Doe, CC BY-SA 4.0' } }));
+
+    expect(root.querySelector('app-item-image img')?.getAttribute('src')).toBe(url);
+    expect(text('figcaption')).toBe('Jane Doe, CC BY-SA 4.0');
+  });
+
   it('carte reconnaître : réponse cachée, Entrée la montre, puis les notes avec leur intervalle', async () => {
     await open(session(card('recognize', 3)));
 

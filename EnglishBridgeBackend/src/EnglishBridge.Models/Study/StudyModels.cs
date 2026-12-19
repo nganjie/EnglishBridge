@@ -59,7 +59,9 @@ public sealed record StudyItemDto(
     string French,
     string? Phonetic,
     string? HumanAudioUrl,
-    IReadOnlyList<BilingualText> Examples);
+    IReadOnlyList<BilingualText> Examples,
+    string? ImageUrl = null,
+    string? ImageCredit = null);
 
 /// <param name="Reps">Nombre de réponses déjà données : à renvoyer avec la note (protection contre le double envoi).</param>
 /// <param name="Intervals">Intervalle, en secondes, que produirait chaque note.</param>

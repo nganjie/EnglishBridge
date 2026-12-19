@@ -74,6 +74,8 @@ public sealed class ContentImportService(EnglishBridgeDataContext db, ICurrentUs
                         Examples = RequestValidation.Clean(input.Examples),
                         HumanAudioUrl = RequestValidation.CleanOptional(input.HumanAudioUrl),
                         PronunciationCheckNeeded = input.PronunciationCheckNeeded,
+                        ImageUrl = RequestValidation.CleanOptional(input.ImageUrl),
+                        ImageCredit = RequestValidation.CleanOptional(input.ImageUrl) is null ? null : RequestValidation.CleanOptional(input.ImageCredit),
                         Status = status,
                         Source = source,
                     };
@@ -236,7 +238,9 @@ public sealed class ContentImportService(EnglishBridgeDataContext db, ICurrentUs
                         item?.Phonetic,
                         item?.Notes,
                         item?.Examples,
-                        HumanAudioUrl: item?.HumanAudioUrl);
+                        HumanAudioUrl: item?.HumanAudioUrl,
+                        ImageUrl: item?.ImageUrl,
+                        ImageCredit: item?.ImageCredit);
                     var validation = ItemService.Validate(request, versionRequired: false);
                     if (validation.IsValid && item?.Examples is not { Count: > 0 })
                     {

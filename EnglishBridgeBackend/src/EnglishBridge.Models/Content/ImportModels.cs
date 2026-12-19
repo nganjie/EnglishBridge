@@ -21,7 +21,9 @@ public sealed record ImportItem(
     string? Notes,
     IReadOnlyList<BilingualText>? Examples,
     string? HumanAudioUrl = null,
-    bool PronunciationCheckNeeded = false);
+    bool PronunciationCheckNeeded = false,
+    string? ImageUrl = null,
+    string? ImageCredit = null);
 
 public sealed record ImportLesson(
     CefrLevel? Level,

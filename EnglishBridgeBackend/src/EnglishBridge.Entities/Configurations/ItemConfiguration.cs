@@ -14,6 +14,8 @@ internal sealed class ItemConfiguration : IEntityTypeConfiguration<Item>
         builder.Property(i => i.Status).HasConversion<string>();
         builder.Property(i => i.Source).HasConversion<string>();
         builder.Property(i => i.Examples).IsBilingualJson();
+        builder.Property(i => i.ImageUrl).HasMaxLength(500);
+        builder.Property(i => i.ImageCredit).HasMaxLength(200);
         builder.HasOne(i => i.Theme).WithMany(t => t.Items).HasForeignKey(i => i.ThemeId).OnDelete(DeleteBehavior.Restrict);
 
         // Règle anti-doublon : un élément est unique dans son thème (docs/DATABASE.md).
