@@ -1,0 +1,71 @@
+<app-page-header heading="Parler" subtitle="Converse avec l’IA sur des situations réelles" />
+@let s = state();
+@switch (s.status) {
+  @case ('loading') {
+    <app-skeleton variant="block" />
+  }
+  @case ('error') {
+    @if (s.status === 'error') {
+      <app-error-state [message]="s.message" (retry)="load()" />
+    }
+  }
+  @case ('ready') {
+    @if (s.status === 'ready') {
+      @if (!s.options.available) {
+        <p class="alert" data-kind="info" role="status">Les conversations ne sont pas activées sur ce serveur.</p>
+      }
+      <section class="scenarios" aria-labelledby="scenarios-title">
+        <div class="scenarios__head">
+          <h2 id="scenarios-title">Situations</h2>
+          <span class="scenarios__quota">{{ s.options.remaining_today }} réplique{{ s.options.remaining_today > 1 ? 's' : '' }} restante{{ s.options.remaining_today > 1 ? 's' : '' }} aujourd’hui</span>
+        </div>
+        <div class="levels" role="group" aria-label="Niveau">
+          @for (l of levels; track l) {
+            <button type="button" [attr.aria-pressed]="level() === l" (click)="level.set(l)">{{ l | uppercase }}</button>
+          }
+        </div>
+        @if (startError(); as message) {
+          <p class="alert" data-kind="danger" role="alert">{{ message }}</p>
+        }
+        <ul class="scenarios__list" role="list">
+          @for (scenario of scenarios(); track scenario.id) {
+            <li>
+              <button
+                type="button"
+                class="scenario"
+                [disabled]="!s.options.available || starting() !== null"
+                [attr.aria-busy]="starting() === scenario.id"
+                (click)="start(scenario.id)"
+              >
+                <span class="scenario__icon" aria-hidden="true"><svg lucideMessageCircle></svg></span>
+                <span class="scenario__text">
+                  <span class="scenario__title">{{ scenario.title }}</span>
+                  <span class="scenario__situation">{{ scenario.situation }}</span>
+                </span>
+                <svg class="scenario__go" lucideChevronRight aria-hidden="true"></svg>
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+
+      @if (s.history.length > 0) {
+        <section class="history" aria-labelledby="history-title">
+          <h2 class="history__title" id="history-title">Mes conversations</h2>
+          <ul class="history__list" role="list">
+            @for (h of s.history; track h.id) {
+              <li>
+                <a class="entry" [routerLink]="['/parler', h.id]">
+                  <span class="entry__title">{{ h.title }}</span>
+                  <span class="entry__meta">
+                    {{ h.level | uppercase }} · {{ dateFormat.format(toDate(h.updated_at)) }} · {{ h.learner_turns }} réplique{{ h.learner_turns > 1 ? 's' : '' }} · {{ h.correction_count }} erreur{{ h.correction_count > 1 ? 's' : '' }}{{ h.ended ? '' : ' · en cours' }}
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
+  }
+}

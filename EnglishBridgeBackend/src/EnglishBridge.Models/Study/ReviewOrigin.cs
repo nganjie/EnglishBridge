@@ -14,4 +14,7 @@ public enum ReviewOrigin
 
     /// <summary>Dictée ou rédaction (spec dictee-ecriture, DE4, DE7).</summary>
     Writing,
+
+    /// <summary>Conversation avec l'IA (spec conversations-ia, CI8).</summary>
+    Chat,
 }

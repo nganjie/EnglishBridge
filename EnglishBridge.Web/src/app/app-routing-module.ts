@@ -24,6 +24,7 @@ const routes: Routes = [
       { path: 'session', loadChildren: () => import('./features/study/study-module').then((m) => m.StudyModule) },
       { path: 'reviser', loadChildren: () => import('./features/practice/practice-module').then((m) => m.PracticeModule) },
       { path: 'ecrire', loadChildren: () => import('./features/writing/writing-module').then((m) => m.WritingModule) },
+      { path: 'parler', loadChildren: () => import('./features/conversation/conversation-module').then((m) => m.ConversationModule) },
       { path: 'progression', loadChildren: () => import('./features/progress/progress-module').then((m) => m.ProgressModule) },
       { path: 'profil', loadChildren: () => import('./features/profile/profile-module').then((m) => m.ProfileModule) },
     ],

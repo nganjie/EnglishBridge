@@ -97,6 +97,8 @@ Copie la clé « Public Key » dans `PUSH_PUBLIC_KEY` et la clé « Private Key 
 
 La correction des rédactions (page « Écrire ») appelle l'API Anthropic. Crée une clé sur la console Anthropic (console.anthropic.com, « API Keys ») et copie-la dans `CLAUDE_API_KEY`. Chaque correction est facturée par Anthropic ; `CLAUDE_DAILY_CORRECTIONS` limite le nombre de corrections par apprenant et par jour (10 par défaut). Sans clé, l'API démarre normalement, la dictée fonctionne et la rédaction indique que la correction n'est pas activée.
 
+Les conversations (page « Parler ») utilisent la même clé. Chaque réplique de l'apprenant est un appel facturé ; `CLAUDE_DAILY_CONVERSATION_MESSAGES` limite les répliques par apprenant et par jour (60 par défaut). Sans clé, la page liste les situations et indique que les conversations ne sont pas activées.
+
 Les adresses publiques ne sont pas dans `deploy/.env` : celle de l'API est fixée à la compilation du site (`EnglishBridge.Web/src/environments/environment.prod.ts`), celle du site, que l'API autorise à l'appeler, dans `EnglishBridgeBackend/src/EnglishBridge.Api/appsettings.Production.json`. Pour en changer une, modifie le fichier puis reconstruis le conteneur concerné (`web` ou `api`).
 
 La chaîne de connexion a cette forme, avec le nom du conteneur PostgreSQL comme hôte :

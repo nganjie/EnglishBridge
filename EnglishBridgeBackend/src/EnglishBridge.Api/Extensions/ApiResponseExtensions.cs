@@ -3,6 +3,7 @@ using EnglishBridge.Models.Accounts;
 using EnglishBridge.Models.Content;
 using EnglishBridge.Models.Study;
 using EnglishBridge.Models.Tests;
+using EnglishBridge.Models.Conversations;
 using EnglishBridge.Models.Writing;
 using Microsoft.AspNetCore.Mvc;
 
@@ -33,6 +34,12 @@ public static class ApiResponseExtensions
             WritingErrorCodes.Unavailable => StatusCodes.Status409Conflict,
             WritingErrorCodes.DailyLimit => StatusCodes.Status429TooManyRequests,
             WritingErrorCodes.CorrectionFailed => StatusCodes.Status502BadGateway,
+            ConversationErrorCodes.InvalidRequest => StatusCodes.Status400BadRequest,
+            ConversationErrorCodes.NotFound => StatusCodes.Status404NotFound,
+            ConversationErrorCodes.Unavailable => StatusCodes.Status409Conflict,
+            ConversationErrorCodes.Ended => StatusCodes.Status409Conflict,
+            ConversationErrorCodes.DailyLimit => StatusCodes.Status429TooManyRequests,
+            ConversationErrorCodes.ReplyFailed => StatusCodes.Status502BadGateway,
             ReminderErrorCodes.Unavailable or ReminderErrorCodes.NoDevice => StatusCodes.Status409Conflict,
             AuthErrorCodes.InvalidToken or AuthErrorCodes.Unauthenticated
                 or AccountErrorCodes.InvalidCredentials => StatusCodes.Status401Unauthorized,

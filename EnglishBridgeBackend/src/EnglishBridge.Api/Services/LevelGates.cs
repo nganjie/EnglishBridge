@@ -18,6 +18,20 @@ internal static class LevelGates
                 .ToListAsync(ct))
             .ToHashSet();
 
+    /// <summary>Niveau travaillé (rédaction, conversations) : le premier niveau non validé au-dessus du niveau de départ.</summary>
+    public static async Task<CefrLevel> WorkingLevelAsync(EnglishBridgeDataContext db, Guid userId, CancellationToken ct)
+    {
+        var gate = await GateAsync(db, userId, ct);
+        if (gate.Frontier is { } frontier)
+        {
+            return frontier;
+        }
+
+        var validated = await ValidatedLevelsAsync(db, userId, ct);
+        var highest = validated.Count > 0 ? validated.Max() : gate.Start;
+        return highest >= gate.Start ? highest : gate.Start;
+    }
+
     /// <summary>Porte de la session : niveau de départ, et premier niveau à contenu non validé au-dessus (P5, P9).</summary>
     public static async Task<LevelGate> GateAsync(EnglishBridgeDataContext db, Guid userId, CancellationToken ct)
     {

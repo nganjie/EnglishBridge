@@ -91,6 +91,8 @@ public static class ServiceCollectionExtensions
         services.AddOptions<ClaudeOptions>().Bind(configuration.GetSection(ClaudeOptions.SectionName));
         services.AddSingleton<IWritingCorrector, ClaudeWritingCorrector>();
         services.AddScoped<IWritingService, WritingService>();
+        services.AddSingleton<IConversationPartner, ClaudeConversationPartner>();
+        services.AddScoped<IConversationService, ConversationService>();
 
         services.AddEnglishBridgeAccounts(configuration);
         services.AddEnglishBridgeAuthentication(configuration);
