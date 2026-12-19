@@ -39,6 +39,39 @@ internal static class CardReviews
         };
     }
 
+    /// <summary>La carte « produire » d'un élément nouveau arrive après d'autres étapes.</summary>
+    private static readonly TimeSpan ProduceDelay = TimeSpan.FromMinutes(5);
+
+    /// <summary>La carte « écouter » arrive après la carte « produire » (spec revision-a-la-demande, A6).</summary>
+    private static readonly TimeSpan ListenDelay = TimeSpan.FromMinutes(10);
+
+    /// <summary>La carte « dire » arrive après les autres (spec prononciation, PR6).</summary>
+    private static readonly TimeSpan SpeakDelay = TimeSpan.FromMinutes(15);
+
+    /// <summary>Les quatre cartes d'un élément qu'un apprenant découvre, à enregistrer par l'appelant.</summary>
+    public static ReviewCard[] Introduce(Guid userId, Guid itemId, DateTimeOffset now) =>
+    [
+        NewCard(userId, itemId, Skill.Recognize, now, now),
+        NewCard(userId, itemId, Skill.Produce, now + ProduceDelay, now),
+        NewCard(userId, itemId, Skill.Listen, now + ListenDelay, now),
+        NewCard(userId, itemId, Skill.Speak, now + SpeakDelay, now),
+    ];
+
+    private static ReviewCard NewCard(Guid userId, Guid itemId, Skill skill, DateTimeOffset due, DateTimeOffset now)
+    {
+        var fresh = FsrsCard.New(due);
+        return new ReviewCard
+        {
+            UserId = userId,
+            ItemId = itemId,
+            Skill = skill,
+            State = fresh.State,
+            Step = fresh.Step,
+            Due = due,
+            CreatedAt = now,
+        };
+    }
+
     /// <summary>
     /// Compétences qui décident de l'état d'un élément : « écouter » n'en fait pas partie, pour ne pas faire
     /// redescendre un élément déjà acquis (spec revision-a-la-demande, A7).

@@ -78,6 +78,33 @@ describe('ReviewPage', () => {
     expect(rows[1]!.querySelector('app-listen-buttons')).toBeNull();
   });
 
+  it('montre une ressource d’immersion avec son lien, sans édition, et la valide avec les ressources', async () => {
+    const resource: ReviewEntryDto = {
+      ...entry('r1', 'lesson', 'Holiday plans'),
+      kind: 'resource',
+      translation: 'Deux amis parlent de leurs vacances.',
+      link: 'https://www.bbc.co.uk/learningenglish/holiday',
+    };
+    element.querySelector<HTMLSelectElement>('#review-kind')!.value = 'resource';
+    element.querySelector<HTMLSelectElement>('#review-kind')!.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    http.expectOne((r) => r.url === '/api/admin/review' && r.params.get('kind') === 'resource').flush(ok(page(resource)));
+    await fixture.whenStable();
+
+    const row = element.querySelector('tbody tr')!;
+    expect(row.textContent).toContain('Immersion');
+    expect(row.querySelector<HTMLAnchorElement>('a[aria-label="Ouvrir la source"]')!.href).toBe(resource.link);
+    expect(row.querySelector('[aria-label="Modifier"]')).toBeNull();
+
+    button('Valider').click();
+    const request = http.expectOne('/api/admin/review/validate');
+    expect(request.request.body).toEqual({ items: [], lessons: [], exercises: [], resources: [{ id: 'r1', version: 7 }] });
+    request.flush(ok({ succeeded: 1, failed: 0, results: [] }));
+    await fixture.whenStable();
+    http.expectOne((r) => r.url === '/api/admin/review').flush(ok(page()));
+    http.expectOne('/api/admin/review/count').flush(ok({ items: 0, lessons: 0, exercises: 0, resources: 0 }));
+  });
+
   it('valide la sélection en envoyant identifiants et versions par nature', async () => {
     element.querySelector<HTMLInputElement>('thead input[type="checkbox"]')!.click();
     await fixture.whenStable();
@@ -85,7 +112,7 @@ describe('ReviewPage', () => {
 
     button('Valider la sélection').click();
     const request = http.expectOne('/api/admin/review/validate');
-    expect(request.request.body).toEqual({ items: [{ id: 'i1', version: 7 }], lessons: [{ id: 'l1', version: 7 }], exercises: [] });
+    expect(request.request.body).toEqual({ items: [{ id: 'i1', version: 7 }], lessons: [{ id: 'l1', version: 7 }], exercises: [], resources: [] });
     request.flush(ok({ succeeded: 2, failed: 0, results: [] }));
     await fixture.whenStable();
 

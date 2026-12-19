@@ -1,0 +1,93 @@
+<a class="back" routerLink="/immersion"><svg lucideArrowLeft aria-hidden="true"></svg>Immersion</a>
+@let s = state();
+@switch (s.status) {
+  @case ('loading') {
+    <div role="status" aria-label="Chargement de la ressource"><app-skeleton variant="block" /></div>
+  }
+  @case ('error') {
+    @if (s.status === 'error') {
+      <app-error-state [message]="s.message" (retry)="load()" />
+    }
+  }
+  @case ('ready') {
+    @if (s.status === 'ready') {
+      @let r = s.resource;
+      <header class="head">
+        <p class="head__meta">
+          {{ kinds[r.kind] }} · {{ r.level | uppercase }} · {{ r.theme_name }}@if (r.duration_minutes) { · {{ r.duration_minutes }} min}
+        </p>
+        <h1 class="head__title" lang="en">{{ r.title }}</h1>
+        <p class="head__summary">{{ r.summary }}</p>
+        @if (r.url; as url) {
+          <a class="open" [href]="url" target="_blank" rel="noopener noreferrer">
+            {{ openLabels[r.kind] }}@if (r.source_name) { sur {{ r.source_name }}}
+            <svg lucideExternalLink aria-hidden="true"></svg>
+          </a>
+        }
+      </header>
+
+      @if (paragraphs().length > 0) {
+        <article class="text" lang="en" aria-label="Texte : clique sur un mot pour le garder">
+          @for (paragraph of paragraphs(); track $index) {
+            <p class="text__paragraph">
+              @for (sentence of paragraph; track $index) {
+                @for (t of sentence.tokens; track $index) {
+                  @if (t.word) {
+                    <button
+                      type="button"
+                      class="word"
+                      [attr.aria-pressed]="isSelected(t.text, sentence.text)"
+                      [attr.data-saved]="isSaved(t.text) ? 'true' : null"
+                      (click)="pick(t.text, sentence.text)"
+                    >{{ t.text }}</button>
+                  } @else {{{ t.text }}}
+                }
+              }
+            </p>
+          }
+        </article>
+      }
+
+      @if (selection(); as sel) {
+        <aside class="panel" aria-label="Mot choisi">
+          <div class="panel__head">
+            <p class="panel__word" lang="en">{{ sel.word }}</p>
+            <app-listen-buttons [text]="sel.word" [hideText]="true" />
+            <button type="button" class="panel__close" aria-label="Fermer" title="Fermer" (click)="close()">
+              <svg lucideX aria-hidden="true"></svg>
+            </button>
+          </div>
+          <p class="panel__sentence" lang="en">{{ sel.sentence }}</p>
+          @let save = this.save();
+          <div class="panel__foot" aria-live="polite">
+            @switch (save.status) {
+              @case ('saved') {
+                @if (save.status === 'saved') {
+                  @if (save.word.item_id) {
+                    <p class="panel__done">
+                      <svg lucideCircleCheck aria-hidden="true"></svg>
+                      <span><strong lang="en">{{ save.word.item_english }}</strong> — {{ save.word.item_french }} : dans tes révisions.</span>
+                    </p>
+                  } @else {
+                    <p class="panel__done">
+                      <svg lucideCircleCheck aria-hidden="true"></svg>
+                      <span>Gardé dans « Mes mots ». Il arrivera dans tes révisions dès qu’il sera ajouté au parcours.</span>
+                    </p>
+                  }
+                }
+              }
+              @default {
+                @if (save.status === 'error') {
+                  <p class="panel__error" role="alert">{{ save.message }}</p>
+                }
+                <button type="button" class="panel__keep" [disabled]="save.status === 'saving'" (click)="keep()">
+                  <svg lucidePlus aria-hidden="true"></svg>Ajouter à mes révisions
+                </button>
+              }
+            }
+          </div>
+        </aside>
+      }
+    }
+  }
+}

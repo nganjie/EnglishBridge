@@ -1,0 +1,46 @@
+<app-page-header heading="Immersion" subtitle="Vidéos, podcasts et textes en anglais, à ton niveau" />
+<div class="levels" role="group" aria-label="Niveau">
+  <button type="button" [attr.aria-pressed]="level() === null" (click)="setLevel(null)">Tous</button>
+  @for (l of levels; track l) {
+    <button type="button" [attr.aria-pressed]="level() === l" (click)="setLevel(l)">{{ l | uppercase }}</button>
+  }
+</div>
+@let s = state();
+@switch (s.status) {
+  @case ('loading') {
+    <div role="status" aria-label="Chargement des ressources"><app-skeleton variant="block" /></div>
+  }
+  @case ('error') {
+    @if (s.status === 'error') {
+      <app-error-state [message]="s.message" (retry)="load()" />
+    }
+  }
+  @case ('ready') {
+    @if (s.status === 'ready') {
+      @if (s.resources.length === 0) {
+        <app-empty-state heading="Aucune ressource pour l’instant" mood="think" [compact]="true">
+          De nouvelles vidéos, podcasts et lectures arrivent régulièrement.
+        </app-empty-state>
+      } @else {
+        <ul class="resources" role="list">
+          @for (r of s.resources; track r.id) {
+            <li>
+              <a class="resource" [routerLink]="['/immersion', r.id]">
+                <app-icon-tile [icon]="icons[r.kind]" [tone]="tones[r.kind]" />
+                <span class="resource__text">
+                  <span class="resource__title" lang="en">{{ r.title }}</span>
+                  <span class="resource__meta">
+                    {{ kinds[r.kind] }} · {{ r.level | uppercase }} · {{ r.theme_name }}@if (r.duration_minutes) { · {{ r.duration_minutes }} min}@if (r.source_name) { · {{ r.source_name }}}
+                  </span>
+                  <span class="resource__summary">{{ r.summary }}</span>
+                </span>
+                <svg class="resource__go" lucideChevronRight aria-hidden="true"></svg>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+}
+<app-saved-words />

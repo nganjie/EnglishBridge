@@ -305,6 +305,104 @@ namespace EnglishBridge.Entities.Migrations
                     b.ToTable("exercises", (string)null);
                 });
 
+            modelBuilder.Entity("EnglishBridge.Entities.Data.ImmersionResource", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<int?>("DurationMinutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("duration_minutes");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Level")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("level");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("source");
+
+                    b.Property<string>("SourceName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("source_name");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("summary");
+
+                    b.Property<string>("Text")
+                        .HasMaxLength(6000)
+                        .HasColumnType("character varying(6000)")
+                        .HasColumnName("text");
+
+                    b.Property<Guid>("ThemeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("theme_id");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<string>("Url")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("url");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_immersion_resources");
+
+                    b.HasIndex("ThemeId", "Level")
+                        .HasDatabaseName("ix_immersion_resources_theme_id_level");
+
+                    b.ToTable("immersion_resources", (string)null);
+                });
+
             modelBuilder.Entity("EnglishBridge.Entities.Data.Item", b =>
                 {
                     b.Property<Guid>("Id")
@@ -937,6 +1035,66 @@ namespace EnglishBridge.Entities.Migrations
                         });
                 });
 
+            modelBuilder.Entity("EnglishBridge.Entities.Data.SavedWord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("ItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("item_id");
+
+                    b.Property<string>("NormalizedWord")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("normalized_word");
+
+                    b.Property<Guid?>("ResourceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("resource_id");
+
+                    b.Property<string>("Sentence")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("sentence");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Word")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("word");
+
+                    b.HasKey("Id")
+                        .HasName("pk_saved_words");
+
+                    b.HasIndex("ItemId")
+                        .HasDatabaseName("ix_saved_words_item_id");
+
+                    b.HasIndex("NormalizedWord")
+                        .HasDatabaseName("ix_saved_words_normalized_word");
+
+                    b.HasIndex("ResourceId")
+                        .HasDatabaseName("ix_saved_words_resource_id");
+
+                    b.HasIndex("UserId", "NormalizedWord")
+                        .IsUnique()
+                        .HasDatabaseName("ix_saved_words_user_id_normalized_word");
+
+                    b.ToTable("saved_words", (string)null);
+                });
+
             modelBuilder.Entity("EnglishBridge.Entities.Data.TestResult", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1387,6 +1545,18 @@ namespace EnglishBridge.Entities.Migrations
                     b.Navigation("Theme");
                 });
 
+            modelBuilder.Entity("EnglishBridge.Entities.Data.ImmersionResource", b =>
+                {
+                    b.HasOne("EnglishBridge.Entities.Data.Theme", "Theme")
+                        .WithMany()
+                        .HasForeignKey("ThemeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_immersion_resources_themes_theme_id");
+
+                    b.Navigation("Theme");
+                });
+
             modelBuilder.Entity("EnglishBridge.Entities.Data.Item", b =>
                 {
                     b.HasOne("EnglishBridge.Entities.Data.Theme", "Theme")
@@ -1502,6 +1672,28 @@ namespace EnglishBridge.Entities.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_review_logs_review_cards_card_id");
+                });
+
+            modelBuilder.Entity("EnglishBridge.Entities.Data.SavedWord", b =>
+                {
+                    b.HasOne("EnglishBridge.Entities.Data.Item", null)
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_saved_words_items_item_id");
+
+                    b.HasOne("EnglishBridge.Entities.Data.ImmersionResource", null)
+                        .WithMany()
+                        .HasForeignKey("ResourceId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_saved_words_immersion_resources_resource_id");
+
+                    b.HasOne("EnglishBridge.Entities.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_saved_words_asp_net_users_user_id");
                 });
 
             modelBuilder.Entity("EnglishBridge.Entities.Data.TestResult", b =>

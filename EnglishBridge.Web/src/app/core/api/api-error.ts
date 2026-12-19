@@ -80,6 +80,8 @@ const MESSAGES: Readonly<Record<string, string>> = {
   'conversation.ended': 'Cette conversation est terminée.',
   'conversation.reply_failed': "L'IA n'a pas pu répondre. Réessaie dans un instant.",
   'mistake.not_found': 'Ce piège a déjà été retiré.',
+  'immersion.not_found': "Cette ressource n'est plus disponible.",
+  'immersion.word_not_found': 'Ce mot a déjà été retiré.',
   'test.not_found': "Ce test n'existe plus.",
   'test.not_available': "Ce test n'est pas encore disponible.",
   'test.already_finished': 'Ce test est déjà terminé.',

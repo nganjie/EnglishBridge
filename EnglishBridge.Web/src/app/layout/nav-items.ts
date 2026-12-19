@@ -16,6 +16,7 @@ export const LEARNER_NAV: NavItem[] = [
   { label: 'Tests', icon: 'clipboard-check', link: '/tests', exact: false, sidebarOnly: true },
   { label: 'Écrire', icon: 'pencil', link: '/ecrire', exact: false, sidebarOnly: true },
   { label: 'Parler', icon: 'message-circle', link: '/parler', exact: false, sidebarOnly: true },
+  { label: 'Immersion', icon: 'headphones', link: '/immersion', exact: false, sidebarOnly: true },
   { label: 'Progression', icon: 'chart-column', link: '/progression', exact: false },
 ];
 

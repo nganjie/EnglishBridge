@@ -2,6 +2,7 @@ using EnglishBridge.Api.Extensions;
 using EnglishBridge.Api.Services.Interfaces;
 using EnglishBridge.Models.Ai;
 using EnglishBridge.Models.Content;
+using EnglishBridge.Models.Immersion;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -23,7 +24,8 @@ public sealed class AiController(
     ILessonService lessonService,
     IExerciseService exerciseService,
     IContentImportService importService,
-    IMistakeService mistakeService) : ControllerBase
+    IMistakeService mistakeService,
+    IImmersionService immersionService) : ControllerBase
 {
     public const int SearchLimit = 20;
 
@@ -45,6 +47,33 @@ public sealed class AiController(
     [HttpGet("mistakes")]
     public async Task<IActionResult> GetFrequentMistakes([FromQuery(Name = "limit")] int? limit, CancellationToken ct)
         => (await mistakeService.FrequentAsync(limit, ct)).ToActionResult();
+
+    // Immersion (spec immersion, IM2 et IM7)
+
+    [HttpGet("immersion/resources")]
+    public async Task<IActionResult> ListResources(
+        [FromQuery(Name = "theme_id")] Guid? themeId,
+        [FromQuery(Name = "level")] CefrLevel? level,
+        [FromQuery(Name = "status")] ContentStatus? status,
+        CancellationToken ct)
+        => (await immersionService.ListAsync(new ResourceQuery(themeId, level, status), ct)).ToActionResult();
+
+    [HttpPost("immersion/resources")]
+    public async Task<IActionResult> CreateResource(SaveResourceRequest request, CancellationToken ct)
+        => (await immersionService.CreateAsync(request, ct)).ToActionResult(StatusCodes.Status201Created);
+
+    [HttpPut("immersion/resources/{id:guid}")]
+    public async Task<IActionResult> UpdateResource(Guid id, SaveResourceRequest request, CancellationToken ct)
+        => (await immersionService.UpdateAsync(id, request, ct)).ToActionResult();
+
+    [HttpDelete("immersion/resources/{id:guid}")]
+    public async Task<IActionResult> DeleteResource(Guid id, CancellationToken ct)
+        => (await immersionService.DeleteAsync(id, ct)).ToActionResult();
+
+    /// <summary>Mots que les apprenants gardent le plus, avec <c>covered</c> quand un élément existe déjà.</summary>
+    [HttpGet("immersion/saved-words")]
+    public async Task<IActionResult> GetFrequentSavedWords([FromQuery(Name = "limit")] int? limit, CancellationToken ct)
+        => (await immersionService.FrequentWordsAsync(limit, ct)).ToActionResult();
 
     // Domaines
 

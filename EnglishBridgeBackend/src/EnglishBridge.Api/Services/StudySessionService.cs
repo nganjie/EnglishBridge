@@ -26,17 +26,8 @@ public sealed class StudySessionService(
     IOptions<TestsOptions> testsOptions,
     TimeProvider clock) : IStudySessionService
 {
-    /// <summary>La carte « produire » d'un élément nouveau arrive après d'autres étapes.</summary>
-    private static readonly TimeSpan ProduceDelay = TimeSpan.FromMinutes(5);
-
-    /// <summary>La carte « écouter » arrive après la carte « produire » (spec revision-a-la-demande, A6).</summary>
-    private static readonly TimeSpan ListenDelay = TimeSpan.FromMinutes(10);
-
     /// <summary>Transcriptions vérifiées au plus pour une carte « dire ».</summary>
     private const int MaxAlternatives = 5;
-
-    /// <summary>La carte « dire » arrive après les autres (spec prononciation, PR6).</summary>
-    private static readonly TimeSpan SpeakDelay = TimeSpan.FromMinutes(15);
 
     /// <summary>En fin de session, une carte en apprentissage due d'ici là est posée en avance plutôt que d'attendre.</summary>
     private static readonly TimeSpan EarlyWindow = TimeSpan.FromMinutes(20);
@@ -61,13 +52,7 @@ public sealed class StudySessionService(
         if (!await db.ReviewCards.AnyAsync(c => c.UserId == userId && c.ItemId == itemId, ct))
         {
             var now = clock.GetUtcNow();
-            var cards = new[]
-            {
-                NewCard(userId, itemId, Skill.Recognize, now, now),
-                NewCard(userId, itemId, Skill.Produce, now + ProduceDelay, now),
-                NewCard(userId, itemId, Skill.Listen, now + ListenDelay, now),
-                NewCard(userId, itemId, Skill.Speak, now + SpeakDelay, now),
-            };
+            var cards = CardReviews.Introduce(userId, itemId, now);
             db.ReviewCards.AddRange(cards);
             try
             {
@@ -325,21 +310,6 @@ public sealed class StudySessionService(
     private StudyStepDto CardStep(ReviewCard card, DateTimeOffset now)
     {
         return new StudyStepDto(StudyStepKind.Card, ToDto(card.Item!), fsrs.ToDto(card, now));
-    }
-
-    private static ReviewCard NewCard(Guid userId, Guid itemId, Skill skill, DateTimeOffset due, DateTimeOffset now)
-    {
-        var fresh = FsrsCard.New(due);
-        return new ReviewCard
-        {
-            UserId = userId,
-            ItemId = itemId,
-            Skill = skill,
-            State = fresh.State,
-            Step = fresh.Step,
-            Due = due,
-            CreatedAt = now,
-        };
     }
 
     private static StudyItemDto ToDto(Item item) => CardReviews.ToStudyItem(item);

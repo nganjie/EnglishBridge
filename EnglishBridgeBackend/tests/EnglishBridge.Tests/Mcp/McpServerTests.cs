@@ -73,6 +73,7 @@ public sealed class McpServerTests : IDisposable
             "add_lesson", "update_lesson", "delete_lesson",
             "add_exercises", "list_exercises", "update_exercise", "delete_exercise",
             "import_content",
+            "list_resources", "add_resource", "update_resource", "delete_resource", "list_saved_words",
         ], ignoreOrder: true);
         tools.Single(t => t.Name == "delete_item").ProtocolTool.Annotations!.DestructiveHint.ShouldBe(true);
         tools.Single(t => t.Name == "get_catalog").ProtocolTool.Annotations!.ReadOnlyHint.ShouldBe(true);
