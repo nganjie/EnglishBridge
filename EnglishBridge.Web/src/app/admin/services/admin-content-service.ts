@@ -20,6 +20,7 @@ import {
   ReviewQuery,
   ReviewReport,
   ReviewSelection,
+  ValidateAllReport,
   SaveExerciseRequest,
   SaveItemRequest,
   SaveLessonRequest,
@@ -164,6 +165,12 @@ export class AdminContentService {
 
   countReview(): Observable<ReviewCountDto> {
     return this.unwrap(this.http.get<ApiResponse<ReviewCountDto>>(`${this.base}/review/count`));
+  }
+
+  /** Valide tout le contenu « à vérifier » qui répond aux filtres (nature, thème, niveau, type). */
+  validateAll(query: ReviewQuery): Observable<ValidateAllReport> {
+    const filters = { kind: query.kind, theme_id: query.theme_id, level: query.level, type: query.type };
+    return this.unwrap(this.http.post<ApiResponse<ValidateAllReport>>(`${this.base}/review/validate-all`, null, { params: toParams(filters) }));
   }
 
   validate(selection: ReviewSelection): Observable<ReviewReport> {

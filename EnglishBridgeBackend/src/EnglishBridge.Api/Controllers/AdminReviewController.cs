@@ -32,6 +32,16 @@ public sealed class AdminReviewController(IReviewService reviewService) : Contro
     public async Task<IActionResult> Validate(ReviewSelection selection, CancellationToken ct)
         => (await reviewService.ValidateAsync(selection, ct)).ToActionResult();
 
+    /// <summary>Valide tout le contenu « à vérifier » qui répond aux filtres de l'écran (spec validation-globale).</summary>
+    [HttpPost("validate-all")]
+    public async Task<IActionResult> ValidateAll(
+        [FromQuery(Name = "kind")] ReviewKind? kind,
+        [FromQuery(Name = "theme_id")] Guid? themeId,
+        [FromQuery(Name = "level")] CefrLevel? level,
+        [FromQuery(Name = "type")] ItemType? type,
+        CancellationToken ct)
+        => (await reviewService.ValidateAllAsync(new ReviewQuery(Kind: kind, ThemeId: themeId, Level: level, Type: type), ct)).ToActionResult();
+
     [HttpPost("reject")]
     public async Task<IActionResult> Reject(ReviewSelection selection, CancellationToken ct)
         => (await reviewService.RejectAsync(selection, ct)).ToActionResult();

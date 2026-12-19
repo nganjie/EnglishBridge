@@ -146,4 +146,21 @@ public sealed class AiControllerTests(TestDatabaseFixture database) : IDisposabl
     }
 
     public void Dispose() => factory.Dispose();
+
+    [Fact]
+    public async Task ValidateAll_IsReservedToTheOwner_AndFollowsTheFilters()
+    {
+        var theme = await ContentSamples.CreateThemeAsync(database, ct);
+        await ContentSamples.AddItemAsync(database, theme.Id, "validate-all", ct, EnglishBridge.Models.Content.ContentStatus.PendingReview);
+        using var ai = factory.CreateAiClient();
+        using var owner = await factory.CreateAdminClientAsync();
+
+        using var forbidden = await ai.PostAsync($"/api/admin/review/validate-all?theme_id={theme.Id}", null, ct);
+        using var validated = await owner.PostAsync($"/api/admin/review/validate-all?theme_id={theme.Id}&level=a1", null, ct);
+        using var learner = await owner.GetAsync($"/api/themes/{theme.Id}/items", ct);
+
+        forbidden.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        (await RootAsync(validated, ct)).GetProperty("data").GetProperty("total").GetInt32().ShouldBe(1);
+        (await RootAsync(learner, ct)).GetProperty("data")[0].GetProperty("english").GetString().ShouldBe("validate-all");
+    }
 }

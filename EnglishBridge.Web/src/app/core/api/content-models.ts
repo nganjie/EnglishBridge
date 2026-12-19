@@ -249,6 +249,15 @@ export interface ReviewSelection {
   reason?: string;
 }
 
+/** Résultat de « Tout valider » : nombre de contenus validés, par nature. */
+export interface ValidateAllReport {
+  items: number;
+  lessons: number;
+  exercises: number;
+  resources: number;
+  total: number;
+}
+
 export interface ReviewLineResult {
   kind: ReviewKind;
   id: string;

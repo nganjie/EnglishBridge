@@ -108,6 +108,51 @@ public sealed class ReviewService(EnglishBridgeDataContext db) : IReviewService
     public Task<ApiResponse<ReviewReport>> ValidateAsync(ReviewSelection selection, CancellationToken ct)
         => ApplyAsync(selection, ContentStatus.Validated, ct);
 
+    public async Task<ApiResponse<ValidateAllReport>> ValidateAllAsync(ReviewQuery filter, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+
+        // Même règle que la liste : un filtre de type d'élément ne garde que les éléments.
+        bool Includes(ReviewKind kind) => filter.Kind == kind || (filter.Kind is null && (filter.Type is null || kind == ReviewKind.Item));
+
+        var items = Includes(ReviewKind.Item)
+            ? await db.Items.Where(e => e.Status == ContentStatus.PendingReview
+                && (filter.ThemeId == null || e.ThemeId == filter.ThemeId)
+                && (filter.Level == null || e.Level == filter.Level)
+                && (filter.Type == null || e.Type == filter.Type)).ToListAsync(ct)
+            : [];
+        var lessons = Includes(ReviewKind.Lesson)
+            ? await db.Lessons.Where(e => e.Status == ContentStatus.PendingReview
+                && (filter.ThemeId == null || e.ThemeId == filter.ThemeId)
+                && (filter.Level == null || e.Level == filter.Level)).ToListAsync(ct)
+            : [];
+        var exercises = Includes(ReviewKind.Exercise)
+            ? await db.Exercises.Where(e => e.Status == ContentStatus.PendingReview
+                && (filter.ThemeId == null || e.ThemeId == filter.ThemeId)
+                && (filter.Level == null || e.Level == filter.Level)).ToListAsync(ct)
+            : [];
+        var resources = Includes(ReviewKind.Resource)
+            ? await db.ImmersionResources.Where(e => e.Status == ContentStatus.PendingReview
+                && (filter.ThemeId == null || e.ThemeId == filter.ThemeId)
+                && (filter.Level == null || e.Level == filter.Level)).ToListAsync(ct)
+            : [];
+
+        foreach (var entity in items.Cast<ContentEntity>().Concat(lessons).Concat(exercises).Concat(resources))
+        {
+            entity.RejectionReason = null;
+        }
+
+        items.ForEach(i => i.Status = ContentStatus.Validated);
+        lessons.ForEach(l => l.Status = ContentStatus.Validated);
+        exercises.ForEach(e => e.Status = ContentStatus.Validated);
+        resources.ForEach(r => r.Status = ContentStatus.Validated);
+
+        return await db.TrySaveAsync(ct) == ContentWrites.Outcome.Saved
+            ? ApiResponse<ValidateAllReport>.Ok(new ValidateAllReport(items.Count, lessons.Count, exercises.Count, resources.Count))
+            : ApiResponse<ValidateAllReport>.Fail(ContentErrorCodes.ConcurrentUpdate);
+
+    }
+
     public Task<ApiResponse<ReviewReport>> RejectAsync(ReviewSelection selection, CancellationToken ct)
         => ApplyAsync(selection, ContentStatus.Rejected, ct);
 

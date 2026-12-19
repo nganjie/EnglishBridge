@@ -204,4 +204,49 @@ public sealed class ReviewServiceTests(TestDatabaseFixture database)
         result.Success.ShouldBeFalse();
         result.ErrorCode.ShouldBe(ContentErrorCodes.ValidationInvalid);
     }
+
+    [Fact]
+    public async Task ValidateAll_ValidatesEveryPendingContentOfTheFilter_AndJournalsIt()
+    {
+        var theme = await ContentSamples.CreateThemeAsync(database, ct);
+        var other = await ContentSamples.CreateThemeAsync(database, ct);
+        var item = await ContentSamples.AddItemAsync(database, theme.Id, "all-1", ct, ContentStatus.PendingReview);
+        await ContentSamples.AddItemAsync(database, theme.Id, "all-2", ct, ContentStatus.PendingReview);
+        var rejected = await ContentSamples.AddItemAsync(database, theme.Id, "all-rejected", ct, ContentStatus.Rejected);
+        var lesson = await AddLessonAsync(theme.Id, ContentStatus.PendingReview);
+        var exercise = await ContentSamples.AddExerciseAsync(database, theme.Id, ct, ContentStatus.PendingReview);
+        var elsewhere = await ContentSamples.AddItemAsync(database, other.Id, "all-other", ct, ContentStatus.PendingReview);
+
+        await using (var context = database.CreateContext(TestActor.Admin))
+        {
+            var report = (await new ReviewService(context).ValidateAllAsync(new ReviewQuery(ThemeId: theme.Id), ct)).Data!;
+            (report.Items, report.Lessons, report.Exercises, report.Resources, report.Total).ShouldBe((2, 1, 1, 0, 4));
+        }
+
+        await using var check = database.CreateContext(TestActor.Admin);
+        (await check.Items.SingleAsync(i => i.Id == item.Id, ct)).Status.ShouldBe(ContentStatus.Validated);
+        (await check.Lessons.SingleAsync(l => l.Id == lesson.Id, ct)).Status.ShouldBe(ContentStatus.Validated);
+        (await check.Exercises.SingleAsync(e => e.Id == exercise.Id, ct)).Status.ShouldBe(ContentStatus.Validated);
+        (await check.Items.SingleAsync(i => i.Id == rejected.Id, ct)).Status.ShouldBe(ContentStatus.Rejected);
+        (await check.Items.SingleAsync(i => i.Id == elsewhere.Id, ct)).Status.ShouldBe(ContentStatus.PendingReview);
+        (await check.AuditLog.CountAsync(a => a.EntityId == item.Id && a.Action == AuditAction.Updated, ct)).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task ValidateAll_WithItemType_KeepsLessonsAndOtherTypesPending()
+    {
+        var theme = await ContentSamples.CreateThemeAsync(database, ct);
+        var word = await ContentSamples.AddItemAsync(database, theme.Id, "type-word", ct, ContentStatus.PendingReview);
+        var lesson = await AddLessonAsync(theme.Id, ContentStatus.PendingReview);
+        await using (var context = database.CreateContext(TestActor.Admin))
+        {
+            var report = (await new ReviewService(context).ValidateAllAsync(new ReviewQuery(ThemeId: theme.Id, Type: ItemType.Expression), ct)).Data!;
+            report.Total.ShouldBe(0);
+            report = (await new ReviewService(context).ValidateAllAsync(new ReviewQuery(ThemeId: theme.Id, Type: word.Type), ct)).Data!;
+            report.Items.ShouldBe(1);
+        }
+
+        await using var check = database.CreateContext(TestActor.Admin);
+        (await check.Lessons.SingleAsync(l => l.Id == lesson.Id, ct)).Status.ShouldBe(ContentStatus.PendingReview);
+    }
 }

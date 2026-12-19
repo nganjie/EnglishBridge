@@ -3,7 +3,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { PaginatedResponse, ReviewEntryDto } from '../../core/api/content-models';
+import { ConfirmService } from '../../shared/ui/confirm-dialog/confirm-service';
 import { AdminModule } from '../admin-module';
 import { ReviewPage } from './review-page';
 
@@ -41,7 +43,13 @@ describe('ReviewPage', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AdminModule],
-      providers: [provideZonelessChangeDetection(), provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideZonelessChangeDetection(),
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: ConfirmService, useValue: { confirm: () => of(true) } },
+      ],
     }).compileComponents();
 
     http = TestBed.inject(HttpTestingController);
@@ -163,5 +171,21 @@ describe('ReviewPage', () => {
     await fixture.whenStable();
 
     expect(element.querySelector<HTMLInputElement>('.selection-bar input')!.value).toBe('');
+  });
+
+  it('« Tout valider » valide tout ce qui répond aux filtres et annonce le nombre', async () => {
+    button('Tout valider (2)').click();
+
+    const request = http.expectOne((r) => r.url === '/api/admin/review/validate-all');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.params.keys()).toEqual([]);
+    request.flush(ok({ items: 1, lessons: 1, exercises: 0, resources: 0, total: 2 }));
+    await fixture.whenStable();
+    http.expectOne((r) => r.url === '/api/admin/review').flush(ok(page()));
+    http.expectOne('/api/admin/review/count').flush(ok({ items: 0, lessons: 0, exercises: 0 }));
+    await fixture.whenStable();
+
+    expect(element.querySelector('.alert[data-kind="success"]')!.textContent).toContain('2 contenus validés.');
+    expect(button('Tout valider (0)')).toBeUndefined();
   });
 });
