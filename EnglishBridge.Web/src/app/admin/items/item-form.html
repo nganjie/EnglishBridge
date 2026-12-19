@@ -68,6 +68,21 @@
     Prononciation à vérifier
   </label>
 
+  <div class="field">
+    <label class="field__label" for="item-image">Image (Wikimedia)</label>
+    <input id="item-image" type="url" formControlName="image_url" placeholder="https://upload.wikimedia.org/…" autocomplete="off" />
+    @if (fieldError('image_url', form.controls.image_url); as e) { <span class="field__error">{{ e }}</span> }
+  </div>
+
+  @if (form.controls.image_url.value.trim()) {
+    <div class="field">
+      <label class="field__label" for="item-image-credit">Crédit de l’image</label>
+      <input id="item-image-credit" formControlName="image_credit" placeholder="Auteur, licence (CC BY-SA 4.0)" autocomplete="off" />
+      @if (fieldError('image_credit', form.controls.image_credit); as e) { <span class="field__error">{{ e }}</span> }
+    </div>
+    <app-item-image [url]="form.controls.image_url.value.trim()" [credit]="form.controls.image_credit.value.trim() || null" [alt]="form.controls.english.value" />
+  }
+
   <fieldset class="examples">
     <legend class="field__label">Exemples</legend>
     @for (group of examples.controls; track group; let i = $index) {

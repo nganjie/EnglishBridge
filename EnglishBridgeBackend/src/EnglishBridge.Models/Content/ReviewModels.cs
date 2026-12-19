@@ -38,7 +38,8 @@ public sealed record ReviewEntryDto(
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt,
     string? HumanAudioUrl,
-    bool PronunciationCheckNeeded);
+    bool PronunciationCheckNeeded,
+    string? ImageUrl = null);
 
 public sealed record ReviewCountDto(int Items, int Lessons, int Exercises);
 

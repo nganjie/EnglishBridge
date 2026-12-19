@@ -231,4 +231,38 @@ public sealed class ItemServiceTests(TestDatabaseFixture database)
         updated.Data!.HumanAudioUrl.ShouldBeNull();
         updated.Data.PronunciationCheckNeeded.ShouldBeFalse();
     }
+
+    private const string WikimediaImage = "https://upload.wikimedia.org/wikipedia/commons/1/15/Red_Apple.jpg";
+
+    [Fact]
+    public async Task Create_WithImage_KeepsTheLinkAndCredit_AndAnUpdateWithoutItClearsBoth()
+    {
+        var theme = await ContentSamples.CreateThemeAsync(database, ct);
+        await using var context = database.CreateContext(TestActor.Admin);
+        var service = new ItemService(context, TestActor.Admin);
+
+        var item = (await service.CreateAsync(
+            Request(theme.Id, "apple") with { ImageUrl = $" {WikimediaImage} ", ImageCredit = " Abhijit Tembhekar, CC BY 2.0 " }, ct)).Data!;
+
+        item.ImageUrl.ShouldBe(WikimediaImage);
+        item.ImageCredit.ShouldBe("Abhijit Tembhekar, CC BY 2.0");
+        var updated = (await service.UpdateAsync(item.Id, Request(theme.Id, "apple", version: item.Version), ct)).Data!;
+        (updated.ImageUrl, updated.ImageCredit).ShouldBe((null, null));
+    }
+
+    [Theory]
+    [InlineData("https://example.com/apple.jpg", "Jane, CC0", "image_url")]
+    [InlineData("https://upload.wikimedia.org/wikipedia/commons/a/a1/En-uk-mother.ogg", "Jane, CC0", "image_url")]
+    [InlineData(WikimediaImage, null, "image_credit")]
+    public async Task Create_WithAnInvalidImage_IsRefused(string url, string? credit, string field)
+    {
+        var theme = await ContentSamples.CreateThemeAsync(database, ct);
+        await using var context = database.CreateContext(TestActor.Admin);
+
+        var result = await new ItemService(context, TestActor.Admin).CreateAsync(
+            Request(theme.Id, "pear") with { ImageUrl = url, ImageCredit = credit }, ct);
+
+        result.ErrorCode.ShouldBe(ContentErrorCodes.ValidationInvalid);
+        result.Details.ShouldBeAssignableTo<IReadOnlyDictionary<string, string>>()!.ShouldContainKey(field);
+    }
 }

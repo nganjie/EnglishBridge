@@ -39,6 +39,8 @@ export interface StudyItemDto {
   phonetic: string | null;
   human_audio_url: string | null;
   examples: BilingualText[];
+  image_url?: string | null;
+  image_credit?: string | null;
 }
 
 export interface RatingIntervalDto {

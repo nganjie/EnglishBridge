@@ -45,7 +45,9 @@ public sealed record NewItemRequest(
     string? Notes,
     IReadOnlyList<BilingualText>? Examples,
     string? HumanAudioUrl = null,
-    bool PronunciationCheckNeeded = false);
+    bool PronunciationCheckNeeded = false,
+    string? ImageUrl = null,
+    string? ImageCredit = null);
 
 public enum AddItemOutcome
 {

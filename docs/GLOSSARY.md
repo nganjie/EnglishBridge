@@ -23,6 +23,7 @@ Le cahier des charges parle français, le code parle anglais. Ce tableau fixe la
 | Origine du contenu | `ContentSource` | — | `Manual`, `Ai`, `Immersion` |
 | Prononciation à vérifier | `PronunciationCheckNeeded` | — | Drapeau sur un élément piégeux (*read*, *live*) |
 | Enregistrement humain | `HumanAudioUrl` | — | Lien vers un fichier audio de `upload.wikimedia.org`, joué à la place de la synthèse à vitesse normale |
+| Image d'un élément | `ImageUrl`, `ImageCredit` | `items` | Photo de `upload.wikimedia.org` (jpg, png, webp, gif, svg) avec son crédit obligatoire (auteur et licence) ; montrée à la présentation, sur la carte « produire » et en vignette dans le thème |
 | Accent | `Accent` (TS) | — | `en-GB` (britannique, par défaut) ou `en-US` ; mémorisé dans le navigateur pour l'instant |
 | Catalogue | `CatalogDomainDto`, `CatalogThemeDto` | — | Domaines et thèmes actifs avec le nombre d'éléments et de mini-cours validés par niveau |
 

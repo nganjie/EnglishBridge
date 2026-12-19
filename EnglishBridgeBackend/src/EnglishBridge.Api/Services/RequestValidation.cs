@@ -13,7 +13,12 @@ internal sealed class RequestValidation
     public const int TextMaxLength = 500;
     public const int LongTextMaxLength = 10_000;
 
+    public const int CreditMaxLength = 200;
+
     private const string WikimediaUploadHost = "upload.wikimedia.org";
+
+    private static readonly HashSet<string> ImageExtensions =
+        new([".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg"], StringComparer.OrdinalIgnoreCase);
 
     private static readonly HashSet<string> AudioExtensions =
         new([".ogg", ".oga", ".mp3", ".wav", ".flac"], StringComparer.OrdinalIgnoreCase);
@@ -120,6 +125,32 @@ internal sealed class RequestValidation
         }
 
         return this;
+    }
+
+    /// <summary>
+    /// Image facultative de Wikimedia Commons : HTTPS, hôte <c>upload.wikimedia.org</c>, extension d'image ; son crédit
+    /// (auteur et licence) est alors obligatoire (spec images, IM1).
+    /// </summary>
+    public RequestValidation WikimediaImage(string urlField, string creditField, string? url, string? credit)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            return this;
+        }
+
+        var trimmed = url.Trim();
+        var valid = trimmed.Length <= TextMaxLength
+            && Uri.TryCreate(trimmed, UriKind.Absolute, out var uri)
+            && uri.Scheme == Uri.UriSchemeHttps
+            && uri.IsDefaultPort
+            && string.Equals(uri.Host, WikimediaUploadHost, StringComparison.OrdinalIgnoreCase)
+            && ImageExtensions.Contains(Path.GetExtension(uri.AbsolutePath));
+        if (!valid)
+        {
+            errors.TryAdd(urlField, FieldErrorCodes.Invalid);
+        }
+
+        return Required(creditField, credit, CreditMaxLength);
     }
 
     public RequestValidation Add(string field, string code)
