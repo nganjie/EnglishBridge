@@ -3,6 +3,7 @@ using EnglishBridge.Models.Accounts;
 using EnglishBridge.Models.Content;
 using EnglishBridge.Models.Study;
 using EnglishBridge.Models.Tests;
+using EnglishBridge.Models.Writing;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EnglishBridge.Api.Extensions;
@@ -27,6 +28,11 @@ public static class ApiResponseExtensions
             TestErrorCodes.NotAvailable or TestErrorCodes.AlreadyFinished => StatusCodes.Status409Conflict,
             TestErrorCodes.InvalidRequest => StatusCodes.Status400BadRequest,
             ReminderErrorCodes.InvalidRequest => StatusCodes.Status400BadRequest,
+            WritingErrorCodes.InvalidRequest => StatusCodes.Status400BadRequest,
+            WritingErrorCodes.NotFound => StatusCodes.Status404NotFound,
+            WritingErrorCodes.Unavailable => StatusCodes.Status409Conflict,
+            WritingErrorCodes.DailyLimit => StatusCodes.Status429TooManyRequests,
+            WritingErrorCodes.CorrectionFailed => StatusCodes.Status502BadGateway,
             ReminderErrorCodes.Unavailable or ReminderErrorCodes.NoDevice => StatusCodes.Status409Conflict,
             AuthErrorCodes.InvalidToken or AuthErrorCodes.Unauthenticated
                 or AccountErrorCodes.InvalidCredentials => StatusCodes.Status401Unauthorized,

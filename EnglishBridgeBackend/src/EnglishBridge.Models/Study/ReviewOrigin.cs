@@ -11,4 +11,7 @@ public enum ReviewOrigin
 
     /// <summary>Révision à la demande : hors quota du jour (spec revision-a-la-demande, A4).</summary>
     Practice,
+
+    /// <summary>Dictée ou rédaction (spec dictee-ecriture, DE4, DE7).</summary>
+    Writing,
 }

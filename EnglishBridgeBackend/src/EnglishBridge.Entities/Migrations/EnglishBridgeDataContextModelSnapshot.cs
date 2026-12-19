@@ -1031,6 +1031,60 @@ namespace EnglishBridge.Entities.Migrations
                     b.ToTable("users", (string)null);
                 });
 
+            modelBuilder.Entity("EnglishBridge.Entities.Data.Writing", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Correction")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("correction");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("MistakeCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("mistake_count");
+
+                    b.Property<string>("PromptId")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("prompt_id");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("text");
+
+                    b.Property<string>("Topic")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("topic");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("WordCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("word_count");
+
+                    b.HasKey("Id")
+                        .HasName("pk_writings");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .HasDatabaseName("ix_writings_user_id_created_at");
+
+                    b.ToTable("writings", (string)null);
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
                     b.Property<int>("Id")
@@ -1312,6 +1366,16 @@ namespace EnglishBridge.Entities.Migrations
                         .HasConstraintName("fk_themes_domains_domain_id");
 
                     b.Navigation("Domain");
+                });
+
+            modelBuilder.Entity("EnglishBridge.Entities.Data.Writing", b =>
+                {
+                    b.HasOne("EnglishBridge.Entities.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_writings_users_user_id");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>

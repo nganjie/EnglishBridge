@@ -40,6 +40,19 @@ internal static class ContentEntityConfiguration
                     value => JsonSerializer.Serialize(value, JsonOptions).GetHashCode(StringComparison.Ordinal),
                     value => JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(value, JsonOptions), JsonOptions)!));
 
+    /// <summary>Comme <see cref="IsJson{T}"/>, pour un enregistrement sans constructeur vide (jamais null en base).</summary>
+    public static PropertyBuilder<T> IsJsonRecord<T>(this PropertyBuilder<T> property)
+        where T : class
+        => property
+            .HasColumnType("jsonb")
+            .HasConversion(
+                value => JsonSerializer.Serialize(value, JsonOptions),
+                json => JsonSerializer.Deserialize<T>(json, JsonOptions)!,
+                new ValueComparer<T>(
+                    (a, b) => JsonSerializer.Serialize(a, JsonOptions) == JsonSerializer.Serialize(b, JsonOptions),
+                    value => JsonSerializer.Serialize(value, JsonOptions).GetHashCode(StringComparison.Ordinal),
+                    value => JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(value, JsonOptions), JsonOptions)!));
+
     public static PropertyBuilder<List<BilingualText>> IsBilingualJson(this PropertyBuilder<List<BilingualText>> property)
         => property
             .HasColumnType("jsonb")

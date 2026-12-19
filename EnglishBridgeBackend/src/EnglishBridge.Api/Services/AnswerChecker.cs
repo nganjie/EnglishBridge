@@ -56,7 +56,8 @@ public sealed class AnswerChecker : IAnswerChecker
         return words.Length == 2 && OptionalLeadingWords.Contains(words[0]) ? words[1] : text;
     }
 
-    private static string Normalize(string text)
+    /// <summary>Forme comparée d'un texte : minuscules, sans accents ni ponctuation, contractions développées.</summary>
+    public static string Normalize(string text)
     {
         var builder = new StringBuilder(text.Length);
         foreach (var c in text.Normalize(NormalizationForm.FormD))
