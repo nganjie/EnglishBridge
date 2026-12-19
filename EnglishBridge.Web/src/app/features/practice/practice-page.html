@@ -23,7 +23,9 @@
         <span class="practice__count">{{ position() }}</span>
       </header>
       <h1 class="practice__title">{{ title() }}</h1>
-      @if (entry.card.skill === 'recognize') {
+      @if (entry.card.skill === 'speak') {
+        <app-speak-card [item]="entry.item" [card]="entry.card" [busy]="busy()" (rate)="rate($event)" />
+      } @else if (entry.card.skill === 'recognize') {
         <app-recognize-card [item]="entry.item" [card]="entry.card" [busy]="busy()" (rate)="rate($event)" />
       } @else {
         <app-produce-card [item]="entry.item" [card]="entry.card" [busy]="busy()" (rate)="rate($event)" />

@@ -24,6 +24,7 @@ import { Question } from './ui/question/question';
 import { ProduceCard } from './ui/review-card/produce-card';
 import { RatingButtons } from './ui/review-card/rating-buttons';
 import { RecognizeCard } from './ui/review-card/recognize-card';
+import { SpeakCard } from './ui/review-card/speak-card';
 import { StatusBadge } from './ui/status-badge/status-badge';
 
 const UI = [
@@ -41,6 +42,7 @@ const UI = [
   Question,
   RatingButtons,
   RecognizeCard,
+  SpeakCard,
   Skeleton,
   StatCard,
   StateChip,
