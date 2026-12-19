@@ -36,6 +36,10 @@
   </div>
 </div>
 
+@if (notice(); as message) {
+  <p class="alert" data-kind="success" role="status"><svg lucideCircleCheck aria-hidden="true"></svg>{{ message }}</p>
+}
+
 @if (error(); as message) {
   <p class="alert" data-kind="danger" role="alert"><svg lucideTriangleAlert aria-hidden="true"></svg>{{ message }}</p>
 }
@@ -81,6 +85,11 @@
     <button type="button" class="btn--primary" [disabled]="selectionCount() === 0 || busy()" (click)="decideSelection('validate')">
       <svg lucideCheckCheck aria-hidden="true"></svg>Valider la sélection
     </button>
+    @if (pendingTotal() > 0) {
+      <button type="button" class="btn" [disabled]="busy()" (click)="validateAll()">
+        <svg lucideCircleCheck aria-hidden="true"></svg>Tout valider ({{ pendingTotal() }})
+      </button>
+    }
     @if (!showingRejected()) {
       <div class="field">
         <input

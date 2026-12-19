@@ -52,6 +52,8 @@ export class ReviewPage implements OnInit {
   /** Motif envoyé avec un rejet, lu par l'IA (spec charte-editoriale, CE5). */
   protected readonly reason = signal('');
   protected readonly error = signal<string | null>(null);
+  /** Message après « Tout valider » (spec validation-globale). */
+  protected readonly notice = signal<string | null>(null);
   protected readonly report = signal<ReviewReport | null>(null);
   protected readonly selected = signal<ReadonlySet<string>>(new Set());
   protected readonly editingItem = signal<ItemDto | null>(null);
@@ -62,6 +64,8 @@ export class ReviewPage implements OnInit {
   protected readonly allSelected = computed(() => this.rows().length > 0 && this.rows().every((r) => this.selected().has(key(r))));
   protected readonly selectionCount = computed(() => this.selected().size);
   protected readonly showingRejected = computed(() => this.query().status === 'rejected');
+  /** Nombre de contenus « à vérifier » qui répondent aux filtres : ce que « Tout valider » validera. */
+  protected readonly pendingTotal = computed(() => (this.showingRejected() ? 0 : (this.page()?.meta.total ?? 0)));
 
   private readonly reloads = signal(0);
   /** Textes des lignes du dernier lot, pour nommer celles refusées même si elles ont quitté la liste. */
@@ -143,6 +147,37 @@ export class ReviewPage implements OnInit {
       })
       .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.apply(decision, entries));
+  }
+
+  protected validateAll(): void {
+    const total = this.pendingTotal();
+    const filtered = Boolean(this.query().kind || this.query().theme_id || this.query().level || this.query().type);
+    this.confirmService
+      .confirm({
+        title: 'Tout valider',
+        message: `Valider ${total} contenu${total > 1 ? 's' : ''} à vérifier${filtered ? ' qui répond' + (total > 1 ? 'ent' : '') + ' aux filtres' : ''} ? Ils deviennent visibles par les apprenants.`,
+        confirmLabel: 'Tout valider',
+      })
+      .pipe(
+        filter(Boolean),
+        tap(() => this.busy.set(true)),
+        switchMap(() => this.content.validateAll(this.query())),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (report) => {
+          this.busy.set(false);
+          this.error.set(null);
+          this.report.set(null);
+          this.selected.set(new Set());
+          this.notice.set(`${report.total} contenu${report.total > 1 ? 's' : ''} validé${report.total > 1 ? 's' : ''}.`);
+          this.reload();
+        },
+        error: (e: unknown) => {
+          this.busy.set(false);
+          this.fail(e);
+        },
+      });
   }
 
   protected edit(entry: ReviewEntryDto): void {

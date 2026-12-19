@@ -57,4 +57,10 @@ public sealed record ReviewSelection(IReadOnlyList<ReviewTarget>? Items, IReadOn
 public sealed record ReviewLineResult(ReviewKind Kind, Guid Id, bool Success, string? ErrorCode);
 
 /// <summary>Résultat d'une validation ou d'un rejet par lot : chaque ligne est traitée seule.</summary>
+/// <summary>Résultat de « Tout valider » : nombre de contenus passés à « validé », par nature.</summary>
+public sealed record ValidateAllReport(int Items, int Lessons, int Exercises, int Resources)
+{
+    public int Total => Items + Lessons + Exercises + Resources;
+}
+
 public sealed record ReviewReport(int Succeeded, int Failed, IReadOnlyList<ReviewLineResult> Results);
