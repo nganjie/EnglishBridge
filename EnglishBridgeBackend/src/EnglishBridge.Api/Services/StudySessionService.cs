@@ -32,6 +32,12 @@ public sealed class StudySessionService(
     /// <summary>La carte « écouter » arrive après la carte « produire » (spec revision-a-la-demande, A6).</summary>
     private static readonly TimeSpan ListenDelay = TimeSpan.FromMinutes(10);
 
+    /// <summary>Transcriptions vérifiées au plus pour une carte « dire ».</summary>
+    private const int MaxAlternatives = 5;
+
+    /// <summary>La carte « dire » arrive après les autres (spec prononciation, PR6).</summary>
+    private static readonly TimeSpan SpeakDelay = TimeSpan.FromMinutes(15);
+
     /// <summary>En fin de session, une carte en apprentissage due d'ici là est posée en avance plutôt que d'attendre.</summary>
     private static readonly TimeSpan EarlyWindow = TimeSpan.FromMinutes(20);
 
@@ -60,6 +66,7 @@ public sealed class StudySessionService(
                 NewCard(userId, itemId, Skill.Recognize, now, now),
                 NewCard(userId, itemId, Skill.Produce, now + ProduceDelay, now),
                 NewCard(userId, itemId, Skill.Listen, now + ListenDelay, now),
+                NewCard(userId, itemId, Skill.Speak, now + SpeakDelay, now),
             };
             db.ReviewCards.AddRange(cards);
             try
@@ -165,12 +172,16 @@ public sealed class StudySessionService(
             return ApiResponse<CheckAnswerDto>.Fail(StudyErrorCodes.CardNotFound);
         }
 
-        if (card.Skill is not (Skill.Produce or Skill.Listen))
+        if (card.Skill is not (Skill.Produce or Skill.Listen or Skill.Speak))
         {
             return ApiResponse<CheckAnswerDto>.Fail(StudyErrorCodes.InvalidRequest);
         }
 
-        return ApiResponse<CheckAnswerDto>.Ok(new CheckAnswerDto(checker.IsCorrect(request.Answer ?? string.Empty, card.English), card.English));
+        // Carte « dire » : compris si l'une des transcriptions proposées correspond (PR2).
+        var answers = card.Skill == Skill.Speak
+            ? new[] { request.Answer ?? string.Empty }.Concat((request.Alternatives ?? []).Take(MaxAlternatives))
+            : [request.Answer ?? string.Empty];
+        return ApiResponse<CheckAnswerDto>.Ok(new CheckAnswerDto(answers.Any(a => checker.IsCorrect(a, card.English)), card.English));
     }
 
     public Task<StudySessionDto> ForUserAsync(Guid userId, string? timeZone, CancellationToken ct) => BuildAsync(userId, timeZone, ct);

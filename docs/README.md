@@ -70,3 +70,4 @@ Les fonctionnalités de la version 1, dans l'ordre de réalisation. Chaque ligne
 | 14 | `revision-a-la-demande` | Réviser un thème, un niveau ou ses erreurs ; carte « écouter » | [spec](specs/2026-12-18-revision-a-la-demande-design.md) | [plan](plans/2026-12-18-revision-a-la-demande.md) |
 | 15 | `tests-positionnement-niveau` | Test de positionnement au début, test de niveau pour valider et débloquer le suivant | [spec](specs/2026-12-18-tests-positionnement-niveau-design.md) | [plan](plans/2026-12-18-tests-positionnement-niveau.md) |
 | 16 | `rappels` | Rappel quotidien par notification, bilan de la semaine signalé ; site installable (PWA) | [spec](specs/2026-12-18-rappels-design.md) | [plan](plans/2026-12-18-rappels.md) |
+| 17 | `prononciation` | Carte « dire » : répéter au micro, vérification par reconnaissance vocale ; shadowing | [spec](specs/2026-12-19-prononciation-design.md) | [plan](plans/2026-12-19-prononciation.md) |

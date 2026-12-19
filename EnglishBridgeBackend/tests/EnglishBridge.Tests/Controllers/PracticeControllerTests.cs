@@ -43,7 +43,7 @@ public sealed class PracticeControllerTests(TestDatabaseFixture database) : IDis
         twice.StatusCode.ShouldBe(HttpStatusCode.Conflict);
 
         var theme1 = await ReadAsync(await client.PostAsJsonAsync("/api/practice/sessions", new { scope = "theme", theme_id = theme.Id, level = "a1" }, ct));
-        theme1.GetProperty("cards").GetArrayLength().ShouldBe(3);
+        theme1.GetProperty("cards").GetArrayLength().ShouldBe(4);
         (await ReadAsync(await client.GetAsync("/api/practice/options", ct))).GetProperty("mistakes").GetInt32().ShouldBe(0);
 
         using var invalid = await client.PostAsJsonAsync("/api/practice/sessions", new { scope = "level" }, ct);

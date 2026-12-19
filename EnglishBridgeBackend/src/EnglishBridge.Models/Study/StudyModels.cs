@@ -70,7 +70,8 @@ public sealed record RatingIntervalDto(ReviewRating Rating, long Seconds);
 /// <param name="Reps">Valeur lue dans la carte affichée.</param>
 public sealed record AnswerCardRequest(ReviewRating? Rating, int Reps, int? DurationMs = null);
 
-public sealed record CheckAnswerRequest(string? Answer);
+/// <param name="Alternatives">Carte « dire » : autres transcriptions proposées par la reconnaissance vocale (spec prononciation, PR2).</param>
+public sealed record CheckAnswerRequest(string? Answer, IReadOnlyList<string>? Alternatives = null);
 
 /// <param name="Expected">Forme attendue, telle qu'écrite dans le contenu.</param>
 public sealed record CheckAnswerDto(bool Correct, string Expected);

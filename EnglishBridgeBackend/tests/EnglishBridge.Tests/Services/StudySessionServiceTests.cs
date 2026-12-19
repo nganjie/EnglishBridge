@@ -30,7 +30,7 @@ public sealed class StudySessionServiceTests(TestDatabaseFixture database) : ICl
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task NewItem_IsPresented_ThenRecognize_ThenProduceLater_ThenListen()
+    public async Task NewItem_IsPresented_ThenRecognize_ThenProduceLater_ThenListen_ThenSpeak()
     {
         var (user, theme) = await LearnerWithFocusAsync(1);
         var item = (await ItemsAsync(theme.Id)).Single();
@@ -59,8 +59,14 @@ public sealed class StudySessionServiceTests(TestDatabaseFixture database) : ICl
         session.Step.Card!.Skill.ShouldBe(Skill.Listen);
 
         session = await AnswerAsync(user, session.Step.Card, ReviewRating.Easy);
+
+        // La carte « dire » vient en dernier (spec prononciation, PR6).
+        session.Step.Kind.ShouldBe(StudyStepKind.Card);
+        session.Step.Card!.Skill.ShouldBe(Skill.Speak);
+
+        session = await AnswerAsync(user, session.Step.Card, ReviewRating.Easy);
         session.Step.Kind.ShouldBe(StudyStepKind.Done);
-        session.Counts.ShouldBe(new StudyCountsDto(Due: 0, NewRemaining: 0, Reviewed: 3, Correct: 3, NewSeen: 1));
+        session.Counts.ShouldBe(new StudyCountsDto(Due: 0, NewRemaining: 0, Reviewed: 4, Correct: 4, NewSeen: 1));
     }
 
     [Fact]
@@ -73,7 +79,7 @@ public sealed class StudySessionServiceTests(TestDatabaseFixture database) : ICl
         await SeenAsync(user, item.Id);
 
         await using var context = database.CreateContext();
-        (await context.ReviewCards.CountAsync(c => c.UserId == user.Id, Ct)).ShouldBe(3);
+        (await context.ReviewCards.CountAsync(c => c.UserId == user.Id, Ct)).ShouldBe(4);
     }
 
     [Fact]
@@ -97,6 +103,7 @@ public sealed class StudySessionServiceTests(TestDatabaseFixture database) : ICl
         session = await AnswerAsync(user, recognize, ReviewRating.Again);
         session = await AnswerAsync(user, session.Step.Card!, ReviewRating.Easy); // produire
         session = await AnswerAsync(user, session.Step.Card!, ReviewRating.Easy); // écouter
+        session = await AnswerAsync(user, session.Step.Card!, ReviewRating.Easy); // dire
 
         session.Step.Kind.ShouldBe(StudyStepKind.Card);
         session.Step.Card!.Id.ShouldBe(recognize.Id);
@@ -168,13 +175,14 @@ public sealed class StudySessionServiceTests(TestDatabaseFixture database) : ICl
     }
 
     [Fact]
-    public async Task Check_ComparesTheTypedAnswer_OnProduceAndListenCardsOnly()
+    public async Task Check_ComparesTheAnswer_OnProduceListenAndSpeakCardsOnly()
     {
         var (user, theme) = await LearnerWithFocusAsync(0);
         var item = await ContentSamples.AddItemAsync(database, theme.Id, "I'm hungry", Ct);
         var produce = await AddReviewCardAsync(user, item, clock.GetUtcNow(), Skill.Produce);
         var recognize = await AddReviewCardAsync(user, item, clock.GetUtcNow(), Skill.Recognize);
         var listen = await AddReviewCardAsync(user, item, clock.GetUtcNow(), Skill.Listen);
+        var speak = await AddReviewCardAsync(user, item, clock.GetUtcNow(), Skill.Speak);
 
         (await Service(user).CheckAsync(produce.Id, new CheckAnswerRequest("i am hungry"), Ct)).Data
             .ShouldBe(new CheckAnswerDto(true, "I'm hungry"));
@@ -182,6 +190,11 @@ public sealed class StudySessionServiceTests(TestDatabaseFixture database) : ICl
         (await Service(user).CheckAsync(listen.Id, new CheckAnswerRequest("I'm hungry."), Ct)).Data!.Correct.ShouldBeTrue();
         (await Service(user).CheckAsync(recognize.Id, new CheckAnswerRequest("I'm hungry"), Ct)).ErrorCode
             .ShouldBe(StudyErrorCodes.InvalidRequest);
+
+        // Carte « dire » : compris si l'une des transcriptions correspond (spec prononciation, PR2).
+        (await Service(user).CheckAsync(speak.Id, new CheckAnswerRequest("I am angry", ["I'm hungry", "time hungry"]), Ct)).Data!.Correct.ShouldBeTrue();
+        (await Service(user).CheckAsync(speak.Id, new CheckAnswerRequest("I am angry", ["I'm angry"]), Ct)).Data!.Correct.ShouldBeFalse();
+        (await Service(user).CheckAsync(produce.Id, new CheckAnswerRequest("I was hungry", ["I'm hungry"]), Ct)).Data!.Correct.ShouldBeFalse();
     }
 
     [Fact]
@@ -205,9 +218,11 @@ public sealed class StudySessionServiceTests(TestDatabaseFixture database) : ICl
         // Plus de révision possible aujourd'hui : le nouvel élément, puis ses cartes, puis rien.
         session.Step.Kind.ShouldBe(StudyStepKind.Present);
         session = (await service.MarkSeenAsync(session.Step.Item!.Id, null, Ct)).Data!;
-        session = await AnswerAsync(service, session.Step.Card!, ReviewRating.Easy);
-        session = await AnswerAsync(service, session.Step.Card!, ReviewRating.Easy);
-        session = await AnswerAsync(service, session.Step.Card!, ReviewRating.Easy);
+        for (var i = 0; i < 4; i++)
+        {
+            session = await AnswerAsync(service, session.Step.Card!, ReviewRating.Easy);
+        }
+
         session.Step.Kind.ShouldBe(StudyStepKind.Done);
         session.Counts.Due.ShouldBe(0);
         session.Counts.NewRemaining.ShouldBe(0);
