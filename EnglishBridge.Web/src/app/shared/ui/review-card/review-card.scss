@@ -97,6 +97,11 @@
 
   &__primary {
     @include ds.button(cta, lg);
+
+    // Carte « dire » : écoute en cours.
+    &[aria-pressed='true'] {
+      @include ds.button-variant(danger);
+    }
   }
 
   &__secondary {

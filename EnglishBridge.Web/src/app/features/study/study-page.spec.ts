@@ -3,6 +3,7 @@ import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@a
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { FakeRecognitionPlatform, provideFakeRecognition } from '../../core/audio/recognition-testing';
 import { SPEECH_PLATFORM } from '../../core/audio/speech-platform';
 import { FakeSpeechPlatform } from '../../core/audio/speech-testing';
 import { StudyCountsDto, StudyItemDto, StudySessionDto, StudyStepDto } from '../../core/api/study-models';
@@ -39,7 +40,7 @@ function session(step: StudyStepDto, counts: Partial<StudyCountsDto> = {}): Stud
 }
 
 const present = (): StudyStepDto => ({ kind: 'present', item: ITEM, card: null, lesson: null });
-const card = (skill: 'recognize' | 'produce' | 'listen', reps = 0): StudyStepDto => ({
+const card = (skill: 'recognize' | 'produce' | 'listen' | 'speak', reps = 0): StudyStepDto => ({
   kind: 'card',
   item: ITEM,
   card: { id: `c-${skill}`, skill, state: 'learning', reps, intervals: [...INTERVALS] },
@@ -51,9 +52,11 @@ describe('StudyPage', () => {
   let harness: RouterTestingHarness;
   let root: HTMLElement;
   let platform: FakeSpeechPlatform;
+  let recognition: FakeRecognitionPlatform;
 
   beforeEach(async () => {
     platform = new FakeSpeechPlatform();
+    recognition = new FakeRecognitionPlatform();
     TestBed.configureTestingModule({
       imports: [StudyModule],
       providers: [
@@ -61,6 +64,7 @@ describe('StudyPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: SPEECH_PLATFORM, useValue: platform },
+        provideFakeRecognition(recognition),
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -187,6 +191,56 @@ describe('StudyPage', () => {
 
     expect(text('.card__prompt')).toBe("J'ai faim");
     expect(platform.spoken).toHaveLength(0);
+  });
+
+  it('carte dire : écoute au micro, vérifie les transcriptions et propose Bien', async () => {
+    await open(session(card('speak')));
+    expect(text('.card__prompt')).toBe("I'm hungry");
+    expect(text('.card__meaning')).toBe("J'ai faim");
+
+    button('Parler').click();
+    await harness.fixture.whenStable();
+    expect(button('J’ai fini').getAttribute('aria-pressed')).toBe('true');
+    recognition.say('I am hungry', "I'm hungry");
+    await harness.fixture.whenStable();
+
+    const check = http.expectOne('/api/study/cards/c-speak/check');
+    expect(check.request.body).toEqual({ answer: 'I am hungry', alternatives: ["I'm hungry"] });
+    check.flush(ok({ correct: true, expected: "I'm hungry" }));
+    await harness.fixture.whenStable();
+
+    expect(text('.card__verdict')).toBe('Compris');
+    await key('Enter');
+    expect(http.expectOne((r) => r.url === '/api/study/cards/c-speak/answer').request.body.rating).toBe('good');
+  });
+
+  it('carte dire : pas compris, montre ce qui a été entendu et permet de réessayer', async () => {
+    await open(session(card('speak')));
+
+    button('Parler').click();
+    await harness.fixture.whenStable();
+    recognition.say('time hungry');
+    await harness.fixture.whenStable();
+    http.expectOne('/api/study/cards/c-speak/check').flush(ok({ correct: false, expected: "I'm hungry" }));
+    await harness.fixture.whenStable();
+
+    expect(text('.card__given')).toBe('time hungry');
+    button('Réessayer').click();
+    await harness.fixture.whenStable();
+    expect(button('Parler')).toBeTruthy();
+  });
+
+  it('carte dire sans reconnaissance vocale ou micro refusé : auto-évaluation', async () => {
+    await open(session(card('speak')));
+    button('Parler').click();
+    await harness.fixture.whenStable();
+    recognition.fail('not-allowed');
+    await new Promise((resolve) => setTimeout(resolve));
+    await harness.fixture.whenStable();
+
+    expect(text('.card__error')).toContain('Le micro n’est pas autorisé');
+    expect(text('.card__label')).toBe('Répète à voix haute, puis note-toi.');
+    expect(root.querySelectorAll('app-rating-buttons button')).toHaveLength(3);
   });
 
   it('« Je ne sais pas » montre la réponse sans la vérifier', async () => {

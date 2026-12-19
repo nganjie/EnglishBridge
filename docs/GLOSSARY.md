@@ -39,6 +39,7 @@ Le cahier des charges parle français, le code parle anglais. Ce tableau fixe la
 | Session quotidienne | `StudySession…` (`StudySessionService`, `StudySessionDto`) | — | Pas de table : la file du jour est recalculée à chaque appel. `Session` est évité en C# (collision de nom) |
 | Carte « écouter » | `Skill.Listen` | `review_cards` | L'audio se lance seul, sans texte ; on tape ce qu'on entend. Affichée comme « produire » si aucun audio n'est possible |
 | Révision à la demande | `Practice…` (`PracticeService`, `PracticeScope`) | `review_logs` (`Origin` = `Practice`) | Page « Réviser » : un thème, un niveau ou les erreurs récentes (dernière réponse « à revoir » depuis 14 jours) ; cartes déjà vues, 20 au plus, hors plafond du jour |
+| Carte « dire » | `Skill.Speak`, `SpeakCard` | `review_cards` (`skill` = `Speak`) | L'anglais affiché et écouté, répété au micro ; compris si une transcription de la reconnaissance vocale correspond. Sans reconnaissance : auto-évaluation. Ne compte pas pour « acquis » |
 | Rappel | `ReminderSettings`, `ReminderService` | `reminder_settings` | Notification quotidienne à l'heure locale choisie, jours au choix ; sautée si une carte a déjà été répondue dans la journée ou s'il n'y a rien à faire |
 | Bilan de la semaine (notification) | `ReminderComposer.Report` | — | Envoyé le lundi à l'heure du rappel ; rien si la semaine est vide |
 | Appareil abonné | `PushSubscription` | `push_subscriptions` | Abonnement Web Push d'un navigateur ; supprimé quand le service push répond 404 ou 410 |

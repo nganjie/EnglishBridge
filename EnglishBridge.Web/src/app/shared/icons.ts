@@ -66,6 +66,7 @@ import {
   LucideTrophy,
   LucideBell,
   LucideSend,
+  LucideMic,
 } from '@lucide/angular';
 
 /**
@@ -74,6 +75,7 @@ import {
  * pour les icônes dynamiques (<svg [lucideIcon]="'check'">, app-icon-tile).
  */
 export const ICONS = [
+  LucideMic,
   LucideBell,
   LucideSend,
   LucideClock,

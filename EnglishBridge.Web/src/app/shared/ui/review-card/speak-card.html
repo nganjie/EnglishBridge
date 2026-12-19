@@ -1,0 +1,83 @@
+@let i = item();
+@let p = phase();
+<article class="card" aria-labelledby="speak-prompt">
+  <p class="card__kicker">Répète à voix haute</p>
+  <h2 class="card__prompt" id="speak-prompt" lang="en">{{ i.english }}</h2>
+  @if (i.phonetic) {
+    <p class="card__phonetic">{{ i.phonetic }}</p>
+  }
+  <p class="card__meaning">{{ i.french }}</p>
+  <app-listen-buttons [text]="i.english" [humanAudioUrl]="i.human_audio_url" />
+
+  @if (notice(); as message) {
+    <p class="card__error" role="status">{{ message }}</p>
+  }
+
+  @switch (p.kind) {
+    @case ('self') {
+      <div class="card__answer">
+        <p class="card__label">Répète à voix haute, puis note-toi.</p>
+        <app-rating-buttons
+          class="card__ratings"
+          [intervals]="card().intervals"
+          [ratings]="['again', 'good', 'easy']"
+          preferred="good"
+          [disabled]="busy()"
+          (rate)="rate.emit($event)"
+        />
+      </div>
+    }
+    @case ('heard') {
+      <div class="card__answer" aria-live="polite">
+        @if (p.understood) {
+          <p class="card__verdict card__verdict--right"><svg lucideCircleCheck aria-hidden="true"></svg>Compris</p>
+        } @else {
+          <p class="card__verdict card__verdict--wrong"><svg lucideCircleX aria-hidden="true"></svg>Pas tout à fait. On a entendu :</p>
+        }
+        <p class="card__given" lang="en">{{ p.transcript }}</p>
+        @if (p.understood) {
+          <app-rating-buttons
+            class="card__ratings"
+            [intervals]="card().intervals"
+            [ratings]="['hard', 'good', 'easy']"
+            preferred="good"
+            [disabled]="busy()"
+            (rate)="rate.emit($event)"
+          />
+        } @else {
+          <div class="card__actions">
+            @if (canRetry()) {
+              <button type="button" class="card__secondary" (click)="retry()"><svg lucideRotateCcw aria-hidden="true"></svg>Réessayer</button>
+            }
+            <button type="button" class="card__secondary" title="La reconnaissance s'est trompée : noter Difficile" [disabled]="busy()" (click)="rate.emit('hard')">
+              J'avais bon
+            </button>
+          </div>
+          <app-rating-buttons
+            class="card__ratings"
+            [intervals]="card().intervals"
+            [ratings]="['again']"
+            preferred="again"
+            [disabled]="busy()"
+            (rate)="rate.emit($event)"
+          />
+        }
+      </div>
+    }
+    @default {
+      <div class="card__actions">
+        <button type="button" class="card__secondary" (click)="phase.set({ kind: 'self' })">Sans micro</button>
+        <button
+          type="button"
+          class="card__primary"
+          [attr.aria-pressed]="p.kind === 'listening'"
+          [attr.aria-busy]="p.kind === 'checking'"
+          [disabled]="p.kind === 'checking'"
+          (click)="toggle()"
+        >
+          <svg lucideMic aria-hidden="true"></svg>{{ p.kind === 'listening' ? 'J’ai fini' : 'Parler' }}
+        </button>
+      </div>
+    }
+  }
+</article>

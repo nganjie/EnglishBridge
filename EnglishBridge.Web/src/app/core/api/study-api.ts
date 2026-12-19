@@ -41,8 +41,10 @@ export class StudyApi {
   }
 
   /** Corrige la réponse tapée d'une carte « produire », sans rien enregistrer. */
-  check(cardId: string, answer: string): Observable<CheckAnswerDto> {
-    return this.unwrap(this.http.post<ApiResponse<CheckAnswerDto>>(`${this.base}/cards/${cardId}/check`, { answer }));
+  /** Vérifie une réponse ; une carte « dire » envoie aussi les autres transcriptions entendues. */
+  check(cardId: string, answer: string, alternatives: string[] = []): Observable<CheckAnswerDto> {
+    const body = alternatives.length > 0 ? { answer, alternatives } : { answer };
+    return this.unwrap(this.http.post<ApiResponse<CheckAnswerDto>>(`${this.base}/cards/${cardId}/check`, body));
   }
 
   setFocus(themeId: string, level: CefrLevel): Observable<LearningFocusDto> {
