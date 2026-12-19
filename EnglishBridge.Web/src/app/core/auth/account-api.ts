@@ -36,6 +36,11 @@ export class AccountApi {
     return unwrap(this.http.put<ApiResponse<SessionDto>>(`${this.base}/password`, request));
   }
 
+  /** Mes données en JSON lisible (spec export, EX4). */
+  exportData(): Observable<unknown> {
+    return unwrap(this.http.get<ApiResponse<unknown>>(`${this.base}/export`));
+  }
+
   deleteAccount(password: string): Observable<void> {
     return unwrap(this.http.delete<ApiResponse>(`${this.base}/me`, { body: { password } }), true).pipe(map(() => undefined));
   }

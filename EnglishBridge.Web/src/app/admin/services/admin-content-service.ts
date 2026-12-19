@@ -133,6 +133,11 @@ export class AdminContentService {
     return this.done(this.http.delete<ApiResponse>(`${this.base}/exercises/${id}`));
   }
 
+  /** Tout le contenu validé, au format de l'import (spec export, EX1). */
+  exportContent(): Observable<unknown> {
+    return this.unwrap(this.http.get<ApiResponse<unknown>>(`${this.base}/export`));
+  }
+
   /** En cas d'erreurs de validation, l'{@link ApiError} porte le rapport dans `data`. */
   importContent(document: unknown, dryRun: boolean): Observable<ImportReport> {
     return this.unwrap(

@@ -60,6 +60,13 @@ describe('AdminContentService', () => {
     request.flush({ success: true, error_code: null, error: null, message: null, data: null });
   });
 
+  it("exporte le contenu par GET /api/admin/export", () => {
+    let result: unknown;
+    service.exportContent().subscribe((d) => (result = d));
+    http.expectOne({ method: 'GET', url: '/api/admin/export' }).flush({ success: true, error_code: null, error: null, message: null, data: { domains: [] } });
+    expect(result).toEqual({ domains: [] });
+  });
+
   it('file de validation : filtres, compteur et décisions', async () => {
     service.listReview({ status: 'rejected', kind: 'lesson', theme_id: null, offset: 0, limit: 50 }).subscribe();
     const list = http.expectOne((r) => r.url === '/api/admin/review');

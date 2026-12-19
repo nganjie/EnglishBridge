@@ -183,6 +183,7 @@ export interface ImportCounts {
   items: number;
   lessons: number;
   exercises: number;
+  resources?: number;
 }
 
 export interface ImportReport {

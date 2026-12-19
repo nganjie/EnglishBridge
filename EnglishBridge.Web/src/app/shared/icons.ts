@@ -67,6 +67,7 @@ import {
   LucideBell,
   LucideSend,
   LucideMic,
+  LucideDownload,
 } from '@lucide/angular';
 
 /**
@@ -184,6 +185,7 @@ export const NAMED_ICONS = [
   LucidePencil,
   LucidePlay,
   LucideBookmark,
+  LucideDownload,
 ];
 
 /** Registre des icônes affichées par nom (pas un service : une table de correspondance). */

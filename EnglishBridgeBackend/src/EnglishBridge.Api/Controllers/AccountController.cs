@@ -14,8 +14,14 @@ namespace EnglishBridge.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/account")]
-public sealed class AccountController(IAccountService accounts, ICurrentUserService currentUser) : ControllerBase
+public sealed class AccountController(IAccountService accounts, ICurrentUserService currentUser, IExportService exports) : ControllerBase
 {
+    /// <summary>Toutes les données de l'apprenant connecté, en JSON (spec export, EX4).</summary>
+    [HttpGet("export")]
+    [Authorize(Policy = AuthPolicies.Learner)]
+    public async Task<IActionResult> Export(CancellationToken ct)
+        => (await exports.ExportLearnerAsync(ct)).ToActionResult();
+
     [HttpPost("register")]
     [EnableRateLimiting(RateLimitPolicies.Authentication)]
     public async Task<IActionResult> Register(RegisterRequest request, CancellationToken ct)
