@@ -87,6 +87,8 @@ openssl rand -hex 32
 
 (une fois pour `AI_TOKEN`, une autre fois pour `MCP_ACCESS_TOKEN`).
 
+Pour couper l'accès de l'IA sans toucher au VPS, utilise l'interrupteur de la page Administration > Réglages. Il n'est plus nécessaire de changer `AI_TOKEN` et de redémarrer ; ne le change que si le jeton a fuité.
+
 Les clés des rappels par notification (`PUSH_PUBLIC_KEY`, `PUSH_PRIVATE_KEY`) se créent ensemble, avec Node lancé dans un conteneur jetable :
 
 ```bash

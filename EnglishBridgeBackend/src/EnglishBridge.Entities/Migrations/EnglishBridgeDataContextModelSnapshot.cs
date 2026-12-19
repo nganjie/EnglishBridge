@@ -747,6 +747,30 @@ namespace EnglishBridge.Entities.Migrations
                     b.ToTable("lesson_views", (string)null);
                 });
 
+            modelBuilder.Entity("EnglishBridge.Entities.Data.PlatformSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("AiAccessEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ai_access_enabled");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_platform_settings");
+
+                    b.ToTable("platform_settings", (string)null);
+                });
+
             modelBuilder.Entity("EnglishBridge.Entities.Data.PushSubscription", b =>
                 {
                     b.Property<Guid>("Id")

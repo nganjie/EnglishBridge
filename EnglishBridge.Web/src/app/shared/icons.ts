@@ -186,6 +186,7 @@ export const NAMED_ICONS = [
   LucidePlay,
   LucideBookmark,
   LucideDownload,
+  LucideBot,
 ];
 
 /** Registre des icônes affichées par nom (pas un service : une table de correspondance). */

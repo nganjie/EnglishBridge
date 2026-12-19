@@ -68,6 +68,8 @@ public sealed class EnglishBridgeDataContext(
 
     public DbSet<SavedWord> SavedWords => Set<SavedWord>();
 
+    public DbSet<PlatformSettings> PlatformSettings => Set<PlatformSettings>();
+
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         var deleted = PrepareAudit();
