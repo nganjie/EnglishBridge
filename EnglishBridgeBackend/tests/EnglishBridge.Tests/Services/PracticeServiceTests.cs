@@ -192,7 +192,7 @@ public sealed class PracticeServiceTests(TestDatabaseFixture database)
             new FsrsScheduler(),
             new AnswerChecker(),
             new QuestionBuilder(),
-            Microsoft.Extensions.Options.Options.Create(new LearningOptions()),
             Microsoft.Extensions.Options.Options.Create(new EnglishBridge.Api.Extensions.TestsOptions()),
+            TestSettings.Create(database),
             clock);
 }

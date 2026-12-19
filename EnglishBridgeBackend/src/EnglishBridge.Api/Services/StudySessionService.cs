@@ -22,8 +22,8 @@ public sealed class StudySessionService(
     IFsrsScheduler fsrs,
     IAnswerChecker checker,
     IQuestionBuilder questionBuilder,
-    IOptions<LearningOptions> options,
     IOptions<TestsOptions> testsOptions,
+    IPlatformSettingsService platformSettings,
     TimeProvider clock) : IStudySessionService
 {
     /// <summary>Transcriptions vérifiées au plus pour une carte « dire ».</summary>
@@ -175,7 +175,7 @@ public sealed class StudySessionService(
     {
         var now = clock.GetUtcNow();
         var dayStart = StudyDay.Start(now, timeZone);
-        var settings = options.Value;
+        var settings = await platformSettings.GetLimitsAsync(ct);
 
         var today = await (
                 from log in db.ReviewLogs

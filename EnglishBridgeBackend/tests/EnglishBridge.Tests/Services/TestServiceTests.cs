@@ -136,8 +136,8 @@ public sealed class TestServiceTests(TestDatabaseFixture database)
             new FsrsScheduler(),
             new AnswerChecker(),
             new QuestionBuilder(),
-            OptionsFactory.Create(new LearningOptions()),
             OptionsFactory.Create(new TestsOptions()),
+            TestSettings.Create(database),
             clock);
         (await session.GetAsync(null, Ct)).Data!.Counts.Reviewed.ShouldBe(0);
     }

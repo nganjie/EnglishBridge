@@ -308,8 +308,8 @@ public sealed class LevelTestsServiceTests(TestDatabaseFixture database) : IClas
             new FsrsScheduler(),
             new AnswerChecker(),
             new QuestionBuilder(),
-            OptionsFactory.Create(new LearningOptions()),
             OptionsFactory.Create(new TestsOptions()),
+            TestSettings.Create(database),
             clock);
         var result = await service.GetAsync(null, Ct);
         result.Success.ShouldBeTrue(result.ErrorCode);

@@ -194,6 +194,7 @@ public sealed class WritingServiceTests(TestDatabaseFixture database)
             corrector,
             new FsrsScheduler(),
             OptionsFactory.Create(new ClaudeOptions { ApiKey = configured ? "test-key" : null, DailyCorrections = 2 }),
+            TestSettings.Create(database, claude: new ClaudeOptions { DailyCorrections = 2 }),
             clock);
 
     private sealed class FakeCorrector : IWritingCorrector

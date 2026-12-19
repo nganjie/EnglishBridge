@@ -58,5 +58,15 @@ public sealed class AiAccessTests(TestDatabaseFixture database) : IDisposable
         (await admin.PutAsJsonAsync("/api/admin/settings/ai-access", new { }, ct)).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
     }
 
+    [Fact]
+    public async Task PublicSettings_NeedNoLogin()
+    {
+        using var anonymous = factory.CreateClient();
+        using var response = await anonymous.GetAsync("/api/settings", ct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await BodyAsync(response, ct)).GetProperty("data").GetProperty("default_accent").GetString().ShouldBe("en-GB");
+    }
+
     public void Dispose() => factory.Dispose();
 }

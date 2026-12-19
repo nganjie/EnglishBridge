@@ -11,6 +11,9 @@ public sealed class LearningOptions
     /// <summary>Révisions (cartes en Review) au plus par jour ; une absence ne crée pas de rattrapage au-delà.</summary>
     public int MaxReviewsPerDay { get; set; } = 100;
 
+    /// <summary>Accent de lecture par défaut (« en-GB » ou « en-US ») ; modifiable dans Administration > Réglages.</summary>
+    public string DefaultAccent { get; set; } = "en-GB";
+
     /// <summary>Stabilité, en jours, à partir de laquelle un élément est acquis.</summary>
     public double AcquiredDays { get; set; } = 7;
 

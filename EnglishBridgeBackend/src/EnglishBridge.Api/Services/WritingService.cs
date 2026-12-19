@@ -19,6 +19,7 @@ public sealed class WritingService(
     IWritingCorrector corrector,
     IFsrsScheduler fsrs,
     IOptions<ClaudeOptions> options,
+    IPlatformSettingsService platformSettings,
     TimeProvider clock) : IWritingService
 {
     public const int DictationLength = 10;
@@ -188,7 +189,7 @@ public sealed class WritingService(
     {
         var dayStart = StudyDay.Start(clock.GetUtcNow(), null);
         var used = await db.Writings.CountAsync(w => w.UserId == userId && w.CreatedAt >= dayStart, ct);
-        return Math.Max(0, options.Value.DailyCorrections - used);
+        return Math.Max(0, (await platformSettings.GetLimitsAsync(ct)).DailyCorrections - used);
     }
 
     private static int WordCount(string text) => text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
