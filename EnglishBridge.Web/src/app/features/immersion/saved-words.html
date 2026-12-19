@@ -1,0 +1,47 @@
+<h2 class="title">Mes mots</h2>
+@let s = state();
+@switch (s.status) {
+  @case ('loading') {
+    <div role="status" aria-label="Chargement de tes mots"><app-skeleton [lines]="3" /></div>
+  }
+  @case ('error') {
+    @if (s.status === 'error') {
+      <app-error-state [message]="s.message" (retry)="load()" />
+    }
+  }
+  @case ('ready') {
+    @if (s.status === 'ready') {
+      @if (s.words.length === 0) {
+        <p class="empty">Clique sur un mot inconnu dans une ressource pour le garder ici avec sa phrase.</p>
+      } @else {
+        @if (error(); as message) {
+          <p class="error" role="alert">{{ message }}</p>
+        }
+        <ul class="words" role="list">
+          @for (w of s.words; track w.id) {
+            <li class="word">
+              <p class="word__head">
+                <span class="word__en" lang="en">{{ w.item_english ?? w.word }}</span>
+                @if (w.item_french; as french) {
+                  <span class="word__fr">{{ french }}</span>
+                }
+              </p>
+              <span class="word__state" [attr.data-linked]="w.item_id ? 'true' : null">{{ w.item_id ? 'En révision' : 'Bientôt ajouté' }}</span>
+              <p class="word__sentence" lang="en">{{ w.sentence }}</p>
+              <button
+                type="button"
+                class="word__remove"
+                [attr.aria-label]="'Retirer ' + w.word"
+                title="Retirer"
+                [disabled]="pending() === w.id"
+                (click)="remove(w)"
+              >
+                <svg lucideTrash2 aria-hidden="true"></svg>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+}

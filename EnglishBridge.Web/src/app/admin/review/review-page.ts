@@ -149,7 +149,7 @@ export class ReviewPage implements OnInit {
       this.content.getItem(entry.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ ...done, next: (dto) => this.editingItem.set(dto) });
     } else if (entry.kind === 'lesson') {
       this.content.getLesson(entry.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ ...done, next: (dto) => this.editingLesson.set(dto) });
-    } else {
+    } else if (entry.kind === 'exercise') {
       this.content.getExercise(entry.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ ...done, next: (dto) => this.editingExercise.set(dto) });
     }
   }
@@ -192,6 +192,7 @@ export class ReviewPage implements OnInit {
       items: entries.filter((e) => e.kind === 'item').map(({ id, version }) => ({ id, version })),
       lessons: entries.filter((e) => e.kind === 'lesson').map(({ id, version }) => ({ id, version })),
       exercises: entries.filter((e) => e.kind === 'exercise').map(({ id, version }) => ({ id, version })),
+      resources: entries.filter((e) => e.kind === 'resource').map(({ id, version }) => ({ id, version })),
     };
     this.decidedTexts.set(new Map(entries.map((e) => [e.id, e.text])));
     this.busy.set(true);

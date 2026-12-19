@@ -64,6 +64,10 @@ public sealed class EnglishBridgeDataContext(
 
     public DbSet<LearnerMistake> LearnerMistakes => Set<LearnerMistake>();
 
+    public DbSet<ImmersionResource> ImmersionResources => Set<ImmersionResource>();
+
+    public DbSet<SavedWord> SavedWords => Set<SavedWord>();
+
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         var deleted = PrepareAudit();

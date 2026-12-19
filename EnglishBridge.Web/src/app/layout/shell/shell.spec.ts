@@ -35,7 +35,7 @@ describe('Shell', () => {
     const tabs = el.querySelector('app-nav[data-variant="tabs"]')!;
 
     const labels = (nav: Element) => Array.from(nav.querySelectorAll('a')).map((a) => a.textContent?.trim());
-    expect(labels(sidebar)).toEqual(['Parcours', 'Session', 'Réviser', 'Tests', 'Écrire', 'Parler', 'Progression', 'Administration']);
+    expect(labels(sidebar)).toEqual(['Parcours', 'Session', 'Réviser', 'Tests', 'Écrire', 'Parler', 'Immersion', 'Progression', 'Administration']);
     expect(labels(tabs)).toEqual(['Parcours', 'Session', 'Réviser', 'Progression', 'Profil', 'Administration']);
     for (const nav of [sidebar, tabs]) {
       const links = Array.from(nav.querySelectorAll('a'));

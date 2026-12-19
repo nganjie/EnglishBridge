@@ -13,6 +13,7 @@
       <option value="item">Éléments</option>
       <option value="lesson">Mini-cours</option>
       <option value="exercise">Exercices</option>
+      <option value="resource">Immersion</option>
     </select>
   </div>
   <div class="field--wide">
@@ -116,6 +117,9 @@
                   @if (entry.pronunciation_check_needed) {
                     <span class="entry__flag" role="img" aria-label="Prononciation à vérifier" title="Prononciation à vérifier"><svg lucideTriangleAlert aria-hidden="true"></svg></span>
                   }
+                  @if (entry.link; as link) {
+                    <a class="icon-button" [href]="link" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir la source" title="Ouvrir la source"><svg lucideExternalLink aria-hidden="true"></svg></a>
+                  }
                   @if (entry.kind === 'item') {
                     <app-listen-buttons [text]="entry.text" [humanAudioUrl]="entry.human_audio_url" />
                   }
@@ -127,6 +131,8 @@
                   <span class="kind"><svg lucideBookOpen aria-hidden="true"></svg>Mini-cours</span>
                 } @else if (entry.kind === 'exercise') {
                   <span class="kind"><svg lucideClipboardCheck aria-hidden="true"></svg>Exercice</span>
+                } @else if (entry.kind === 'resource') {
+                  <span class="kind"><svg lucideHeadphones aria-hidden="true"></svg>Immersion</span>
                 } @else {
                   {{ typeLabels[entry.type!] }}
                 }
@@ -136,7 +142,9 @@
               <td class="table__muted">{{ entry.created_at | date: 'dd/MM/yyyy HH:mm' }}</td>
               <td class="table__actions">
                 <button type="button" class="icon-button" aria-label="Valider" title="Valider" [disabled]="busy()" (click)="decideOne(entry, 'validate')"><svg lucideCheck aria-hidden="true"></svg></button>
-                <button type="button" class="icon-button" aria-label="Modifier" title="Modifier" (click)="edit(entry)"><svg lucidePencil aria-hidden="true"></svg></button>
+                @if (entry.kind !== 'resource') {
+                  <button type="button" class="icon-button" aria-label="Modifier" title="Modifier" (click)="edit(entry)"><svg lucidePencil aria-hidden="true"></svg></button>
+                }
                 @if (!showingRejected()) {
                   <button type="button" class="icon-button--danger" aria-label="Rejeter" title="Rejeter" [disabled]="busy()" (click)="decideOne(entry, 'reject')"><svg lucideBan aria-hidden="true"></svg></button>
                 }

@@ -24,6 +24,8 @@ public static class McpServerExtensions
         speaker, and give at least one example sentence pair per item.
         Traps: the domain "Faux amis et pièges" gathers false friends and French-influenced mistakes; check
         list_frequent_mistakes regularly and cover the recurring mistakes of learners there.
+        Immersion: add real videos, podcasts and articles (or short texts read in the app) per theme and level with
+        add_resource; check list_saved_words regularly and add the uncovered words as items.
         """;
 
     /// <summary>Client de l'API, outils et consignes ; le transport (HTTP ou stdio) est ajouté par l'appelant.</summary>
@@ -58,7 +60,8 @@ public static class McpServerExtensions
             .WithTools<ItemTools>(JsonDefaults.Options)
             .WithTools<LessonTools>(JsonDefaults.Options)
             .WithTools<ExerciseTools>(JsonDefaults.Options)
-            .WithTools<ImportTools>(JsonDefaults.Options);
+            .WithTools<ImportTools>(JsonDefaults.Options)
+            .WithTools<ImmersionTools>(JsonDefaults.Options);
     }
 
     /// <summary>Mode HTTP : jeton d'accès obligatoire (refus de démarrer sans), puis point MCP sur <c>/mcp</c>.</summary>

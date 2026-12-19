@@ -192,9 +192,12 @@ export interface ImportReport {
   errors: { path: string; code: string }[];
 }
 
-export type ReviewKind = 'item' | 'lesson' | 'exercise';
+export type ReviewKind = 'item' | 'lesson' | 'exercise' | 'resource';
 
-/** Ligne de la file de validation : un élément (texte = anglais), un mini-cours (texte = titre) ou un exercice (texte = énoncé). */
+/**
+ * Ligne de la file de validation : un élément (texte = anglais), un mini-cours (texte = titre), un exercice (texte = énoncé)
+ * ou une ressource d'immersion (texte = titre, traduction = résumé, `link` = son lien).
+ */
 export interface ReviewEntryDto {
   kind: ReviewKind;
   id: string;
@@ -213,6 +216,7 @@ export interface ReviewEntryDto {
   human_audio_url: string | null;
   pronunciation_check_needed: boolean;
   image_url?: string | null;
+  link?: string | null;
 }
 
 export interface ReviewQuery {
@@ -234,6 +238,7 @@ export interface ReviewSelection {
   items: ReviewTarget[];
   lessons: ReviewTarget[];
   exercises: ReviewTarget[];
+  resources: ReviewTarget[];
 }
 
 export interface ReviewLineResult {
@@ -253,6 +258,7 @@ export interface ReviewCountDto {
   items: number;
   lessons: number;
   exercises: number;
+  resources?: number;
 }
 
 /** Exercice tel que l'administration le gère (réponses comprises). */

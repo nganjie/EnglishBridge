@@ -26,6 +26,8 @@ Le cahier des charges parle français, le code parle anglais. Ce tableau fixe la
 | Image d'un élément | `ImageUrl`, `ImageCredit` | `items` | Photo de `upload.wikimedia.org` (jpg, png, webp, gif, svg) avec son crédit obligatoire (auteur et licence) ; montrée à la présentation, sur la carte « produire » et en vignette dans le thème |
 | Piège de l'apprenant | `LearnerMistake` | `learner_mistakes` | Erreur relevée par l'IA dans une rédaction ou une conversation (texte fautif → correction), comptée à chaque répétition ; affichée dans « Mes pièges » et regroupée, sans identifier personne, pour que l'IA enrichisse le domaine « Faux amis et pièges » |
 | Mode audio | `AudioPage` | — | Écoute sans écran d'éléments déjà vus : question, silence pour répondre à voix haute, réponse (deux fois), exemple ; ne note aucune carte |
+| Ressource d'immersion | `ImmersionResource` | `immersion_resources` | Vidéo, podcast, article ou texte en anglais rattaché à un thème et à un niveau, ajouté par l'IA et validé dans la file « À vérifier » |
+| Mot gardé | `SavedWord` | `saved_words` | Mot cliqué par l'apprenant dans une ressource, avec sa phrase ; rattaché à un élément (ses cartes entrent en révision) ou en attente qu'il existe |
 | Accent | `Accent` (TS) | — | `en-GB` (britannique, par défaut) ou `en-US` ; mémorisé dans le navigateur pour l'instant |
 | Catalogue | `CatalogDomainDto`, `CatalogThemeDto` | — | Domaines et thèmes actifs avec le nombre d'éléments et de mini-cours validés par niveau |
 

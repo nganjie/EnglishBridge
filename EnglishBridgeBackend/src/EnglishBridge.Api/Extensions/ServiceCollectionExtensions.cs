@@ -95,6 +95,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IConversationService, ConversationService>();
         services.AddScoped<IChallengeService, ChallengeService>();
         services.AddScoped<IMistakeService, MistakeService>();
+        services.AddScoped<IImmersionService, ImmersionService>();
 
         services.AddEnglishBridgeAccounts(configuration);
         services.AddEnglishBridgeAuthentication(configuration);
