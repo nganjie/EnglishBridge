@@ -1,0 +1,129 @@
+@use 'ds';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(4);
+}
+
+.dictation {
+  &__bar {
+    display: flex;
+    gap: ds.space(3);
+    align-items: center;
+  }
+
+  &__progress {
+    flex: 1 1 auto;
+    @include ds.progress-bar(violet, 0.625rem);
+  }
+
+  &__count {
+    flex: none;
+    min-width: 4.5rem;
+    text-align: center;
+    @include ds.chip(violet);
+  }
+
+  &__action {
+    @include ds.button(cta, lg);
+
+    svg {
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(4);
+  padding: ds.space(5);
+  @include ds.surface(raised, lg);
+
+  &__listen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: ds.space(3);
+    align-items: center;
+    color: ds.color(text-muted);
+  }
+
+  &__field {
+    @include ds.field;
+
+    > span {
+      @include ds.field-label;
+    }
+
+    > textarea {
+      resize: vertical;
+      @include ds.text(word-sm);
+    }
+  }
+
+  &__primary {
+    align-self: flex-end;
+    @include ds.button(cta, lg);
+
+    svg {
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+  }
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(2);
+  padding: ds.space(4);
+  border-radius: ds.radius(md);
+  background: ds.color(danger-soft);
+  color: ds.color(on-danger-soft);
+
+  &[data-correct='true'] {
+    background: ds.color(success-soft);
+    color: ds.color(on-success-soft);
+  }
+
+  &__verdict {
+    display: flex;
+    gap: ds.space(2);
+    align-items: center;
+    @include ds.text(body-strong);
+
+    > svg {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
+
+  &__line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: ds.space(1) ds.space(1.5);
+    color: ds.color(text);
+    @include ds.text(word-sm);
+
+    > [data-status='missing'] {
+      padding-inline: ds.space(1);
+      border-radius: ds.radius(sm);
+      background: ds.color(surface);
+      color: ds.color(danger);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    > [data-status='extra'] {
+      color: ds.color(danger);
+      text-decoration: line-through;
+    }
+  }
+
+  &__translation {
+    color: ds.color(text-muted);
+    @include ds.text(caption);
+  }
+}

@@ -1,7 +1,7 @@
 # Design — Dictée et écriture
 
 Date : 2026-12-19
-Statut : Validée par délégation (le propriétaire a demandé, le 2026-12-19, de réaliser les fonctionnalités suivantes sans attendre son aval)
+Statut : Implémentée — validée par délégation (le propriétaire a demandé, le 2026-12-19, de réaliser les fonctionnalités suivantes sans attendre son aval)
 
 ## Besoin
 

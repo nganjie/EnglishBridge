@@ -181,6 +181,7 @@ export const NAMED_ICONS = [
   LucideTrash2,
   LucideKeyRound,
   LucideCircleCheck,
+  LucidePencil,
 ];
 
 /** Registre des icônes affichées par nom (pas un service : une table de correspondance). */

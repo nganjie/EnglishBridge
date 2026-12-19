@@ -1,0 +1,10 @@
+<app-page-header heading="Écrire" subtitle="Dictée et rédaction corrigée" />
+<nav class="tabs" aria-label="Exercices d’écriture">
+  <a routerLink="." [queryParams]="{ onglet: null }" [attr.aria-current]="tab() === 'dictee' ? 'page' : null"><svg lucideHeadphones aria-hidden="true"></svg>Dictée</a>
+  <a routerLink="." [queryParams]="{ onglet: 'redaction' }" [attr.aria-current]="tab() === 'redaction' ? 'page' : null"><svg lucidePencil aria-hidden="true"></svg>Rédaction</a>
+</nav>
+@if (tab() === 'dictee') {
+  <app-dictation-panel />
+} @else {
+  <app-composition-panel />
+}
