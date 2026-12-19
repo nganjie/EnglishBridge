@@ -173,6 +173,14 @@ describe('WritingPage', () => {
     expect(text('.summary__text h2')).toBe('Ton dernier week-end');
   });
 
+  it('ouvre le sujet demandé par un défi de la semaine', async () => {
+    await go('/ecrire?onglet=redaction&sujet=a2-2');
+    http.expectOne('/api/writing/options').flush(ok(OPTIONS));
+    await flush('/api/writing', []);
+
+    expect(text('.form__instructions')).toBe('Invite un ami.');
+  });
+
   it('sujet libre ; sans clé, la correction est désactivée', async () => {
     await go('/ecrire?onglet=redaction');
     http.expectOne('/api/writing/options').flush(ok({ ...OPTIONS, available: false }));

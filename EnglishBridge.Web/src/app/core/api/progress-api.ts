@@ -4,6 +4,7 @@ import { Observable, catchError, map, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiError } from './api-error';
 import { PaginatedResponse } from './content-models';
+import { WeeklyChallengesDto } from './challenge-models';
 import { ApiResponse } from './models';
 import { DashboardDto, DomainProgressDto, ProgressSummaryDto, TestHistoryEntryDto, WeakItemDto } from './progress-models';
 
@@ -30,6 +31,11 @@ export class ProgressApi {
 
   weakItems(): Observable<WeakItemDto[]> {
     return this.unwrap(this.http.get<ApiResponse<WeakItemDto[]>>(`${this.base}/weak-items`, { params: zone() }));
+  }
+
+  /** Défis de la semaine en cours, dans le fuseau du navigateur (spec defis-hebdomadaires). */
+  challenges(): Observable<WeeklyChallengesDto> {
+    return this.unwrap(this.http.get<ApiResponse<WeeklyChallengesDto>>(`${environment.apiBaseUrl}/challenges`, { params: zone() }));
   }
 
   testHistory(offset: number, limit: number): Observable<PaginatedResponse<TestHistoryEntryDto>> {

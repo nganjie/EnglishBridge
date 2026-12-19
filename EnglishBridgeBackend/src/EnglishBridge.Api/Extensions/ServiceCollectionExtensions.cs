@@ -93,6 +93,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IWritingService, WritingService>();
         services.AddSingleton<IConversationPartner, ClaudeConversationPartner>();
         services.AddScoped<IConversationService, ConversationService>();
+        services.AddScoped<IChallengeService, ChallengeService>();
 
         services.AddEnglishBridgeAccounts(configuration);
         services.AddEnglishBridgeAuthentication(configuration);

@@ -1,0 +1,62 @@
+@let s = state();
+<section class="challenges" aria-labelledby="challenges-title">
+  <div class="challenges__head">
+    <h2 class="challenges__title" id="challenges-title">Défis de la semaine</h2>
+    @if (s.status === 'ready') {
+      <span class="challenges__left">{{ s.data.days_left > 1 ? 'Encore ' + plural(s.data.days_left, 'jour', 'jours') : 'Dernier jour' }}</span>
+    }
+  </div>
+  @switch (s.status) {
+    @case ('loading') {
+      <app-skeleton variant="block" />
+    }
+    @case ('error') {
+      @if (s.status === 'error') {
+        <app-error-state [message]="s.message" (retry)="retry()" />
+      }
+    }
+    @case ('ready') {
+      @if (s.status === 'ready') {
+        @if (startError(); as message) {
+          <p class="alert" data-kind="danger" role="alert">{{ message }}</p>
+        }
+        <ul class="challenges__list" role="list">
+          @for (c of s.data.challenges; track c.kind) {
+            <li class="challenge" [attr.data-done]="c.completed || null">
+              <span class="challenge__icon" [attr.data-tone]="tones[c.kind]" aria-hidden="true">
+                @if (c.completed) {
+                  <svg lucideCheck></svg>
+                } @else {
+                  <svg [lucideIcon]="icons[c.kind]"></svg>
+                }
+              </span>
+              <h3 class="challenge__title">{{ c.title }}</h3>
+              <p class="challenge__text">{{ c.instructions }}</p>
+              <span class="challenge__bar" role="progressbar" [attr.aria-label]="c.title" aria-valuemin="0" aria-valuemax="100"
+                [attr.aria-valuenow]="percent(c)" [style.--value]="percent(c)"></span>
+              <div class="challenge__foot">
+                <span class="challenge__progress">{{ c.completed ? 'Réussi' : progressLabel(c) }}</span>
+                @if (!c.available) {
+                  <span class="challenge__off">IA non activée</span>
+                } @else if (!c.completed) {
+                  @switch (c.kind) {
+                    @case ('conversation') {
+                      <button type="button" class="challenge__go" [disabled]="starting()" (click)="talk(c)">Parler<svg lucideArrowRight aria-hidden="true"></svg></button>
+                    }
+                    @case ('writing') {
+                      <a class="challenge__go" routerLink="/ecrire" [queryParams]="{ onglet: 'redaction', sujet: c.prompt_id }">Écrire<svg lucideArrowRight aria-hidden="true"></svg></a>
+                    }
+                    @default {
+                      <a class="challenge__go" routerLink="/session">Session<svg lucideArrowRight aria-hidden="true"></svg></a>
+                    }
+                  }
+                }
+              </div>
+            </li>
+          }
+        </ul>
+        <p class="challenges__last">La semaine dernière : {{ s.data.last_week_completed }} défi{{ s.data.last_week_completed > 1 ? 's' : '' }} sur 3</p>
+      }
+    }
+  }
+</section>

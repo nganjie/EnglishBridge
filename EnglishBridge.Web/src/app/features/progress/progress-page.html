@@ -59,6 +59,8 @@
         }
       </section>
 
+      <app-weekly-challenges />
+
       <div class="stats">
         @for (stat of stats(); track stat.label) {
           <app-stat-card [value]="stat.value" [label]="stat.label" [icon]="stat.icon" [tone]="stat.tone" [delta]="stat.delta" [deltaTone]="stat.deltaTone" />
