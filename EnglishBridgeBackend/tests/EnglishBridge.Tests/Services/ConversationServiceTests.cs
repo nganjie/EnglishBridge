@@ -5,6 +5,7 @@ using EnglishBridge.Entities.Data;
 using EnglishBridge.Models;
 using EnglishBridge.Models.Content;
 using EnglishBridge.Models.Conversations;
+using EnglishBridge.Models.Mistakes;
 using EnglishBridge.Models.Study;
 using EnglishBridge.Tests.Fixtures;
 using Microsoft.EntityFrameworkCore;
@@ -76,6 +77,9 @@ public sealed class ConversationServiceTests(TestDatabaseFixture database)
         partner.LastMessages!.Count.ShouldBe(2);
         partner.LastClosing.ShouldBeFalse();
         (await LogsAsync(produce.Id)).ShouldHaveSingleItem().Origin.ShouldBe(ReviewOrigin.Chat);
+        var trap = (await new MistakeService(database.CreateContext(), new TestActor(ActorType.User, user.Id)).ListAsync(Ct)).Data!.Mistakes.ShouldHaveSingleItem();
+        trap.Source.ShouldBe(MistakeSource.Conversation);
+        trap.Category.ShouldBeNull();
 
         var reopened = (await Service(user).GetAsync(started.Id, Ct)).Data!;
         reopened.Messages[1].Corrections.ShouldHaveSingleItem().Correction.ShouldBe(english);

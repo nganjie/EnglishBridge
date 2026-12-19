@@ -4,6 +4,7 @@ using EnglishBridge.Entities;
 using EnglishBridge.Entities.Data;
 using EnglishBridge.Models;
 using EnglishBridge.Models.Content;
+using EnglishBridge.Models.Mistakes;
 using EnglishBridge.Models.Study;
 using EnglishBridge.Models.Writing;
 using Microsoft.EntityFrameworkCore;
@@ -149,7 +150,7 @@ public sealed class WritingService(
             CreatedAt = now,
         };
         db.Writings.Add(writing);
-        await MistakeRevision.ApplyAsync(db, fsrs, userId, correction.Mistakes.Select(m => m.Correction), now, ReviewOrigin.Writing, ct);
+        await MistakeRevision.ApplyAsync(db, fsrs, userId, [.. correction.Mistakes.Select(m => new MistakeNote(m.Original, m.Correction, m.Explanation, m.Category))], now, ReviewOrigin.Writing, MistakeSource.Writing, ct);
         await db.SaveChangesAsync(ct);
         return ApiResponse<WritingDto>.Ok(ToDto(writing, remaining - 1));
     }

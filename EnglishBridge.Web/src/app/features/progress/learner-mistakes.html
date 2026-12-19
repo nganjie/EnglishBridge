@@ -1,0 +1,54 @@
+<h2 class="title">Mes pièges</h2>
+@let s = state();
+@switch (s.status) {
+  @case ('loading') {
+    <div role="status" aria-label="Chargement de tes pièges"><app-skeleton [lines]="3" /></div>
+  }
+  @case ('error') {
+    @if (s.status === 'error') {
+      <app-error-state [message]="s.message" (retry)="retry()" />
+    }
+  }
+  @case ('ready') {
+    @if (mistakes().length === 0) {
+      <p class="empty">Aucun piège pour l’instant. Les erreurs corrigées dans tes rédactions et tes conversations apparaîtront ici.</p>
+    } @else {
+      @if (error(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+      <ul role="list" class="traps">
+        @for (m of mistakes(); track m.id) {
+          <li class="trap">
+            <p class="trap__fix" lang="en">
+              <del class="trap__wrong">{{ m.original }}</del>
+              <svg lucideArrowRight aria-hidden="true"></svg>
+              <ins class="trap__right">{{ m.correction }}</ins>
+            </p>
+            <span class="trap__count" [title]="plural(m.occurrences, 'fois', 'fois')">×{{ m.occurrences }}</span>
+            @if (m.explanation) {
+              <p class="trap__why">
+                @if (m.category) {
+                  <span class="trap__category">{{ categories[m.category] }} · </span>
+                }
+                {{ m.explanation }}
+              </p>
+            }
+            <button
+              type="button"
+              class="trap__done"
+              [attr.aria-label]="'Compris : retirer ' + m.original"
+              title="Compris"
+              [disabled]="pending() === m.id"
+              (click)="dismiss(m)"
+            >
+              <svg lucideCheck aria-hidden="true"></svg>
+            </button>
+          </li>
+        }
+      </ul>
+      @if (hidden() > 0) {
+        <p class="more">Et {{ plural(hidden(), 'autre piège moins fréquent', 'autres pièges moins fréquents') }}.</p>
+      }
+    }
+  }
+}

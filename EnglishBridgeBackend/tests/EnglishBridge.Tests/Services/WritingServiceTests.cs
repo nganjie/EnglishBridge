@@ -4,6 +4,7 @@ using EnglishBridge.Api.Services.Interfaces;
 using EnglishBridge.Entities.Data;
 using EnglishBridge.Models;
 using EnglishBridge.Models.Content;
+using EnglishBridge.Models.Mistakes;
 using EnglishBridge.Models.Study;
 using EnglishBridge.Models.Writing;
 using EnglishBridge.Tests.Fixtures;
@@ -126,6 +127,28 @@ public sealed class WritingServiceTests(TestDatabaseFixture database)
 
         clock.Advance(TimeSpan.FromDays(1));
         (await Service(user).OptionsAsync(Ct)).Data!.RemainingToday.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task Submit_AddsTheMistakesToTheLearnersTraps_CountingRepeats()
+    {
+        var user = await LearnerAsync();
+        var agree = new WritingMistake("I am agree", "I agree", MistakeCategory.Grammar, "« agree » est un verbe.");
+        corrector.Next = Correction(agree, agree with { Original = "i am  AGREE" }, new WritingMistake("same", "same", MistakeCategory.Style, "Rien."));
+        await Service(user).SubmitAsync(new SubmitWritingRequest("a2-1", null, Text), Ct);
+        corrector.Next = Correction(agree with { Explanation = "On dit « I agree »." });
+        await Service(user).SubmitAsync(new SubmitWritingRequest("a2-1", null, Text), Ct);
+
+        var traps = (await new MistakeService(database.CreateContext(), new TestActor(ActorType.User, user.Id)).ListAsync(Ct)).Data!;
+
+        traps.Total.ShouldBe(1);
+        var trap = traps.Mistakes.ShouldHaveSingleItem();
+        trap.Original.ShouldBe("I am agree");
+        trap.Correction.ShouldBe("I agree");
+        trap.Occurrences.ShouldBe(2);
+        trap.Explanation.ShouldBe("On dit « I agree ».");
+        trap.Category.ShouldBe(MistakeCategory.Grammar);
+        trap.Source.ShouldBe(MistakeSource.Writing);
     }
 
     private static WritingCorrection Correction(params WritingMistake[] mistakes)

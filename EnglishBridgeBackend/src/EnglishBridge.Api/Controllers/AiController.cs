@@ -22,7 +22,8 @@ public sealed class AiController(
     IItemService itemService,
     ILessonService lessonService,
     IExerciseService exerciseService,
-    IContentImportService importService) : ControllerBase
+    IContentImportService importService,
+    IMistakeService mistakeService) : ControllerBase
 {
     public const int SearchLimit = 20;
 
@@ -39,6 +40,11 @@ public sealed class AiController(
     [HttpGet("items/search")]
     public async Task<IActionResult> SearchItems([FromQuery(Name = "q")] string? q, [FromQuery(Name = "theme_id")] Guid? themeId, CancellationToken ct)
         => (await itemService.ListAsync(new ItemQuery(ThemeId: themeId, Q: q, Limit: SearchLimit), ct)).ToActionResult();
+
+    /// <summary>Erreurs les plus faites par les apprenants, pour enrichir « Faux amis et pièges » (spec faux-amis, FA5).</summary>
+    [HttpGet("mistakes")]
+    public async Task<IActionResult> GetFrequentMistakes([FromQuery(Name = "limit")] int? limit, CancellationToken ct)
+        => (await mistakeService.FrequentAsync(limit, ct)).ToActionResult();
 
     // Domaines
 

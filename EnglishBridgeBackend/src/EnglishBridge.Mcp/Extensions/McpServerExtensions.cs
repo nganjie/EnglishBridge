@@ -22,6 +22,8 @@ public static class McpServerExtensions
         Quality: rely on recognised references (CEFR descriptors, reputable learner's dictionaries and grammars),
         use natural, current English, give IPA between slashes, write French translations and notes for a French
         speaker, and give at least one example sentence pair per item.
+        Traps: the domain "Faux amis et pièges" gathers false friends and French-influenced mistakes; check
+        list_frequent_mistakes regularly and cover the recurring mistakes of learners there.
         """;
 
     /// <summary>Client de l'API, outils et consignes ; le transport (HTTP ou stdio) est ajouté par l'appelant.</summary>

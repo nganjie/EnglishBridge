@@ -4,6 +4,7 @@ using EnglishBridge.Entities;
 using EnglishBridge.Entities.Data;
 using EnglishBridge.Models;
 using EnglishBridge.Models.Conversations;
+using EnglishBridge.Models.Mistakes;
 using EnglishBridge.Models.Study;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -124,7 +125,7 @@ public sealed class ConversationService(
         conversation.CorrectionCount += reply.Corrections.Count;
         conversation.UpdatedAt = now;
         conversation.Ended = closing;
-        await MistakeRevision.ApplyAsync(db, fsrs, userId, reply.Corrections.Select(c => c.Correction), now, ReviewOrigin.Chat, ct);
+        await MistakeRevision.ApplyAsync(db, fsrs, userId, [.. reply.Corrections.Select(c => new MistakeNote(c.Original, c.Correction, c.Explanation))], now, ReviewOrigin.Chat, MistakeSource.Conversation, ct);
         await db.SaveChangesAsync(ct);
         return ApiResponse<ConversationDto>.Ok(ToDto(conversation, remaining - 1));
     }

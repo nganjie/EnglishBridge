@@ -1,4 +1,5 @@
 import { WeeklyChallengesDto } from '../../core/api/challenge-models';
+import { LearnerMistakesDto } from '../../core/api/mistake-models';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -70,6 +71,14 @@ const DOMAINS: DomainProgressDto[] = [
   },
 ];
 
+const MISTAKES: LearnerMistakesDto = {
+  total: 3,
+  mistakes: [
+    { id: 'm1', original: 'I am agree', correction: 'I agree', explanation: '« agree » est un verbe.', category: 'grammar', source: 'writing', occurrences: 3, last_seen_at: '2026-12-18T10:00:00Z' },
+    { id: 'm2', original: 'actually', correction: 'currently', explanation: 'Faux ami : « actually » veut dire « en fait ».', category: null, source: 'conversation', occurrences: 1, last_seen_at: '2026-12-17T10:00:00Z' },
+  ],
+};
+
 const CHALLENGES: WeeklyChallengesDto = {
   week_start: '2026-12-14',
   week_end: '2026-12-20',
@@ -101,12 +110,17 @@ describe('ProgressPage', () => {
 
   afterEach(() => http.verify());
 
-  async function render(dashboard: DashboardDto = DASHBOARD, challenges: WeeklyChallengesDto = CHALLENGES): Promise<void> {
+  async function render(
+    dashboard: DashboardDto = DASHBOARD,
+    challenges: WeeklyChallengesDto = CHALLENGES,
+    mistakes: LearnerMistakesDto = MISTAKES,
+  ): Promise<void> {
     http.expectOne((r) => r.url === '/api/progress/dashboard').flush(ok(dashboard));
     await fixture.whenStable();
     http.expectOne('/api/progress/domains').flush(ok(DOMAINS));
     http.expectOne((r) => r.url === '/api/progress/weak-items').flush(ok(dashboard.week.focus_items));
     http.expectOne((r) => r.url === '/api/challenges' && r.params.has('tz')).flush(ok(challenges));
+    http.expectOne('/api/mistakes').flush(ok(mistakes));
     http
       .expectOne((r) => r.url === '/api/tests/history')
       .flush(ok({ meta: { offset: 0, limit: 20, total: 1 }, data: [{ id: 'r1', theme_id: 't1', theme_name: 'Famille', level: 'a1', completed_at: '2026-12-10T10:00:00Z', score: 85, passed: true }] }));
@@ -196,6 +210,30 @@ describe('ProgressPage', () => {
     await render(DASHBOARD, { ...CHALLENGES, challenges: CHALLENGES.challenges.map((c) => ({ ...c, available: c.kind === 'regularity' })) });
 
     expect(element.querySelectorAll('.challenge__off').length).toBe(2);
+  });
+
+  it('liste mes pièges, les plus fréquents d’abord, et retire celui que j’ai compris', async () => {
+    await render();
+
+    const traps = Array.from(element.querySelectorAll('.trap'));
+    expect(traps.map((t) => t.querySelector('.trap__wrong')?.textContent)).toEqual(['I am agree', 'actually']);
+    expect(traps[0].querySelector('.trap__right')?.textContent).toBe('I agree');
+    expect(traps[0].querySelector('.trap__count')?.textContent).toBe('×3');
+    expect(traps[0].querySelector('.trap__why')?.textContent).toContain('Grammaire');
+    expect(element.querySelector('.more')?.textContent).toContain('1 autre piège');
+
+    traps[1].querySelector<HTMLButtonElement>('.trap__done')!.click();
+    const request = http.expectOne('/api/mistakes/m2');
+    expect(request.request.method).toBe('DELETE');
+    request.flush({ success: true, error_code: null, error: null, message: null, data: null });
+    await fixture.whenStable();
+    expect(element.querySelectorAll('.trap').length).toBe(1);
+  });
+
+  it('explique d’où viendront les pièges quand il n’y en a pas', async () => {
+    await render(DASHBOARD, CHALLENGES, { total: 0, mistakes: [] });
+
+    expect(element.querySelector('app-learner-mistakes .empty')?.textContent).toContain('rédactions et tes conversations');
   });
 
   it('affiche une erreur et réessaie', async () => {

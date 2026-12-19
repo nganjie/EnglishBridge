@@ -66,7 +66,7 @@ public sealed class McpServerTests : IDisposable
 
         tools.Select(t => t.Name).ShouldBe(
         [
-            "get_catalog", "get_theme_content", "search_items",
+            "get_catalog", "get_theme_content", "search_items", "list_frequent_mistakes",
             "create_domain", "update_domain", "delete_domain", "reorder_domains",
             "create_theme", "update_theme", "delete_theme", "reorder_themes",
             "add_items", "update_item", "delete_item",

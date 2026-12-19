@@ -94,6 +94,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IConversationPartner, ClaudeConversationPartner>();
         services.AddScoped<IConversationService, ConversationService>();
         services.AddScoped<IChallengeService, ChallengeService>();
+        services.AddScoped<IMistakeService, MistakeService>();
 
         services.AddEnglishBridgeAccounts(configuration);
         services.AddEnglishBridgeAuthentication(configuration);

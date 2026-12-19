@@ -1,6 +1,7 @@
 using EnglishBridge.Models;
 using EnglishBridge.Models.Accounts;
 using EnglishBridge.Models.Content;
+using EnglishBridge.Models.Mistakes;
 using EnglishBridge.Models.Study;
 using EnglishBridge.Models.Tests;
 using EnglishBridge.Models.Conversations;
@@ -26,6 +27,7 @@ public static class ApiResponseExtensions
             StudyErrorCodes.CardNotDue => StatusCodes.Status409Conflict,
             StudyErrorCodes.InvalidRequest => StatusCodes.Status400BadRequest,
             TestErrorCodes.NotFound => StatusCodes.Status404NotFound,
+            MistakeErrorCodes.NotFound => StatusCodes.Status404NotFound,
             TestErrorCodes.NotAvailable or TestErrorCodes.AlreadyFinished => StatusCodes.Status409Conflict,
             TestErrorCodes.InvalidRequest => StatusCodes.Status400BadRequest,
             ReminderErrorCodes.InvalidRequest => StatusCodes.Status400BadRequest,

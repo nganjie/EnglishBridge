@@ -45,5 +45,20 @@ public sealed class CatalogTools(IEnglishBridgeApiClient api)
         return api.GetAsync(theme_id is null ? path : $"{path}&theme_id={theme_id}", cancellationToken);
     }
 
+    [McpServerTool(Name = "list_frequent_mistakes", Title = "List frequent learner mistakes", ReadOnly = true, Idempotent = true)]
+    [Description("""
+        Return the mistakes French-speaking learners make most often on the platform, as corrected by the AI in
+        their writings and conversations: the wrong text, the correction, an explanation, how many learners made it
+        and how often. Learners are never identified. "covered" is true when an item already holds the correction.
+        Use it to enrich the domain "Faux amis et pièges" (create it with create_domain if it does not exist, with
+        themes such as "Faux amis", "Calques du français", "Prépositions"): for uncovered recurring mistakes, add the
+        right word or expression as an item, with the French trap in notes and examples that contrast both, or a
+        lesson when the mistake is grammatical (e.g. "I am agree" -> "I agree").
+        """)]
+    public Task<JsonElement> ListFrequentMistakesAsync(
+        [Description("Maximum number of mistakes, 1 to 100 (default 50).")] int? limit = null,
+        CancellationToken cancellationToken = default)
+        => api.GetAsync(limit is null ? "ai/mistakes" : $"ai/mistakes?limit={limit}", cancellationToken);
+
     internal static string LevelText(CefrLevel level) => level.ToString().ToLowerInvariant();
 }
