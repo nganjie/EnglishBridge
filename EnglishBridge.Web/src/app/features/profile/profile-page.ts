@@ -2,7 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { NonNullableFormBuilder, Validators } from '@angular/forms';
 import { ApiError, errorMessage } from '../../core/api/api-error';
 import { CEFR_LEVEL_LABELS, CEFR_LEVELS, CefrLevel } from '../../core/api/content-models';
+import { AccountApi } from '../../core/auth/account-api';
 import { AuthService } from '../../core/auth/auth-service';
+import { datedFileName, downloadJson } from '../../core/download';
 import { PASSWORD_MIN_LENGTH, samePasswords } from '../../core/auth/password-rules';
 
 type Feedback = { kind: 'success' | 'danger'; message: string } | null;
@@ -18,6 +20,7 @@ type Feedback = { kind: 'success' | 'danger'; message: string } | null;
 export class ProfilePage {
   private readonly auth = inject(AuthService);
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly account = inject(AccountApi);
 
   protected readonly me = this.auth.profile;
   protected readonly isAdmin = this.auth.isAdmin;
@@ -47,7 +50,8 @@ export class ProfilePage {
   protected readonly deleteError = signal<string | null>(null);
   protected readonly passwordSubmitted = signal(false);
   protected readonly confirmingDelete = signal(false);
-  protected readonly busy = signal<'profile' | 'password' | 'delete' | null>(null);
+  protected readonly busy = signal<'profile' | 'password' | 'delete' | 'export' | null>(null);
+  protected readonly exportError = signal<string | null>(null);
 
   protected saveProfile(): void {
     this.profileFeedback.set(null);
@@ -90,6 +94,24 @@ export class ProfilePage {
       error: (error: unknown) => {
         this.busy.set(null);
         this.passwordFeedback.set({ kind: 'danger', message: errorMessage(ApiError.from(error).code) });
+      },
+    });
+  }
+
+  protected exportData(): void {
+    if (this.busy()) {
+      return;
+    }
+    this.busy.set('export');
+    this.exportError.set(null);
+    this.account.exportData().subscribe({
+      next: (data) => {
+        this.busy.set(null);
+        downloadJson(data, datedFileName('englishbridge-mes-donnees'));
+      },
+      error: (error: unknown) => {
+        this.busy.set(null);
+        this.exportError.set(errorMessage(ApiError.from(error).code));
       },
     });
   }

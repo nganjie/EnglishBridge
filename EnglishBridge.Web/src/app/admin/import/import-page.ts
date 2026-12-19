@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApiError, FIELD_MESSAGES, errorMessage } from '../../core/api/api-error';
 import { ImportReport } from '../../core/api/content-models';
+import { datedFileName, downloadJson } from '../../core/download';
 import { AdminContentService } from '../services/admin-content-service';
 
 /** Import d'un document JSON : vérification à blanc, rapport, puis import. */
@@ -20,6 +21,7 @@ export class ImportPage {
   protected readonly report = signal<ImportReport | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly busy = signal(false);
+  protected readonly exporting = signal(false);
   /** Texte dont la vérification à blanc n'a trouvé aucune erreur : seul lui peut être importé. */
   protected readonly checkedText = signal<string | null>(null);
 
@@ -65,6 +67,24 @@ export class ImportPage {
           this.error.set(errorMessage(error.code));
           this.report.set(error.data);
           this.checkedText.set(null);
+        },
+      });
+  }
+
+  protected exportContent(): void {
+    this.exporting.set(true);
+    this.error.set(null);
+    this.content
+      .exportContent()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (document) => {
+          this.exporting.set(false);
+          downloadJson(document, datedFileName('englishbridge-contenu'));
+        },
+        error: (e: unknown) => {
+          this.exporting.set(false);
+          this.error.set(errorMessage(ApiError.from(e).code));
         },
       });
   }

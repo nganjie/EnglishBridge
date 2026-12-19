@@ -70,4 +70,22 @@ describe('ProfilePage', () => {
     expect(navigate).toHaveBeenCalledWith('/connexion');
     http.verify();
   });
+
+  it('exporte mes données dans un fichier JSON daté', async () => {
+    const { fixture, el, http } = await render();
+    const createUrl = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:x');
+    const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+
+    const button = [...el.querySelectorAll<HTMLButtonElement>('.row__action')].find((b) => b.textContent?.includes('Exporter'))!;
+    button.click();
+    http.expectOne({ method: 'GET', url: '/api/account/export' }).flush({ success: true, data: { profile: { email: 'a@b.c' } } });
+    await fixture.whenStable();
+
+    expect(createUrl).toHaveBeenCalledTimes(1);
+    expect(click).toHaveBeenCalledTimes(1);
+    expect((click.mock.contexts[0] as HTMLAnchorElement).download).toMatch(/^englishbridge-mes-donnees-\d{4}-\d{2}-\d{2}\.json$/);
+    expect(revoke).toHaveBeenCalledWith('blob:x');
+    http.verify();
+  });
 });

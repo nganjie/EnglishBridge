@@ -10,7 +10,8 @@ public sealed record ImportTheme(
     string? Description,
     IReadOnlyList<ImportItem>? Items,
     IReadOnlyList<ImportLesson>? Lessons,
-    IReadOnlyList<ImportExercise>? Exercises = null);
+    IReadOnlyList<ImportExercise>? Exercises = null,
+    IReadOnlyList<ImportResource>? Resources = null);
 
 public sealed record ImportItem(
     CefrLevel? Level,
@@ -51,13 +52,24 @@ public sealed record ImportExercise(
     IReadOnlyList<string>? Items,
     string? Lesson);
 
+/// <summary>Ressource d'immersion d'un thème, retrouvée par son titre et son niveau (spec export, EX2).</summary>
+public sealed record ImportResource(
+    CefrLevel? Level,
+    EnglishBridge.Models.Immersion.ResourceKind? Kind,
+    string? Title,
+    string? Url,
+    string? SourceName,
+    string? Summary,
+    string? Text,
+    int? DurationMinutes);
+
 public sealed record ImportReport(
     bool DryRun,
     ImportCounts Created,
     IReadOnlyList<ImportSkipped> Skipped,
     IReadOnlyList<ImportError> Errors);
 
-public sealed record ImportCounts(int Domains, int Themes, int Items, int Lessons, int Exercises = 0);
+public sealed record ImportCounts(int Domains, int Themes, int Items, int Lessons, int Exercises = 0, int Resources = 0);
 
 /// <summary>Élément, mini-cours ou exercice ignoré car déjà présent ; <see cref="Path"/> le situe dans le document.</summary>
 public sealed record ImportSkipped(string Path, string Code, string Label);

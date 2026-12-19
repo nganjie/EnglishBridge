@@ -72,6 +72,17 @@
 
       <section class="panel" aria-labelledby="session-title">
         <h2 class="panel__title" id="session-title">Session et compte</h2>
+        @if (exportError(); as message) {
+          <p class="alert" data-kind="danger" role="alert">{{ message }}</p>
+        }
+        <div class="row">
+          <app-icon-tile icon="download" tone="sky" />
+          <div class="row__text">
+            <strong>Exporter mes données</strong>
+            <span>Ta progression, tes écrits et tes mots, dans un fichier JSON.</span>
+          </div>
+          <button class="row__action" type="button" [attr.aria-busy]="busy() === 'export'" (click)="exportData()">Exporter</button>
+        </div>
         <div class="row">
           <app-icon-tile icon="log-out" tone="coral" />
           <div class="row__text">
