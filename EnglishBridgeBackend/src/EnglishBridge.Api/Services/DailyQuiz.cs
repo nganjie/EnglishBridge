@@ -44,7 +44,7 @@ internal static class DailyQuiz
             .Select((e, i) =>
             {
                 var q = builder.FromExercise(e, Random.Shared);
-                return new LessonExerciseDto(e.Id, new QuestionDto(i, q.Format, q.Source, q.Prompt, q.Hint, q.Options, q.ExerciseType, q.Direction));
+                return new LessonExerciseDto(e.Id, new QuestionDto(i, q.Format, q.Source, q.Prompt, q.Hint, q.Options, q.ExerciseType, q.Direction, q.ImageUrl, q.ImageCredit));
             })
             .ToList();
     }

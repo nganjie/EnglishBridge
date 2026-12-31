@@ -12,6 +12,7 @@
   @if (q.hint) {
     <p class="question__hint">{{ q.hint }}</p>
   }
+  <app-item-image [url]="q.image_url" [credit]="q.image_credit" alt="Illustration de la question" />
 
   @switch (q.format) {
     @case ('choice') {

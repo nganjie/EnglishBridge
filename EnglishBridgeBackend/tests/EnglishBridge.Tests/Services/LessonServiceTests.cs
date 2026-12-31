@@ -90,4 +90,28 @@ public sealed class LessonServiceTests(TestDatabaseFixture database)
         visible.Select(l => l.Title).ShouldBe(["Mine"]);
         all.Count.ShouldBe(2);
     }
+
+    [Theory]
+    [InlineData("/api/media/0123456789abcdef0123456789abcdef.webp", null, null)]
+    [InlineData("https://upload.wikimedia.org/wikipedia/commons/1/15/Red_Apple.jpg", "Jane Doe, CC BY 2.0", null)]
+    [InlineData("https://upload.wikimedia.org/wikipedia/commons/1/15/Red_Apple.jpg", null, "image_credit")]
+    [InlineData("/api/media/../secret.png", null, "image_url")]
+    [InlineData("https://example.com/kitchen.jpg", "Jane Doe, CC0", "image_url")]
+    public async Task Create_AcceptsAnUploadedOrWikimediaImage(string url, string? credit, string? fieldInError)
+    {
+        var theme = await ContentSamples.CreateThemeAsync(database, ct);
+        await using var context = database.CreateContext(TestActor.Admin);
+
+        var result = await new LessonService(context, TestActor.Admin).CreateAsync(
+            Request(theme.Id, "Kitchen words") with { ImageUrl = url, ImageCredit = credit }, ct);
+
+        if (fieldInError is null)
+        {
+            (result.Data!.ImageUrl, result.Data.ImageCredit).ShouldBe((url, credit));
+        }
+        else
+        {
+            result.Details.ShouldBeAssignableTo<IReadOnlyDictionary<string, string>>()!.ShouldContainKey(fieldInError);
+        }
+    }
 }

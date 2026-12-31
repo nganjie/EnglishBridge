@@ -1,0 +1,43 @@
+@use 'ds';
+@use '../admin-kit' as kit;
+
+@include kit.buttons;
+@include kit.fields;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: ds.space(3);
+}
+
+.image-field {
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: ds.space(2);
+
+    > input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+  }
+
+  &__upload {
+    @include ds.button(secondary, md);
+    position: relative;
+    flex: none;
+    cursor: pointer;
+
+    > input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    &:focus-within {
+      @include ds.focus-ring;
+    }
+  }
+}

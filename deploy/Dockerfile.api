@@ -22,6 +22,8 @@ ENV ASPNETCORE_ENVIRONMENT=Production \
     ASPNETCORE_HTTP_PORTS= \
     Urls=http://+:8080
 EXPOSE 8080
+# Dossier des images envoyées (volume englishbridge-media) : écrit par l'utilisateur de l'application.
+RUN mkdir -p /app/media && chown app:app /app/media
 USER app
 # L'image n'a ni curl ni wget : requête HTTP minimale par bash.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \

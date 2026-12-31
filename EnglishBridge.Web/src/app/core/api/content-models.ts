@@ -146,6 +146,9 @@ export interface LessonDto {
   source: ContentSource;
   version: number;
   updated_at: string;
+  /** Image facultative : lien Wikimedia ou image envoyée sur le serveur (`/api/media/…`). */
+  image_url?: string | null;
+  image_credit?: string | null;
 }
 
 export type SaveLessonRequest = Omit<LessonDto, 'id' | 'status' | 'source' | 'version' | 'updated_at'> & { version?: number };
@@ -296,6 +299,9 @@ export interface ExerciseDto {
   source: ContentSource;
   version: number;
   updated_at: string;
+  /** Image facultative : lien Wikimedia ou image envoyée sur le serveur (`/api/media/…`). */
+  image_url?: string | null;
+  image_credit?: string | null;
 }
 
 export interface SaveExerciseRequest {
@@ -310,6 +316,9 @@ export interface SaveExerciseRequest {
   explanation: string | null;
   item_ids: string[];
   lesson_id: string | null;
+  /** Image facultative : lien Wikimedia ou image envoyée sur le serveur (`/api/media/…`). */
+  image_url?: string | null;
+  image_credit?: string | null;
   version?: number;
 }
 

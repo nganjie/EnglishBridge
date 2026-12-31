@@ -19,10 +19,11 @@ import { ResourcesPage } from './resources/resources-page';
 import { SettingsPage } from './settings/settings-page';
 import { UsersPage } from './users/users-page';
 import { ThemeSelect } from './services/theme-select';
+import { ImageField } from './image-field/image-field';
 
 /** Espace d'administration du contenu, chargé à la demande sur /admin. */
 @NgModule({
-  declarations: [AdminLayout, OrganisationPage, ItemsPage, ItemForm, LessonsPage, LessonForm, ExercisesPage, ExerciseForm, ImportPage, AuditLogPage, ReviewPage, ThemeSelect, UsersPage, SettingsPage, ResourcesPage, ResourceForm],
+  declarations: [AdminLayout, OrganisationPage, ItemsPage, ItemForm, LessonsPage, LessonForm, ExercisesPage, ExerciseForm, ImportPage, AuditLogPage, ReviewPage, ThemeSelect, UsersPage, SettingsPage, ResourcesPage, ResourceForm, ImageField],
   imports: [SharedModule, LayoutModule, DragDropModule, AdminRoutingModule],
 })
 export class AdminModule {}

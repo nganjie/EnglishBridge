@@ -9,6 +9,8 @@ export interface LessonPreviewModel {
   explanation_fr: string;
   examples: BilingualText[];
   pitfalls: BilingualText[];
+  image_url?: string | null;
+  image_credit?: string | null;
 }
 
 /** Mini-cours tel que l'apprenant le voit : anglais d'abord, français en appui. */

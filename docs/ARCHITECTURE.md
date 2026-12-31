@@ -133,6 +133,7 @@ EnglishBridge.Api/
     ├── GlobalExceptionHandler.cs         exception non gérée → ApiResponse 500
     ├── ReminderWorker.cs                 tâche de fond : appelle IReminderService chaque minute (aucune règle métier)
     ├── ClaudeOptions.cs                  clé de l'API Anthropic (rédactions, conversations), lue dans la configuration
+    ├── MediaOptions.cs                   dossier des images envoyées (volume englishbridge-media en production)
     └── EmailOptions.cs                   serveur SMTP des e-mails « mot de passe oublié », lu dans la configuration
 ```
 

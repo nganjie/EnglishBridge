@@ -57,6 +57,15 @@
         </fieldset>
       }
 
+      <app-image-field
+        idPrefix="lesson-image"
+        [url]="form.controls.image_url"
+        [credit]="form.controls.image_credit"
+        [alt]="form.controls.title.value"
+        [urlError]="fieldError('image_url', false)"
+        [creditError]="fieldError('image_credit', false)"
+      />
+
       <div class="lesson-form__actions">
         <button type="button" class="btn" (click)="cancelled.emit()">Annuler</button>
         <button type="submit" class="btn--primary" [disabled]="saving()"><svg lucideCheck aria-hidden="true"></svg>Enregistrer</button>

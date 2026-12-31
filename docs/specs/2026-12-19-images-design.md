@@ -24,5 +24,4 @@ Deux colonnes facultatives sur `items` : `image_url` (500) et `image_credit` (20
 
 ## Hors périmètre
 
-- Téléversement d'images sur le serveur.
-- Images des mini-cours et des exercices.
+- Téléversement d'images sur le serveur et images des mini-cours et des exercices : réalisés par la spec [`images-cours-exercices`](2026-12-31-images-cours-exercices-design.md).

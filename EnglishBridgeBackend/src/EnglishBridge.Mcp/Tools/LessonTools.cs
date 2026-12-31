@@ -14,6 +14,9 @@ public sealed class LessonTools(IEnglishBridgeApiClient api)
         A lesson explains one notion of a theme at one CEFR level, in English and in French: a short summary,
         an explanation, example sentence pairs and common pitfalls for French speakers. Keep it short and precise,
         and base it on recognised references (CEFR descriptors, reputable grammars).
+        Optional image: image_url is a direct upload.wikimedia.org link (https, .jpg/.jpeg/.png/.webp/.gif/.svg) that you
+        have checked exists and illustrates the situation (a scene, an object); image_credit (author and licence as
+        Wikimedia Commons gives them) is then required. Leave images out when they add nothing.
         """;
 
     [McpServerTool(Name = "add_lesson", Title = "Add lesson")]
@@ -28,10 +31,12 @@ public sealed class LessonTools(IEnglishBridgeApiClient api)
         [Description("Explanation in French.")] string explanation_fr,
         [Description("Example sentence pairs.")] IReadOnlyList<BilingualText> examples,
         [Description("Common pitfalls for French speakers, as sentence pairs (may be empty).")] IReadOnlyList<BilingualText> pitfalls,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        [Description("Direct upload.wikimedia.org link to an illustration, or null.")] string? image_url = null,
+        [Description("Author and licence of the image (required with an image).")] string? image_credit = null)
         => api.PostAsync(
             "ai/lessons",
-            new SaveLessonRequest(theme_id, level, title, summary_en, summary_fr, explanation_en, explanation_fr, examples, pitfalls),
+            new SaveLessonRequest(theme_id, level, title, summary_en, summary_fr, explanation_en, explanation_fr, examples, pitfalls, null, image_url, image_credit),
             cancellationToken);
 
     [McpServerTool(Name = "update_lesson", Title = "Update lesson", Idempotent = true)]
@@ -48,10 +53,12 @@ public sealed class LessonTools(IEnglishBridgeApiClient api)
         [Description("Example sentence pairs.")] IReadOnlyList<BilingualText> examples,
         [Description("Pitfalls, as sentence pairs.")] IReadOnlyList<BilingualText> pitfalls,
         [Description("Current version of the lesson.")] uint version,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        [Description("Direct upload.wikimedia.org link to an illustration; null removes it.")] string? image_url = null,
+        [Description("Author and licence of the image (required with an image).")] string? image_credit = null)
         => api.PutAsync(
             $"ai/lessons/{lesson_id}",
-            new SaveLessonRequest(theme_id, level, title, summary_en, summary_fr, explanation_en, explanation_fr, examples, pitfalls, version),
+            new SaveLessonRequest(theme_id, level, title, summary_en, summary_fr, explanation_en, explanation_fr, examples, pitfalls, version, image_url, image_credit),
             cancellationToken);
 
     [McpServerTool(Name = "delete_lesson", Title = "Delete lesson", Destructive = true)]

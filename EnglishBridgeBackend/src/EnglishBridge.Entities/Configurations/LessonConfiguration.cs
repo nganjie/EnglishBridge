@@ -10,6 +10,8 @@ internal sealed class LessonConfiguration : IEntityTypeConfiguration<Lesson>
     {
         builder.ConfigureContent();
         builder.Property(l => l.Level).HasConversion<string>();
+        builder.Property(l => l.ImageUrl).HasMaxLength(500);
+        builder.Property(l => l.ImageCredit).HasMaxLength(200);
         builder.Property(l => l.Status).HasConversion<string>();
         builder.Property(l => l.Source).HasConversion<string>();
         builder.Property(l => l.Examples).IsBilingualJson();

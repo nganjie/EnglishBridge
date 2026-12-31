@@ -23,6 +23,9 @@ public sealed class ExerciseTools(IEnglishBridgeApiClient api)
         prompt_translation is an optional French help shown under the prompt; explanation is a short French
         explanation shown after the answer. item_ids links the items the exercise practises (from
         get_theme_content); lesson_id makes it the check exercise of a lesson of the same theme and level.
+        Optional image: image_url is a direct upload.wikimedia.org link (https, .jpg/.jpeg/.png/.webp/.gif/.svg) that you
+        have checked exists and illustrates the situation (a scene, an object); image_credit (author and licence as
+        Wikimedia Commons gives them) is then required. Leave images out when they add nothing.
         Learners also get questions generated from items, so write exercises that practise usage: grammar in
         context, collocations, word order, false friends.
         """;
@@ -49,7 +52,7 @@ public sealed class ExerciseTools(IEnglishBridgeApiClient api)
             {
                 await api.PostAsync(
                     "ai/exercises",
-                    new SaveExerciseRequest(theme_id, level, e.Type, e.Direction, e.Prompt, e.PromptTranslation, e.Choices, e.Answers, e.Explanation, e.ItemIds, e.LessonId),
+                    new SaveExerciseRequest(theme_id, level, e.Type, e.Direction, e.Prompt, e.PromptTranslation, e.Choices, e.Answers, e.Explanation, e.ItemIds, e.LessonId, null, e.ImageUrl, e.ImageCredit),
                     cancellationToken);
                 results.Add(new AddExerciseResult(index, e.Prompt, "created", null));
             }
@@ -105,10 +108,12 @@ public sealed class ExerciseTools(IEnglishBridgeApiClient api)
         [Description("Short French explanation, or null.")] string? explanation = null,
         [Description("Linked item ids.")] IReadOnlyList<Guid>? item_ids = null,
         [Description("Lesson id, or null.")] Guid? lesson_id = null,
+        [Description("Direct upload.wikimedia.org link to an illustration; null removes it.")] string? image_url = null,
+        [Description("Author and licence of the image (required with an image).")] string? image_credit = null,
         CancellationToken cancellationToken = default)
         => api.PutAsync(
             $"ai/exercises/{exercise_id}",
-            new SaveExerciseRequest(theme_id, level, type, direction, prompt, prompt_translation, choices, answers, explanation, item_ids, lesson_id, version),
+            new SaveExerciseRequest(theme_id, level, type, direction, prompt, prompt_translation, choices, answers, explanation, item_ids, lesson_id, version, image_url, image_credit),
             cancellationToken);
 
     [McpServerTool(Name = "delete_exercise", Title = "Delete exercise", Destructive = true)]

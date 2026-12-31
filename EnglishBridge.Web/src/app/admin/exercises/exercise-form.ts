@@ -57,6 +57,8 @@ export class ExerciseForm {
     /** QCM : réponses justes, cochées parmi les choix. */
     correct: [[] as string[]],
     explanation: [''],
+    image_url: ['', Validators.maxLength(500)],
+    image_credit: ['', Validators.maxLength(200)],
     item_ids: [[] as string[]],
     lesson_id: [''],
   });
@@ -180,6 +182,8 @@ export class ExerciseForm {
       explanation: v.explanation.trim() || null,
       item_ids: v.item_ids.filter((id) => this.items().some((i) => i.id === id)),
       lesson_id: v.lesson_id || null,
+      image_url: v.image_url.trim() || null,
+      image_credit: v.image_url.trim() ? v.image_credit.trim() || null : null,
       version: this.exercise()?.version,
     };
 
@@ -217,6 +221,8 @@ export class ExerciseForm {
       explanation: exercise?.explanation ?? '',
       item_ids: exercise?.item_ids ?? [],
       lesson_id: exercise?.lesson_id ?? '',
+      image_url: exercise?.image_url ?? '',
+      image_credit: exercise?.image_credit ?? '',
     });
     for (const c of exercise?.choices.length ? exercise.choices : ['', '', '']) {
       this.add('choices', c);

@@ -25,7 +25,9 @@ public sealed record QuestionDto(
     string? Hint,
     IReadOnlyList<string> Options,
     ExerciseType? ExerciseType,
-    TranslationDirection? Direction);
+    TranslationDirection? Direction,
+    string? ImageUrl = null,
+    string? ImageCredit = null);
 
 /// <summary>Correction d'une question.</summary>
 /// <param name="Expected">Réponse attendue affichée (la première acceptée).</param>

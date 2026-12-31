@@ -15,4 +15,6 @@ public sealed record QuestionExercise(
     IReadOnlyList<string> Choices,
     IReadOnlyList<string> Answers,
     string? Explanation,
-    IReadOnlyList<Guid> ItemIds);
+    IReadOnlyList<Guid> ItemIds,
+    string? ImageUrl = null,
+    string? ImageCredit = null);

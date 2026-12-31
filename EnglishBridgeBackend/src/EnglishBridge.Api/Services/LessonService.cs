@@ -24,7 +24,9 @@ public sealed class LessonService(EnglishBridgeDataContext db, ICurrentUserServi
         l.Status,
         l.Source,
         l.Version,
-        l.UpdatedAt);
+        l.UpdatedAt,
+        l.ImageUrl,
+        l.ImageCredit);
 
     public async Task<ApiResponse<IReadOnlyList<LessonDto>>> ListAsync(Guid? themeId, CefrLevel? level, CancellationToken ct)
     {
@@ -140,7 +142,8 @@ public sealed class LessonService(EnglishBridgeDataContext db, ICurrentUserServi
             .Required("explanation_en", request.ExplanationEn, RequestValidation.LongTextMaxLength)
             .Required("explanation_fr", request.ExplanationFr, RequestValidation.LongTextMaxLength)
             .BilingualList("examples", request.Examples, atLeastOne: true)
-            .BilingualList("pitfalls", request.Pitfalls, atLeastOne: false);
+            .BilingualList("pitfalls", request.Pitfalls, atLeastOne: false)
+            .Image("image_url", "image_credit", request.ImageUrl, request.ImageCredit);
 
         return versionRequired ? validation.Present("version", request.Version) : validation;
     }
@@ -177,6 +180,7 @@ public sealed class LessonService(EnglishBridgeDataContext db, ICurrentUserServi
         lesson.ExplanationFr = RequestValidation.Clean(request.ExplanationFr!);
         lesson.Examples = RequestValidation.Clean(request.Examples);
         lesson.Pitfalls = RequestValidation.Clean(request.Pitfalls);
+        (lesson.ImageUrl, lesson.ImageCredit) = RequestValidation.CleanImage(request.ImageUrl, request.ImageCredit);
     }
 
     private async Task<ApiResponse<LessonDto>> SaveAndReturnAsync(Guid id, CancellationToken ct)

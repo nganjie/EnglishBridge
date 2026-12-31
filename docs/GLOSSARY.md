@@ -23,7 +23,9 @@ Le cahier des charges parle français, le code parle anglais. Ce tableau fixe la
 | Origine du contenu | `ContentSource` | — | `Manual`, `Ai`, `Immersion` |
 | Prononciation à vérifier | `PronunciationCheckNeeded` | — | Drapeau sur un élément piégeux (*read*, *live*) |
 | Enregistrement humain | `HumanAudioUrl` | — | Lien vers un fichier audio de `upload.wikimedia.org`, joué à la place de la synthèse à vitesse normale |
-| Image d'un élément | `ImageUrl`, `ImageCredit` | `items` | Photo de `upload.wikimedia.org` (jpg, png, webp, gif, svg) avec son crédit obligatoire (auteur et licence) ; montrée à la présentation, sur la carte « produire » et en vignette dans le thème |
+| Image d'un élément | `ImageUrl`, `ImageCredit` | `items` | Photo de `upload.wikimedia.org` (jpg, png, webp, gif, svg) avec son crédit obligatoire (auteur et licence), ou image envoyée ; montrée à la présentation, sur la carte « produire » et en vignette dans le thème |
+| Image d'un mini-cours, d'un exercice | `ImageUrl`, `ImageCredit` | `lessons`, `exercises` | Même règle que pour un élément ; montrée en tête du mini-cours et sous l'énoncé de la question |
+| Image envoyée | `MediaService`, `MediaController` | volume `englishbridge-media` | Image JPEG, PNG, WebP ou GIF (5 Mo au plus) envoyée depuis l'administration, servie par l'API à `/api/media/<nom>` ; crédit facultatif |
 | Piège de l'apprenant | `LearnerMistake` | `learner_mistakes` | Erreur relevée par l'IA dans une rédaction ou une conversation (texte fautif → correction), comptée à chaque répétition ; affichée dans « Mes pièges » et regroupée, sans identifier personne, pour que l'IA enrichisse le domaine « Faux amis et pièges » |
 | Mode audio | `AudioPage` | — | Écoute sans écran d'éléments déjà vus : question, silence pour répondre à voix haute, réponse (deux fois), exemple ; ne note aucune carte |
 | Ressource d'immersion | `ImmersionResource` | `immersion_resources` | Vidéo, podcast, article ou texte en anglais rattaché à un thème et à un niveau, ajouté par l'IA et validé dans la file « À vérifier » |

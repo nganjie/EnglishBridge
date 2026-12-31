@@ -84,6 +84,15 @@
         <textarea id="exercise-explanation" formControlName="explanation"></textarea>
       </div>
 
+      <app-image-field
+        idPrefix="exercise-image"
+        [url]="form.controls.image_url"
+        [credit]="form.controls.image_credit"
+        alt="Illustration de l’exercice"
+        [urlError]="fieldError('image_url')"
+        [creditError]="fieldError('image_credit')"
+      />
+
       <div class="field">
         <label class="field__label" for="exercise-lesson">Mini-cours lié</label>
         <select id="exercise-lesson" formControlName="lesson_id">

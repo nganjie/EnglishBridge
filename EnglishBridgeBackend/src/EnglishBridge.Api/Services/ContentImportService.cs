@@ -106,6 +106,8 @@ public sealed class ContentImportService(EnglishBridgeDataContext db, ICurrentUs
                         ExplanationFr = input.ExplanationFr!.Trim(),
                         Examples = RequestValidation.Clean(input.Examples),
                         Pitfalls = RequestValidation.Clean(input.Pitfalls),
+                        ImageUrl = RequestValidation.CleanImage(input.ImageUrl, input.ImageCredit).Url,
+                        ImageCredit = RequestValidation.CleanImage(input.ImageUrl, input.ImageCredit).Credit,
                         Status = status,
                         Source = source,
                     };
@@ -162,6 +164,8 @@ public sealed class ContentImportService(EnglishBridgeDataContext db, ICurrentUs
                         Explanation = RequestValidation.CleanOptional(input.Explanation),
                         ItemIds = [.. itemIds.Distinct()],
                         LessonId = lessonId,
+                        ImageUrl = RequestValidation.CleanImage(input.ImageUrl, input.ImageCredit).Url,
+                        ImageCredit = RequestValidation.CleanImage(input.ImageUrl, input.ImageCredit).Credit,
                         Status = status,
                         Source = source,
                     });
@@ -290,7 +294,10 @@ public sealed class ContentImportService(EnglishBridgeDataContext db, ICurrentUs
                         lesson?.ExplanationEn,
                         lesson?.ExplanationFr,
                         lesson?.Examples,
-                        lesson?.Pitfalls);
+                        lesson?.Pitfalls,
+                        null,
+                        lesson?.ImageUrl,
+                        lesson?.ImageCredit);
                     AddAll(errors, $"{themePath}.lessons[{l}]", LessonService.Validate(request, versionRequired: false));
                 }
 
@@ -308,7 +315,10 @@ public sealed class ContentImportService(EnglishBridgeDataContext db, ICurrentUs
                         exercise?.Answers,
                         exercise?.Explanation,
                         null,
-                        null);
+                        null,
+                        null,
+                        exercise?.ImageUrl,
+                        exercise?.ImageCredit);
                     AddAll(errors, $"{themePath}.exercises[{x}]", ExerciseService.Validate(request, versionRequired: false));
                 }
 

@@ -26,6 +26,9 @@ public sealed class ApiFactory(TestDatabaseFixture database, bool withAiToken = 
     /// <summary>E-mails « envoyés » par l'application : aucun test ne passe par un vrai serveur SMTP.</summary>
     public FakeEmailService Emails { get; } = new();
 
+    /// <summary>Dossier temporaire des images envoyées, propre à cette usine.</summary>
+    public string MediaPath { get; } = Path.Combine(Path.GetTempPath(), $"englishbridge-media-{Guid.NewGuid():N}");
+
     /// <summary>Client qui se présente comme l'IA (en-tête <c>Authorization: Bearer</c>).</summary>
     public HttpClient CreateAiClient(string? token = null) => WithBearer(CreateClient(), token ?? AiToken);
 
@@ -65,6 +68,7 @@ public sealed class ApiFactory(TestDatabaseFixture database, bool withAiToken = 
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Default", database.ConnectionString);
         builder.UseSetting("Jwt:SigningKey", signingKey);
+        builder.UseSetting("Media:Path", MediaPath);
         builder.UseSetting("Accounts:AuthAttemptsPerMinute", authAttemptsPerMinute.ToString(System.Globalization.CultureInfo.InvariantCulture));
         if (withAiToken)
         {

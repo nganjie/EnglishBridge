@@ -78,6 +78,12 @@ A2, ~2 000 en B1.
 - Explication en français, en une phrase, qui dit pourquoi.
 - Varie les types : QCM, phrase à compléter, traduction dans les deux sens, remise en ordre.
 
+**Images**
+
+- Facultatives : une image pour un objet concret (vraie photo), une scène qui pose le contexte d'un mini-cours ou d'un exercice.
+- Jamais d'image qui donne la réponse d'un exercice, ni pour un mot abstrait ou une règle de grammaire.
+- Lien direct `upload.wikimedia.org` vérifié, avec l'auteur et la licence dans `image_credit`.
+
 **Ressource d'immersion**
 
 - Lien vers une source fiable et durable, du niveau visé ; durée indiquée ; résumé écrit par toi.

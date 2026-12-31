@@ -59,6 +59,7 @@ public static class ApiResponseExtensions
             ContentErrorCodes.Duplicate or ContentErrorCodes.NameTaken or ContentErrorCodes.ConcurrentUpdate
                 or ContentErrorCodes.NotLatest => StatusCodes.Status409Conflict,
             ContentErrorCodes.ValidationInvalid or ContentErrorCodes.ImportInvalid => StatusCodes.Status400BadRequest,
+            MediaErrorCodes.InvalidFile or MediaErrorCodes.TooLarge => StatusCodes.Status400BadRequest,
             _ => StatusCodes.Status422UnprocessableEntity,
         };
 

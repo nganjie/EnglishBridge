@@ -15,7 +15,9 @@ public sealed record LessonDto(
     ContentStatus Status,
     ContentSource Source,
     uint Version,
-    DateTimeOffset UpdatedAt);
+    DateTimeOffset UpdatedAt,
+    string? ImageUrl = null,
+    string? ImageCredit = null);
 
 public sealed record SaveLessonRequest(
     Guid ThemeId,
@@ -27,4 +29,6 @@ public sealed record SaveLessonRequest(
     string? ExplanationFr,
     IReadOnlyList<BilingualText>? Examples,
     IReadOnlyList<BilingualText>? Pitfalls,
-    uint? Version = null);
+    uint? Version = null,
+    string? ImageUrl = null,
+    string? ImageCredit = null);

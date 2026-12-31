@@ -181,6 +181,13 @@ export class AdminContentService {
     return this.unwrap(this.http.post<ApiResponse<ReviewReport>>(`${this.base}/review/reject`, selection));
   }
 
+  /** Envoie une image (JPEG, PNG, WebP, GIF, 5 Mo au plus) ; renvoie son adresse, à mettre dans `image_url`. */
+  uploadImage(file: File): Observable<string> {
+    const form = new FormData();
+    form.append('file', file);
+    return this.unwrap(this.http.post<ApiResponse<{ url: string }>>(`${this.base}/media`, form)).pipe(map((media) => media.url));
+  }
+
   private unwrap<T>(request: Observable<ApiResponse<T>>): Observable<T> {
     return request.pipe(
       map((response) => response.data as T),
