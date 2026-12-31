@@ -1,0 +1,59 @@
+@if (mode === 'forgot') {
+  <form class="password" [formGroup]="emailForm" (ngSubmit)="requestLink()" novalidate>
+    <app-mascot class="password__mascot" [size]="72" [mood]="done() ? 'cheer' : 'think'" />
+    <h1 class="password__title">Mot de passe oublié</h1>
+    @if (done()) {
+      <p class="password__sub" role="status">
+        Si un compte existe avec cette adresse, un e-mail vient de partir avec un lien pour choisir un nouveau mot de passe. Il est valable une heure.
+      </p>
+      <a class="password__logout" routerLink="/connexion">Retour à la connexion</a>
+    } @else {
+      <p class="password__sub">Indique l’adresse de ton compte : tu recevras un lien pour choisir un nouveau mot de passe.</p>
+      @if (serverError(); as message) {
+        <p class="alert" data-kind="danger" role="alert"><svg lucideTriangleAlert aria-hidden="true"></svg>{{ message }}</p>
+      }
+      <div class="password__field">
+        <label for="email">Adresse e-mail</label>
+        <input id="email" type="email" formControlName="email" autocomplete="email" placeholder="nom@exemple.com" [attr.aria-invalid]="submitted() && emailForm.invalid" />
+        @if (submitted() && emailForm.invalid) {
+          <span class="password__error">Adresse e-mail invalide.</span>
+        }
+      </div>
+      <button class="password__submit" type="submit" [attr.aria-busy]="submitting()">Envoyer le lien</button>
+      <a class="password__logout" routerLink="/connexion">Retour à la connexion</a>
+    }
+  </form>
+} @else {
+  <form class="password" [formGroup]="passwordForm" (ngSubmit)="reset()" novalidate>
+    <app-mascot class="password__mascot" [size]="72" [mood]="done() ? 'cheer' : 'think'" />
+    <h1 class="password__title">Nouveau mot de passe</h1>
+    @if (done()) {
+      <p class="password__sub" role="status">Ton mot de passe est changé. Connecte-toi avec le nouveau.</p>
+      <a class="password__submit" routerLink="/connexion">Se connecter</a>
+    } @else if (!token) {
+      <p class="alert" data-kind="danger" role="alert"><svg lucideTriangleAlert aria-hidden="true"></svg>Ce lien est incomplet. Demande un nouveau lien.</p>
+      <a class="password__submit" routerLink="/mot-de-passe-oublie">Demander un nouveau lien</a>
+    } @else {
+      <p class="password__sub">Choisis le nouveau mot de passe de ton compte.</p>
+      @if (serverError(); as message) {
+        <p class="alert" data-kind="danger" role="alert"><svg lucideTriangleAlert aria-hidden="true"></svg>{{ message }}</p>
+      }
+      <div class="password__field">
+        <label for="next">Nouveau mot de passe</label>
+        <input id="next" type="password" formControlName="next" autocomplete="new-password" [placeholder]="minLength + ' caractères minimum'" [attr.aria-invalid]="submitted() && passwordForm.controls.next.invalid" />
+        @if (submitted() && passwordForm.controls.next.invalid) {
+          <span class="password__error">{{ minLength }} caractères minimum.</span>
+        }
+      </div>
+      <div class="password__field">
+        <label for="confirm">Confirmation</label>
+        <input id="confirm" type="password" formControlName="confirm" autocomplete="new-password" [attr.aria-invalid]="submitted() && passwordForm.hasError('mismatch')" />
+        @if (submitted() && passwordForm.hasError('mismatch')) {
+          <span class="password__error">Les deux mots de passe sont différents.</span>
+        }
+      </div>
+      <button class="password__submit" type="submit" [attr.aria-busy]="submitting()">Enregistrer</button>
+      <a class="password__logout" routerLink="/mot-de-passe-oublie">Demander un nouveau lien</a>
+    }
+  </form>
+}

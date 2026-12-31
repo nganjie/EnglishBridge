@@ -7,8 +7,8 @@ import { Shell } from './layout/shell/shell';
 // Un module par fonctionnalité, chargé à la demande.
 // L'espace apprenant (compte connecté) est affiché dans la structure commune (Shell) ;
 // l'administration (rôle Admin) a la sienne.
-// Connexion, inscription et mot de passe temporaire : hors de la structure, gardés dans AccountModule.
-const ACCOUNT_PATHS = new Set(['connexion', 'inscription', 'nouveau-mot-de-passe']);
+// Connexion, inscription, mot de passe temporaire ou oublié : hors de la structure, gardés dans AccountModule.
+const ACCOUNT_PATHS = new Set(['connexion', 'inscription', 'nouveau-mot-de-passe', 'mot-de-passe-oublie', 'reinitialiser-mot-de-passe']);
 const accountMatcher = (segments: UrlSegment[]) => (ACCOUNT_PATHS.has(segments[0]?.path ?? '') ? { consumed: [] } : null);
 
 const routes: Routes = [

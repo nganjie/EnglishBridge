@@ -10,4 +10,7 @@ public sealed class AccountOptions
 
     /// <summary>Tentatives de connexion et d'inscription admises par minute et par adresse IP (spec comptes, C6).</summary>
     public int AuthAttemptsPerMinute { get; set; } = 10;
+
+    /// <summary>Adresse du site, pour les liens envoyés par e-mail (spec mot-de-passe-oublie).</summary>
+    public string AppUrl { get; set; } = "http://localhost:4200";
 }

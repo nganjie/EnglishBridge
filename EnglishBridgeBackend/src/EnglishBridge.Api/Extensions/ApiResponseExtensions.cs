@@ -50,10 +50,11 @@ public static class ApiResponseExtensions
             AuthErrorCodes.InvalidToken or AuthErrorCodes.Unauthenticated
                 or AccountErrorCodes.InvalidCredentials => StatusCodes.Status401Unauthorized,
             AccountErrorCodes.NotFound => StatusCodes.Status404NotFound,
+            AccountErrorCodes.EmailUnavailable => StatusCodes.Status503ServiceUnavailable,
             AccountErrorCodes.Locked => StatusCodes.Status423Locked,
             AccountErrorCodes.Disabled => StatusCodes.Status403Forbidden,
             AccountErrorCodes.EmailTaken or AccountErrorCodes.LastAdmin or AccountErrorCodes.NotYourself => StatusCodes.Status409Conflict,
-            AccountErrorCodes.WeakPassword or AccountErrorCodes.InvalidEmail or AccountErrorCodes.InvalidDisplayName => StatusCodes.Status400BadRequest,
+            AccountErrorCodes.WeakPassword or AccountErrorCodes.InvalidEmail or AccountErrorCodes.InvalidDisplayName or AccountErrorCodes.InvalidResetLink => StatusCodes.Status400BadRequest,
             AuthErrorCodes.Forbidden => StatusCodes.Status403Forbidden,
             ContentErrorCodes.Duplicate or ContentErrorCodes.NameTaken or ContentErrorCodes.ConcurrentUpdate
                 or ContentErrorCodes.NotLatest => StatusCodes.Status409Conflict,

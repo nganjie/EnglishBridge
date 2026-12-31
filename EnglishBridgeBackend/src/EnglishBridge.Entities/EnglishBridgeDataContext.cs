@@ -58,6 +58,8 @@ public sealed class EnglishBridgeDataContext(
 
     public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
 
+    public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
+
     public DbSet<Writing> Writings => Set<Writing>();
 
     public DbSet<Conversation> Conversations => Set<Conversation>();

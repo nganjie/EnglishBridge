@@ -234,6 +234,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ISessionValidationService, SessionValidationService>();
         services.AddScoped<IAccountService, AccountService>();
         services.AddScoped<IUserAdminService, UserAdminService>();
+        services.AddOptions<EmailOptions>().Bind(configuration.GetSection(EmailOptions.SectionName));
+        services.AddSingleton<IEmailService, SmtpEmailService>();
+        services.AddScoped<IPasswordResetService, PasswordResetService>();
         return services;
     }
 }

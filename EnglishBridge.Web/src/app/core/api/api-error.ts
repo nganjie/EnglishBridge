@@ -57,6 +57,8 @@ const MESSAGES: Readonly<Record<string, string>> = {
   'account.last_admin': 'Il doit rester au moins un administrateur actif.',
   'account.not_yourself': 'Cette action ne s’applique pas à ton propre compte.',
   'account.not_found': "Ce compte n'existe plus.",
+  'account.email_unavailable': "L'envoi d'e-mails n'est pas disponible pour le moment. Réessaie plus tard ou contacte l'administrateur.",
+  'account.invalid_reset_link': "Ce lien n'est plus valable : il a expiré ou a déjà servi. Demande un nouveau lien.",
   'auth.unauthenticated': 'Connecte-toi pour continuer.',
   'auth.invalid_token': 'Ta session a expiré. Reconnecte-toi.',
   'auth.forbidden': "Tu n'as pas accès à cette page.",
