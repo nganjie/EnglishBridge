@@ -14,7 +14,7 @@ namespace EnglishBridge.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/account")]
-public sealed class AccountController(IAccountService accounts, ICurrentUserService currentUser, IExportService exports) : ControllerBase
+public sealed class AccountController(IAccountService accounts, ICurrentUserService currentUser, IExportService exports, IPasswordResetService passwordReset) : ControllerBase
 {
     /// <summary>Toutes les données de l'apprenant connecté, en JSON (spec export, EX4).</summary>
     [HttpGet("export")]
@@ -31,6 +31,18 @@ public sealed class AccountController(IAccountService accounts, ICurrentUserServ
     [EnableRateLimiting(RateLimitPolicies.Authentication)]
     public async Task<IActionResult> Login(LoginRequest request, CancellationToken ct)
         => (await accounts.LoginAsync(request, ct)).ToActionResult();
+
+    /// <summary>Mot de passe oublié : envoie un lien par e-mail ; même réponse que le compte existe ou non.</summary>
+    [HttpPost("forgot-password")]
+    [EnableRateLimiting(RateLimitPolicies.Authentication)]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordRequest request, CancellationToken ct)
+        => (await passwordReset.RequestAsync(request, ct)).ToActionResult();
+
+    /// <summary>Nouveau mot de passe avec le jeton reçu par e-mail ; l'utilisateur se connecte ensuite.</summary>
+    [HttpPost("reset-password")]
+    [EnableRateLimiting(RateLimitPolicies.Authentication)]
+    public async Task<IActionResult> ResetPassword(ResetPasswordRequest request, CancellationToken ct)
+        => (await passwordReset.ResetAsync(request, ct)).ToActionResult();
 
     /// <summary>Nouveau jeton de 2 jours, à partir du jeton encore valable (renouvellement automatique du frontend).</summary>
     [HttpPost("refresh")]

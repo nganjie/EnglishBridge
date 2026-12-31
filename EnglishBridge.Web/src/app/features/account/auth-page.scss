@@ -225,6 +225,19 @@
   &__submit {
     @include ds.button(cta, lg, true);
   }
+
+  &__options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: ds.space(3);
+
+    > a {
+      color: ds.color(accent-strong);
+      @include ds.text(label);
+    }
+  }
 }
 
 .alert {

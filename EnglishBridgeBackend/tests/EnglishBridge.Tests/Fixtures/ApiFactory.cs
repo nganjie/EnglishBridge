@@ -23,6 +23,9 @@ public sealed class ApiFactory(TestDatabaseFixture database, bool withAiToken = 
 
     private readonly string signingKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
 
+    /// <summary>E-mails « envoyés » par l'application : aucun test ne passe par un vrai serveur SMTP.</summary>
+    public FakeEmailService Emails { get; } = new();
+
     /// <summary>Client qui se présente comme l'IA (en-tête <c>Authorization: Bearer</c>).</summary>
     public HttpClient CreateAiClient(string? token = null) => WithBearer(CreateClient(), token ?? AiToken);
 
@@ -69,7 +72,10 @@ public sealed class ApiFactory(TestDatabaseFixture database, bool withAiToken = 
         }
 
         builder.ConfigureTestServices(services =>
-            services.AddControllers().AddApplicationPart(typeof(ApiFactory).Assembly));
+        {
+            services.AddControllers().AddApplicationPart(typeof(ApiFactory).Assembly);
+            services.AddSingleton<IEmailService>(Emails);
+        });
     }
 
     private async Task<HttpClient> CreateUserClientAsync(params string[] roles)

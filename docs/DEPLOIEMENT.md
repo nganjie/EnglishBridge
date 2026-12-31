@@ -101,6 +101,8 @@ La correction des rédactions (page « Écrire ») appelle l'API Anthropic. Cré
 
 Les conversations (page « Parler ») utilisent la même clé. Chaque réplique de l'apprenant est un appel facturé ; `CLAUDE_DAILY_CONVERSATION_MESSAGES` limite les répliques par apprenant et par jour (60 par défaut). Sans clé, la page liste les situations et indique que les conversations ne sont pas activées.
 
+Le lien « Mot de passe oublié » envoie un e-mail par un serveur SMTP. Renseigne `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` et `SMTP_FROM` avec les réglages SMTP de ton fournisseur d'e-mails : l'hébergeur de ton domaine, Gmail (avec un « mot de passe d'application ») ou un service d'envoi comme Brevo ou Mailjet. L'adresse `SMTP_FROM` doit être autorisée par ce fournisseur. Le lien de l'e-mail pointe vers le site (`Accounts:AppUrl` dans `appsettings.Production.json`). Sans ces réglages, l'API démarre normalement et la page indique que l'envoi n'est pas disponible ; un administrateur peut toujours réinitialiser un mot de passe depuis Administration > Comptes.
+
 Les adresses publiques ne sont pas dans `deploy/.env` : celle de l'API est fixée à la compilation du site (`EnglishBridge.Web/src/environments/environment.prod.ts`), celle du site, que l'API autorise à l'appeler, dans `EnglishBridgeBackend/src/EnglishBridge.Api/appsettings.Production.json`. Pour en changer une, modifie le fichier puis reconstruis le conteneur concerné (`web` ou `api`).
 
 La chaîne de connexion a cette forme, avec le nom du conteneur PostgreSQL comme hôte :

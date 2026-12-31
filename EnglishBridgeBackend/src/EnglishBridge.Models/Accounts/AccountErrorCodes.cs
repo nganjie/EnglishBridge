@@ -13,4 +13,10 @@ public static class AccountErrorCodes
     public const string LastAdmin = "account.last_admin";
     public const string NotYourself = "account.not_yourself";
     public const string NotFound = "account.not_found";
+
+    /// <summary>L'envoi d'e-mails n'est pas configuré ou a échoué (spec mot-de-passe-oublie).</summary>
+    public const string EmailUnavailable = "account.email_unavailable";
+
+    /// <summary>Lien de réinitialisation inconnu, expiré ou déjà utilisé.</summary>
+    public const string InvalidResetLink = "account.invalid_reset_link";
 }

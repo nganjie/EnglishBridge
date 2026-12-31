@@ -33,6 +33,12 @@ services:
       Push__PublicKey: ${PUSH_PUBLIC_KEY:-}
       Push__PrivateKey: ${PUSH_PRIVATE_KEY:-}
       Push__Subject: ${PUSH_SUBJECT:-}
+      # E-mails « mot de passe oublié » (SMTP) : facultatifs, désactivés sans hôte ni expéditeur.
+      Email__Host: ${SMTP_HOST:-}
+      Email__Port: ${SMTP_PORT:-587}
+      Email__Username: ${SMTP_USERNAME:-}
+      Email__Password: ${SMTP_PASSWORD:-}
+      Email__From: ${SMTP_FROM:-}
       Claude__ApiKey: ${CLAUDE_API_KEY:-}
       Claude__DailyCorrections: ${CLAUDE_DAILY_CORRECTIONS:-10}
       Claude__DailyConversationMessages: ${CLAUDE_DAILY_CONVERSATION_MESSAGES:-60}

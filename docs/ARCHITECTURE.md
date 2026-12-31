@@ -132,10 +132,11 @@ EnglishBridge.Api/
     ├── ApplicationBuilderExtensions.cs   pipeline HTTP (erreurs, CORS, authentification, routes)
     ├── GlobalExceptionHandler.cs         exception non gérée → ApiResponse 500
     ├── ReminderWorker.cs                 tâche de fond : appelle IReminderService chaque minute (aucune règle métier)
-    └── ClaudeOptions.cs                  clé de l'API Anthropic (rédactions, conversations), lue dans la configuration
+    ├── ClaudeOptions.cs                  clé de l'API Anthropic (rédactions, conversations), lue dans la configuration
+    └── EmailOptions.cs                   serveur SMTP des e-mails « mot de passe oublié », lu dans la configuration
 ```
 
-Les appels à un service extérieur passent par une interface de `Services/Interfaces/` (`IPushSender`, `IWritingCorrector`, `IConversationPartner`) : les tests la remplacent par un faux, sans réseau. La correction des rédactions utilise le SDK Anthropic officiel (`ClaudeWritingCorrector`, sortie JSON structurée), de même que les conversations (`ClaudeConversationPartner`).
+Les appels à un service extérieur passent par une interface de `Services/Interfaces/` (`IPushSender`, `IWritingCorrector`, `IConversationPartner`, `IEmailService`) : les tests la remplacent par un faux, sans réseau. La correction des rédactions utilise le SDK Anthropic officiel (`ClaudeWritingCorrector`, sortie JSON structurée), de même que les conversations (`ClaudeConversationPartner`). Les e-mails partent par SMTP avec MailKit (`SmtpEmailService`).
 
 Il n'y a **que deux dossiers de code métier** : `Controllers` et `Services`. Pas de dossier par thème technique (`Auth`, `Infrastructure`, `Persistence`…) : l'authentification, par exemple, se compose d'un `AuthController` et d'un `AuthService`, comme toute autre fonctionnalité. Le seul autre dossier, `Extensions`, contient le câblage de démarrage pour que `Program.cs` reste court ; il n'y a jamais de logique métier.
 

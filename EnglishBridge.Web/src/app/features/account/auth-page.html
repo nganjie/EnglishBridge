@@ -83,10 +83,13 @@
         </div>
       </fieldset>
     } @else {
-      <label class="toggle">
-        <input type="checkbox" role="switch" formControlName="rememberMe" />
-        Rester connecté
-      </label>
+      <div class="auth__options">
+        <label class="toggle">
+          <input type="checkbox" role="switch" formControlName="rememberMe" />
+          Rester connecté
+        </label>
+        <a routerLink="/mot-de-passe-oublie">Mot de passe oublié ?</a>
+      </div>
     }
 
     <button class="auth__submit" type="submit" [attr.aria-busy]="submitting()">{{ cta() }}</button>
