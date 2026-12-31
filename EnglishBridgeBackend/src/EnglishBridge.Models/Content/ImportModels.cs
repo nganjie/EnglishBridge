@@ -34,7 +34,9 @@ public sealed record ImportLesson(
     string? ExplanationEn,
     string? ExplanationFr,
     IReadOnlyList<BilingualText>? Examples,
-    IReadOnlyList<BilingualText>? Pitfalls);
+    IReadOnlyList<BilingualText>? Pitfalls,
+    string? ImageUrl = null,
+    string? ImageCredit = null);
 
 /// <summary>
 /// Exercice d'un thème : <see cref="Items"/> désigne les éléments liés par leur texte anglais, <see cref="Lesson"/>
@@ -50,7 +52,9 @@ public sealed record ImportExercise(
     IReadOnlyList<string>? Answers,
     string? Explanation,
     IReadOnlyList<string>? Items,
-    string? Lesson);
+    string? Lesson,
+    string? ImageUrl = null,
+    string? ImageCredit = null);
 
 /// <summary>Ressource d'immersion d'un thème, retrouvée par son titre et son niveau (spec export, EX2).</summary>
 public sealed record ImportResource(

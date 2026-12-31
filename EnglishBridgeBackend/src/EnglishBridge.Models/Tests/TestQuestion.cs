@@ -35,4 +35,6 @@ public sealed record TestQuestion(
     IReadOnlyList<Guid> ItemIds,
     Guid? ExerciseId = null,
     ExerciseType? ExerciseType = null,
-    TranslationDirection? Direction = null);
+    TranslationDirection? Direction = null,
+    string? ImageUrl = null,
+    string? ImageCredit = null);

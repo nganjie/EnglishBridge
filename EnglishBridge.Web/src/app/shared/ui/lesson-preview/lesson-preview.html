@@ -1,6 +1,7 @@
 @let l = lesson();
 <article class="lesson" lang="en">
   <h3 class="lesson__title">{{ l.title || '—' }}</h3>
+  <app-item-image [url]="l.image_url" [credit]="l.image_credit" [alt]="l.title" />
 
   <section class="lesson__block">
     <div class="lesson__line">

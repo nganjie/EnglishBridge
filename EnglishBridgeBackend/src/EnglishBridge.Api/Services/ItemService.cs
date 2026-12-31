@@ -195,7 +195,7 @@ public sealed class ItemService(EnglishBridgeDataContext db, ICurrentUserService
             .Optional("phonetic", request.Phonetic, RequestValidation.NameMaxLength)
             .Optional("notes", request.Notes, RequestValidation.LongTextMaxLength)
             .WikimediaAudio("human_audio_url", request.HumanAudioUrl)
-            .WikimediaImage("image_url", "image_credit", request.ImageUrl, request.ImageCredit)
+            .Image("image_url", "image_credit", request.ImageUrl, request.ImageCredit)
             .BilingualList("examples", request.Examples, atLeastOne: false);
 
         return versionRequired ? validation.Present("version", request.Version) : validation;
@@ -222,8 +222,7 @@ public sealed class ItemService(EnglishBridgeDataContext db, ICurrentUserService
         item.Examples = RequestValidation.Clean(request.Examples);
         item.HumanAudioUrl = RequestValidation.CleanOptional(request.HumanAudioUrl);
         item.PronunciationCheckNeeded = request.PronunciationCheckNeeded;
-        item.ImageUrl = RequestValidation.CleanOptional(request.ImageUrl);
-        item.ImageCredit = item.ImageUrl is null ? null : RequestValidation.CleanOptional(request.ImageCredit);
+        (item.ImageUrl, item.ImageCredit) = RequestValidation.CleanImage(request.ImageUrl, request.ImageCredit);
     }
 
     private async Task<ApiResponse<ItemDto>> SaveAndReturnAsync(Guid id, CancellationToken ct)

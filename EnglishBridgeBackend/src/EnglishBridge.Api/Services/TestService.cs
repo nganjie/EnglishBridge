@@ -369,7 +369,7 @@ public sealed class TestService(
             ? await db.Themes.AsNoTracking().Where(t => t.Id == themeId).Select(t => t.Name).FirstOrDefaultAsync(ct)
             : null;
         var questions = attempt.Questions
-            .Select((q, i) => new QuestionDto(i, q.Format, q.Source, q.Prompt, q.Hint, q.Options, q.ExerciseType, q.Direction))
+            .Select((q, i) => new QuestionDto(i, q.Format, q.Source, q.Prompt, q.Hint, q.Options, q.ExerciseType, q.Direction, q.ImageUrl, q.ImageCredit))
             .ToList();
         var results = attempt.CompletedAt is null ? null : Enumerable.Range(0, attempt.Questions.Count).Select(i => Grade(attempt, i)).ToList();
 
@@ -413,7 +413,7 @@ public sealed class TestService(
         => db.Exercises.AsNoTracking().Where(e => e.Status == ContentStatus.Validated);
 
     internal static readonly System.Linq.Expressions.Expression<Func<Exercise, QuestionExercise>> ToQuestionExercise = e => new QuestionExercise(
-        e.Id, e.Type, e.Direction, e.Prompt, e.PromptTranslation, e.Choices, e.Answers, e.Explanation, e.ItemIds);
+        e.Id, e.Type, e.Direction, e.Prompt, e.PromptTranslation, e.Choices, e.Answers, e.Explanation, e.ItemIds, e.ImageUrl, e.ImageCredit);
 
     private IQueryable<TestResult> Attempts(Guid userId) => db.TestResults.Where(r => r.UserId == userId);
 

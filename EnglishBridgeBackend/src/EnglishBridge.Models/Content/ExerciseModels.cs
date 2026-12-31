@@ -17,7 +17,9 @@ public sealed record ExerciseDto(
     ContentStatus Status,
     ContentSource Source,
     uint Version,
-    DateTimeOffset UpdatedAt);
+    DateTimeOffset UpdatedAt,
+    string? ImageUrl = null,
+    string? ImageCredit = null);
 
 /// <summary>
 /// Création ou remplacement d'un exercice. QCM : 3 à 5 <see cref="Choices"/>, réponses prises parmi eux ;
@@ -36,7 +38,9 @@ public sealed record SaveExerciseRequest(
     string? Explanation,
     IReadOnlyList<Guid>? ItemIds,
     Guid? LessonId,
-    uint? Version = null);
+    uint? Version = null,
+    string? ImageUrl = null,
+    string? ImageCredit = null);
 
 /// <summary>Filtres de l'administration.</summary>
 public sealed record ExerciseQuery(Guid? ThemeId = null, CefrLevel? Level = null, ExerciseType? Type = null, ContentStatus? Status = null);

@@ -28,4 +28,10 @@ public sealed class Lesson : ContentEntity
     public ContentStatus Status { get; set; }
 
     public ContentSource Source { get; set; }
+
+    /// <summary>Image facultative : lien Wikimedia ou image envoyée sur le serveur (<c>/api/media/…</c>).</summary>
+    public string? ImageUrl { get; set; }
+
+    /// <summary>Auteur et licence de l'image ; obligatoire avec une image Wikimedia.</summary>
+    public string? ImageCredit { get; set; }
 }

@@ -118,7 +118,9 @@ public sealed class QuestionBuilder : IQuestionBuilder
             exercise.ItemIds,
             exercise.Id,
             exercise.Type,
-            exercise.Direction);
+            exercise.Direction,
+            exercise.ImageUrl,
+            exercise.ImageCredit);
     }
 
     /// <summary>Une question par élément : un exercice lié pas encore posé s'il y en a, sinon une question générée.</summary>

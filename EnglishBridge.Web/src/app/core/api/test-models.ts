@@ -18,6 +18,8 @@ export interface QuestionDto {
   options: string[];
   exercise_type: ExerciseType | null;
   direction: TranslationDirection | null;
+  image_url?: string | null;
+  image_credit?: string | null;
 }
 
 /** Correction d'une question (test terminé, mini-quiz, exercice d'un mini-cours). */

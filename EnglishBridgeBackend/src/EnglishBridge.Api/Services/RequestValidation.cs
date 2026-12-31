@@ -131,7 +131,11 @@ internal sealed class RequestValidation
     /// Image facultative de Wikimedia Commons : HTTPS, hôte <c>upload.wikimedia.org</c>, extension d'image ; son crédit
     /// (auteur et licence) est alors obligatoire (spec images, IM1).
     /// </summary>
-    public RequestValidation WikimediaImage(string urlField, string creditField, string? url, string? credit)
+    /// <summary>
+    /// Image facultative (spec images, images-cours-exercices) : lien direct vers upload.wikimedia.org, avec un crédit
+    /// obligatoire (licences Creative Commons), ou image envoyée sur le serveur (<c>/api/media/…</c>), crédit facultatif.
+    /// </summary>
+    public RequestValidation Image(string urlField, string creditField, string? url, string? credit)
     {
         if (string.IsNullOrWhiteSpace(url))
         {
@@ -139,6 +143,11 @@ internal sealed class RequestValidation
         }
 
         var trimmed = url.Trim();
+        if (MediaService.IsMediaUrl(trimmed))
+        {
+            return Optional(creditField, credit, CreditMaxLength);
+        }
+
         var valid = trimmed.Length <= TextMaxLength
             && Uri.TryCreate(trimmed, UriKind.Absolute, out var uri)
             && uri.Scheme == Uri.UriSchemeHttps
@@ -151,6 +160,13 @@ internal sealed class RequestValidation
         }
 
         return Required(creditField, credit, CreditMaxLength);
+    }
+
+    /// <summary>Image et crédit nettoyés ; sans image, le crédit est effacé.</summary>
+    public static (string? Url, string? Credit) CleanImage(string? url, string? credit)
+    {
+        var cleanUrl = CleanOptional(url);
+        return (cleanUrl, cleanUrl is null ? null : CleanOptional(credit));
     }
 
     public RequestValidation Add(string field, string code)

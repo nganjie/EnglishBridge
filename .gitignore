@@ -25,3 +25,6 @@ dist/
 # Système
 .DS_Store
 Thumbs.db
+
+# Images envoyées en local (Media:Path)
+EnglishBridgeBackend/src/EnglishBridge.Api/media/

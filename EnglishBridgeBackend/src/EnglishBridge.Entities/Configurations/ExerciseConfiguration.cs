@@ -10,6 +10,8 @@ internal sealed class ExerciseConfiguration : IEntityTypeConfiguration<Exercise>
     {
         builder.ConfigureContent();
         builder.Property(e => e.Level).HasConversion<string>();
+        builder.Property(e => e.ImageUrl).HasMaxLength(500);
+        builder.Property(e => e.ImageCredit).HasMaxLength(200);
         builder.Property(e => e.Type).HasConversion<string>().HasMaxLength(16);
         builder.Property(e => e.Direction).HasConversion<string>().HasMaxLength(8);
         builder.Property(e => e.Status).HasConversion<string>();

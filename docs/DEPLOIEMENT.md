@@ -193,7 +193,7 @@ et ajoute la ligne (en remplaçant le chemin et le conteneur) :
 17 3 * * 0 PG_CONTAINER=<conteneur-postgres> /home/<utilisateur>/englishbridge/deploy/backup.sh >> /var/log/englishbridge-backup.log 2>&1
 ```
 
-Le script garde les 8 dernières sauvegardes (environ deux mois). Pense à copier de temps en temps une sauvegarde hors du VPS.
+Le script sauvegarde aussi les images envoyées depuis l'administration (volume Docker `englishbridge-media`) dans une archive `media-AAAAMMJJ-HHMMSS.tar.gz`. Il garde les 8 dernières sauvegardes de chaque sorte (environ deux mois). Pense à copier de temps en temps une sauvegarde hors du VPS.
 
 ## Mettre à jour
 
@@ -283,7 +283,13 @@ Redémarrer un service : `docker compose -f deploy/docker-compose.yml restart ap
    sudo sh -c 'docker exec -i <conteneur-postgres> pg_restore -U englishbridge -d englishbridge --clean --if-exists --no-owner --single-transaction < /var/backups/englishbridge/englishbridge-AAAAMMJJ-HHMMSS.dump'
    ```
 
-3. Redémarre :
+3. Si des images ont été perdues, remets aussi l'archive des images de la même date :
+
+   ```bash
+   sudo sh -c 'docker run --rm -i --user root --entrypoint tar -v englishbridge-media:/media englishbridge-api:latest -xzf - -C /media < /var/backups/englishbridge/media-AAAAMMJJ-HHMMSS.tar.gz'
+   ```
+
+4. Redémarre :
 
    ```bash
    docker compose -f deploy/docker-compose.yml start api mcp

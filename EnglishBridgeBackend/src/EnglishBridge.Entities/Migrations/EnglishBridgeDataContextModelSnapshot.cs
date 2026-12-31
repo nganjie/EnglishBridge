@@ -234,6 +234,16 @@ namespace EnglishBridge.Entities.Migrations
                         .HasColumnType("text")
                         .HasColumnName("explanation");
 
+                    b.Property<string>("ImageCredit")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("image_credit");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("image_url");
+
                     b.PrimitiveCollection<List<Guid>>("ItemIds")
                         .IsRequired()
                         .HasColumnType("uuid[]")
@@ -679,6 +689,16 @@ namespace EnglishBridge.Entities.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("explanation_fr");
+
+                    b.Property<string>("ImageCredit")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("image_credit");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("image_url");
 
                     b.Property<string>("Level")
                         .IsRequired()

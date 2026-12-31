@@ -12,7 +12,9 @@ public sealed record NewExerciseRequest(
     IReadOnlyList<string>? Answers,
     string? Explanation,
     IReadOnlyList<Guid>? ItemIds,
-    Guid? LessonId);
+    Guid? LessonId,
+    string? ImageUrl = null,
+    string? ImageCredit = null);
 
 /// <param name="Outcome">created, duplicate ou invalid.</param>
 /// <param name="Error">Enveloppe de refus de l'API (code et champs en erreur).</param>

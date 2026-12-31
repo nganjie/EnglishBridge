@@ -45,6 +45,9 @@ services:
       # Origine du site autorisée (CORS) : appsettings.Production.json de l'API.
       # Les migrations s'appliquent au démarrage (spec mise-en-ligne, L6).
       Database__MigrateOnStartup: "true"
+    # Images envoyées depuis l'administration : gardées d'une version de l'API à l'autre.
+    volumes:
+      - media:/app/media
     ports:
       - "127.0.0.1:${API_PORT:-5224}:8080"
     networks:
@@ -67,6 +70,10 @@ services:
         condition: service_healthy
     networks:
       - database
+
+volumes:
+  media:
+    name: englishbridge-media
 
 # Réseau existant du conteneur PostgreSQL : l'API y joint la base par le nom de ce conteneur.
 networks:

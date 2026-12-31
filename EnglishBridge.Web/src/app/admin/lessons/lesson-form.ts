@@ -43,6 +43,8 @@ export class LessonForm {
     summary_fr: ['', Validators.required],
     explanation_en: ['', Validators.required],
     explanation_fr: ['', Validators.required],
+    image_url: ['', Validators.maxLength(500)],
+    image_credit: ['', Validators.maxLength(200)],
     examples: this.fb.array<PairGroup>([]),
     pitfalls: this.fb.array<PairGroup>([]),
   });
@@ -91,7 +93,14 @@ export class LessonForm {
     }
 
     const current = this.lesson();
-    const request: SaveLessonRequest = { ...this.form.getRawValue(), version: current?.version };
+    const value = this.form.getRawValue();
+    const imageUrl = value.image_url.trim() || null;
+    const request: SaveLessonRequest = {
+      ...value,
+      image_url: imageUrl,
+      image_credit: imageUrl ? value.image_credit.trim() || null : null,
+      version: current?.version,
+    };
     this.saving.set(true);
     this.error.set(null);
     this.serverErrors.set({});
@@ -122,6 +131,8 @@ export class LessonForm {
       summary_fr: lesson?.summary_fr ?? '',
       explanation_en: lesson?.explanation_en ?? '',
       explanation_fr: lesson?.explanation_fr ?? '',
+      image_url: lesson?.image_url ?? '',
+      image_credit: lesson?.image_credit ?? '',
     });
     for (const pair of lesson?.examples ?? [{ english: '', french: '' }]) {
       this.addPair('examples', pair.english, pair.french);

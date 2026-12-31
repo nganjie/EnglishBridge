@@ -1,5 +1,6 @@
 using EnglishBridge.Api.Services;
 using EnglishBridge.Models.Content;
+using EnglishBridge.Models.Tests;
 using EnglishBridge.Tests.Fixtures;
 using Microsoft.EntityFrameworkCore;
 
@@ -149,5 +150,22 @@ public sealed class ExerciseServiceTests(TestDatabaseFixture database)
         (await service.ListAsync(new ExerciseQuery(theme.Id), ct)).Data!.Count.ShouldBe(2);
         (await service.ListAsync(new ExerciseQuery(theme.Id, Type: ExerciseType.FillBlank), ct)).Data!.ShouldHaveSingleItem();
         (await service.ListAsync(new ExerciseQuery(theme.Id, Status: ContentStatus.Validated), ct)).Data!.ShouldHaveSingleItem().Type.ShouldBe(ExerciseType.MultipleChoice);
+    }
+
+    [Fact]
+    public async Task Image_IsKept_AndReachesTheTestQuestion()
+    {
+        var theme = await ContentSamples.CreateThemeAsync(database, ct);
+        await using var context = database.CreateContext(TestActor.Admin);
+        const string url = "/api/media/0123456789abcdef0123456789abcdef.jpg";
+
+        var exercise = (await new ExerciseService(context, TestActor.Admin).CreateAsync(Choice(theme.Id) with { ImageUrl = url }, ct)).Data!;
+        var question = new QuestionBuilder().FromExercise(
+            new QuestionExercise(exercise.Id, exercise.Type, exercise.Direction, exercise.Prompt, exercise.PromptTranslation,
+                exercise.Choices, exercise.Answers, exercise.Explanation, exercise.ItemIds, exercise.ImageUrl, exercise.ImageCredit),
+            new Random(1));
+
+        (exercise.ImageUrl, exercise.ImageCredit).ShouldBe((url, null));
+        question.ImageUrl.ShouldBe(url);
     }
 }

@@ -33,7 +33,9 @@ public sealed class ExerciseService(EnglishBridgeDataContext db, ICurrentUserSer
         e.Status,
         e.Source,
         e.Version,
-        e.UpdatedAt);
+        e.UpdatedAt,
+        e.ImageUrl,
+        e.ImageCredit);
 
     public async Task<ApiResponse<IReadOnlyList<ExerciseDto>>> ListAsync(ExerciseQuery query, CancellationToken ct)
     {
@@ -134,7 +136,8 @@ public sealed class ExerciseService(EnglishBridgeDataContext db, ICurrentUserSer
             .Defined("type", request.Type)
             .Required("prompt", request.Prompt, RequestValidation.TextMaxLength)
             .Optional("prompt_translation", request.PromptTranslation, RequestValidation.TextMaxLength)
-            .Optional("explanation", request.Explanation, RequestValidation.LongTextMaxLength);
+            .Optional("explanation", request.Explanation, RequestValidation.LongTextMaxLength)
+            .Image("image_url", "image_credit", request.ImageUrl, request.ImageCredit);
 
         var answers = Clean(request.Answers);
         if (answers.Count == 0 || answers.Count != (request.Answers?.Count ?? 0))
@@ -255,6 +258,7 @@ public sealed class ExerciseService(EnglishBridgeDataContext db, ICurrentUserSer
         exercise.Choices = Clean(request.Choices);
         exercise.Answers = Clean(request.Answers);
         exercise.Explanation = RequestValidation.CleanOptional(request.Explanation);
+        (exercise.ImageUrl, exercise.ImageCredit) = RequestValidation.CleanImage(request.ImageUrl, request.ImageCredit);
         exercise.ItemIds = (request.ItemIds ?? []).Distinct().ToList();
         exercise.LessonId = request.LessonId;
     }
